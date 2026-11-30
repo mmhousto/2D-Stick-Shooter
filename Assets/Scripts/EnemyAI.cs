@@ -70,8 +70,9 @@ public class EnemyAI : MonoBehaviour
     {
         Transform nearest = null;
         float nearestDistance = float.MaxValue;
-        foreach (GameObject candidate in GameObject.FindGameObjectsWithTag("Player"))
+        foreach (Health candidate in Health.Players)
         {
+            if (candidate.IsDead) continue;
             float distance = (candidate.transform.position - transform.position).sqrMagnitude;
             if (distance < nearestDistance)
             {

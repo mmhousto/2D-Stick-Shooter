@@ -14,6 +14,8 @@ public class GetPlayerInput : MonoBehaviour
     public bool isAutoMoving;
     public bool isInteracting;
     public bool isPausing;
+    public bool isNext;
+    public bool isPrev;
 
     public void OnMove(InputValue value)
     {
@@ -58,6 +60,26 @@ public class GetPlayerInput : MonoBehaviour
     public void OnPause(InputValue value)
     {
         PauseInput(value.isPressed);
+    }
+
+    // Next and Prev also fire on release
+    public void OnNext(InputValue value)
+    {
+        if (value.isPressed) isNext = true;
+    }
+
+    public void OnPrev(InputValue value)
+    {
+        if (value.isPressed) isPrev = true;
+    }
+
+    // Held buttons must not carry over between action maps
+    public void ClearInput()
+    {
+        move = Vector2.zero;
+        look = Vector2.zero;
+        isJumping = isStopping = isFiring = isLeftFiring = isAutoMoving = isInteracting = false;
+        isPausing = isNext = isPrev = false;
     }
 
     public void MoveInput(Vector2 newMove)

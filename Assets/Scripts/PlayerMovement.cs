@@ -37,10 +37,18 @@ public class PlayerMovement : NetworkBehaviour
         playerMovementSpeed = moveSpeed;
     }
 
+    // Dying mid jump must not leave the player at jump height
+    private void OnDisable()
+    {
+        if (!isJumping) return;
+        isJumping = false;
+        transform.position = new Vector3(transform.position.x, transform.position.y, initialZPosition);
+    }
+
     // Update is called once per frame
     void Update()
     {
-        if (!IsLocal) return;
+        if (!IsLocal || GameTime.IsFrozen) return;
         UpdateMovementSpeed();
         Stop();
 
@@ -142,7 +150,7 @@ public class PlayerMovement : NetworkBehaviour
     public static void IncreaseMovementSpeed()
     {
         playerMovementSpeed = playerMovementSpeed + playerMovementSpeed * 0.1f;
-        GameTime.Resume();
+        UpgradeManager.UpgradeChosen();
     }
 
 }

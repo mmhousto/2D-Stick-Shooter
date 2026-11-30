@@ -43,7 +43,8 @@ public class EnemySpawner : MonoBehaviour
 
     public void ResetSpawn(int element)
     {
-        if (isActiveAndEnabled) StartCoroutine(ResetSpawnAfterTime(element));
+        // Disabled spawners (dead player) still free their spawn points
+        if (gameObject.activeInHierarchy) StartCoroutine(ResetSpawnAfterTime(element));
     }
 
     IEnumerator ResetSpawnAfterTime(int element)

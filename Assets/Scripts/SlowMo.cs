@@ -92,7 +92,7 @@ public class SlowMo : NetworkBehaviour
     public void IncreaseMaxSlowMo()
     {
         if (local != null) local.ApplyUpgrade();
-        GameTime.Resume();
+        UpgradeManager.UpgradeChosen();
     }
 
     private void ApplyUpgrade()

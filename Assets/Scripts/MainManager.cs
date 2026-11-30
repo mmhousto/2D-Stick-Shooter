@@ -19,6 +19,7 @@ public class MainManager : NetworkBehaviour
     public static Players players;
     public enum Mode { Story, Endless }
     public static Mode mode;
+    private bool startingGame;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -113,14 +114,37 @@ public class MainManager : NetworkBehaviour
 
     public void PlayCOOPStory()
     {
-        mode = Mode.Story;
-        NetworkManager.SceneManager.LoadScene("GameScene", LoadSceneMode.Single);
+        StartCoopGame(Mode.Story, "GameScene");
     }
 
     public void PlayCOOPEndless()
     {
-        mode = Mode.Endless;
-        NetworkManager.SceneManager.LoadScene("Endless", LoadSceneMode.Single);
+        StartCoopGame(Mode.Endless, "Endless");
+    }
+
+    // The room closes first, so nobody can join a game in progress
+    private async void StartCoopGame(Mode newMode, string sceneName)
+    {
+        if (startingGame || !NetworkManager.IsServer) return;
+        startingGame = true;
+
+        try
+        {
+            await GameSession.CloseRoomAsync();
+
+            // The lobby may have been left while waiting
+            if (this == null || NetworkManager == null || !NetworkManager.IsServer) return;
+            mode = newMode;
+            NetworkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"Could not close the room, the game was not started: {e.Message}");
+        }
+        finally
+        {
+            startingGame = false;
+        }
     }
 
     public void QuitGame()

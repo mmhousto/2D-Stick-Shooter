@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class PauseManager : MonoBehaviour
@@ -43,13 +42,13 @@ public class PauseManager : MonoBehaviour
         isPaused = !isPaused;
         if (isPaused)
         {
-            GameTime.Freeze();
+            GameTime.SetMenuPause(true);
             pauseHandler.pauseMenu.SetActive(true);
             EventSystem.current.SetSelectedGameObject(pauseHandler.resumeButton);
         }
         else
         {
-            GameTime.Resume();
+            GameTime.SetMenuPause(false);
             pauseHandler.pauseMenu.SetActive(false);
         }
     }
@@ -57,7 +56,6 @@ public class PauseManager : MonoBehaviour
     public void GoHome()
     {
         isPaused = false;
-        GameTime.Resume();
-        SceneManager.LoadScene(0);
+        GameSession.GoHome();
     }
 }

@@ -45,19 +45,15 @@ public class XPManager : MonoBehaviour
             xpBar.value = xp;
     }
 
-    public static void IncreaseXP(int xpToIncrease)
+    // Returns true on level up
+    public static bool IncreaseXP(int xpToIncrease)
     {
         xp += xpToIncrease;
-        if (xp > maxXP)
-        {
-            level++;
-            xp = minXP;
-            maxXP = (int)(100 * Mathf.Pow(1.9f, level - 1));
+        if (xp <= maxXP) return false;
 
-            // A dead player keeps levelling with the team but has nothing to upgrade
-            if (Health.Local == null) return;
-            Health.Local.GetFullHP();
-            UpgradeManager.ShowUpgradeMenu();
-        }
+        level++;
+        xp = minXP;
+        maxXP = (int)(100 * Mathf.Pow(1.9f, level - 1));
+        return true;
     }
 }

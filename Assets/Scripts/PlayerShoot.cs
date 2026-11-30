@@ -39,13 +39,18 @@ public class PlayerShoot : NetworkBehaviour
         fireTime = 0.35f;
     }
 
+    private void OnDisable()
+    {
+        CancelInvoke();
+    }
+
     // Update is called once per frame
     void Update()
     {
         // Weapon rotation is synced, so every peer works out the sprite flip from it
         CheckWeaponDirection();
 
-        if (!IsLocal || PauseManager.isPaused) return;
+        if (!IsLocal || PauseManager.isPaused || GameTime.IsFrozen) return;
         RotateWeapons();
         CheckIfLeftFiring();
         CheckIfFiring();
@@ -154,6 +159,6 @@ public class PlayerShoot : NetworkBehaviour
     public static void IncreaseFireRate()
     {
         fireTime = fireTime - fireTime * 0.1f;
-        GameTime.Resume();
+        UpgradeManager.UpgradeChosen();
     }
 }

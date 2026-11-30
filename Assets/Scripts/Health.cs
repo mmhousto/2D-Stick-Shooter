@@ -13,15 +13,20 @@ public class Health : NetworkBehaviour
     // Health of the player controlled on this machine
     public static Health Local { get; private set; }
 
+    // Every player in the game, dead ones included
+    public static readonly List<Health> Players = new List<Health>();
+
     public NetworkVariable<int> HealthAmount = new NetworkVariable<int>();
     private NetworkVariable<int> maxHealthAmount = new NetworkVariable<int>();
     public int maxHealth = 100;
 
     private Slider healthBar;
     private EnemyAI enemy;
+    private PlayerManager playerManager;
     private int soloHealth;
     private readonly Dictionary<Collider2D, float> nextContactHit = new Dictionary<Collider2D, float>();
 
+    public bool IsDead => CurrentHealth <= 0;
     public int CurrentHealth => IsSpawned ? HealthAmount.Value : soloHealth;
     private int CurrentMaxHealth => IsSpawned ? maxHealthAmount.Value : maxHealth;
     private static bool IsCoop => MainManager.players == MainManager.Players.Coop;
@@ -31,6 +36,7 @@ public class Health : NetworkBehaviour
     private void Awake()
     {
         enemy = GetComponent<EnemyAI>();
+        playerManager = GetComponent<PlayerManager>();
 
         // Enemies and breakables carry their own world space bar. Players use the HUD bar, see SetupLocalPlayer.
         if (!IsPlayer)
@@ -42,11 +48,17 @@ public class Health : NetworkBehaviour
         if (!IsPlayer && healthBar != null)
             healthBar.gameObject.SetActive(false);
 
+        if (IsPlayer) Players.Add(this);
         if (IsCoop) return;
 
         soloHealth = maxHealth;
         if (IsPlayer) SetupLocalPlayer();
         UpdateBar();
+    }
+
+    private void OnDisable()
+    {
+        Players.Remove(this);
     }
 
     public override void OnNetworkSpawn()
@@ -86,6 +98,11 @@ public class Health : NetworkBehaviour
     private void OnHealthChanged(int previous, int current)
     {
         if (current < previous && enemy != null) enemy.Flash();
+        if (playerManager != null)
+        {
+            playerManager.SetAlive(current > 0);
+            if (current <= 0) nextContactHit.Clear();
+        }
         UpdateBar();
     }
 
@@ -141,6 +158,11 @@ public class Health : NetworkBehaviour
             NetworkGameManager.Instance.AwardXP(10);
             EnemyPool.instance.enemyPool.Release(enemy);
         }
+        else if (IsPlayer)
+        {
+            // Kept for respawning, the health reaching 0 already disabled it (see OnHealthChanged)
+            NetworkGameManager.Instance.CheckGameOver();
+        }
         else if (IsSpawned)
         {
             NetworkObject.Despawn(true);
@@ -176,16 +198,18 @@ public class Health : NetworkBehaviour
         TakeDamage(CONTACT_DAMAGE);
     }
 
+    // Server only in coop. Brings a dead player back where they died.
     public void GetFullHP()
     {
         if (!IsCoop)
         {
+            int previous = soloHealth;
             soloHealth = maxHealth;
-            UpdateBar();
+            OnHealthChanged(previous, soloHealth);
         }
-        else if (IsSpawned)
+        else if (IsServer)
         {
-            FullHealRpc();
+            HealthAmount.Value = maxHealthAmount.Value;
         }
     }
 
@@ -193,7 +217,7 @@ public class Health : NetworkBehaviour
     public void IncreaseMaxHP()
     {
         if (Local != null) Local.ApplyMaxHPUpgrade();
-        GameTime.Resume();
+        UpgradeManager.UpgradeChosen();
     }
 
     private void ApplyMaxHPUpgrade()
@@ -206,12 +230,6 @@ public class Health : NetworkBehaviour
 
         maxHealth += (int)(maxHealth * 0.1f);
         GetFullHP();
-    }
-
-    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-    private void FullHealRpc()
-    {
-        if (HealthAmount.Value > 0) HealthAmount.Value = maxHealthAmount.Value;
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
