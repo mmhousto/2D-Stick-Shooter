@@ -34,7 +34,7 @@ public class Bullet : MonoBehaviour
 
         if(collision.gameObject.TryGetComponent(out Health health))
         {
-            health.TakeDamage(25);
+            health.TakeDamageRpc(25);
         }
 
         if (collision.transform.CompareTag("Enemy"))

@@ -46,6 +46,8 @@ public class SlowMo : NetworkBehaviour
 
     public void IncreaseMaxSlowMo()
     {
+        if (!IsOwner && MainManager.players == MainManager.Players.Coop) return;
+
         maxSlowMo += maxSlowMo * 0.1f;
         slowMoValue = maxSlowMo;
         slowMoMeter.value = slowMoValue;

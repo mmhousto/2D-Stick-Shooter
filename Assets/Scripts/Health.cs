@@ -15,49 +15,85 @@ public class Health : NetworkBehaviour
 
     private void OnEnable()
     {
-        if (CompareTag("Player"))
+        if (CompareTag("Player") && IsOwner)
+        {
             healthBar = GameObject.FindWithTag("Health").GetComponent<Slider>();
-        else
+            CurrentHealth = maxHealth;
+            healthBar.value = CurrentHealth;
+        }
+        else if ((CompareTag("Enemy") || CompareTag("Breakable")))
+        {
             healthBar = GetComponentInChildren<Slider>();
-        CurrentHealth = maxHealth;
-        if(IsOwner)
+            CurrentHealth = maxHealth;
+            healthBar.value = CurrentHealth;
+        }
+        else if (CompareTag("Player"))
+        {
+            CurrentHealth = maxHealth;
+        }
+
+        if (IsOwner)
+        {
             HealthAmount.Value = CurrentHealth;
-        healthBar.value = CurrentHealth;
+        }
+
         if (CompareTag("Enemy") || CompareTag("Breakable")) healthBar.gameObject.SetActive(false);
     }
 
-    public void TakeDamage(int damageToTake)
+    [Rpc(SendTo.Everyone)]
+    public void TakeDamageRpc(int damageToTake)
     {
-        if ((CompareTag("Enemy") || CompareTag("Breakable")) && !healthBar.gameObject.activeInHierarchy) healthBar.gameObject.SetActive(true);
+        if(!IsOwner) return;
+
+        if ((CompareTag("Enemy") || CompareTag("Breakable")) && healthBar != null && !healthBar.gameObject.activeInHierarchy) healthBar.gameObject.SetActive(true);
 
         CurrentHealth -= damageToTake;
         if (IsServer)
-            HealthAmount.Value = CurrentHealth;
-        healthBar.value = CurrentHealth;
+            UpdateHealthServerRpc(CurrentHealth);
+
+        if(healthBar != null)
+            healthBar.value = CurrentHealth;
 
         if (CurrentHealth <= 0 && CompareTag("Player"))
         {
-            if(MainManager.players == MainManager.Players.Solo)
+            if (MainManager.players == MainManager.Players.Solo)
                 Destroy(gameObject);
-            else if (IsOwner)
-                NetworkManager.Destroy(gameObject);
+            else if (IsHost)
+                DestroyPlayerRpc();
             
         }
         else if (CurrentHealth <= 0 && CompareTag("Enemy"))
         {
             XPManager.IncreaseXP(10);
-            EnemyPool.instance.enemyPool.Release(GetComponent<EnemyAI>());
+            if(IsServer)
+                EnemyPool.instance.enemyPool.Release(GetComponent<EnemyAI>());
         }
         else if (CurrentHealth <= 0 && CompareTag("Breakable"))
         {
-            Destroy(gameObject);
+            if (MainManager.players == MainManager.Players.Solo)
+                Destroy(gameObject);
+            else if (IsServer)
+                NetworkManager.Destroy(gameObject);
         }
 
     }
 
+    [Rpc(SendTo.Server)]
+    private void UpdateHealthServerRpc(int damage)
+    {
+        if (!IsOwner) return;
+        HealthAmount.Value = CurrentHealth;
+    }
+
+    [Rpc(SendTo.Server)]
+    private void DestroyPlayerRpc()
+    {
+        NetworkManager.Destroy(gameObject);
+    }
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Enemy"))
+        if (collision.gameObject.CompareTag("Enemy") && IsOwner)
         {
             isColliding = true;
             StartCoroutine(DealDamage());
@@ -66,7 +102,7 @@ public class Health : NetworkBehaviour
 
     private void OnCollisionExit2D (Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Enemy"))
+        if (collision.gameObject.CompareTag("Enemy") && IsOwner)
         {
             isColliding = false;
         }
@@ -74,7 +110,7 @@ public class Health : NetworkBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if(collision.gameObject.CompareTag("Enemy"))
+        if(collision.gameObject.CompareTag("Enemy") && IsOwner)
         {
             isColliding = false;
         }
@@ -82,7 +118,7 @@ public class Health : NetworkBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("Enemy"))
+        if (collision.gameObject.CompareTag("Enemy") && IsOwner)
         {
             isColliding = false;
         }
@@ -92,26 +128,28 @@ public class Health : NetworkBehaviour
     {
         while (isColliding)
         {
-            TakeDamage(5);
+            TakeDamageRpc(5);
             yield return new WaitForSeconds(0.5f);
         }
     }
 
     public void GetFullHP()
     {
+        if (!IsOwner) return;
+
         CurrentHealth = maxHealth;
-        if (IsOwner)
-            HealthAmount.Value = CurrentHealth;
+        HealthAmount.Value = CurrentHealth;
         healthBar.value = CurrentHealth;
     }
 
     public void IncreaseMaxHP()
     {
+        if (!IsOwner) return;
+
         maxHealth = maxHealth + (int)(maxHealth * 0.1f);
         healthBar.maxValue = maxHealth;
         CurrentHealth = maxHealth;
-        if (IsOwner)
-            HealthAmount.Value = CurrentHealth;
+        HealthAmount.Value = CurrentHealth;
         healthBar.value = CurrentHealth;
         Time.timeScale = 1f;
     }

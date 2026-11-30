@@ -1,6 +1,4 @@
-using System.Buffers.Text;
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
@@ -40,20 +38,20 @@ public class XPManager : NetworkBehaviour
 
     IEnumerator GetHealthBar()
     {
-        while(GameObject.FindWithTag("Player") == null)
+        while (GameObject.FindWithTag("Player") == null)
         {
             yield return null;
         }
 
-        while(health == null)
+        while (health == null)
         {
-            if(MainManager.players == MainManager.Players.Solo)
+            if (MainManager.players == MainManager.Players.Solo)
                 health = GameObject.FindWithTag("Player").GetComponent<Health>();
             else
             {
-                foreach(GameObject player in GameObject.FindGameObjectsWithTag("Player"))
+                foreach (GameObject player in GameObject.FindGameObjectsWithTag("Player"))
                 {
-                    if(player.GetComponent<NetworkObject>().IsOwner)
+                    if (player.GetComponent<NetworkObject>().IsOwner)
                     {
                         health = player.GetComponent<Health>();
                         break;
@@ -62,7 +60,7 @@ public class XPManager : NetworkBehaviour
             }
         }
 
-        
+
     }
 
     private void SetLevelAndXP()
@@ -82,7 +80,7 @@ public class XPManager : NetworkBehaviour
         xp += xpToIncrease;
         if (xp > maxXP)
         {
-            if(health != null && health.IsOwner)
+            if (health != null && health.IsOwner)
                 health.GetFullHP();
             level++;
             UpgradeManager.ShowUpgradeMenu();

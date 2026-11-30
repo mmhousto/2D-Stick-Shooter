@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Unity.Netcode;
-using UnityEditor.PackageManager;
 using UnityEngine;
 
 public class NetworkGameManager : NetworkBehaviour
@@ -9,7 +8,7 @@ public class NetworkGameManager : NetworkBehaviour
     public GameObject playerPrefab;
     public Transform[] spawnPoints;
     public Transform[] enemySpawnPoints;
-    private bool spawnedPlayer;
+    private bool spawnedPlayer = false;
     private int spawnedPlayerCount = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -22,7 +21,7 @@ public class NetworkGameManager : NetworkBehaviour
             //SpawnPlayerRpc();
             NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnectedCallback;
             NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnectCallback;
-            SpawnPlayerRpc();
+            SpawnPlayerRpc(NetworkManager.Singleton.LocalClientId);
         }
         else if (MainManager.players == MainManager.Players.Solo && MainManager.mode == MainManager.Mode.Endless)
         {
@@ -30,6 +29,10 @@ public class NetworkGameManager : NetworkBehaviour
             enemySpawnPoints[0].SetParent(player.transform);
             enemySpawnPoints[0].localPosition = Vector3.zero;
             enemySpawnPoints[0].gameObject.SetActive(true);
+        }
+        else if (MainManager.players == MainManager.Players.Solo && MainManager.mode == MainManager.Mode.Story)
+        {
+            GameObject player = Instantiate(playerPrefab, spawnPoints[0].position, Quaternion.identity);
         }
     }
 
@@ -39,7 +42,7 @@ public class NetworkGameManager : NetworkBehaviour
         if (clientId == NetworkManager.Singleton.LocalClientId && spawnedPlayer == false && IsClient)
         {
             spawnedPlayer = true;
-            SpawnPlayerRpc();
+            SpawnPlayerRpc(clientId);
         }
 
     }
@@ -52,12 +55,13 @@ public class NetworkGameManager : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    public void SpawnPlayerRpc()
+    public void SpawnPlayerRpc(ulong id)
     {
         //playerObjects = new NetworkObject[NetworkManager.Singleton.ConnectedClients.Count];
         GameObject player = Instantiate(playerPrefab, spawnPoints[spawnedPlayerCount].position, Quaternion.identity);
+        
         playerObjects.Add(player.GetComponent<NetworkObject>());
-        playerObjects[spawnedPlayerCount].SpawnAsPlayerObject(playerObjects[spawnedPlayerCount].OwnerClientId, true);
+        playerObjects[spawnedPlayerCount].SpawnAsPlayerObject(id, true);
 
         if (MainManager.mode == MainManager.Mode.Endless)
         {

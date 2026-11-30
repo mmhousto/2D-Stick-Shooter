@@ -9,6 +9,8 @@ public class PlayerManager : NetworkBehaviour
 
     private void Update()
     {
+        if (!IsOwner) return;
+
         if (playerCam == null) playerCam = GameObject.FindWithTag("PlayerCam").GetComponent<CinemachineVirtualCamera>();
 
         if (playerCam != null && playerCam.Follow != transform)

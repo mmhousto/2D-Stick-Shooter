@@ -1,7 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
 using Unity.Netcode;
-using UnityEngine;
 using UnityEngine.Pool;
 
 public class EnemyPool : NetworkBehaviour
@@ -16,14 +13,29 @@ public class EnemyPool : NetworkBehaviour
 
     private void Awake()
     {
-        if (instance != null && instance != this)
+        if (MainManager.players == MainManager.Players.Solo)
         {
-            Destroy(gameObject);
-        }
-        else
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+            }
+            else
+            {
+                instance = this;
+            }
+        } else if (MainManager.players == MainManager.Players.Coop)
         {
-            instance = this;
+            if (!NetworkManager.IsServer) return;
+            if (instance != null && instance != this)
+            {
+                NetworkManager.Destroy(gameObject);
+            }
+            else
+            {
+                instance = this;
+            }
         }
+
     }
 
     // Start is called before the first frame update
@@ -44,8 +56,8 @@ public class EnemyPool : NetworkBehaviour
         {
             return Instantiate(enemyPrefab);
         }
-            
-        
+
+
     }
 
     private void OnGet(EnemyAI enemy)

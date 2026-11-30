@@ -1,9 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Netcode;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class EnemySpawner : MonoBehaviour
+public class EnemySpawner : NetworkBehaviour
 {
     public GameObject[] spawns;
     private EnemyPool enemyPool;
@@ -12,6 +13,8 @@ public class EnemySpawner : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        if (MainManager.players == MainManager.Players.Coop && !NetworkManager.Singleton.IsServer) return;
+
         spawns = GameObject.FindGameObjectsWithTag("SpawnPoint");
         enemyPool = EnemyPool.instance;
     }
@@ -19,6 +22,8 @@ public class EnemySpawner : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (MainManager.players == MainManager.Players.Coop && !NetworkManager.Singleton.IsServer) return;
+
         if(enemyPool.enemyPool.CountActive < enemyPool.spawnAmount) 
         {
             int index = Random.Range(0, spawns.Length);
