@@ -1,157 +1,224 @@
-using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Coop: the server owns every health value, clients only request damage and display the result.
+// Solo: nothing is spawned on the network, so a local value is used instead.
 public class Health : NetworkBehaviour
 {
-    public int CurrentHealth { get; private set; }
+    private const int CONTACT_DAMAGE = 5;
+    private const float CONTACT_INTERVAL = 0.5f;
+
+    // Health of the player controlled on this machine
+    public static Health Local { get; private set; }
+
     public NetworkVariable<int> HealthAmount = new NetworkVariable<int>();
-    private Slider healthBar;
+    private NetworkVariable<int> maxHealthAmount = new NetworkVariable<int>();
     public int maxHealth = 100;
-    private bool isColliding;
+
+    private Slider healthBar;
+    private EnemyAI enemy;
+    private int soloHealth;
+    private readonly Dictionary<Collider2D, float> nextContactHit = new Dictionary<Collider2D, float>();
+
+    public int CurrentHealth => IsSpawned ? HealthAmount.Value : soloHealth;
+    private int CurrentMaxHealth => IsSpawned ? maxHealthAmount.Value : maxHealth;
+    private static bool IsCoop => MainManager.players == MainManager.Players.Coop;
+    private bool IsPlayer => CompareTag("Player");
+    private bool IsLocal => IsCoop ? IsLocalPlayer : IsPlayer;
+
+    private void Awake()
+    {
+        enemy = GetComponent<EnemyAI>();
+
+        // Enemies and breakables carry their own world space bar. Players use the HUD bar, see SetupLocalPlayer.
+        if (!IsPlayer)
+            healthBar = GetComponentInChildren<Slider>(true);
+    }
 
     private void OnEnable()
     {
-        if (CompareTag("Player") && IsOwner)
-        {
-            healthBar = GameObject.FindWithTag("Health").GetComponent<Slider>();
-            CurrentHealth = maxHealth;
-            healthBar.value = CurrentHealth;
-        }
-        else if ((CompareTag("Enemy") || CompareTag("Breakable")))
-        {
-            healthBar = GetComponentInChildren<Slider>();
-            CurrentHealth = maxHealth;
-            healthBar.value = CurrentHealth;
-        }
-        else if (CompareTag("Player"))
-        {
-            CurrentHealth = maxHealth;
-        }
+        if (!IsPlayer && healthBar != null)
+            healthBar.gameObject.SetActive(false);
 
-        if (IsOwner)
-        {
-            HealthAmount.Value = CurrentHealth;
-        }
+        if (IsCoop) return;
 
-        if (CompareTag("Enemy") || CompareTag("Breakable")) healthBar.gameObject.SetActive(false);
+        soloHealth = maxHealth;
+        if (IsPlayer) SetupLocalPlayer();
+        UpdateBar();
     }
 
-    [Rpc(SendTo.Everyone)]
-    public void TakeDamageRpc(int damageToTake)
+    public override void OnNetworkSpawn()
     {
-        if(!IsOwner) return;
-
-        if ((CompareTag("Enemy") || CompareTag("Breakable")) && healthBar != null && !healthBar.gameObject.activeInHierarchy) healthBar.gameObject.SetActive(true);
-
-        CurrentHealth -= damageToTake;
         if (IsServer)
-            UpdateHealthServerRpc(CurrentHealth);
-
-        if(healthBar != null)
-            healthBar.value = CurrentHealth;
-
-        if (CurrentHealth <= 0 && CompareTag("Player"))
         {
-            if (MainManager.players == MainManager.Players.Solo)
-                Destroy(gameObject);
-            else if (IsHost)
-                DestroyPlayerRpc();
-            
-        }
-        else if (CurrentHealth <= 0 && CompareTag("Enemy"))
-        {
-            XPManager.IncreaseXP(10);
-            if(IsServer)
-                EnemyPool.instance.enemyPool.Release(GetComponent<EnemyAI>());
-        }
-        else if (CurrentHealth <= 0 && CompareTag("Breakable"))
-        {
-            if (MainManager.players == MainManager.Players.Solo)
-                Destroy(gameObject);
-            else if (IsServer)
-                NetworkManager.Destroy(gameObject);
+            maxHealthAmount.Value = maxHealth;
+            HealthAmount.Value = maxHealth;
         }
 
+        HealthAmount.OnValueChanged += OnHealthChanged;
+        maxHealthAmount.OnValueChanged += OnMaxHealthChanged;
+
+        if (IsPlayer && IsLocalPlayer) SetupLocalPlayer();
+        UpdateBar();
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        HealthAmount.OnValueChanged -= OnHealthChanged;
+        maxHealthAmount.OnValueChanged -= OnMaxHealthChanged;
+
+        if (Local == this)
+        {
+            if (healthBar != null) healthBar.value = 0;
+            Local = null;
+        }
+    }
+
+    private void SetupLocalPlayer()
+    {
+        Local = this;
+        GameObject bar = GameObject.FindWithTag("Health");
+        if (bar != null) healthBar = bar.GetComponent<Slider>();
+    }
+
+    private void OnHealthChanged(int previous, int current)
+    {
+        if (current < previous && enemy != null) enemy.Flash();
+        UpdateBar();
+    }
+
+    private void OnMaxHealthChanged(int previous, int current)
+    {
+        UpdateBar();
+    }
+
+    private void UpdateBar()
+    {
+        // Remote players have no bar on this machine, so they can never move the local HUD
+        if (healthBar == null) return;
+
+        healthBar.maxValue = CurrentMaxHealth;
+        healthBar.value = CurrentHealth;
+
+        if (!IsPlayer)
+            healthBar.gameObject.SetActive(CurrentHealth > 0 && CurrentHealth < CurrentMaxHealth);
+    }
+
+    // Call once per hit, on the machine that detected it
+    public void TakeDamage(int damage)
+    {
+        if (IsCoop)
+        {
+            if (IsSpawned && CurrentHealth > 0) TakeDamageRpc(damage);
+            return;
+        }
+
+        if (soloHealth <= 0) return;
+        int previous = soloHealth;
+        soloHealth = Mathf.Max(0, soloHealth - damage);
+        if (enemy != null) enemy.Knockback();
+        OnHealthChanged(previous, soloHealth);
+        if (soloHealth == 0) Die();
     }
 
     [Rpc(SendTo.Server)]
-    private void UpdateHealthServerRpc(int damage)
+    private void TakeDamageRpc(int damage)
     {
-        if (!IsOwner) return;
-        HealthAmount.Value = CurrentHealth;
+        if (damage <= 0 || HealthAmount.Value <= 0) return;
+
+        HealthAmount.Value = Mathf.Max(0, HealthAmount.Value - damage);
+        if (enemy != null) enemy.Knockback();
+        if (HealthAmount.Value == 0) Die();
     }
 
-    [Rpc(SendTo.Server)]
-    private void DestroyPlayerRpc()
+    // Server in coop, local in solo
+    private void Die()
     {
-        NetworkManager.Destroy(gameObject);
+        if (enemy != null)
+        {
+            NetworkGameManager.Instance.AwardXP(10);
+            EnemyPool.instance.enemyPool.Release(enemy);
+        }
+        else if (IsSpawned)
+        {
+            NetworkObject.Despawn(true);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
+    // Each player detects enemy contact on their own machine
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Enemy") && IsOwner)
-        {
-            isColliding = true;
-            StartCoroutine(DealDamage());
-        }
+        ContactDamage(collision);
     }
 
-    private void OnCollisionExit2D (Collision2D collision)
+    private void OnCollisionStay2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Enemy") && IsOwner)
-        {
-            isColliding = false;
-        }
+        ContactDamage(collision);
     }
 
-    private void OnTriggerEnter2D(Collider2D collision)
+    private void OnCollisionExit2D(Collision2D collision)
     {
-        if(collision.gameObject.CompareTag("Enemy") && IsOwner)
-        {
-            isColliding = false;
-        }
+        nextContactHit.Remove(collision.collider);
     }
 
-    private void OnTriggerExit2D(Collider2D collision)
+    private void ContactDamage(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Enemy") && IsOwner)
-        {
-            isColliding = false;
-        }
-    }
+        if (!IsPlayer || !IsLocal || !collision.gameObject.CompareTag("Enemy")) return;
+        if (nextContactHit.TryGetValue(collision.collider, out float nextHit) && Time.time < nextHit) return;
 
-    IEnumerator DealDamage()
-    {
-        while (isColliding)
-        {
-            TakeDamageRpc(5);
-            yield return new WaitForSeconds(0.5f);
-        }
+        nextContactHit[collision.collider] = Time.time + CONTACT_INTERVAL;
+        TakeDamage(CONTACT_DAMAGE);
     }
 
     public void GetFullHP()
     {
-        if (!IsOwner) return;
-
-        CurrentHealth = maxHealth;
-        HealthAmount.Value = CurrentHealth;
-        healthBar.value = CurrentHealth;
+        if (!IsCoop)
+        {
+            soloHealth = maxHealth;
+            UpdateBar();
+        }
+        else if (IsSpawned)
+        {
+            FullHealRpc();
+        }
     }
 
+    // Hooked to the upgrade menu, whose buttons reference the disabled scene player
     public void IncreaseMaxHP()
     {
-        if (!IsOwner) return;
-
-        maxHealth = maxHealth + (int)(maxHealth * 0.1f);
-        healthBar.maxValue = maxHealth;
-        CurrentHealth = maxHealth;
-        HealthAmount.Value = CurrentHealth;
-        healthBar.value = CurrentHealth;
-        Time.timeScale = 1f;
+        if (Local != null) Local.ApplyMaxHPUpgrade();
+        GameTime.Resume();
     }
 
+    private void ApplyMaxHPUpgrade()
+    {
+        if (IsCoop)
+        {
+            if (IsSpawned) IncreaseMaxHPRpc();
+            return;
+        }
+
+        maxHealth += (int)(maxHealth * 0.1f);
+        GetFullHP();
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    private void FullHealRpc()
+    {
+        if (HealthAmount.Value > 0) HealthAmount.Value = maxHealthAmount.Value;
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    private void IncreaseMaxHPRpc()
+    {
+        if (HealthAmount.Value <= 0) return;
+        maxHealthAmount.Value += (int)(maxHealthAmount.Value * 0.1f);
+        HealthAmount.Value = maxHealthAmount.Value;
+    }
 }

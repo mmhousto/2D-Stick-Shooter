@@ -1,19 +1,21 @@
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
-using Unity.VisualScripting;
 using UnityEngine;
 
-public class EnemySpawner : NetworkBehaviour
+public class EnemySpawner : MonoBehaviour
 {
     public GameObject[] spawns;
     private EnemyPool enemyPool;
     private List<int> spawnedAtIndexes = new List<int>();
 
+    private static bool HasControl => MainManager.players == MainManager.Players.Solo
+        || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer);
+
     // Start is called before the first frame update
     void Start()
     {
-        if (MainManager.players == MainManager.Players.Coop && !NetworkManager.Singleton.IsServer) return;
+        if (!HasControl) return;
 
         spawns = GameObject.FindGameObjectsWithTag("SpawnPoint");
         enemyPool = EnemyPool.instance;
@@ -22,29 +24,26 @@ public class EnemySpawner : NetworkBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (MainManager.players == MainManager.Players.Coop && !NetworkManager.Singleton.IsServer) return;
+        if (!HasControl || enemyPool == null || spawns.Length == 0) return;
 
-        if(enemyPool.enemyPool.CountActive < enemyPool.spawnAmount) 
+        if (enemyPool.enemyPool.CountActive < enemyPool.spawnAmount)
         {
             int index = Random.Range(0, spawns.Length);
-            if (spawnedAtIndexes.Contains(index) == false)
+
+            // Spawn points attached to a player are destroyed with them
+            if (spawns[index] != null && spawnedAtIndexes.Contains(index) == false)
             {
-                var clone = enemyPool.enemyPool.Get();
-                clone.agent.enabled = false;
-                clone.transform.position = spawns[index].transform.position;
-                clone.agent.enabled = true;
+                EnemyAI clone = enemyPool.Spawn(spawns[index].transform.position);
                 clone.indexSpawnedAt = index;
                 clone.SetSpawner(this);
                 spawnedAtIndexes.Add(index);
             }
-            
         }
-        
     }
 
     public void ResetSpawn(int element)
     {
-        StartCoroutine(ResetSpawnAfterTime(element));
+        if (isActiveAndEnabled) StartCoroutine(ResetSpawnAfterTime(element));
     }
 
     IEnumerator ResetSpawnAfterTime(int element)
@@ -52,6 +51,4 @@ public class EnemySpawner : NetworkBehaviour
         yield return new WaitForSeconds(10f);
         spawnedAtIndexes.Remove(element);
     }
-
-
 }

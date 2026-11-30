@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,9 +12,12 @@ public class ContextPrompt : MonoBehaviour
     private TextMeshProUGUI context;
     private Image contextImage;
 
+    private bool IsLocal => MainManager.players == MainManager.Players.Solo || GetComponent<NetworkObject>().IsLocalPlayer;
+
     // Start is called before the first frame update
     void Start()
     {
+        if (!IsLocal) return;
         input = GetComponent<GetPlayerInput>();
         contextPrompt = GameObject.FindWithTag("ContextPrompt");
         context = contextPrompt.GetComponentInChildren<TextMeshProUGUI>(true);
@@ -22,6 +26,7 @@ public class ContextPrompt : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (context == null) return;
         if (collision.TryGetComponent(out IInteractable interactable))
         {
             if(interactable.Interactable)
@@ -31,6 +36,7 @@ public class ContextPrompt : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
+        if (input == null) return;
         if (collision.TryGetComponent(out IInteractable interactable) && input.isInteracting)
         {
             if (interactable.Interactable)
@@ -41,6 +47,7 @@ public class ContextPrompt : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
+        if (context == null) return;
         if (collision.TryGetComponent(out IInteractable interactable))
         {
             context.gameObject.SetActive(false);

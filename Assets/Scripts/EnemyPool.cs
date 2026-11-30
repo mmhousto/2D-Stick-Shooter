@@ -1,6 +1,8 @@
 using Unity.Netcode;
+using UnityEngine;
 using UnityEngine.Pool;
 
+// Coop: only the server pools. Clients receive enemies through Spawn/Despawn.
 public class EnemyPool : NetworkBehaviour
 {
     public static EnemyPool instance;
@@ -13,51 +15,27 @@ public class EnemyPool : NetworkBehaviour
 
     private void Awake()
     {
-        if (MainManager.players == MainManager.Players.Solo)
-        {
-            if (instance != null && instance != this)
-            {
-                Destroy(gameObject);
-            }
-            else
-            {
-                instance = this;
-            }
-        } else if (MainManager.players == MainManager.Players.Coop)
-        {
-            if (!NetworkManager.IsServer) return;
-            if (instance != null && instance != this)
-            {
-                NetworkManager.Destroy(gameObject);
-            }
-            else
-            {
-                instance = this;
-            }
-        }
-
-    }
-
-    // Start is called before the first frame update
-    void Start()
-    {
+        instance = this;
         enemyPool = new ObjectPool<EnemyAI>(CreateObject, OnGet, OnRelease, OnEnd, false, spawnAmount, spawnMax);
     }
 
     private EnemyAI CreateObject()
     {
-        if (MainManager.players == MainManager.Players.Coop && IsServer)
-        {
-            EnemyAI enemy = Instantiate(enemyPrefab);
+        return Instantiate(enemyPrefab);
+    }
+
+    public EnemyAI Spawn(Vector3 position)
+    {
+        EnemyAI enemy = enemyPool.Get();
+        enemy.agent.enabled = false;
+        enemy.transform.position = position;
+        enemy.agent.enabled = true;
+
+        // Spawned after positioning so clients never see it at its old spot
+        if (MainManager.players == MainManager.Players.Coop)
             enemy.GetComponent<NetworkObject>().Spawn(true);
-            return enemy;
-        }
-        else
-        {
-            return Instantiate(enemyPrefab);
-        }
 
-
+        return enemy;
     }
 
     private void OnGet(EnemyAI enemy)
@@ -67,11 +45,15 @@ public class EnemyPool : NetworkBehaviour
 
     private void OnRelease(EnemyAI enemy)
     {
+        // Removes it on the clients, the server keeps its instance for reuse
+        NetworkObject networkObject = enemy.GetComponent<NetworkObject>();
+        if (networkObject.IsSpawned) networkObject.Despawn(false);
+
         enemy.gameObject.SetActive(false);
     }
 
     private void OnEnd(EnemyAI enemy)
     {
-        Destroy(enemy);
+        if (enemy != null) Destroy(enemy.gameObject);
     }
 }

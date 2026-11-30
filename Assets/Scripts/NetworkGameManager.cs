@@ -1,84 +1,90 @@
-using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
 public class NetworkGameManager : NetworkBehaviour
 {
-    private List<NetworkObject> playerObjects = new List<NetworkObject>();
+    public static NetworkGameManager Instance { get; private set; }
+
     public GameObject playerPrefab;
     public Transform[] spawnPoints;
     public Transform[] enemySpawnPoints;
-    private bool spawnedPlayer = false;
     private int spawnedPlayerCount = 0;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private static bool IsCoop => MainManager.players == MainManager.Players.Coop;
+
+    private void Awake()
+    {
+        Instance = this;
+        GameTime.Resume();
+    }
+
     void Start()
     {
+        if (IsCoop)
+        {
+            // Not earlier: the host's scene objects spawn before clients are told to load the scene
+            if (NetworkManager.IsServer) SpawnPlayer(NetworkManager.LocalClientId);
+            return;
+        }
 
-
-        if (MainManager.players == MainManager.Players.Coop)
-        {
-            //SpawnPlayerRpc();
-            NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnectedCallback;
-            NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnectCallback;
-            SpawnPlayerRpc(NetworkManager.Singleton.LocalClientId);
-        }
-        else if (MainManager.players == MainManager.Players.Solo && MainManager.mode == MainManager.Mode.Endless)
-        {
-            GameObject player = Instantiate(playerPrefab, spawnPoints[0].position, Quaternion.identity);
-            enemySpawnPoints[0].SetParent(player.transform);
-            enemySpawnPoints[0].localPosition = Vector3.zero;
-            enemySpawnPoints[0].gameObject.SetActive(true);
-        }
-        else if (MainManager.players == MainManager.Players.Solo && MainManager.mode == MainManager.Mode.Story)
-        {
-            GameObject player = Instantiate(playerPrefab, spawnPoints[0].position, Quaternion.identity);
-        }
+        GameObject player = Instantiate(playerPrefab, spawnPoints[0].position, Quaternion.identity);
+        AttachEnemySpawnPoints(player.transform, 0);
     }
 
-    private void OnClientConnectedCallback(ulong clientId)
+    // Clients ask for their player once their copy of the scene is spawned
+    protected override void OnInSceneObjectsSpawned()
     {
-        Debug.Log("Client Connected");
-        if (clientId == NetworkManager.Singleton.LocalClientId && spawnedPlayer == false && IsClient)
-        {
-            spawnedPlayer = true;
-            SpawnPlayerRpc(clientId);
-        }
-
-    }
-
-    private void OnClientDisconnectCallback(ulong clientId)
-    {
-
-        if (clientId == NetworkManager.Singleton.LocalClientId)//OnClientConnectionNotification?.Invoke(clientId, ConnectionStatus.Disconnected);
-            spawnedPlayer = false;
+        if (IsCoop && !IsServer) RequestPlayerRpc();
     }
 
     [Rpc(SendTo.Server)]
-    public void SpawnPlayerRpc(ulong id)
+    private void RequestPlayerRpc(RpcParams rpcParams = default)
     {
-        //playerObjects = new NetworkObject[NetworkManager.Singleton.ConnectedClients.Count];
-        GameObject player = Instantiate(playerPrefab, spawnPoints[spawnedPlayerCount].position, Quaternion.identity);
-        
-        playerObjects.Add(player.GetComponent<NetworkObject>());
-        playerObjects[spawnedPlayerCount].SpawnAsPlayerObject(id, true);
+        SpawnPlayer(rpcParams.Receive.SenderClientId);
+    }
 
-        if (MainManager.mode == MainManager.Mode.Endless)
-        {
-            enemySpawnPoints[spawnedPlayerCount].SetParent(player.transform);
-            enemySpawnPoints[spawnedPlayerCount].localPosition = Vector3.zero;
-            enemySpawnPoints[spawnedPlayerCount].gameObject.SetActive(true);
-        }
+    private void SpawnPlayer(ulong clientId)
+    {
+        if (NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId) != null) return;
 
+        Vector3 position = spawnPoints[spawnedPlayerCount % spawnPoints.Length].position;
+        GameObject player = Instantiate(playerPrefab, position, Quaternion.identity);
+        player.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId, true);
+        AttachEnemySpawnPoints(player.transform, spawnedPlayerCount);
         spawnedPlayerCount++;
-
     }
 
-    // Update is called once per frame
-    void Update()
+    private void AttachEnemySpawnPoints(Transform player, int index)
     {
+        if (MainManager.mode != MainManager.Mode.Endless || index >= enemySpawnPoints.Length) return;
+        if (enemySpawnPoints[index] == null) return;
 
+        enemySpawnPoints[index].SetParent(player);
+        enemySpawnPoints[index].localPosition = Vector3.zero;
+        enemySpawnPoints[index].gameObject.SetActive(true);
     }
 
+    // Kills give XP to the whole team
+    public void AwardXP(int amount)
+    {
+        if (IsCoop) AwardXPRpc(amount);
+        else XPManager.IncreaseXP(amount);
+    }
 
+    [Rpc(SendTo.Everyone)]
+    private void AwardXPRpc(int amount)
+    {
+        XPManager.IncreaseXP(amount);
+    }
+
+    // Buttons are not network objects, but their position is identical on every peer
+    [Rpc(SendTo.Everyone)]
+    public void PressButtonRpc(Vector3 position)
+    {
+        foreach (MyButton button in FindObjectsByType<MyButton>(FindObjectsSortMode.None))
+        {
+            if ((button.transform.position - position).sqrMagnitude < 0.01f)
+                button.Press();
+        }
+    }
 }

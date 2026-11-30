@@ -1,10 +1,13 @@
 using System.Collections;
-using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
 
+// Movement runs on the server only, clients follow through NetworkTransform
 public class EnemyAI : MonoBehaviour
 {
+    private const float RETARGET_INTERVAL = 0.5f;
+
     public Transform player;
     public NavMeshAgent agent;
     public int indexSpawnedAt = -1;
@@ -13,24 +16,27 @@ public class EnemyAI : MonoBehaviour
 
     protected SpriteRenderer spriteRenderer;
     protected Color originalColor;
+    private float nextRetarget;
+    private Coroutine flash;
 
-    private void Start()
+    private static bool HasControl => MainManager.players == MainManager.Players.Solo
+        || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer);
+
+    private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         agent.updateRotation = false;
         agent.updateUpAxis = false;
+        if (!HasControl) agent.enabled = false;
 
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null)
             originalColor = spriteRenderer.color;
-
-        if (GameObject.FindWithTag("Player") != null)
-            player = GameObject.FindWithTag("Player").transform;
-        canFollow = false;
     }
 
     private void OnDisable()
     {
+        flash = null;
         if (spriteRenderer != null)
             spriteRenderer.color = originalColor;
 
@@ -48,11 +54,32 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
-        if (player == null && GameObject.FindWithTag("Player"))
-            player = GameObject.FindWithTag("Player").transform;
+        if (!HasControl) return;
 
-        if (player != null && canFollow == true)
+        if (player == null || Time.time >= nextRetarget)
+        {
+            nextRetarget = Time.time + RETARGET_INTERVAL;
+            player = FindNearestPlayer();
+        }
+
+        if (player != null && canFollow && agent.isOnNavMesh)
             agent.SetDestination(player.position);
+    }
+
+    private Transform FindNearestPlayer()
+    {
+        Transform nearest = null;
+        float nearestDistance = float.MaxValue;
+        foreach (GameObject candidate in GameObject.FindGameObjectsWithTag("Player"))
+        {
+            float distance = (candidate.transform.position - transform.position).sqrMagnitude;
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = candidate.transform;
+            }
+        }
+        return nearest;
     }
 
     public void SetSpawner(EnemySpawner enemySpawner)
@@ -60,27 +87,37 @@ public class EnemyAI : MonoBehaviour
         spawner = enemySpawner;
     }
 
+    // Server in coop, local in solo
     public void Knockback()
     {
-        if(gameObject.activeInHierarchy)
+        if (gameObject.activeInHierarchy && agent.isOnNavMesh)
             StartCoroutine(KnockbackCoroutine());
     }
 
-    protected IEnumerator KnockbackCoroutine()
+    private IEnumerator KnockbackCoroutine()
     {
         Vector3 velocity = agent.velocity;
         agent.isStopped = true;
-        if (spriteRenderer != null)
-            spriteRenderer.color = new Color(255, 50, 50);
-
         transform.Translate(-velocity.normalized * .1f);
 
         yield return new WaitForSeconds(0.15f);
 
-        if (spriteRenderer != null)
-            spriteRenderer.color = originalColor;
-
-        agent.isStopped = false;
+        if (agent.isOnNavMesh) agent.isStopped = false;
     }
 
+    // Runs on every peer when the synced health drops
+    public void Flash()
+    {
+        if (spriteRenderer == null || !gameObject.activeInHierarchy) return;
+        if (flash != null) StopCoroutine(flash);
+        flash = StartCoroutine(FlashCoroutine());
+    }
+
+    private IEnumerator FlashCoroutine()
+    {
+        spriteRenderer.color = new Color(255, 50, 50);
+        yield return new WaitForSeconds(0.15f);
+        spriteRenderer.color = originalColor;
+        flash = null;
+    }
 }

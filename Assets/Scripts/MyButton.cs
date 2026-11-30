@@ -9,6 +9,7 @@ public class MyButton : MonoBehaviour, IInteractable
     public bool Interactable { get; set; }
     public GameObject door;
     public NavMeshSurface surface;
+    private bool pressed;
 
     private void Start()
     {
@@ -23,16 +24,28 @@ public class MyButton : MonoBehaviour, IInteractable
         {
             yield return operation;
         }
-        
+
     }
 
+    // Cleared immediately so a held interact key only asks once
     public void Interact()
     {
-        if (Interactable)
-        {
-            Interactable = false;
-            Destroy(door);
-            StartCoroutine(BuildNavMesh());
-        }
+        if (!Interactable) return;
+        Interactable = false;
+
+        if (MainManager.players == MainManager.Players.Coop)
+            NetworkGameManager.Instance.PressButtonRpc(transform.position);
+        else
+            Press();
+    }
+
+    // Runs on every peer
+    public void Press()
+    {
+        if (pressed) return;
+        pressed = true;
+        Interactable = false;
+        Destroy(door);
+        StartCoroutine(BuildNavMesh());
     }
 }

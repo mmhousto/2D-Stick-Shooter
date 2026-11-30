@@ -1,22 +1,44 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Slow motion is shared: while any player uses it, every peer runs at the same reduced speed
 public class SlowMo : NetworkBehaviour
 {
+    private static readonly HashSet<SlowMo> activeUsers = new HashSet<SlowMo>();
+    private static SlowMo local;
+
+    public static bool AnyActive => activeUsers.Count > 0;
+
+    private NetworkVariable<bool> isSlowing = new NetworkVariable<bool>(false,
+        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
     private Slider slowMoMeter;
     public float slowMoValue;
     private float maxSlowMo = 1.5f;
     private GetPlayerInput playerInput;
     private Coroutine endSlowMo;
 
+    private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
+
+    public override void OnNetworkSpawn()
+    {
+        isSlowing.OnValueChanged += OnSlowingChanged;
+        SetActive(isSlowing.Value);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        isSlowing.OnValueChanged -= OnSlowingChanged;
+    }
+
     // Start is called before the first frame update
     void Start()
     {
-        if (!IsOwner && MainManager.players == MainManager.Players.Coop) return;
+        if (!IsLocal) return;
+        local = this;
         playerInput = GetComponent<GetPlayerInput>();
         slowMoMeter = GameObject.FindWithTag("SlowMo").GetComponent<Slider>();
         slowMoValue = maxSlowMo;
@@ -24,34 +46,61 @@ public class SlowMo : NetworkBehaviour
         slowMoMeter.value = slowMoValue;
     }
 
+    private void OnDisable()
+    {
+        SetActive(false);
+    }
+
     private void Update()
     {
-        if (!IsOwner && MainManager.players == MainManager.Players.Coop) return;
-        if (playerInput != null && playerInput.isAutoMoving && slowMoValue > 0)
+        if (!IsLocal || playerInput == null) return;
+
+        if (playerInput.isAutoMoving && slowMoValue > 0)
         {
             slowMoValue -= Time.deltaTime * 2;
             slowMoMeter.value = slowMoValue;
         }
-        else if (playerInput != null && playerInput.isAutoMoving == false && slowMoValue < maxSlowMo && endSlowMo == null)
+        else if (playerInput.isAutoMoving == false && slowMoValue < maxSlowMo && endSlowMo == null)
         {
             endSlowMo = StartCoroutine(StartRegenSlowMo());
         }
 
-        if(slowMoValue <= 0)
+        if (slowMoValue <= 0)
         {
             slowMoValue = 0;
             playerInput.isAutoMoving = false;
         }
+
+        if (!IsSpawned)
+            SetActive(playerInput.isAutoMoving);
+        else if (isSlowing.Value != playerInput.isAutoMoving)
+            isSlowing.Value = playerInput.isAutoMoving;
     }
 
+    private void OnSlowingChanged(bool previous, bool current)
+    {
+        SetActive(current);
+    }
+
+    private void SetActive(bool active)
+    {
+        bool changed = active ? activeUsers.Add(this) : activeUsers.Remove(this);
+        if (changed) GameTime.Refresh();
+    }
+
+    // Hooked to the upgrade menu, whose buttons reference the disabled scene player
     public void IncreaseMaxSlowMo()
     {
-        if (!IsOwner && MainManager.players == MainManager.Players.Coop) return;
+        if (local != null) local.ApplyUpgrade();
+        GameTime.Resume();
+    }
 
+    private void ApplyUpgrade()
+    {
         maxSlowMo += maxSlowMo * 0.1f;
         slowMoValue = maxSlowMo;
+        slowMoMeter.maxValue = maxSlowMo;
         slowMoMeter.value = slowMoValue;
-        Time.timeScale = 1f;
     }
 
     IEnumerator StartRegenSlowMo()

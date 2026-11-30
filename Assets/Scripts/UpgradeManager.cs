@@ -14,7 +14,7 @@ public class UpgradeManager : MonoBehaviour
 
     public static void ShowUpgradeMenu()
     {
-        Time.timeScale = 0f;
+        GameTime.Freeze();
         upgradeMenu.SetActive(true);
         
     }

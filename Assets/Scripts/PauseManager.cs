@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -14,6 +15,13 @@ public class PauseManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        // Remote players must not listen to this machine's pause menu
+        if (MainManager.players == MainManager.Players.Coop && !GetComponent<NetworkObject>().IsLocalPlayer)
+        {
+            enabled = false;
+            return;
+        }
+
         pauseHandler = GameObject.FindWithTag("PauseHandler").GetComponent<PauseHandler>();
         playerInput = GetComponent<GetPlayerInput>();
         isPaused = false;
@@ -35,13 +43,13 @@ public class PauseManager : MonoBehaviour
         isPaused = !isPaused;
         if (isPaused)
         {
-            Time.timeScale = 0;
+            GameTime.Freeze();
             pauseHandler.pauseMenu.SetActive(true);
             EventSystem.current.SetSelectedGameObject(pauseHandler.resumeButton);
         }
         else
         {
-            Time.timeScale = 1;
+            GameTime.Resume();
             pauseHandler.pauseMenu.SetActive(false);
         }
     }
@@ -49,7 +57,7 @@ public class PauseManager : MonoBehaviour
     public void GoHome()
     {
         isPaused = false;
-        Time.timeScale = 1;
+        GameTime.Resume();
         SceneManager.LoadScene(0);
     }
 }
