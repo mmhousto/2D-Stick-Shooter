@@ -3,10 +3,14 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerShoot : NetworkBehaviour
 {
     private GetPlayerInput _playerInput;
+    private PlayerInput playerInputComponent;
+    private Camera mainCamera;
+    private Rigidbody2D body;
     public GameObject bulletPrefab;
     public GameObject rightFacingDirection;
     public GameObject leftFacingDirection;
@@ -36,6 +40,8 @@ public class PlayerShoot : NetworkBehaviour
         if (!IsLocal) return;
 
         _playerInput = GetComponent<GetPlayerInput>();
+        playerInputComponent = GetComponent<PlayerInput>();
+        body = GetComponent<Rigidbody2D>();
         fireTime = 0.35f;
     }
 
@@ -58,13 +64,41 @@ public class PlayerShoot : NetworkBehaviour
 
     void RotateWeapons()
     {
-        if (_playerInput.look == Vector2.zero)
+        Vector2 aim = GetAim();
+        if (aim == Vector2.zero)
             rightFacingDirection.transform.rotation = leftFacingDirection.transform.rotation;
         else
-            rightFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, GetAngleFromVector(_playerInput.look)));
+            rightFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, GetAngleFromVector(aim)));
 
+        // Movement input aims the left gun, also while holding Stop to aim without walking
         if (_playerInput.move != Vector2.zero)
             leftFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, GetAngleFromVector(_playerInput.move)));
+        // On PC an idle player aims both guns with the mouse. Holding Stop keeps the direction set with it.
+        else if (UsingMouse() && !_playerInput.isStopping && body.linearVelocity.sqrMagnitude < 0.0001f)
+            leftFacingDirection.transform.rotation = rightFacingDirection.transform.rotation;
+    }
+
+    bool UsingMouse()
+    {
+        return playerInputComponent != null && playerInputComponent.currentControlScheme == "Keyboard&Mouse" && Mouse.current != null;
+    }
+
+    // A stick gives a direction, but the mouse only gives how far it moved this frame (zero while still),
+    // so with a mouse the right gun points at the cursor instead
+    Vector2 GetAim()
+    {
+        if (!UsingMouse())
+            return _playerInput.look;
+
+        if (mainCamera == null || !mainCamera.isActiveAndEnabled) mainCamera = Camera.main;
+        if (mainCamera == null) return _playerInput.look;
+
+        Vector3 cursor = Mouse.current.position.ReadValue();
+        cursor.z = rightFacingDirection.transform.position.z - mainCamera.transform.position.z;
+        Vector2 aim = mainCamera.ScreenToWorldPoint(cursor) - rightFacingDirection.transform.position;
+
+        // Cursor right on top of the player: keep the current aim rather than snapping
+        return aim.sqrMagnitude < 0.0001f ? (Vector2)rightFacingDirection.transform.right : aim;
     }
 
     void CheckWeaponDirection()
