@@ -12,6 +12,7 @@ public class NetworkGameManager : NetworkBehaviour
     public Transform[] enemySpawnPoints;
     private int spawnedPlayerCount = 0;
     private bool isGameOver;
+    private const float LEVEL_COMPLETE_SECONDS = 4f;
 
     // Server only: how many upgrades each player still has to pick
     private readonly Dictionary<ulong, int> pendingUpgrades = new Dictionary<ulong, int>();
@@ -201,14 +202,45 @@ public class NetworkGameManager : NetworkBehaviour
         XPManager.IncreaseXP(amount);
     }
 
-    // Buttons are not network objects, but their position is identical on every peer
+    // Interactables are not network objects, but their position is identical on every peer
     [Rpc(SendTo.Everyone)]
-    public void PressButtonRpc(Vector3 position)
+    public void ActivateInteractableRpc(Vector3 position)
     {
-        foreach (MyButton button in FindObjectsByType<MyButton>(FindObjectsSortMode.None))
+        foreach (InteractableObject interactable in FindObjectsByType<InteractableObject>(FindObjectsSortMode.None))
         {
-            if ((button.transform.position - position).sqrMagnitude < 0.01f)
-                button.Press();
+            if ((interactable.transform.position - position).sqrMagnitude < 0.01f)
+                interactable.Activate();
         }
+    }
+
+    // Server in coop, local in solo
+    public void CompleteLevel()
+    {
+        if (isGameOver) return;
+        isGameOver = true;
+
+        if (IsCoop) LevelCompleteRpc();
+        else LevelComplete();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void LevelCompleteRpc()
+    {
+        LevelComplete();
+    }
+
+    // Runs on every peer. TODO: results screen, then the next story level
+    private void LevelComplete()
+    {
+        isGameOver = true;
+        ObjectiveDisplay.SetObjective("");
+        ObjectiveDisplay.ShowMessage("You escaped the Lab!", LEVEL_COMPLETE_SECONDS);
+        StartCoroutine(GoHomeAfter(LEVEL_COMPLETE_SECONDS));
+    }
+
+    private IEnumerator GoHomeAfter(float seconds)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
+        GameSession.GoHome();
     }
 }

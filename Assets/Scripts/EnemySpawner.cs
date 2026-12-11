@@ -26,14 +26,14 @@ public class EnemySpawner : MonoBehaviour
     {
         if (!HasControl || enemyPool == null || spawns.Length == 0) return;
 
-        if (enemyPool.enemyPool.CountActive < enemyPool.spawnAmount)
+        if (enemyPool.CountActive < enemyPool.spawnAmount)
         {
             int index = Random.Range(0, spawns.Length);
 
             // Spawn points attached to a player are destroyed with them
             if (spawns[index] != null && spawnedAtIndexes.Contains(index) == false)
             {
-                EnemyAI clone = enemyPool.Spawn(spawns[index].transform.position);
+                EnemyAI clone = enemyPool.SpawnRandom(spawns[index].transform.position);
                 clone.indexSpawnedAt = index;
                 clone.SetSpawner(this);
                 spawnedAtIndexes.Add(index);

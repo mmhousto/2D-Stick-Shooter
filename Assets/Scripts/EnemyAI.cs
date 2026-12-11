@@ -11,6 +11,14 @@ public class EnemyAI : MonoBehaviour
     public Transform player;
     public NavMeshAgent agent;
     public int indexSpawnedAt = -1;
+    public int contactDamage = 5;
+    public int xp = 10;
+    [Tooltip("Times the speed of the mode's standard enemy")]
+    public float speedMultiplier = 1f;
+
+    // The prefab whose pool this belongs to
+    [System.NonSerialized] public EnemyAI sourcePrefab;
+
     protected EnemySpawner spawner;
     protected bool canFollow;
 
@@ -81,6 +89,12 @@ public class EnemyAI : MonoBehaviour
             }
         }
         return nearest;
+    }
+
+    // Follow from now on, without a player having to come close first
+    public void Chase()
+    {
+        canFollow = true;
     }
 
     public void SetSpawner(EnemySpawner enemySpawner)

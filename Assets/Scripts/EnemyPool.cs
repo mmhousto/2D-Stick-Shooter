@@ -1,32 +1,57 @@
+using System;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Pool;
 
-// Coop: only the server pools. Clients receive enemies through Spawn/Despawn.
+// Pools every enemy type. Coop: only the server pools, clients receive enemies through Spawn/Despawn.
 public class EnemyPool : NetworkBehaviour
 {
+    [Serializable]
+    public class EnemyType
+    {
+        public EnemyAI prefab;
+        [Tooltip("How often it spawns, relative to the other types")]
+        public float weight = 1f;
+        [Tooltip("Team level from which it can spawn")]
+        public int minLevel = 1;
+    }
+
     public static EnemyPool instance;
 
+    [Tooltip("The standard enemy of this mode. Its speed is the base for all other types.")]
     public EnemyAI enemyPrefab;
-    public ObjectPool<EnemyAI> enemyPool;
+    public float enemyWeight = 6f;
+    public EnemyType[] specialEnemies = new EnemyType[0];
 
     public int spawnAmount = 20;
     public int spawnMax = 100;
 
+    private readonly Dictionary<EnemyAI, ObjectPool<EnemyAI>> pools = new Dictionary<EnemyAI, ObjectPool<EnemyAI>>();
+
+    public int CountActive
+    {
+        get
+        {
+            int count = 0;
+            foreach (ObjectPool<EnemyAI> pool in pools.Values) count += pool.CountActive;
+            return count;
+        }
+    }
+
     private void Awake()
     {
         instance = this;
-        enemyPool = new ObjectPool<EnemyAI>(CreateObject, OnGet, OnRelease, OnEnd, false, spawnAmount, spawnMax);
     }
 
-    private EnemyAI CreateObject()
+    public EnemyAI SpawnRandom(Vector3 position)
     {
-        return Instantiate(enemyPrefab);
+        return Spawn(PickType(), position);
     }
 
-    public EnemyAI Spawn(Vector3 position)
+    public EnemyAI Spawn(EnemyAI prefab, Vector3 position)
     {
-        EnemyAI enemy = enemyPool.Get();
+        EnemyAI enemy = GetPool(prefab).Get();
         enemy.agent.enabled = false;
         enemy.transform.position = position;
         enemy.agent.enabled = true;
@@ -35,6 +60,55 @@ public class EnemyPool : NetworkBehaviour
         if (MainManager.players == MainManager.Players.Coop)
             enemy.GetComponent<NetworkObject>().Spawn(true);
 
+        // Special types adopt the mode's behaviour: in Endless everything chases from the start
+        if (enemyPrefab is EndlessEnemy) enemy.Chase();
+
+        return enemy;
+    }
+
+    public void Release(EnemyAI enemy)
+    {
+        GetPool(enemy.sourcePrefab).Release(enemy);
+    }
+
+    private EnemyAI PickType()
+    {
+        float total = enemyWeight;
+        foreach (EnemyType type in specialEnemies)
+            if (CanSpawn(type)) total += type.weight;
+
+        float roll = UnityEngine.Random.Range(0f, total) - enemyWeight;
+        if (roll < 0f) return enemyPrefab;
+
+        foreach (EnemyType type in specialEnemies)
+        {
+            if (!CanSpawn(type)) continue;
+            roll -= type.weight;
+            if (roll < 0f) return type.prefab;
+        }
+        return enemyPrefab;
+    }
+
+    private static bool CanSpawn(EnemyType type)
+    {
+        return type.prefab != null && type.weight > 0f && XPManager.level >= type.minLevel;
+    }
+
+    private ObjectPool<EnemyAI> GetPool(EnemyAI prefab)
+    {
+        if (!pools.TryGetValue(prefab, out ObjectPool<EnemyAI> pool))
+        {
+            pool = new ObjectPool<EnemyAI>(() => CreateObject(prefab), OnGet, OnRelease, OnEnd, false, spawnAmount, spawnMax);
+            pools.Add(prefab, pool);
+        }
+        return pool;
+    }
+
+    private EnemyAI CreateObject(EnemyAI prefab)
+    {
+        EnemyAI enemy = Instantiate(prefab);
+        enemy.sourcePrefab = prefab;
+        enemy.agent.speed = enemyPrefab.GetComponent<UnityEngine.AI.NavMeshAgent>().speed * prefab.speedMultiplier;
         return enemy;
     }
 

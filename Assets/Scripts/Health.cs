@@ -7,7 +7,6 @@ using UnityEngine.UI;
 // Solo: nothing is spawned on the network, so a local value is used instead.
 public class Health : NetworkBehaviour
 {
-    private const int CONTACT_DAMAGE = 5;
     private const float CONTACT_INTERVAL = 0.5f;
 
     // Health of the player controlled on this machine
@@ -155,8 +154,10 @@ public class Health : NetworkBehaviour
     {
         if (enemy != null)
         {
-            NetworkGameManager.Instance.AwardXP(10);
-            EnemyPool.instance.enemyPool.Release(enemy);
+            Vector3 position = transform.position;
+            NetworkGameManager.Instance.AwardXP(enemy.xp);
+            EnemyPool.instance.Release(enemy);
+            if (TryGetComponent(out SplitOnDeath split)) split.Split(position);
         }
         else if (IsPlayer)
         {
@@ -191,11 +192,11 @@ public class Health : NetworkBehaviour
 
     private void ContactDamage(Collision2D collision)
     {
-        if (!IsPlayer || !IsLocal || !collision.gameObject.CompareTag("Enemy")) return;
+        if (!IsPlayer || !IsLocal || !collision.gameObject.TryGetComponent(out EnemyAI attacker)) return;
         if (nextContactHit.TryGetValue(collision.collider, out float nextHit) && Time.time < nextHit) return;
 
         nextContactHit[collision.collider] = Time.time + CONTACT_INTERVAL;
-        TakeDamage(CONTACT_DAMAGE);
+        TakeDamage(attacker.contactDamage);
     }
 
     // Server only in coop. Brings a dead player back where they died.
