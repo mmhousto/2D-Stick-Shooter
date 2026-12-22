@@ -48,6 +48,6 @@ public class BulletPool : MonoBehaviour
 
     private void OnEnd(Bullet bullet)
     {
-        Destroy(bullet);
+        if (bullet != null) Destroy(bullet.gameObject);
     }
 }

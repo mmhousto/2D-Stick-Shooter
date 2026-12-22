@@ -11,6 +11,9 @@ public class UpgradeButtonManager : MonoBehaviour
 
     private void Update()
     {
+        // Leave the selection to the pause menu while it is open
+        if (PauseManager.isPaused) return;
+
         GameObject currentObject = EventSystem.current.currentSelectedGameObject;
         if (currentObject != upgradeButtons[0] && currentObject != upgradeButtons[1] && currentObject != upgradeButtons[2] && currentObject != upgradeButtons[3])
             EventSystem.current.SetSelectedGameObject(upgradeButtons[0]);

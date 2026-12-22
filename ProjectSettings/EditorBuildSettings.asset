@@ -14,5 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Endless.unity
     guid: e388918263e73f24fa1e741d3f62e655
+  - enabled: 1
+    path: Assets/Scenes/Lab.unity
+    guid: 1048056f3e4fcdf4d93ae7befda069bc
   m_configObjects: {}
-  m_UseUCBPForAssetBundles: 0

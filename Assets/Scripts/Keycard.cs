@@ -1,0 +1,24 @@
+using UnityEngine;
+
+// Picked up once for the whole team, unlocks every KeycardDoor in the level
+public class Keycard : InteractableObject
+{
+    public static bool Collected { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetState()
+    {
+        Collected = false;
+    }
+
+    private void Awake()
+    {
+        Collected = false;
+    }
+
+    protected override void OnActivated()
+    {
+        Collected = true;
+        gameObject.SetActive(false);
+    }
+}

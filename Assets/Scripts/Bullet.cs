@@ -7,34 +7,40 @@ public class Bullet : MonoBehaviour
 
     public Rigidbody2D rb;
     public AudioClip hitSound, zombieHitSound;
+
+    // Only the shooter's own bullet deals damage, copies on other peers are visual
+    [System.NonSerialized] public bool dealsDamage;
+
     private AudioSource hitSource;
-    private BulletPool pool;
     private ParticleSystem bulletHitEffect;
 
-    // Start is called before the first frame update
-    void Start()
+    private void Awake()
     {
-        bulletHitEffect = GameObject.FindWithTag("BulletHitEffect").GetComponent<ParticleSystem>();
-        pool = BulletPool.instance;
         rb = GetComponent<Rigidbody2D>();
+        bulletHitEffect = GameObject.FindWithTag("BulletHitEffect").GetComponent<ParticleSystem>();
         hitSource = bulletHitEffect.GetComponent<AudioSource>();
-        //Destroy(gameObject, 2.5f);
+    }
+
+    private void OnEnable()
+    {
         Invoke(nameof(DisableObject), 2.5f);
+    }
+
+    private void OnDisable()
+    {
+        CancelInvoke(nameof(DisableObject));
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if(collision != null)
-            PlayHitEffect(collision.GetContact(0).point);
+        // Already released by another contact in the same physics step
+        if (!gameObject.activeSelf) return;
 
-        if(collision.gameObject.TryGetComponent(out EnemyAI enemy))
-        {
-            enemy.Knockback();
-        }
+        PlayHitEffect(collision.GetContact(0).point);
 
-        if(collision.gameObject.TryGetComponent(out Health health))
+        if (dealsDamage && collision.gameObject.TryGetComponent(out Health health))
         {
-            health.TakeDamageRpc(25);
+            health.TakeDamage(25);
         }
 
         if (collision.transform.CompareTag("Enemy"))
@@ -46,14 +52,13 @@ public class Bullet : MonoBehaviour
             hitSource.PlayOneShot(hitSound);
         }
 
-        //Destroy(gameObject);
         DisableObject();
     }
 
     private void DisableObject()
     {
-        pool.bulletPool.Release(this);
-        //gameObject.SetActive(false);
+        if (gameObject.activeSelf)
+            BulletPool.instance.bulletPool.Release(this);
     }
 
     private void PlayHitEffect(Vector2 hitSpot)

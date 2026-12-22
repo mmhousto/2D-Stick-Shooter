@@ -17,20 +17,38 @@ public class PlayerMovement : NetworkBehaviour
     private float moveSpeed = 5f;
     private float MAX_VELOCITY = 15f;
     private static float playerMovementSpeed;
+
+    private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
+
+    public override void OnNetworkSpawn()
+    {
+        // Remote players are moved by NetworkTransform, local physics must not fight it
+        if (!IsLocalPlayer) GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+    }
+
     // Start is called before the first frame update
     void Start()
     {
-        if (!IsOwner && MainManager.players == MainManager.Players.Coop) return;
+        if (!IsLocal) return;
         _playerInput = GetComponent<GetPlayerInput>();
         _rb = GetComponent<Rigidbody2D>();
+        _rb.sleepMode = RigidbodySleepMode2D.NeverSleep; // keeps contact damage ticking while standing still
         initialZPosition = transform.position.z;
         playerMovementSpeed = moveSpeed;
+    }
+
+    // Dying mid jump must not leave the player at jump height
+    private void OnDisable()
+    {
+        if (!isJumping) return;
+        isJumping = false;
+        transform.position = new Vector3(transform.position.x, transform.position.y, initialZPosition);
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (!IsOwner && MainManager.players == MainManager.Players.Coop) return;
+        if (!IsLocal || GameTime.IsFrozen) return;
         UpdateMovementSpeed();
         Stop();
 
@@ -39,7 +57,7 @@ public class PlayerMovement : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (!IsOwner && MainManager.players == MainManager.Players.Coop) return;
+        if (!IsLocal) return;
         Move();
     }
 
@@ -47,7 +65,6 @@ public class PlayerMovement : NetworkBehaviour
     {
         if (_playerInput.isAutoMoving == false)
         {
-            Time.timeScale = 1.0f;
             _rb.linearVelocity = _playerInput.move * moveSpeed;
 
             if (_rb.linearVelocity.x > MAX_VELOCITY) _rb.linearVelocity = new Vector2(MAX_VELOCITY, _rb.linearVelocity.y);
@@ -58,10 +75,6 @@ public class PlayerMovement : NetworkBehaviour
             if (_playerInput.move == Vector2.zero) _rb.linearVelocity = Vector2.zero;
             if (_playerInput.move.x == 0) _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y);
             if (_playerInput.move.y == 0) _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, 0);
-        }
-        else
-        {
-            Time.timeScale = 0.5f;
         }
     }
 
@@ -137,7 +150,7 @@ public class PlayerMovement : NetworkBehaviour
     public static void IncreaseMovementSpeed()
     {
         playerMovementSpeed = playerMovementSpeed + playerMovementSpeed * 0.1f;
-        Time.timeScale = 1f;
+        UpgradeManager.UpgradeChosen();
     }
 
 }
