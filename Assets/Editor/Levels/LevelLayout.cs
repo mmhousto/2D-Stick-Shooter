@@ -10,7 +10,12 @@ public class LevelLayout
 {
     public const char Wall = '#', Floor = '.', Nothing = ' ';
     public const char PlayerSpawn = 'P', Exit = 'G';
-    public const char LowCrate = 'C', BreakableCrate = 'X', Barrel = 'O', CrackedWall = 'W';
+    // Low things to jump over. They only differ in looks.
+    public const char LowCrate = 'C', Desk = 'd', Shelf = 's', Bed = 'b', Barrier = 'r';
+    public const string LowObstacles = "Cdsbr";
+    // Machines, solid like a wall
+    public const char Pod = 'N', Generator = 'M';
+    public const char BreakableCrate = 'X', Barrel = 'O', CrackedWall = 'W';
     public const char Button = 'B', ButtonDoor = 'D';
     public const char Keycard = 'K', KeycardDoor = 'L';
     public const char PowerSwitch = 'S', PowerDoor = 'Q';
@@ -24,8 +29,8 @@ public class LevelLayout
     // The player is one tile wide, anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRO";
-    private const string Known = "#. PGCXOWBDKLSQZRVHT?$EFU";
+    private const string Solid = "#XWDLQRONM";
+    private const string Known = "#. PGCdsbrNMXOWBDKLSQZRVHT?$EFU";
     private const string Enemies = "EFU";
 
     public readonly struct Cell : IEquatable<Cell>
@@ -198,6 +203,20 @@ public class LevelLayout
 
         foreach (List<Cell> wall in Groups(CrackedWall))
             Check(Find(Barrel).Any(b => wall.Any(c => Distance(c, b) <= BlastRadius)), $"No barrel can break the cracked wall at {wall[0]}");
+
+        // These have pictures of a fixed size
+        CheckShape(Pod, 2, 2);
+        CheckShape(Generator, 2, 3);
+        void CheckShape(char letter, int width, int height)
+        {
+            foreach (List<Cell> group in Groups(letter))
+                Check(group.Count == width * height && group.All(new Rect(group[0].X, group[0].Y, width, height).Contains),
+                    $"The '{letter}' at {group[0]} must be {width}x{height} tiles");
+        }
+        foreach (char letter in new[] { Desk, Shelf, Bed })
+            foreach (List<Cell> group in Groups(letter))
+                Check(group.Count % 2 == 0 && (group.All(c => c.X == group[0].X) || group.All(c => c.Y == group[0].Y)),
+                    $"The '{letter}' at {group[0]} must be a straight row of an even number of tiles");
 
         foreach (char letter in new[] { BreakableCrate, CrackedWall, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor })
             foreach (List<Cell> opening in Groups(letter))

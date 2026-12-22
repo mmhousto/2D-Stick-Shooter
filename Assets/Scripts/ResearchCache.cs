@@ -6,7 +6,6 @@ public class ResearchCache : InteractableObject
     protected override void OnActivated()
     {
         ObjectiveDisplay.ShowMessage($"Hidden research data found: +{xp} XP", 4f);
-        gameObject.SetActive(false);
         if (HasControl) NetworkGameManager.Instance.AwardXP(xp);
     }
 }

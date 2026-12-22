@@ -39,11 +39,12 @@ public class ObjectiveDisplay : MonoBehaviour
         instance.objectivePanel.Show(string.IsNullOrEmpty(objective) ? "" : $"Objective: {objective}");
     }
 
-    public static void ShowMessage(string message, float seconds)
+    // Without a frame it goes on the plain gray panel
+    public static void ShowMessage(string message, float seconds, Sprite frame = null, Color? textColor = null)
     {
         if (instance == null || instance.messagePanel == null) return;
 
-        instance.messagePanel.Show(message);
+        instance.messagePanel.Show(message, frame, textColor);
         if (instance.hideMessage != null) instance.StopCoroutine(instance.hideMessage);
         instance.hideMessage = instance.StartCoroutine(instance.HideMessage(seconds));
     }

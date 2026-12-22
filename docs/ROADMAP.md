@@ -46,6 +46,7 @@ The first level, made complete and polished, as the reference for every later le
 - [x] Lab graybox, 11 areas on 93x53 tiles (was 50x20), built by `ZombSquare > Build Lab Level`
 - [x] Every object has a purpose, see the list at the top of `LabLevel.cs`
 - [x] Shadow casters made from the map, for walls and doors
+- [x] Art for every object in the Lab, drawn in `Tools/Art/Lab`. Walls, floor, players and enemies still have their first look
 - [ ] Playtest the Lab solo and with 4 players, then tune enemy counts and the lockdown
 - [x] Story mode starts in the Lab; objectives and intro text
 - [ ] Lab art pass: lab tileset, props (desks, terminals, broken containment pods), lighting

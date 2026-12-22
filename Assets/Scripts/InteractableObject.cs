@@ -1,11 +1,16 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 // Base for anything a player can use with Interact. Handles coop: the activation runs on every peer.
 public abstract class InteractableObject : MonoBehaviour, IInteractable
 {
     [Tooltip("Optional: the objective shown once this has been used")]
     public string objectiveAfter;
+    [Tooltip("Optional: the picture once this has been used")]
+    public Sprite usedSprite;
+    [Tooltip("The color its light changes to once used. Black turns the light off.")]
+    public Color usedGlow = Color.black;
 
     private bool requested;
     private bool activated;
@@ -40,6 +45,7 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
         if (activated) return;
         activated = true;
 
+        ShowUsed();
         OnActivated();
         if (!string.IsNullOrEmpty(objectiveAfter)) ObjectiveDisplay.SetObjective(objectiveAfter);
     }
@@ -50,9 +56,10 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
     protected static bool HasControl => MainManager.players == MainManager.Players.Solo
         || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer);
 
-    protected void Tint(Color color)
+    private void ShowUsed()
     {
-        if (TryGetComponent(out SpriteRenderer sprite)) sprite.color = color;
+        if (usedSprite != null) GetComponent<SpriteRenderer>().sprite = usedSprite;
+        if (TryGetComponent(out Light2D glow)) glow.color = usedGlow;
     }
 
     protected static void OpenDoor(GameObject door)

@@ -45,7 +45,7 @@ public class Explosion : MonoBehaviour
         // A child, so growing it leaves the light alone
         SpriteRenderer blast = new GameObject("Blast").AddComponent<SpriteRenderer>();
         blast.transform.SetParent(transform, false);
-        blast.sprite = ExplosiveBarrel.Circle;
+        blast.sprite = ExplosiveBarrel.Blast;
         blast.sortingOrder = 10;
 
         for (float time = 0f; time < SECONDS; time += Time.deltaTime)

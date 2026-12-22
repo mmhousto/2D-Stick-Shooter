@@ -15,7 +15,6 @@ public class LockdownTerminal : InteractableObject
 
     protected override void OnActivated()
     {
-        Tint(Color.red);
         ObjectiveDisplay.ShowMessage("LOCKDOWN", 3f);
         if (HasControl) StartCoroutine(RunWaves());
     }

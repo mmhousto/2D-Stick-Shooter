@@ -40,14 +40,14 @@ public static class LabLevel
         AfterLockdown = "Get everyone to the airlock",
 
         // Director, generator, specimen lab, checkpoint, main hall, security office
-        Logs = new[]
+        Logs = new LevelDefinition.Log[]
         {
-            "DIRECTOR: Nobody leaves until I know who opened the pods.\nMy keycard stays with me.",
-            "MAINTENANCE: Generators are split on purpose.\nBoth switches, or the checkpoint stays dark.",
-            "SPECIMEN LOG: Kill a glowing red one and you get two.\nThe green ones are fast. Do not let them get close.",
-            "CHECKPOINT: Nobody passes without a keycard.\nThe ward beyond locks down when the terminal is used. Be ready.",
-            "RECEPTION: Power is out at the east checkpoint.\nSwitches: generator room behind storage, and observation.",
-            "SECURITY: We blocked the north door with crates.\nIf you can read this, shoot your way through."
+            LevelDefinition.Log.Note("DIRECTOR: Nobody leaves until I know who opened the pods.\nMy keycard stays with me."),
+            LevelDefinition.Log.Note("MAINTENANCE: Generators are split on purpose.\nBoth switches, or the checkpoint stays dark."),
+            LevelDefinition.Log.Screen("SPECIMEN LOG: Kill a glowing red one and you get two.\nThe green ones are fast. Do not let them get close."),
+            LevelDefinition.Log.Screen("CHECKPOINT: Nobody passes without a keycard.\nThe ward beyond locks down when the terminal is used."),
+            LevelDefinition.Log.Screen("RECEPTION: Power is out at the east checkpoint.\nSwitches: generator room behind storage, and observation."),
+            LevelDefinition.Log.Note("SECURITY: We blocked the north door with crates.\nIf you can read this, shoot your way through.")
         },
 
         // Airlock, storage, security office, corridor
@@ -65,6 +65,8 @@ public static class LabLevel
     // #  wall        .  floor             (space)  nothing
     // P  player      G  exit area         ?  hint          T  story terminal
     // C  low crate, jump over it          X  breakable crate, shoot it
+    // d  desk   s  shelf   b  bed   r  barrier: like a low crate, in rows of 2, 4, 6 (barriers any number)
+    // N  containment pod (2x2)            M  generator (2x3)
     // O  explosive barrel                 W  cracked wall, only an explosion breaks it
     // B  button      opens D              K  keycard       opens L
     // S  switches    all of them open Q   Z  lockdown      opens R after the waves from V
@@ -75,7 +77,7 @@ public static class LabLevel
         "                                       ##############",
         "                                       #............#",
         "                                       #.........T..#",
-        "                                       #..K.CCCC....#",
+        "                                       #..K.dddd....#",
         "                                       #............#",
         "                                       #............#",
         "                                       #.E........E.#",
@@ -83,30 +85,30 @@ public static class LabLevel
         "                     #...............#................#",
         "  ################## #.E.....E.....E.#................#                  ##################",
         "  #................# #...............#...E..........S.#                  #................#",
-        "  #.........#....T.# #..##..##..##...#................#                  #.....GGGGGG.....#",
-        "  #..S....F.#...E..# #..##..##..##...#..........E.....#                  #..F..GGGGGG..F..#",
+        "  #.........#....T.# #..NN..NN..NN...#................#                  #.....GGGGGG.....#",
+        "  #..S....F.#...E..# #..NN..NN..NN...#..........E.....#                  #..F..GGGGGG..F..#",
         "  #.........#......# #...............#................#                  #.....GGGGGG.....#",
-        "  #.....##.........# #....U........................F..#                  #..E..........E..#",
-        "  #.....##...F.....# #.E...O...O.U...........U........#######            #######XXXX#######",
-        "  #.....##.........# #................................#.....#            #................#",
-        "  #................# #..##..##..##...#................W.....#            #................#",
-        "  #..E..........E..# #..##..##..##...#..............O.W..$..#            #................#",
+        "  #.....MM.........# #....U........................F..#                  #..E..........E..#",
+        "  #.....MM...F.....# #.E...O...O.U...........U........#######            #######XXXX#######",
+        "  #.....MM.........# #................................#.....#            #................#",
+        "  #................# #..NN..NN..NN...#................W.....#            #................#",
+        "  #..E..........E..# #..NN..NN..NN...#..............O.W..$..#            #................#",
         "  #................# #...............#................W.....#            #.......?........#",
         "  #................# #.............E.#...E....E.......#.....#            #................#",
         "  #######WWW######## #...............#................#######          #########RRRR#########",
         "  #................# #.............T.#.H..............#                #....................#",
         "  #.E.....O......E.#########...##########################              #.V................V.#",
         "  #................#....................................################....................#",
-        "  #..CCCC...CCCC...#....................................#..............#....................#",
+        "  #..ssss...ssss...#....................................#..............#....................#",
         "  #.......E........#...E......E.......E.......E.........#.H.....E....T.#....................#",
         "  #................#.................................E..#..........F...#.....O.........O....#",
-        "  #..CCCC...CCCC...#......##......##......##......##....#..............#........CCCCC.......#",
-        "  #.......?...............##......##......##....C.##....#....C.........#....................#",
-        "  #.............................................C.......Q....C....C....L....#...........#...#",
-        "  #..CCCC...CCCC.......................O........C...F...Q....C..U.C....L.V..#.....Z.....#.V.#",
-        "  #................#............................C.......Q....C....C....L....#...........#...#",
-        "  #.E..............#............................C.......#....C.........#....................#",
-        "  #..CCCC...CCCC...#......##......##......##......##....#..............#........CCCCC.......#",
+        "  #..ssss...ssss...#......##......##......##......##....#..............#.......bbbbbb.......#",
+        "  #.......?...............##......##......##....r.##....#....r.........#....................#",
+        "  #.............................................r.......Q....r....r....L....#...........#...#",
+        "  #..ssss...ssss.......................O........r...F...Q....r..U.r....L.V..#.....Z.....#.V.#",
+        "  #................#............................r.......Q....r....r....L....#...........#...#",
+        "  #.E..............#............................r.......#....r.........#....................#",
+        "  #..ssss...ssss...#......##......##......##......##....#..............#.......bbbbbb.......#",
         "  #.......F......E.#......##......##......##......##.E..#....E.....F...#.....O.........O....#",
         "  #................#....E............T........E.........#.......E......#....................#",
         "  #................#........H...........................#..............#..H.................#",
@@ -117,9 +119,9 @@ public static class LabLevel
         " #..........#              #..........E.....#",
         " #........B.################.......?........#",
         " #..P..P....#.....C...C....#................#",
-        " #..........D.....C...C..E.....CCCC.........#",
+        " #..........D.....C...C..E.....dddd.........#",
         " #..........D..?..C...C..................E..#######",
-        " #..P..P....D.....C...C..E.....CCCC.........#.....#",
+        " #..P..P....D.....C...C..E.....dddd.........#.....#",
         " #..........#.....C...C....#................X.....#",
         " #..........################.....E..........X..$..#",
         " ############              #..........E.....X.....#",

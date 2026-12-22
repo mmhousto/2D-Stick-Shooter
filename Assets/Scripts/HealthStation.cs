@@ -12,7 +12,6 @@ public class HealthStation : InteractableObject
 
     protected override void OnActivated()
     {
-        Tint(Color.gray);
         if (!HasControl) return;
         foreach (Health player in Health.Players) player.GetFullHP();
     }

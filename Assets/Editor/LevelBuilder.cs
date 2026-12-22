@@ -19,6 +19,8 @@ public static class LevelBuilder
 {
     private const string TemplatePath = "Assets/Scenes/GameScene.unity";
     private const string Environment = "Assets/Prefabs/Environment/";
+    // Drawn in Tools/Art, see the readme there
+    private const string Art = "Assets/Sprites/Lab/";
     private const int NotWalkable = 1;
     private const int BreakableHealth = 75;
     private const int BarrelHealth = 25;
@@ -29,12 +31,15 @@ public static class LevelBuilder
     private static readonly Color SecurityDoorColor = new Color(1f, 0.15f, 0.15f);
     private static readonly Color PowerDoorColor = new Color(1f, 0.85f, 0.1f);
     private static readonly Color LockdownDoorColor = new Color(1f, 0.45f, 0f);
-    private static readonly Color DoorStripeColor = new Color(0.05f, 0.05f, 0.05f);
+    // The light each object gives off, so it can be told apart from far away
+    private static readonly Color ButtonColor = new Color(1f, 0.3f, 0.2f);
+    private static readonly Color UsedColor = new Color(0.2f, 0.9f, 0.4f);
+    private static readonly Color AlarmColor = new Color(1f, 0.15f, 0.1f);
+    private static readonly Color PodColor = new Color(0.25f, 0.9f, 0.6f);
+    private static readonly Color NoteColor = new Color(1f, 0.9f, 0.65f);
+    private static readonly Color NoteTextColor = new Color(0.17f, 0.2f, 0.28f);
+    private static readonly Color ScreenTextColor = new Color(0.6f, 0.9f, 1f);
     private static readonly Color KeycardColor = new Color(1f, 0.85f, 0.1f);
-    private static readonly Color ExitColor = new Color(0.1f, 0.8f, 0.3f, 0.35f);
-    private static readonly Color BarrelColor = new Color(0.9f, 0.25f, 0.1f);
-    private static readonly Color BarrelRimColor = new Color(0.35f, 0.07f, 0.03f);
-    private static readonly Color CrackedWallColor = new Color(0.55f, 0.5f, 0.45f);
     private static readonly Color SwitchColor = new Color(0.75f, 0.6f, 0.1f);
     private static readonly Color HealthStationColor = new Color(0.2f, 0.9f, 0.4f);
     private static readonly Color TerminalColor = new Color(0.2f, 0.7f, 1f);
@@ -75,8 +80,7 @@ public static class LevelBuilder
         private Tilemap walls;
         private GameObject cratePrefab;
         private GameObject breakablePrefab;
-        private Sprite square;
-        private Sprite circle;
+        private Material lit;
         private Material unlit;
         private int order;
 
@@ -91,10 +95,9 @@ public static class LevelBuilder
             cratePrefab = Load<GameObject>(Environment + "Crate.prefab");
             breakablePrefab = Load<GameObject>(Environment + "Crate Breakable.prefab");
             GameObject buttonPrefab = Load<GameObject>(Environment + "Button.prefab");
-            square = cratePrefab.GetComponent<SpriteRenderer>().sprite;
+            lit = cratePrefab.GetComponent<SpriteRenderer>().sharedMaterial;
             order = cratePrefab.GetComponent<SpriteRenderer>().sortingOrder;
 
-            circle = Load<Sprite>("Assets/Sprites/Circle.png");
             unlit = Load<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
 
             // Before replacing the scene, so a missing prefab cannot leave a half built level
@@ -116,11 +119,12 @@ public static class LevelBuilder
             PlacePlayers();
             PlaceEncounters(fast, dupe);
 
-            PlaceLowCrates();
-            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.BreakableCrate)) PlaceBreakable("Breakable Crate", cell, BreakableHealth);
+            PlaceLowObstacles();
+            PlaceMachines();
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.BreakableCrate)) PlaceBreakable("Breakable Crate", cell, BreakableHealth, "CrateBreakable");
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Barrel)) PlaceBarrel(cell);
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.CrackedWall))
-                BuildBarrier("Cracked Wall", group, CrackedWallColor).AddComponent<CrackedWall>();
+                BuildBarrier("Cracked Wall", group, Picture("CrackedWall"), Color.white).AddComponent<CrackedWall>();
 
             PlaceButton(buttonPrefab);
             PlaceKeycard();
@@ -277,17 +281,72 @@ public static class LevelBuilder
         }
 
         // Cover you can shoot over and jump across. Enemies climb over them too.
-        private void PlaceLowCrates()
+        private void PlaceLowObstacles()
         {
-            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.LowCrate)) Place(cratePrefab, "Low Crate", cell);
+            PlaceLow("Low Crate", LevelLayout.LowCrate, 1, "CrateLow");
+            PlaceLow("Barrier", LevelLayout.Barrier, 1, "Barrier");
+            PlaceLow("Desk", LevelLayout.Desk, 2, "DeskComputer", "DeskPapers");
+            PlaceLow("Shelf", LevelLayout.Shelf, 2, "ShelfBoxes", "ShelfChemicals");
+            PlaceLow("Bed", LevelLayout.Bed, 2, "Bed", "BedStained");
         }
 
-        private GameObject PlaceBreakable(string name, LevelLayout.Cell cell, int health)
+        // The crates underneath do the work, one per tile. The pictures cover one or two of them, taking turns.
+        private void PlaceLow(string name, char letter, int length, params string[] pictures)
+        {
+            int next = 0;
+            foreach (List<LevelLayout.Cell> group in layout.Groups(letter))
+            {
+                foreach (LevelLayout.Cell cell in group) HidePictures(Place(cratePrefab, name, cell));
+
+                bool vertical = group.Count > 1 && group[0].X == group[1].X;
+                for (int i = 0; i + length <= group.Count; i += length)
+                {
+                    GameObject look = Picture(name + " Picture", Center(group.GetRange(i, length)), Picture(pictures[next++ % pictures.Length]), 0);
+                    // This way around, so the arrows on low crates point forward, to the right
+                    if (vertical) look.transform.rotation = Quaternion.Euler(0f, 0f, -90f);
+                }
+            }
+        }
+
+        // Solid like a wall, but light passes so nothing hides behind them
+        private void PlaceMachines()
+        {
+            string[] pods = { "PodBroken", "PodCracked", "PodBroken", "PodSealed", "PodBroken", "PodCracked" };
+            int next = 0;
+            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Pod))
+                Glow(PlaceMachine("Containment Pod", group, pods[next++ % pods.Length]), PodColor, 2.5f);
+            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Generator))
+                Glow(PlaceMachine("Generator", group, "Generator"), SwitchColor, 3f);
+        }
+
+        private GameObject PlaceMachine(string name, List<LevelLayout.Cell> cells, string picture)
+        {
+            GameObject machine = Picture(name, Center(cells), Picture(picture), 0);
+            machine.AddComponent<BoxCollider2D>().size = Size(cells);
+            BlockEnemies(machine);
+            return machine;
+        }
+
+        private static void BlockEnemies(GameObject target)
+        {
+            NavMeshModifier area = target.AddComponent<NavMeshModifier>();
+            area.overrideArea = true;
+            area.area = NotWalkable;
+        }
+
+        private GameObject PlaceBreakable(string name, LevelLayout.Cell cell, int health, string picture)
         {
             GameObject crate = Place(breakablePrefab, name, cell);
             Health durability = crate.GetComponent<Health>();
             durability.maxHealth = health;
             PrefabUtility.RecordPrefabInstancePropertyModifications(durability);
+
+            HidePictures(crate);
+            SpriteRenderer sprite = crate.GetComponent<SpriteRenderer>();
+            sprite.enabled = true;
+            sprite.sprite = Picture(picture);
+            sprite.color = Color.white;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
 
             // They stop enemies until somebody shoots them
             NavMeshModifier area = crate.GetComponent<NavMeshModifier>();
@@ -298,46 +357,28 @@ public static class LevelBuilder
 
         private void PlaceBarrel(LevelLayout.Cell cell)
         {
-            GameObject barrel = PlaceBreakable("Explosive Barrel", cell, BarrelHealth);
-            barrel.AddComponent<ExplosiveBarrel>();
-
-            // The crate's cross
-            foreach (SpriteRenderer mark in barrel.GetComponentsInChildren<SpriteRenderer>())
-            {
-                if (mark.gameObject == barrel) continue;
-                mark.enabled = false;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(mark);
-            }
-
-            SpriteRenderer sprite = barrel.GetComponent<SpriteRenderer>();
-            sprite.sprite = circle;
-            sprite.color = BarrelRimColor;
-            PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
+            GameObject barrel = PlaceBreakable("Explosive Barrel", cell, BarrelHealth, "Barrel");
+            barrel.AddComponent<ExplosiveBarrel>().blast = Load<Sprite>("Assets/Sprites/Circle.png");
 
             BoxCollider2D box = barrel.GetComponent<BoxCollider2D>();
             box.enabled = false;
             PrefabUtility.RecordPrefabInstancePropertyModifications(box);
             barrel.AddComponent<CircleCollider2D>().radius = 0.5f;
-
-            // Seen from above: a rim, the lid and its cap
-            Decorate(barrel, circle, BarrelColor, Vector2.zero, Vector2.one * 0.8f, 1);
-            Decorate(barrel, circle, BarrelRimColor, new Vector2(0.18f, 0.18f), Vector2.one * 0.2f, 2);
         }
 
         // Doors and cracked walls. Not made from the crate prefab: players can jump over that one,
         // enemies climb it and bullets pass it.
-        private GameObject BuildBarrier(string name, List<LevelLayout.Cell> cells, Color color)
+        private GameObject BuildBarrier(string name, List<LevelLayout.Cell> cells, Sprite picture, Color color)
         {
             GameObject barrier = Child(name);
             barrier.transform.position = Center(cells);
             foreach (LevelLayout.Cell cell in cells)
             {
-                GameObject piece = Shape("Piece", cell, color, Vector2.one, 0);
+                GameObject piece = Picture("Piece", WorldOf(cell), picture, 0);
+                piece.GetComponent<SpriteRenderer>().color = color;
                 piece.transform.SetParent(barrier.transform, true);
                 piece.AddComponent<BoxCollider2D>().size = Vector2.one;
-                NavMeshModifier area = piece.AddComponent<NavMeshModifier>();
-                area.overrideArea = true;
-                area.area = NotWalkable;
+                BlockEnemies(piece);
             }
             CastShadow(barrier, Size(cells), ShadowCaster2D.ShadowCastingOptions.CastShadow);
             return barrier;
@@ -349,30 +390,14 @@ public static class LevelBuilder
             if (cells.Count == 0) return null;
 
             // Bright, striped and not affected by light, so it never looks like a piece of wall
-            GameObject door = BuildBarrier(name, cells, color);
+            GameObject door = BuildBarrier(name, cells, Picture("Door"), color);
             Vector2 size = Size(cells);
-            bool sideways = size.x >= size.y;
             foreach (SpriteRenderer piece in door.GetComponentsInChildren<SpriteRenderer>())
             {
                 piece.sharedMaterial = unlit;
-                SpriteRenderer stripe = Decorate(piece.gameObject, square, DoorStripeColor, Vector2.zero, sideways ? new Vector2(0.35f, 1f) : new Vector2(1f, 0.35f), 1);
-                stripe.sharedMaterial = unlit;
+                if (size.y > size.x) piece.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
             }
             return door;
-        }
-
-        // A part of the picture only, without a collider
-        private SpriteRenderer Decorate(GameObject target, Sprite shape, Color color, Vector2 offset, Vector2 size, int above)
-        {
-            SpriteRenderer part = new GameObject("Decoration").AddComponent<SpriteRenderer>();
-            part.transform.SetParent(target.transform, false);
-            part.transform.localPosition = offset;
-            part.transform.localScale = new Vector3(size.x, size.y, 1f);
-            part.sprite = shape;
-            part.sharedMaterial = cratePrefab.GetComponent<SpriteRenderer>().sharedMaterial;
-            part.color = color;
-            part.sortingOrder = order + above;
-            return part;
         }
 
         private void PlaceButton(GameObject prefab)
@@ -381,10 +406,21 @@ public static class LevelBuilder
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Button))
             {
                 GameObject button = Place(prefab, "Button", cell);
+                HidePictures(button);
+                SpriteRenderer sprite = button.GetComponent<SpriteRenderer>();
+                sprite.enabled = true;
+                sprite.sprite = Picture("Button");
+                sprite.sharedMaterial = lit;
+                sprite.color = Color.white;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
+                Glow(button, ButtonColor);
+
                 MyButton logic = button.GetComponent<MyButton>();
                 if (logic == null) logic = button.AddComponent<MyButton>();
                 logic.door = door;
                 logic.objectiveAfter = level.AfterButton;
+                logic.usedSprite = Picture("ButtonPressed");
+                logic.usedGlow = UsedColor;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(logic);
             }
         }
@@ -392,7 +428,7 @@ public static class LevelBuilder
         private void PlaceKeycard()
         {
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Keycard))
-                Usable<Keycard>("Security Keycard", cell, KeycardColor, new Vector2(0.5f, 0.35f)).objectiveAfter = level.AfterKeycard;
+                Usable<Keycard>("Security Keycard", cell, "Keycard", KeycardColor).objectiveAfter = level.AfterKeycard;
 
             GameObject door = BuildDoor("Security Door", LevelLayout.KeycardDoor, SecurityDoorColor);
             if (door == null) return;
@@ -415,7 +451,7 @@ public static class LevelBuilder
             GameObject door = BuildDoor("Power Door", LevelLayout.PowerDoor, PowerDoorColor);
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.PowerSwitch))
             {
-                PowerSwitch logic = Usable<PowerSwitch>("Power Switch", cell, SwitchColor, new Vector2(0.6f, 0.8f));
+                PowerSwitch logic = Usable<PowerSwitch>("Power Switch", cell, "PowerSwitchOff", SwitchColor, "PowerSwitchOn", UsedColor);
                 logic.door = door;
                 logic.objectiveWhenPowered = level.AfterPower;
             }
@@ -442,7 +478,7 @@ public static class LevelBuilder
                 spawnPoints.Add(point);
             }
 
-            LockdownTerminal terminal = Usable<LockdownTerminal>("Lockdown Terminal", layout.Find(LevelLayout.LockdownTerminal)[0], LockdownDoorColor, new Vector2(0.9f, 0.7f));
+            LockdownTerminal terminal = Usable<LockdownTerminal>("Lockdown Terminal", layout.Find(LevelLayout.LockdownTerminal)[0], "LockdownTerminal", LockdownDoorColor, "LockdownTerminalAlarm", AlarmColor);
             terminal.exit = exit;
             terminal.spawnPoints = spawnPoints.ToArray();
             terminal.waves = level.LockdownWaves;
@@ -452,13 +488,21 @@ public static class LevelBuilder
         private void PlaceRewardsAndTexts()
         {
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.HealthStation))
-                Usable<HealthStation>("Health Station", cell, HealthStationColor, new Vector2(0.8f, 0.8f));
+                Usable<HealthStation>("Health Station", cell, "HealthStation", HealthStationColor, "HealthStationEmpty");
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Cache))
-                Usable<ResearchCache>("Research Cache", cell, CacheColor, new Vector2(0.6f, 0.6f));
+                Usable<ResearchCache>("Research Cache", cell, "ResearchCache", CacheColor, "ResearchCacheOpen");
 
             List<LevelLayout.Cell> terminals = layout.Find(LevelLayout.StoryTerminal);
             for (int i = 0; i < terminals.Count; i++)
-                Usable<StoryTerminal>("Story Terminal", terminals[i], TerminalColor, new Vector2(0.8f, 0.6f)).log = level.Logs[i];
+            {
+                LevelDefinition.Log log = level.Logs[i];
+                StoryTerminal terminal = log.OnPaper
+                    ? Usable<StoryTerminal>("Note", terminals[i], "Note", NoteColor, "NoteRead")
+                    : Usable<StoryTerminal>("Story Terminal", terminals[i], "Terminal", TerminalColor, "TerminalRead");
+                terminal.log = log.Text;
+                terminal.frame = Picture(log.OnPaper ? "NoteFrame" : "ScreenFrame");
+                terminal.textColor = log.OnPaper ? NoteTextColor : ScreenTextColor;
+            }
 
             List<LevelLayout.Cell> hints = layout.Find(LevelLayout.Hint);
             for (int i = 0; i < hints.Count; i++)
@@ -477,15 +521,16 @@ public static class LevelBuilder
             List<LevelLayout.Cell> cells = layout.Find(LevelLayout.Exit);
             GameObject exit = Child($"{level.Name} Exit");
             exit.transform.position = Center(cells);
-            Vector2 size = Size(cells);
-            exit.transform.localScale = new Vector3(size.x, size.y, 1f);
+            BoxCollider2D area = exit.AddComponent<BoxCollider2D>();
+            area.isTrigger = true;
+            area.size = Size(cells);
 
-            SpriteRenderer sprite = exit.AddComponent<SpriteRenderer>();
-            sprite.sprite = square;
-            sprite.color = ExitColor;
-            sprite.sortingOrder = order - 1;
+            // Stretched when the area is not the 6x3 tiles it was drawn for
+            Sprite sprite = Picture("Exit");
+            GameObject look = Picture("Picture", exit.transform.position, sprite, -1);
+            look.transform.SetParent(exit.transform, true);
+            look.transform.localScale = new Vector3(area.size.x / sprite.bounds.size.x, area.size.y / sprite.bounds.size.y, 1f);
 
-            exit.AddComponent<BoxCollider2D>().isTrigger = true;
             exit.AddComponent<LevelExit>();
         }
 
@@ -496,27 +541,59 @@ public static class LevelBuilder
             story.firstObjective = level.FirstObjective;
         }
 
-        // Something to use: a colored shape with a trigger of about two tiles, so players do not have to stand exactly on it
-        private T Usable<T>(string name, LevelLayout.Cell cell, Color color, Vector2 size) where T : InteractableObject
+        // Something to use, with a trigger of about two tiles, so players do not have to stand exactly on it.
+        // Leave the used color out to have its light go off.
+        private T Usable<T>(string name, LevelLayout.Cell cell, string picture, Color glow, string usedPicture = null, Color? usedGlow = null) where T : InteractableObject
         {
-            GameObject usable = Shape(name, cell, color, size, 1);
+            GameObject usable = Picture(name, WorldOf(cell), Picture(picture), 1);
+            Glow(usable, glow);
             BoxCollider2D reach = usable.AddComponent<BoxCollider2D>();
             reach.isTrigger = true;
-            reach.size = new Vector2(1.8f / size.x, 1.8f / size.y);
-            return usable.AddComponent<T>();
+            reach.size = Vector2.one * 1.8f;
+
+            T logic = usable.AddComponent<T>();
+            if (usedPicture != null) logic.usedSprite = Picture(usedPicture);
+            logic.usedGlow = usedGlow ?? Color.black;
+            return logic;
         }
 
-        private GameObject Shape(string name, LevelLayout.Cell cell, Color color, Vector2 size, int above)
+        // A small light of its own. No shadows: those are costly, and it barely reaches past the object.
+        private static void Glow(GameObject target, Color color, float radius = 1.8f)
+        {
+            Light2D glow = target.AddComponent<Light2D>();
+            glow.lightType = Light2D.LightType.Point;
+            glow.color = color;
+            glow.intensity = 0.7f;
+            glow.pointLightOuterRadius = radius;
+            glow.shadowsEnabled = false;
+            glow.targetSortingLayers = SortingLayer.layers.Select(layer => layer.id).ToArray();
+        }
+
+        private static Sprite Picture(string name)
+        {
+            return Load<Sprite>($"{Art}{name}.png");
+        }
+
+        // Pictures are drawn at their real size, 128 pixels per tile
+        private GameObject Picture(string name, Vector3 position, Sprite picture, int above)
         {
             GameObject shape = Child(name);
-            shape.transform.position = WorldOf(cell);
-            shape.transform.localScale = new Vector3(size.x, size.y, 1f);
+            shape.transform.position = position;
             SpriteRenderer sprite = shape.AddComponent<SpriteRenderer>();
-            sprite.sprite = square;
-            sprite.sharedMaterial = cratePrefab.GetComponent<SpriteRenderer>().sharedMaterial;
-            sprite.color = color;
+            sprite.sprite = picture;
+            sprite.sharedMaterial = lit;
             sprite.sortingOrder = order + above;
             return shape;
+        }
+
+        // The look a prefab came with. It keeps working, only the picture is replaced.
+        private static void HidePictures(GameObject target)
+        {
+            foreach (SpriteRenderer sprite in target.GetComponentsInChildren<SpriteRenderer>())
+            {
+                sprite.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
+            }
         }
 
         private GameObject Child(string name)

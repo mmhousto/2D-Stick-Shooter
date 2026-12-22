@@ -97,6 +97,19 @@ public class LevelTests
     }
 
     [Test]
+    public void FindsObjectsTheirPictureDoesNotFit()
+    {
+        AssertProblem("must be 2x2",
+            "########",
+            "#PPPPNG#",
+            "########");
+        AssertProblem("even number",
+            "########",
+            "#PPPPdG#",
+            "########");
+    }
+
+    [Test]
     public void ABarrelOpensTheWallNextToIt()
     {
         LevelLayout layout = new LevelLayout(new[]

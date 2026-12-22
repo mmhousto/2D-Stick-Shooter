@@ -5,12 +5,14 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class ExplosiveBarrel : MonoBehaviour
 {
-    // The round sprite, reused for the blast
-    public static Sprite Circle { get; private set; }
+    // The picture of the explosion
+    public static Sprite Blast { get; private set; }
+
+    public Sprite blast;
 
     private void Awake()
     {
-        Circle = GetComponent<SpriteRenderer>().sprite;
+        Blast = blast;
     }
 
     // Server in coop, local in solo

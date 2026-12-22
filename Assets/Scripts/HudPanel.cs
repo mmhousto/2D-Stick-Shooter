@@ -6,7 +6,10 @@ public class HudPanel : MonoBehaviour
 {
     public static readonly Color BACKGROUND = new Color(0.2f, 0.2f, 0.2f, 0.8f);
     private static readonly Vector2 PADDING = new Vector2(20f, 12f);
+    // Keeps the text clear of the edge of a frame
+    private static readonly Vector2 FRAME_PADDING = new Vector2(52f, 34f);
 
+    private UnityEngine.UI.Image background;
     private TextMeshProUGUI label;
     private float maxWidth;
 
@@ -31,30 +34,37 @@ public class HudPanel : MonoBehaviour
         text.rectTransform.SetParent(rect, false);
         text.rectTransform.anchorMin = Vector2.zero;
         text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = PADDING;
-        text.rectTransform.offsetMax = -PADDING;
         if (font != null) text.font = font;
         text.fontSize = fontSize;
-        text.color = Color.white;
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
 
         HudPanel panel = background.gameObject.AddComponent<HudPanel>();
+        panel.background = background;
         panel.label = text;
         panel.maxWidth = maxWidth;
         panel.Show("");
         return panel;
     }
 
-    public void Show(string text)
+    // The frame is a sprite with borders, stretched around the text
+    public void Show(string text, Sprite frame = null, Color? textColor = null)
     {
         bool hasText = !string.IsNullOrEmpty(text);
         gameObject.SetActive(hasText);
         if (!hasText) return;
 
+        background.sprite = frame;
+        background.type = UnityEngine.UI.Image.Type.Sliced;
+        background.color = frame != null ? Color.white : BACKGROUND;
+
+        Vector2 padding = frame != null ? FRAME_PADDING : PADDING;
+        label.rectTransform.offsetMin = padding;
+        label.rectTransform.offsetMax = -padding;
+        label.color = textColor ?? Color.white;
         label.text = text;
         // One extra, so rounding never pushes the last word to a new line
         Vector2 size = label.GetPreferredValues(text, maxWidth, float.PositiveInfinity) + Vector2.one;
-        ((RectTransform)transform).sizeDelta = size + PADDING * 2f;
+        ((RectTransform)transform).sizeDelta = size + padding * 2f;
     }
 }

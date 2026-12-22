@@ -25,7 +25,6 @@ public class PowerSwitch : InteractableObject
     protected override void OnActivated()
     {
         isOn = true;
-        Tint(Color.green);
 
         int on = 0;
         foreach (PowerSwitch powerSwitch in all)

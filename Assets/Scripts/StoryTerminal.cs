@@ -6,10 +6,12 @@ public class StoryTerminal : InteractableObject
     private const float SECONDS = 7f;
 
     [TextArea(2, 5)] public string log;
+    [Tooltip("What the text is shown on: a screen or a sheet of paper")]
+    public Sprite frame;
+    public Color textColor = Color.white;
 
     protected override void OnActivated()
     {
-        Tint(Color.gray);
-        ObjectiveDisplay.ShowMessage(log, SECONDS);
+        ObjectiveDisplay.ShowMessage(log, SECONDS, frame, textColor);
     }
 }
