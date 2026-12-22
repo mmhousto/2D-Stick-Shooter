@@ -120,7 +120,7 @@ Each level uses the same builder as the Lab: map, rooms, objectives, exit.
 
 ### Weapons
 
-One new weapon per level, starting in level 2. The art and the idle and fire animations are done (`Tools/Art/Weapons`, `Assets/Animations`), the numbers are a first proposal to playtest. "Shot after" is when the flash shows in the fire animation, so the bullet has to leave then.
+One new weapon per level. Level 2 introduces the Shotblaster, that is decided; the order after it is a suggestion. The art and the idle and fire animations are done (`Tools/Art/Weapons`, `Assets/Animations`), the numbers are a first proposal to playtest. "Shot after" is when the flash shows in the fire animation, so the bullet has to leave then.
 
 | Weapon | Found in | Role | Damage | Seconds between shots | Shot after | Muzzle x |
 |---|---|---|---|---|---|---|
@@ -134,7 +134,7 @@ One new weapon per level, starting in level 2. The art and the idle and fire ani
 - [ ] Weapon data (the table above) and `PlayerShoot` using it: damage, fire rate, pellets, spread, piercing, delay, bullet spawn (`Muzzle x`, the height stays the same)
 - [ ] Changing weapon: put its `.overrideController` on the Animator of the gun, on every peer
 - [ ] Decide: does a new weapon go in one hand or both, and does it have ammo?
-- [ ] Pickup in level 2, in a safe room before the first enemy with armor
+- [ ] Shotblaster pickup in level 2, in a safe room before the first enemy with armor
 - [ ] A bullet must not start behind a wall: long barrels reach further than a wall is away
 - [ ] Sounds per weapon
 
