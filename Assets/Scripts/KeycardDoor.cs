@@ -9,8 +9,7 @@ public class KeycardDoor : InteractableObject
 
     protected override void OnActivated()
     {
-        if (door != null) Destroy(door);
-        RebuildNavMesh();
+        OpenDoor(door);
         gameObject.SetActive(false);
     }
 }

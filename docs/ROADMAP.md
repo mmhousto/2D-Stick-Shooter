@@ -2,7 +2,32 @@
 
 ZombSquare is the 2D top-down take on [ZombCube](https://store.steampowered.com/app/3035180/ZombCube/): the same zombie cubes, now squares, in a story campaign plus Endless mode, solo or online co-op.
 
-The current state is **v0.1**. Each milestone below ends in a playable build.
+The first prototype is **v0.1**, kept on the `v0.1` branch. Each milestone below ends in a playable build.
+
+## The game at v1.0
+
+| | Story | Endless |
+|---|---|---|
+| Goal | Break out of the Lab and find the cure, level by level | Survive as long as possible |
+| Place | 5 hand-made levels | One open, empty arena. No crates, no doors, nowhere to hide |
+| Enemies | A set number per room, plus lockdowns and the boss | Waves that never stop, with new types over time |
+| Ends | At the level exit, or when everyone is down | Only when everyone is down |
+| Progress | Unlocks the next level, saves the best time | Highest wave, leaderboard |
+
+Both modes work solo and in online co-op for up to 4 players. Everything is built for both from the start: a level has to be finishable alone, and gets more enemies per extra player.
+
+**v1.0 is done when** all 5 levels and Endless can be finished solo and with 4 players, progress is saved, the game runs at 60 FPS on Steam Deck, and no known bug loses progress or stops a run.
+
+## Rules for every level
+
+1. **Everything has a reason.** Each object teaches something, blocks the way, gives cover, helps in a fight, or hides a reward. If it does none of these, it goes.
+2. **Teach, test, twist.** Show a new object where it is safe, then use it under pressure, then combine it.
+3. **What stops a bullet stops light.** Walls, doors and breakable crates cast shadows. Low crates do not: you see, shoot and jump over them, and so do enemies.
+4. **Color means something.** Red explodes, green heals, blue is a story terminal, yellow is power or the keycard, purple is a secret.
+5. **No dead ends.** The level tests play through each map by its rules and fail when something cannot be reached, a door can be walked around, or crates and barrels can be ignored.
+6. **One secret or more per level**, always hinted at by something visible.
+
+To add a level: copy `Assets/Editor/Levels/LabLevel.cs`, draw the map, add it to `LevelTests` and give it a menu item in `LevelBuilder`.
 
 ## v0.1: where we are
 
@@ -18,11 +43,14 @@ The current state is **v0.1**. Each milestone below ends in a playable build.
 
 The first level, made complete and polished, as the reference for every later level.
 
-- [x] Lab graybox: containment cell, security office, labs, exit airlock (built by `ZombSquare > Build Lab Level`)
+- [x] Lab graybox, 11 areas on 94x53 tiles (was 50x20), built by `ZombSquare > Build Lab Level`
+- [x] Every object has a purpose, see the list at the top of `LabLevel.cs`
+- [x] Shadow casters made from the map, for walls, doors, crates and barrels
+- [ ] Playtest the Lab solo and with 4 players, then tune enemy counts and the lockdown
 - [x] Story mode starts in the Lab; objectives and intro text
 - [ ] Lab art pass: lab tileset, props (desks, terminals, broken containment pods), lighting
 - [ ] Story beats: intro (experiment gone wrong, virus outbreak), exit (breaking out)
-- [ ] Encounter-based spawning: enemies wake per room or trigger instead of respawning forever
+- [x] Encounter-based spawning: each room has a set number of enemies, more in co-op
 - [ ] Level-complete results screen (time, kills, deaths), then Level 2 or Main Menu
 - [ ] Game Over screen with stats, Go Home and Restart (host reloads the level for everyone)
 - [x] FastSquare and DupeSquare, the first two new enemies (created by `ZombSquare > Build Enemy Prefabs`)
@@ -42,6 +70,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 
 - [ ] Enemy data (health, speed, damage, XP) as ScriptableObjects so balance lives in one place
 - [ ] Enemy health scales with player count in co-op
+- [ ] Endless waves: a wave counter, more and tougher enemies each wave, a short breather between them
 - [ ] Endless waves introduce types gradually (Fast first, then Dupe, Armor, Shielded)
 - [ ] All new behaviour stays server-authoritative, with visuals synced to clients
 
@@ -49,26 +78,42 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 
 - [ ] Level flow: story level list, next-level loading for all players, chapter select
 - [ ] Save progress (levels unlocked, best times); Steam Cloud in v0.6
-- [ ] More interactables:
-  - Terminals that unlock doors or show story logs
-  - Pressure plates that need two players (co-op puzzles)
-  - Explosive barrels
-  - Vents and shortcuts
-  - Lockdown alarms that trigger an enemy wave
-  - Health stations
+- [x] First set, used in the Lab: explosive barrels, cracked walls, power switches, health stations, story terminals, lockdown terminal, hidden research data
+- [ ] The rest, one new idea per level:
+
+| Object | What it does | Introduced in |
+|---|---|---|
+| Low crate, breakable crate | Jump over it, shoot through it | 1 Lab |
+| Barrel, cracked wall | Clears crowds, opens walls | 1 Lab |
+| Power switch, lockdown | Splits the way, forces a fight | 1 Lab |
+| Glass window | See and get seen, breaks when shot and lets enemies in | 2 Quarantine |
+| Gas valve | Fills a room, hurts everyone in it until closed | 2 Quarantine |
+| Sleeping zombies in beds | Wake up from gunfire close by | 2 Quarantine |
+| Car | Shoot it: burns, then explodes. A car alarm draws the horde | 3 Streets |
+| Fuel trail | Shoot it to light a wall of fire | 3 Streets |
+| Pushable dumpster | Moving cover, or a step over a wall | 3 Streets |
+| Fuse box, flashlight-only sections | Lights on: you see them. Lights off: they lose you | 4 Subway |
+| Train on a timer | Kills everything on the tracks, also you | 4 Subway |
+| Steam pipe | Shoot it to block a tunnel for a while | 4 Subway |
+| Turret terminal | Turns a hostile turret to your side | 5 Cure Facility |
+| Laser grid | Off by switch, or by destroying its emitter | 5 Cure Facility |
+| Pressure plates | Two at once in co-op, a pushable crate does it alone | 5 Cure Facility |
+
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
 ## v0.5: Story levels 2 and 3
 
 Suggested route out of the outbreak (titles are placeholders):
 
-1. **The Lab**: break out after the experiment went wrong
-2. **Quarantine Wing**: hospital and quarantine zone; the lockdown pushes back
-3. **City Streets**: the outbreak has spread; open areas and big hordes
-4. **Subway**: dark tunnels, flashlight-only sections
-5. **Cure Facility**: find the cure; BossSquare finale
+| # | Level | Story | Plays like | New enemy |
+|---|---|---|---|---|
+| 1 | The Lab | The experiment went wrong. Break out | Learning, then a hub with two wings | Fast, Dupe |
+| 2 | Quarantine Wing | The hospital locked its patients in | Tight rooms, being quiet pays off | Armor |
+| 3 | City Streets | It has spread. Get across town | Wide open, big hordes, things that explode | Shielded |
+| 4 | Subway | The only way under the blockade | Dark, trains, holding a platform | Mixed squads |
+| 5 | Cure Facility | Find the cure | Everything learned so far, then the boss | BossSquare |
 
-Each level reuses the Lab's template: objectives, encounter spawning, interactables, exit.
+Each level uses the same builder as the Lab: map, rooms, objectives, exit.
 
 ## v0.6: Steam integration
 
@@ -102,6 +147,8 @@ Each level reuses the Lab's template: objectives, encounter spawning, interactab
 
 - [ ] Playtesting with Steam Playtest, plus a demo for Steam Next Fest if the dates fit
 - [ ] Performance pass (pooling everywhere, profiling with many enemies and 4 players)
+- [ ] Do not trust clients: the server checks distance before opening doors, and limits damage per hit and shots per second. Today any client can report any damage, which also makes leaderboards easy to cheat
+- [ ] Replace the Multiplayer Widgets lobby with our own on Multiplayer Services: the package has no version made for Unity 6.7
 - [ ] Netcode hardening: disconnects mid-level, host leaving, slow connections (Multiplayer Tools network simulator)
 - [ ] Steam Deck: verify controls, text size and performance; aim for Verified
 - [ ] Bug bash and crash reporting
@@ -125,6 +172,5 @@ Steam steps, in order:
 ## Known issues and tech debt
 
 - `Button.prefab` has a missing script (an old copy of MyButton). GameScene's button works because the scene adds MyButton on top.
-- Story levels respawn enemies forever (shared EnemySpawner); move to encounter spawning in v0.2.
 - Interactables sync by position over an RPC, so a joining player would not see doors already opened. That's fine while rooms close to joins once a game starts; revisit if drop-in co-op is wanted.
 - `LiberationSans SDF - Fallback.asset` changes whenever Unity runs; consider adding it to `.gitignore` or committing it once.

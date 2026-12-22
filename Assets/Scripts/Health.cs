@@ -26,6 +26,7 @@ public class Health : NetworkBehaviour
     private readonly Dictionary<Collider2D, float> nextContactHit = new Dictionary<Collider2D, float>();
 
     public bool IsDead => CurrentHealth <= 0;
+    public bool IsHurt => CurrentHealth < CurrentMaxHealth;
     public int CurrentHealth => IsSpawned ? HealthAmount.Value : soloHealth;
     private int CurrentMaxHealth => IsSpawned ? maxHealthAmount.Value : maxHealth;
     private static bool IsCoop => MainManager.players == MainManager.Players.Coop;
@@ -164,13 +165,13 @@ public class Health : NetworkBehaviour
             // Kept for respawning, the health reaching 0 already disabled it (see OnHealthChanged)
             NetworkGameManager.Instance.CheckGameOver();
         }
-        else if (IsSpawned)
-        {
-            NetworkObject.Despawn(true);
-        }
         else
         {
-            Destroy(gameObject);
+            if (TryGetComponent(out ExplosiveBarrel barrel)) barrel.Explode();
+
+            if (IsSpawned) NetworkObject.Despawn(true);
+            else Destroy(gameObject);
+            LevelNavMesh.Rebuild();
         }
     }
 

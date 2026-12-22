@@ -1,13 +1,9 @@
-using System.Collections;
-using NavMeshPlus.Components;
+using Unity.Netcode;
 using UnityEngine;
 
 // Base for anything a player can use with Interact. Handles coop: the activation runs on every peer.
 public abstract class InteractableObject : MonoBehaviour, IInteractable
 {
-    [Tooltip("Rebuilt after activation, when the interactable changes where enemies can walk")]
-    public NavMeshSurface surface;
-
     [Tooltip("Optional: the objective shown once this has been used")]
     public string objectiveAfter;
 
@@ -27,7 +23,11 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
     {
         if (!Interactable) return;
         requested = true;
+        ActivateForEveryone();
+    }
 
+    public void ActivateForEveryone()
+    {
         if (MainManager.players == MainManager.Players.Coop)
             NetworkGameManager.Instance.ActivateInteractableRpc(transform.position);
         else
@@ -46,15 +46,18 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
 
     protected abstract void OnActivated();
 
-    protected void RebuildNavMesh()
+    // Server in coop, local in solo: the machine that decides about enemies and health
+    protected static bool HasControl => MainManager.players == MainManager.Players.Solo
+        || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer);
+
+    protected void Tint(Color color)
     {
-        if (surface != null) StartCoroutine(BuildNavMesh());
+        if (TryGetComponent(out SpriteRenderer sprite)) sprite.color = color;
     }
 
-    // A frame later, so objects destroyed this frame are gone
-    private IEnumerator BuildNavMesh()
+    protected static void OpenDoor(GameObject door)
     {
-        yield return null;
-        yield return surface.BuildNavMeshAsync();
+        if (door != null) Destroy(door);
+        LevelNavMesh.Rebuild();
     }
 }

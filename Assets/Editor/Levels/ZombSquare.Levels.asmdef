@@ -1,0 +1,9 @@
+{
+    "name": "ZombSquare.Levels",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

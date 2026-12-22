@@ -1,0 +1,233 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+// A story level as a text map, plus the rules every map has to follow.
+// Plain C# on purpose: the pull request checks run these rules without needing Unity.
+//
+// Column x counts from the left, row y from the top (north).
+public class LevelLayout
+{
+    public const char Wall = '#', Floor = '.', Nothing = ' ';
+    public const char PlayerSpawn = 'P', Exit = 'G';
+    public const char LowCrate = 'C', BreakableCrate = 'X', Barrel = 'O', CrackedWall = 'W';
+    public const char Button = 'B', ButtonDoor = 'D';
+    public const char Keycard = 'K', KeycardDoor = 'L';
+    public const char PowerSwitch = 'S', PowerDoor = 'Q';
+    public const char LockdownTerminal = 'Z', LockdownDoor = 'R', LockdownSpawn = 'V';
+    public const char HealthStation = 'H', StoryTerminal = 'T', Hint = '?', Cache = '$';
+    public const char Enemy = 'E', FastEnemy = 'F', DupeEnemy = 'U';
+
+    // How far a barrel reaches, in tiles. The barrel in the game uses the same number.
+    public const float BlastRadius = 3f;
+
+    private const string Solid = "#XWDLQRO";
+    private const string Known = "#. PGCXOWBDKLSQZRVHT?$EFU";
+    private const string Enemies = "EFU";
+
+    public readonly struct Cell : IEquatable<Cell>
+    {
+        public readonly int X, Y;
+        public Cell(int x, int y) { X = x; Y = y; }
+        public bool Equals(Cell other) => X == other.X && Y == other.Y;
+        public override bool Equals(object obj) => obj is Cell other && Equals(other);
+        public override int GetHashCode() => X * 397 ^ Y;
+        public override string ToString() => $"({X}, {Y})";
+    }
+
+    public readonly struct Rect
+    {
+        public readonly int X, Y, Width, Height;
+        public Rect(int x, int y, int width, int height) { X = x; Y = y; Width = width; Height = height; }
+        public bool Contains(Cell c) => c.X >= X && c.X < X + Width && c.Y >= Y && c.Y < Y + Height;
+    }
+
+    // Enemies inside a room wait until a player comes near it
+    public class Room
+    {
+        public readonly string Name;
+        public readonly Rect Area;
+        public Room(string name, int x, int y, int width, int height)
+        {
+            Name = name;
+            Area = new Rect(x, y, width, height);
+        }
+    }
+
+    public readonly string[] Map;
+    public readonly Room[] Rooms;
+    public int Width { get; }
+    public int Height => Map.Length;
+
+    public LevelLayout(string[] map, params Room[] rooms)
+    {
+        Map = map;
+        Rooms = rooms;
+        Width = map.Length == 0 ? 0 : map.Max(row => row.Length);
+    }
+
+    public char At(int x, int y)
+    {
+        return y < 0 || y >= Map.Length || x < 0 || x >= Map[y].Length ? Nothing : Map[y][x];
+    }
+
+    public char At(Cell cell) => At(cell.X, cell.Y);
+
+    // Left to right, top to bottom, so texts can be listed in map order
+    public List<Cell> Find(char letter)
+    {
+        List<Cell> found = new List<Cell>();
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Map[y].Length; x++)
+                if (Map[y][x] == letter) found.Add(new Cell(x, y));
+        return found;
+    }
+
+    // Touching cells with the same letter are one object, a door or a cracked wall for example
+    public List<List<Cell>> Groups(char letter)
+    {
+        List<List<Cell>> groups = new List<List<Cell>>();
+        HashSet<Cell> open = new HashSet<Cell>(Find(letter));
+        foreach (Cell start in Find(letter))
+        {
+            if (!open.Remove(start)) continue;
+            List<Cell> group = new List<Cell> { start };
+            for (int i = 0; i < group.Count; i++)
+                foreach (Cell next in Neighbours(group[i]))
+                    if (open.Remove(next)) group.Add(next);
+            groups.Add(group);
+        }
+        return groups;
+    }
+
+    // Covers every wall with as few rectangles as is simple to find. Each one becomes a shadow caster.
+    public List<Rect> WallRects()
+    {
+        List<Rect> rects = new List<Rect>();
+        HashSet<Cell> open = new HashSet<Cell>(Find(Wall));
+        foreach (Cell start in Find(Wall))
+        {
+            if (!open.Contains(start)) continue;
+
+            int width = 1;
+            while (open.Contains(new Cell(start.X + width, start.Y))) width++;
+            int height = 1;
+            while (Enumerable.Range(start.X, width).All(x => open.Contains(new Cell(x, start.Y + height)))) height++;
+
+            // A single column reads better as one tall wall than as many short rows
+            int tall = 1;
+            while (open.Contains(new Cell(start.X, start.Y + tall))) tall++;
+            if (tall > width * height)
+            {
+                width = 1;
+                height = tall;
+            }
+
+            Rect rect = new Rect(start.X, start.Y, width, height);
+            open.RemoveWhere(rect.Contains);
+            rects.Add(rect);
+        }
+        return rects;
+    }
+
+    // Everything a team can reach, playing by the rules. Leave letters out to ask "what if this was not usable?"
+    public HashSet<Cell> Reachable(string ignore = "")
+    {
+        HashSet<Cell> opened = new HashSet<Cell>();
+        List<Cell> switches = Find(PowerSwitch);
+        while (true)
+        {
+            HashSet<Cell> reached = Flood(opened);
+            bool Has(char letter) => !ignore.Contains(letter) && Find(letter).Any(reached.Contains);
+
+            HashSet<Cell> next = new HashSet<Cell>(opened);
+            if (Has(Button)) next.UnionWith(Find(ButtonDoor));
+            if (Has(Keycard)) next.UnionWith(Find(KeycardDoor));
+            if (Has(LockdownTerminal)) next.UnionWith(Find(LockdownDoor));
+            if (!ignore.Contains(PowerSwitch) && switches.Count > 0 && switches.All(reached.Contains))
+                next.UnionWith(Find(PowerDoor));
+
+            // Crates and barrels go once somebody can shoot them
+            foreach (char letter in new[] { BreakableCrate, Barrel })
+                if (!ignore.Contains(letter)) next.UnionWith(Find(letter).Where(c => Neighbours(c).Any(reached.Contains)));
+
+            foreach (Cell barrel in Find(Barrel).Where(next.Contains))
+                foreach (List<Cell> wall in Groups(CrackedWall))
+                    if (wall.Any(c => Distance(c, barrel) <= BlastRadius)) next.UnionWith(wall);
+
+            if (next.Count == opened.Count) return reached;
+            opened = next;
+        }
+    }
+
+    // Every problem found, empty when the level is fine
+    public List<string> Validate()
+    {
+        List<string> problems = new List<string>();
+        void Check(bool ok, string problem) { if (!ok) problems.Add(problem); }
+
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Map[y].Length; x++)
+                Check(Known.IndexOf(Map[y][x]) >= 0, $"Unknown letter '{Map[y][x]}' at ({x}, {y})");
+
+        Check(Find(PlayerSpawn).Count == 4, "A level needs 4 player spawns (P), one per co-op player");
+        Check(Groups(Exit).Count == 1, "A level needs exactly one exit area (G)");
+        Check(Find(LockdownTerminal).Count == 0 || Find(LockdownSpawn).Count > 0, "A lockdown (Z) needs enemy spawns (V)");
+        CheckPair(Button, ButtonDoor);
+        CheckPair(Keycard, KeycardDoor);
+        CheckPair(PowerSwitch, PowerDoor);
+        CheckPair(LockdownTerminal, LockdownDoor);
+        void CheckPair(char key, char door) => Check(Find(key).Count > 0 == Find(door).Count > 0, $"'{key}' and '{door}' only work together");
+
+        foreach (char single in new[] { Button, ButtonDoor, Keycard, KeycardDoor, PowerDoor, LockdownTerminal, LockdownDoor })
+            Check(Groups(single).Count <= 1, $"Only one '{single}' is supported per level");
+
+        // Open floor next to nothing is a hole in the outer wall
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Map[y].Length; x++)
+                if (Map[y][x] != Wall && Map[y][x] != Nothing)
+                    Check(Neighbours(new Cell(x, y)).All(c => At(c) != Nothing), $"The outer wall is open at ({x}, {y})");
+
+        HashSet<Cell> reached = Reachable();
+        foreach (char letter in Known.Where(l => Solid.IndexOf(l) < 0 && l != Nothing && l != Floor))
+            foreach (Cell cell in Find(letter))
+                Check(reached.Contains(cell), $"'{letter}' at {cell} cannot be reached");
+
+        foreach (List<Cell> wall in Groups(CrackedWall))
+            Check(Find(Barrel).Any(b => wall.Any(c => Distance(c, b) <= BlastRadius)), $"No barrel can break the cracked wall at {wall[0]}");
+
+        foreach (Cell enemy in Enemies.SelectMany(Find))
+            Check(Rooms.Count(r => r.Area.Contains(enemy)) == 1, $"The enemy at {enemy} must be in exactly one room");
+
+        // A door that can be walked around has no purpose
+        foreach ((char key, char door) in new[] { (Button, ButtonDoor), (Keycard, KeycardDoor), (PowerSwitch, PowerDoor), (LockdownTerminal, LockdownDoor) })
+            if (Find(key).Count > 0)
+                Check(!Find(Exit).Any(Reachable(key.ToString()).Contains), $"The exit can be reached without using '{key}'");
+
+        return problems;
+    }
+
+    private HashSet<Cell> Flood(HashSet<Cell> opened)
+    {
+        HashSet<Cell> reached = new HashSet<Cell>(Find(PlayerSpawn));
+        Queue<Cell> queue = new Queue<Cell>(reached);
+        while (queue.Count > 0)
+            foreach (Cell next in Neighbours(queue.Dequeue()))
+                if (At(next) != Nothing && (Solid.IndexOf(At(next)) < 0 || opened.Contains(next)) && reached.Add(next))
+                    queue.Enqueue(next);
+        return reached;
+    }
+
+    private static IEnumerable<Cell> Neighbours(Cell c)
+    {
+        yield return new Cell(c.X + 1, c.Y);
+        yield return new Cell(c.X - 1, c.Y);
+        yield return new Cell(c.X, c.Y + 1);
+        yield return new Cell(c.X, c.Y - 1);
+    }
+
+    private static double Distance(Cell a, Cell b)
+    {
+        return Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+    }
+}

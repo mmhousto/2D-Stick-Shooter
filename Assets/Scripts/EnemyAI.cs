@@ -19,6 +19,9 @@ public class EnemyAI : MonoBehaviour
     // The prefab whose pool this belongs to
     [System.NonSerialized] public EnemyAI sourcePrefab;
 
+    // Goes up each time it is killed or removed. Enemies are reused, so "is it still active" cannot tell that.
+    public int Lives { get; private set; }
+
     protected EnemySpawner spawner;
     protected bool canFollow;
 
@@ -44,6 +47,7 @@ public class EnemyAI : MonoBehaviour
 
     private void OnDisable()
     {
+        Lives++;
         flash = null;
         if (spriteRenderer != null)
             spriteRenderer.color = originalColor;

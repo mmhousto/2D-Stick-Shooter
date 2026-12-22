@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+// Runs in Unity's Test Runner, and without Unity in the pull request checks (Tools/LevelTests)
+public class LevelTests
+{
+    // Add new levels here, every rule then applies to them too
+    private static IEnumerable<TestCaseData> Levels()
+    {
+        yield return new TestCaseData(LabLevel.Create()).SetName("Lab");
+    }
+
+    [TestCaseSource(nameof(Levels))]
+    public void FollowsAllLevelRules(LevelDefinition level)
+    {
+        Assert.That(level.Validate(), Is.Empty);
+    }
+
+    // Both would otherwise be decoration
+    [TestCaseSource(nameof(Levels))]
+    public void CratesAreNeededToFinish(LevelDefinition level)
+    {
+        LevelLayout.Cell exit = level.Layout.Find(LevelLayout.Exit)[0];
+        Assert.That(level.Layout.Reachable("X").Contains(exit), Is.False, "breakable crates can be ignored");
+        Assert.That(level.Layout.Reachable("O").Contains(exit), Is.False, "explosive barrels can be ignored");
+    }
+
+    [TestCaseSource(nameof(Levels))]
+    public void WallRectsCoverEveryWallOnce(LevelDefinition level)
+    {
+        List<LevelLayout.Rect> rects = level.Layout.WallRects();
+        for (int y = 0; y < level.Layout.Height; y++)
+        {
+            for (int x = 0; x < level.Layout.Width; x++)
+            {
+                LevelLayout.Cell cell = new LevelLayout.Cell(x, y);
+                int expected = level.Layout.At(cell) == LevelLayout.Wall ? 1 : 0;
+                Assert.That(rects.Count(r => r.Contains(cell)), Is.EqualTo(expected), $"at {cell}");
+            }
+        }
+    }
+
+    [Test]
+    public void FindsAnUnreachableExit()
+    {
+        AssertProblem("cannot be reached",
+            "########",
+            "#PPPP#G#",
+            "########");
+    }
+
+    [Test]
+    public void FindsADoorThatCanBeWalkedAround()
+    {
+        AssertProblem("without using 'B'",
+            "########",
+            "#PPPPDG#",
+            "#B.....#",
+            "########");
+    }
+
+    [Test]
+    public void FindsAHoleInTheOuterWall()
+    {
+        AssertProblem("outer wall is open",
+            "#######",
+            "#PPPPG",
+            "#######");
+    }
+
+    [Test]
+    public void FindsACrackedWallWithoutABarrel()
+    {
+        AssertProblem("No barrel can break",
+            "###############",
+            "#PPPPG..W.....#",
+            "###############");
+    }
+
+    [Test]
+    public void FindsAnEnemyOutsideEveryRoom()
+    {
+        AssertProblem("exactly one room",
+            "########",
+            "#PPPPEG#",
+            "########");
+    }
+
+    [Test]
+    public void ABarrelOpensTheWallNextToIt()
+    {
+        LevelLayout layout = new LevelLayout(new[]
+        {
+            "#########",
+            "#PPPP.OW#",
+            "#######G#",
+            "#########"
+        });
+        Assert.That(layout.Validate(), Is.Empty);
+    }
+
+    private static void AssertProblem(string expected, params string[] map)
+    {
+        List<string> problems = new LevelLayout(map).Validate();
+        Assert.That(problems.Any(p => p.Contains(expected)), Is.True, string.Join("\n", problems));
+    }
+}

@@ -214,6 +214,20 @@ public class NetworkGameManager : NetworkBehaviour
     }
 
     // Server in coop, local in solo
+    public void Explode(Vector3 position)
+    {
+        if (IsCoop) ExplodeRpc(position);
+        else Explosion.Show(position);
+        Explosion.Damage(position);
+    }
+
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+    private void ExplodeRpc(Vector3 position)
+    {
+        Explosion.Show(position);
+    }
+
+    // Server in coop, local in solo
     public void CompleteLevel()
     {
         if (isGameOver) return;
