@@ -43,7 +43,7 @@ To add a level: copy `Assets/Editor/Levels/LabLevel.cs`, draw the map, add it to
 
 The first level, made complete and polished, as the reference for every later level.
 
-- [x] Lab graybox, 11 areas on 94x53 tiles (was 50x20), built by `ZombSquare > Build Lab Level`
+- [x] Lab graybox, 11 areas on 93x53 tiles (was 50x20), built by `ZombSquare > Build Lab Level`
 - [x] Every object has a purpose, see the list at the top of `LabLevel.cs`
 - [x] Shadow casters made from the map, for walls, doors, crates and barrels
 - [ ] Playtest the Lab solo and with 4 players, then tune enemy counts and the lockdown
