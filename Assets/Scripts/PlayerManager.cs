@@ -64,6 +64,7 @@ public class PlayerManager : NetworkBehaviour
         GetComponent<Collider2D>().enabled = alive;
         GetComponent<PlayerMovement>().enabled = alive;
         GetComponent<PlayerShoot>().enabled = alive;
+        GetComponent<PlayerWeapons>().enabled = alive;
 
         if (!IsLocal) return;
 

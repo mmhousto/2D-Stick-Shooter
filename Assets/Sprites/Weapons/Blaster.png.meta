@@ -32,6 +32,9 @@ TextureImporter:
   - first:
       213: 1592757161
     second: Blaster_9
+  - first:
+      213: 321254894
+    second: Blaster_Icon
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -401,6 +404,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Blaster_Icon
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 280
+        width: 131
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3b4f0e84320071c5a57076a7afbb050
+      internalID: 321254894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -422,6 +446,7 @@ TextureImporter:
       Blaster_7: 114848100
       Blaster_8: -197987442
       Blaster_9: 1592757161
+      Blaster_Icon: 321254894
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

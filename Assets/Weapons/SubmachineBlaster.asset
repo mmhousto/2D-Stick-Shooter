@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cc7a8adb3704078a16e491b462e0386, type: 3}
+  m_Name: SubmachineBlaster
+  m_EditorClassIdentifier: Assembly-CSharp::Weapon
+  displayName: Submachine Blaster
+  icon: {fileID: -1125388110, guid: babded1f1d0f4f7c87ac04e8cc9be593, type: 3}
+  animations: {fileID: 22100000, guid: 37eff4652a4c421f84f59090635b989b, type: 2}
+  damage: 12
+  fireInterval: 0.12
+  shotDelay: 0
+  pellets: 1
+  spread: 10
+  muzzle: 0.62

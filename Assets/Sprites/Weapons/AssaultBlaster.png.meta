@@ -32,6 +32,9 @@ TextureImporter:
   - first:
       213: 2102195581
     second: AssaultBlaster_9
+  - first:
+      213: 2092676551
+    second: AssaultBlaster_Icon
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -401,6 +404,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: AssaultBlaster_Icon
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 279
+        width: 209
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 940a8da1a1ce1fb3d4e83bc123c2d5e8
+      internalID: 2092676551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -422,6 +446,7 @@ TextureImporter:
       AssaultBlaster_7: 2096849856
       AssaultBlaster_8: -1442311513
       AssaultBlaster_9: 2102195581
+      AssaultBlaster_Icon: 2092676551
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -32,6 +32,9 @@ TextureImporter:
   - first:
       213: 638585533
     second: SniperBlaster_9
+  - first:
+      213: 1642379232
+    second: SniperBlaster_Icon
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -401,6 +404,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: SniperBlaster_Icon
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 280
+        width: 254
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81d000fbfd80754f43325bdb6bb68156
+      internalID: 1642379232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -422,6 +446,7 @@ TextureImporter:
       SniperBlaster_7: -803645502
       SniperBlaster_8: -310424194
       SniperBlaster_9: 638585533
+      SniperBlaster_Icon: 1642379232
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

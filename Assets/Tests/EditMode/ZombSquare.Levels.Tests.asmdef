@@ -2,6 +2,7 @@
     "name": "ZombSquare.Levels.Tests",
     "references": [
         "ZombSquare.Levels",
+        "ZombSquare.Weapons",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

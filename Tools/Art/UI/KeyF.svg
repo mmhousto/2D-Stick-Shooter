@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<!-- Pixels of 4, like the other buttons in ContextButtons.png -->
+<g shape-rendering="crispEdges">
+<rect width="128" height="128" fill="#000000" />
+<rect x="8" y="8" width="112" height="112" fill="#444444" />
+<rect x="36" y="24" width="8" height="80" fill="#ffffff" />
+<rect x="36" y="24" width="56" height="8" fill="#ffffff" />
+<rect x="36" y="60" width="56" height="8" fill="#ffffff" />
+</g>
+</svg>

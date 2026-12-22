@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<!-- White: the game colors it and cuts it into one part per weapon -->
+<circle cx="256" cy="256" r="181" fill="none" stroke="#ffffff" stroke-width="146" />
+</svg>

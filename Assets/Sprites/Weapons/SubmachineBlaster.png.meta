@@ -32,6 +32,9 @@ TextureImporter:
   - first:
       213: 1921340067
     second: SubmachineBlaster_9
+  - first:
+      213: -1125388110
+    second: SubmachineBlaster_Icon
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -401,6 +404,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: SubmachineBlaster_Icon
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 275
+        width: 157
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82a7ab1470464fa55c9bc435380f21f6
+      internalID: -1125388110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -422,6 +446,7 @@ TextureImporter:
       SubmachineBlaster_7: 749977552
       SubmachineBlaster_8: -614042148
       SubmachineBlaster_9: 1921340067
+      SubmachineBlaster_Icon: -1125388110
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

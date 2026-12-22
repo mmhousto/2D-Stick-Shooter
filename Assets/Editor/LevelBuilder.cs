@@ -107,6 +107,7 @@ public static class LevelBuilder
             CopyTemplate();
             RemoveTemplateProps(cratePrefab, breakablePrefab, buttonPrefab,
                 Load<GameObject>(Environment + "Door.prefab"),
+                Load<GameObject>("Assets/Prefabs/Weapon Pickup.prefab"),
                 Load<GameObject>("Assets/Prefabs/Managers/SpawnPoints.prefab"));
 
             walls = FindAll<Tilemap>().First(t => t.GetComponent<TilemapCollider2D>() != null);

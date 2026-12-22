@@ -3,11 +3,17 @@ using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class ContextPrompt : MonoBehaviour
 {
+    [Tooltip("The interact button, shown in the prompt")]
+    public Sprite keyboardButton;
+    public Sprite gamepadButton;
+
     private GetPlayerInput input;
+    private PlayerInput playerInput;
     private GameObject contextPrompt;
     private TextMeshProUGUI context;
     private Image contextImage;
@@ -20,6 +26,7 @@ public class ContextPrompt : MonoBehaviour
     {
         if (!IsLocal) return;
         input = GetComponent<GetPlayerInput>();
+        playerInput = GetComponent<PlayerInput>();
         contextPrompt = GameObject.FindWithTag("ContextPrompt");
         context = contextPrompt.GetComponentInChildren<TextMeshProUGUI>(true);
         contextImage = contextPrompt.GetComponentInChildren<Image>(true);
@@ -47,6 +54,7 @@ public class ContextPrompt : MonoBehaviour
 
     private void ShowPrompt(bool show)
     {
+        if (show) contextImage.sprite = playerInput.currentControlScheme == "Gamepad" ? gamepadButton : keyboardButton;
         context.gameObject.SetActive(show);
         panel.SetActive(show);
     }

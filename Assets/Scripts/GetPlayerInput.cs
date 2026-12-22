@@ -13,6 +13,9 @@ public class GetPlayerInput : MonoBehaviour
     public bool isLeftFiring;
     public bool isAutoMoving;
     public bool isInteracting;
+    // Held down, see PlayerWeapons
+    public bool isLeftWeapon;
+    public bool isRightWeapon;
     public bool isPausing;
     public bool isNext;
     public bool isPrev;
@@ -57,6 +60,16 @@ public class GetPlayerInput : MonoBehaviour
         InteractInput(value.isPressed);
     }
 
+    public void OnLeftWeapon(InputValue value)
+    {
+        isLeftWeapon = value.isPressed;
+    }
+
+    public void OnRightWeapon(InputValue value)
+    {
+        isRightWeapon = value.isPressed;
+    }
+
     public void OnPause(InputValue value)
     {
         PauseInput(value.isPressed);
@@ -79,6 +92,7 @@ public class GetPlayerInput : MonoBehaviour
         move = Vector2.zero;
         look = Vector2.zero;
         isJumping = isStopping = isFiring = isLeftFiring = isAutoMoving = isInteracting = false;
+        isLeftWeapon = isRightWeapon = false;
         isPausing = isNext = isPrev = false;
     }
 

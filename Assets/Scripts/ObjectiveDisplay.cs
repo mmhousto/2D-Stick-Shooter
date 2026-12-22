@@ -57,7 +57,7 @@ public class ObjectiveDisplay : MonoBehaviour
         hideMessage = null;
     }
 
-    private static Canvas FindHud()
+    public static Canvas FindHud()
     {
         XPManager xp = FindFirstObjectByType<XPManager>();
         if (xp != null && xp.xpBar != null) return xp.xpBar.GetComponentInParent<Canvas>(true).rootCanvas;

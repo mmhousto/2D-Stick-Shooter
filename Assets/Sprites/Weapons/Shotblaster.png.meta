@@ -32,6 +32,9 @@ TextureImporter:
   - first:
       213: -976881142
     second: Shotblaster_9
+  - first:
+      213: -548446583
+    second: Shotblaster_Icon
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -401,6 +404,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Shotblaster_Icon
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 280
+        width: 190
+        height: 86
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f6de1801a79e331a0c09bb8fd02b2aa
+      internalID: -548446583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -422,6 +446,7 @@ TextureImporter:
       Shotblaster_7: -1781264114
       Shotblaster_8: 523812884
       Shotblaster_9: -976881142
+      Shotblaster_Icon: -548446583
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

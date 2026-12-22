@@ -1,6 +1,6 @@
 # Art
 
-One SVG drawing per object, in a folder per level, and one for the weapons. They are the source of the sprites in `Assets/Sprites`.
+One SVG drawing per object, in a folder per level, one for the weapons and one for the UI. They are the source of the sprites in `Assets/Sprites`.
 
 - **Size**: 128 pixels per tile. A desk covers 2x1 tiles, so it is 256x128.
 - **Style**: flat colors and thick dark outlines (`#0e1218`, 5 to 7 pixels), like the faces of the enemies.
@@ -16,6 +16,7 @@ One SVG drawing per object, in a folder per level, and one for the weapons. They
 `Weapons` has one sheet per weapon: 4 idle pictures, then 6 for firing (the third of those is the flash). Every part is drawn once at the top of the file and placed in all ten pictures, so change it there.
 
 - 344x128 pixels per picture, 256 pixels per tile: guns are shown at half size, so their outlines are not thinner than those of other objects.
+- `<weapon>_Icon` in the sprite sheet is the first picture cut out exactly, for the weapon wheel and pickups. Adjust it in the Sprite Editor when the size of a gun changes.
 - The muzzle is always at the same height, where bullets leave. Keep it there when you change a gun.
 - Each weapon has its own color, for the body, the energy cells and the flash.
 

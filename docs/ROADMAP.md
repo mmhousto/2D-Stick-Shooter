@@ -131,11 +131,14 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 | Assault Blaster (AB) | 5 Cure Facility | Strong and precise at any range | 25 | 0.22 | 0.03 s | 1.0 |
 
 - [x] Art, idle and fire animation for all five
-- [ ] Weapon data (the table above) and `PlayerShoot` using it: damage, fire rate, pellets, spread, piercing, delay, bullet spawn (`Muzzle x`, the height stays the same)
-- [ ] Changing weapon: put its `.overrideController` on the Animator of the gun, on every peer
-- [ ] Decide: does a new weapon go in one hand or both, and does it have ammo?
-- [ ] Shotblaster pickup in level 2, in a safe room before the first enemy with armor
-- [ ] A bullet must not start behind a wall: long barrels reach further than a wall is away
+- [x] Weapon data in `Assets/Weapons`, change the numbers there
+- [x] Each hand has its own weapons. The first of a kind goes in the right hand, the second in the left. In co-op everybody gets it. No ammo.
+- [x] Tap Q or E (left or right on the d-pad) for the next weapon of that hand, hold it for the weapon wheel. Interact moved to F.
+- [x] Shots start in front of a wall or an enemy that the barrel reaches into
+- [x] Shotblaster pickup (`Assets/Prefabs/Weapon Pickup.prefab`). Two lie in GameScene to try it, the level builder leaves them out.
+- [ ] Shotblaster pickup in level 2, in a safe room before the first enemy with armor, and the second one later
+- [ ] Sniper shots that go through a row of enemies
+- [ ] Keep the weapons when the next level loads
 - [ ] Sounds per weapon
 
 ## v0.6: Steam integration

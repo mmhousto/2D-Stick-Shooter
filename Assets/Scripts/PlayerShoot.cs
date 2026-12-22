@@ -19,17 +19,45 @@ public class PlayerShoot : NetworkBehaviour
     public SpriteRenderer leftWeapon;
     public SpriteRenderer rightWeapon;
 
+    // Bullets leave at this height above the middle of every weapon
+    private const float MUZZLE_HEIGHT = 0.16f;
+    private const float SHOT_STRENGTH = 25f;
+    private const float SWITCH_SECONDS = 0.2f;
+
+    private class Gun
+    {
+        public Transform direction;
+        public Transform muzzle;
+        public SpriteRenderer sprite;
+        public Weapon weapon;
+        public float wait;
+        public Coroutine shot;
+    }
+
+    // In the order of Hand
+    private Gun[] guns;
+    private PlayerWeapons weapons;
     private AudioSource playerSoundEffects;
     private BulletPool bulletPool;
+    private ContactFilter2D bulletObstacles;
+    private readonly RaycastHit2D[] obstacle = new RaycastHit2D[1];
 
-    private Vector3 posSpawnLocation = new Vector3(0.48f, 0.16f, 0);
-    private Vector3 negSpawnLocation = new Vector3(0.48f, -0.16f, 0);
-    private float shotStrength = 25f;
-    private static float fireTime = 0.35f;
-    private float leftTime;
-    private float rightTime;
+    // Goes down with upgrades, for every weapon
+    private static float fireIntervalMultiplier = 1f;
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
+
+    private void Awake()
+    {
+        weapons = GetComponent<PlayerWeapons>();
+        guns = new[]
+        {
+            new Gun { direction = leftFacingDirection.transform, muzzle = bulletLeftSpawn.transform, sprite = leftWeapon },
+            new Gun { direction = rightFacingDirection.transform, muzzle = bulletRightSpawn.transform, sprite = rightWeapon }
+        };
+        bulletObstacles = new ContactFilter2D { useTriggers = false };
+        bulletObstacles.SetLayerMask(Physics2D.GetLayerCollisionMask(bulletPrefab.layer));
+    }
 
     // Start is called before the first frame update
     void Start()
@@ -42,52 +70,71 @@ public class PlayerShoot : NetworkBehaviour
         _playerInput = GetComponent<GetPlayerInput>();
         playerInputComponent = GetComponent<PlayerInput>();
         body = GetComponent<Rigidbody2D>();
-        fireTime = 0.35f;
+        fireIntervalMultiplier = 1f;
     }
 
     private void OnDisable()
     {
-        CancelInvoke();
+        StopAllCoroutines();
     }
 
     // Update is called once per frame
     void Update()
     {
         // Weapon rotation is synced, so every peer works out the sprite flip from it
-        CheckWeaponDirection();
+        foreach (Gun gun in guns) PlaceMuzzle(gun);
 
         if (!IsLocal || PauseManager.isPaused || GameTime.IsFrozen) return;
         RotateWeapons();
-        CheckIfLeftFiring();
-        CheckIfFiring();
+        CheckFiring(guns[(int)Hand.Left], _playerInput.isLeftFiring);
+        CheckFiring(guns[(int)Hand.Right], _playerInput.isFiring);
+    }
+
+    // Runs on every peer
+    public void Hold(Hand hand, Weapon weapon)
+    {
+        Gun gun = guns[(int)hand];
+        if (gun.weapon == weapon) return;
+
+        // A shot that was about to leave belongs to the other weapon. Its waiting time stays, or switching back and
+        // forth would be a way to fire a slow weapon faster.
+        if (gun.shot != null) StopCoroutine(gun.shot);
+        gun.wait = Mathf.Max(gun.wait, SWITCH_SECONDS);
+        gun.weapon = weapon;
+        gun.sprite.GetComponent<Animator>().runtimeAnimatorController = weapon.animations;
+        PlaceMuzzle(gun);
     }
 
     void RotateWeapons()
+    {
+        // The aim points at a weapon while the wheel is open, the right gun keeps its direction
+        if (!weapons.IsWheelOpen) AimRight();
+
+        // Movement input aims the left gun, also while holding Stop to aim without walking
+        if (_playerInput.move != Vector2.zero)
+            leftFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, GetAngleFromVector(_playerInput.move)));
+        // On PC an idle player aims both guns with the mouse. Holding Stop keeps the direction set with it.
+        else if (UsingMouse && !_playerInput.isStopping && body.linearVelocity.sqrMagnitude < 0.0001f)
+            leftFacingDirection.transform.rotation = rightFacingDirection.transform.rotation;
+    }
+
+    void AimRight()
     {
         Vector2 aim = GetAim();
         if (aim == Vector2.zero)
             rightFacingDirection.transform.rotation = leftFacingDirection.transform.rotation;
         else
             rightFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, GetAngleFromVector(aim)));
-
-        // Movement input aims the left gun, also while holding Stop to aim without walking
-        if (_playerInput.move != Vector2.zero)
-            leftFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, GetAngleFromVector(_playerInput.move)));
-        // On PC an idle player aims both guns with the mouse. Holding Stop keeps the direction set with it.
-        else if (UsingMouse() && !_playerInput.isStopping && body.linearVelocity.sqrMagnitude < 0.0001f)
-            leftFacingDirection.transform.rotation = rightFacingDirection.transform.rotation;
     }
 
-    bool UsingMouse()
-    {
-        return playerInputComponent != null && playerInputComponent.currentControlScheme == "Keyboard&Mouse" && Mouse.current != null;
-    }
+    // False on remote players
+    public bool UsingMouse => playerInputComponent != null && playerInputComponent.currentControlScheme == "Keyboard&Mouse" && Mouse.current != null;
 
     // A stick gives a direction, but the mouse only gives how far it moved this frame (zero while still),
     // so with a mouse the right gun points at the cursor instead
     Vector2 GetAim()
     {
-        if (!UsingMouse())
+        if (!UsingMouse)
             return _playerInput.look;
 
         if (mainCamera == null || !mainCamera.isActiveAndEnabled) mainCamera = Camera.main;
@@ -101,40 +148,31 @@ public class PlayerShoot : NetworkBehaviour
         return aim.sqrMagnitude < 0.0001f ? (Vector2)rightFacingDirection.transform.right : aim;
     }
 
-    void CheckWeaponDirection()
+    void PlaceMuzzle(Gun gun)
     {
+        if (gun.weapon == null) return;
+
         // Compare on the sprite's facing rather than the quaternion's z, whose sign can differ after syncing
-        FlipWeapon(leftWeapon, bulletLeftSpawn, leftFacingDirection.transform);
-        FlipWeapon(rightWeapon, bulletRightSpawn, rightFacingDirection.transform);
+        bool flip = Mathf.Abs(gun.direction.localRotation.z) >= .75f;
+        gun.sprite.flipY = flip;
+        gun.muzzle.localPosition = new Vector3(gun.weapon.muzzle, flip ? -MUZZLE_HEIGHT : MUZZLE_HEIGHT, 0f);
     }
 
-    void FlipWeapon(SpriteRenderer weapon, GameObject bulletSpawn, Transform direction)
+    void CheckFiring(Gun gun, bool isFiring)
     {
-        bool flip = Mathf.Abs(direction.localRotation.z) >= .75f;
-        if (weapon.flipY == flip) return;
+        gun.wait = Mathf.Max(0, gun.wait - Time.deltaTime);
+        if (!isFiring || gun.wait > 0 || gun.weapon == null) return;
 
-        weapon.flipY = flip;
-        bulletSpawn.transform.localPosition = flip ? negSpawnLocation : posSpawnLocation;
+        PlayFireAnimation(gun.sprite);
+        gun.shot = StartCoroutine(FireAfterDelay(gun));
+        gun.wait = gun.weapon.fireInterval * fireIntervalMultiplier;
     }
 
-    void CheckIfLeftFiring()
+    // The shot leaves together with the flash in the animation
+    IEnumerator FireAfterDelay(Gun gun)
     {
-        leftTime = Mathf.Max(0, leftTime - Time.deltaTime);
-        if (_playerInput.isLeftFiring == false || leftTime > 0) return;
-
-        PlayFireAnimation(leftWeapon);
-        Invoke(nameof(FireLeftProjectile), 0.1f);
-        leftTime = fireTime;
-    }
-
-    void CheckIfFiring()
-    {
-        rightTime = Mathf.Max(0, rightTime - Time.deltaTime);
-        if (_playerInput.isFiring == false || rightTime > 0) return;
-
-        PlayFireAnimation(rightWeapon);
-        Invoke(nameof(FireProjectile), 0.1f);
-        rightTime = fireTime;
+        if (gun.weapon.shotDelay > 0f) yield return new WaitForSeconds(gun.weapon.shotDelay);
+        Fire(gun);
     }
 
     void PlayFireAnimation(SpriteRenderer weapon)
@@ -145,42 +183,52 @@ public class PlayerShoot : NetworkBehaviour
             weapon.GetComponent<Animator>().SetTrigger("Fire");
     }
 
-    void FireProjectile()
+    // The shooter's bullets deal the damage, everyone else gets visual copies fired from the same spot
+    void Fire(Gun gun)
     {
-        Fire(bulletRightSpawn.transform);
+        Vector3 position = ClearStart(gun.muzzle.position);
+        float angle = gun.muzzle.eulerAngles.z;
+        if (gun.weapon.pellets == 1) angle += Random.Range(-0.5f, 0.5f) * gun.weapon.spread;
+
+        Shoot(gun.weapon, position, angle, true);
+        if (IsSpawned) ShootRpc((byte)weapons.Held(gun == guns[(int)Hand.Left] ? Hand.Left : Hand.Right), position, angle);
     }
 
-    void FireLeftProjectile()
+    // Long barrels reach into a wall or an enemy right in front of the player. The shot then starts just before it.
+    Vector3 ClearStart(Vector3 muzzle)
     {
-        Fire(bulletLeftSpawn.transform);
-    }
+        Vector2 center = transform.position;
+        if (Physics2D.Linecast(center, muzzle, bulletObstacles, obstacle) == 0) return muzzle;
 
-    // The shooter's bullet deals the damage, everyone else gets a visual copy fired from the same spot
-    void Fire(Transform spawn)
-    {
-        float angle = spawn.eulerAngles.z;
-        ShootBullet(spawn.position, angle, true);
-        if (IsSpawned) ShootBulletRpc(spawn.position, angle);
+        Vector2 start = obstacle[0].point - ((Vector2)muzzle - center).normalized * 0.05f;
+        return new Vector3(start.x, start.y, muzzle.z);
     }
 
     [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Owner)]
-    void ShootBulletRpc(Vector3 position, float angle)
+    void ShootRpc(byte weaponIndex, Vector3 position, float angle)
     {
-        ShootBullet(position, angle, false);
+        Weapon weapon = weapons.Find(weaponIndex);
+        if (weapon != null) Shoot(weapon, position, angle, false);
     }
 
-    void ShootBullet(Vector3 position, float angle, bool dealsDamage)
+    void Shoot(Weapon weapon, Vector3 position, float angle, bool dealsDamage)
     {
         if (bulletPool == null) return;
 
         if (playerSoundEffects != null)
             playerSoundEffects.Play();
 
-        Bullet clone = bulletPool.bulletPool.Get();
-        clone.dealsDamage = dealsDamage;
-        clone.transform.position = position;
-        clone.transform.rotation = Quaternion.Euler(0, 0, angle);
-        clone.rb.AddForce(clone.transform.right * shotStrength, ForceMode2D.Impulse);
+        for (int i = 0; i < weapon.pellets; i++)
+        {
+            // Evenly spread, so every machine shows the same pellets
+            float offset = weapon.pellets > 1 ? ((float)i / (weapon.pellets - 1) - 0.5f) * weapon.spread : 0f;
+            Bullet clone = bulletPool.bulletPool.Get();
+            clone.dealsDamage = dealsDamage;
+            clone.damage = weapon.damage;
+            clone.transform.position = position;
+            clone.transform.rotation = Quaternion.Euler(0, 0, angle + offset);
+            clone.rb.AddForce(clone.transform.right * SHOT_STRENGTH, ForceMode2D.Impulse);
+        }
     }
 
     public float GetAngleFromVector(Vector2 vector)
@@ -192,7 +240,7 @@ public class PlayerShoot : NetworkBehaviour
 
     public static void IncreaseFireRate()
     {
-        fireTime = fireTime - fireTime * 0.1f;
+        fireIntervalMultiplier *= 0.9f;
         UpgradeManager.UpgradeChosen();
     }
 }

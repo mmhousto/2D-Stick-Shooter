@@ -10,6 +10,7 @@ public class Bullet : MonoBehaviour
 
     // Only the shooter's own bullet deals damage, copies on other peers are visual
     [System.NonSerialized] public bool dealsDamage;
+    [System.NonSerialized] public int damage;
 
     private AudioSource hitSource;
     private ParticleSystem bulletHitEffect;
@@ -40,7 +41,7 @@ public class Bullet : MonoBehaviour
 
         if (dealsDamage && collision.gameObject.TryGetComponent(out Health health))
         {
-            health.TakeDamage(25);
+            health.TakeDamage(damage);
         }
 
         if (collision.transform.CompareTag("Enemy"))

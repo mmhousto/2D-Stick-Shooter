@@ -279,6 +279,7 @@ GameObject:
   - component: {fileID: 1636161040393581630}
   - component: {fileID: 8189402488409086303}
   - component: {fileID: 8801824368255730078}
+  - component: {fileID: 6120874435190276643}
   - component: {fileID: 3283589790381029814}
   - component: {fileID: 2304314031122466721}
   - component: {fileID: 9113955660569695442}
@@ -548,6 +549,26 @@ MonoBehaviour:
   bulletLeftSpawn: {fileID: 531267501995488942}
   leftWeapon: {fileID: 6644746891810047545}
   rightWeapon: {fileID: 9179401688795712277}
+--- !u!114 &6120874435190276643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3740004357735772187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fc1e8fc5fd04c9a9ee764061647cd73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWeapons
+  ShowTopMostFoldoutHeaderGroup: 1
+  catalog:
+  - {fileID: 11400000, guid: 5951ab75452e4c1291ed56874f482ebf, type: 2}
+  - {fileID: 11400000, guid: 5514bb23e9bf4ccd8f5f3880dfa1219d, type: 2}
+  - {fileID: 11400000, guid: 3bd9e3c55f4e42b7a99cb2cbd28ced71, type: 2}
+  - {fileID: 11400000, guid: 48c8f51f81dd41219e6a880171f6ea0f, type: 2}
+  - {fileID: 11400000, guid: 89431c360cde411eb0c224971693a55d, type: 2}
+  wheelRing: {fileID: 21300000, guid: 3afc83c3455e4f44976547f6ed365011, type: 3}
 --- !u!114 &3283589790381029814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -593,6 +614,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57cb5d7a755a7ca479fa5434eef78bee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  keyboardButton: {fileID: 21300000, guid: 5a9f93c141694dbca5c2d8947a1e9e24, type: 3}
+  gamepadButton: {fileID: 1633488516, guid: 6af6669e55db0224f988ef7659a8e599, type: 3}
 --- !u!114 &8199809412325847204
 MonoBehaviour:
   m_ObjectHideFlags: 0
