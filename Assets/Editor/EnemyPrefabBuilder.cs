@@ -17,21 +17,25 @@ public static class EnemyPrefabBuilder
     [MenuItem("ZombSquare/Build Enemy Prefabs")]
     private static void Build()
     {
+        Material glow = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Default 1.mat");
+
         EnemyAI fast = GetOrCreate("FastSquare", root =>
         {
-            Configure(root, health: 75, damage: 5, xp: 15, speed: 1.6f, new Color(1f, 0.75f, 0f));
+            Configure(root, health: 75, damage: 5, xp: 15, speed: 1.6f, new Color(0.08f, 0.68f, 0f));
             root.GetComponent<NavMeshAgent>().acceleration = 12f;
         });
 
         EnemyAI duped = GetOrCreate("DupedSquare", root =>
         {
-            Configure(root, health: 50, damage: 2, xp: 5, speed: 1.3f, new Color(0.8f, 0.5f, 1f));
+            Configure(root, health: 50, damage: 2, xp: 5, speed: 1.3f, Color.red);
+            root.GetComponent<SpriteRenderer>().sharedMaterial = glow;
             root.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
         });
 
         EnemyAI dupe = GetOrCreate("DupeSquare", root =>
         {
-            Configure(root, health: 100, damage: 5, xp: 10, speed: 1f, new Color(0.6f, 0.1f, 0.9f));
+            Configure(root, health: 100, damage: 5, xp: 10, speed: 1f, Color.red);
+            root.GetComponent<SpriteRenderer>().sharedMaterial = glow;
             root.AddComponent<SplitOnDeath>().splitInto = duped;
         });
 

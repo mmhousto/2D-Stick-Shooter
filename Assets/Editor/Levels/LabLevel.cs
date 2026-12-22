@@ -44,7 +44,7 @@ public static class LabLevel
         {
             "DIRECTOR: Nobody leaves until I know who opened the pods.\nMy keycard stays with me.",
             "MAINTENANCE: Generators are split on purpose.\nBoth switches, or the checkpoint stays dark.",
-            "SPECIMEN LOG: Hit a purple one and you get two.\nWe stopped hitting them.",
+            "SPECIMEN LOG: Kill a glowing red one and you get two.\nThe green ones are fast. Do not let them get close.",
             "CHECKPOINT: Nobody passes without a keycard.\nThe ward beyond locks down when the terminal is used. Be ready.",
             "RECEPTION: Power is out at the east checkpoint.\nSwitches: generator room behind storage, and observation.",
             "SECURITY: We blocked the north door with crates.\nIf you can read this, shoot your way through."
