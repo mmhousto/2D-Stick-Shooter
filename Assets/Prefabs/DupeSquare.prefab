@@ -54,16 +54,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4843406408261540049, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_Color.b
-      value: 0.9
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4843406408261540049, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_Color.g
-      value: 0.1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4843406408261540049, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_Color.r
-      value: 0.6
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4843406408261540049, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66fb6c7215199874685b2b3cc6157ce4, type: 2}
     - target: {fileID: 7339821866432265436, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_Name
       value: DupeSquare
