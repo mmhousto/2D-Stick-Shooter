@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<rect x="0" y="0" width="256" height="256" rx="0" fill="#3c3634" />
+<rect x="0" y="0" width="128" height="128" rx="0" fill="#423b38" />
+<rect x="128" y="128" width="128" height="128" rx="0" fill="#423b38" />
+<path d="M24 14v100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M51 14v100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M77 14v100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M104 14v100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M142 24h100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M142 51h100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M142 77h100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M142 104h100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M14 152h100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M14 179h100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M14 205h100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M14 232h100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M152 142v100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M179 142v100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M205 142v100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M232 142v100" fill="none" stroke="#4a423e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

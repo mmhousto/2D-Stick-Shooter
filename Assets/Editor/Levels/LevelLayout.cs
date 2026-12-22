@@ -13,8 +13,8 @@ public class LevelLayout
     // Low things to jump over. They only differ in looks.
     public const char LowCrate = 'C', Desk = 'd', Shelf = 's', Bed = 'b', Barrier = 'r';
     public const string LowObstacles = "Cdsbr";
-    // Machines, solid like a wall
-    public const char Pod = 'N', Generator = 'M';
+    // Solid like a wall. Pillars and cabinets also block light like one.
+    public const char Pod = 'N', Generator = 'M', Pillar = 'Y', MedicalCabinet = 'I', FuseCabinet = 'J';
     public const char BreakableCrate = 'X', Barrel = 'O', CrackedWall = 'W';
     public const char Button = 'B', ButtonDoor = 'D';
     public const char Keycard = 'K', KeycardDoor = 'L';
@@ -29,8 +29,8 @@ public class LevelLayout
     // The player is one tile wide, anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONM";
-    private const string Known = "#. PGCdsbrNMXOWBDKLSQZRVHT?$EFU";
+    private const string Solid = "#XWDLQRONMYIJ";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$EFU";
     private const string Enemies = "EFU";
 
     public readonly struct Cell : IEquatable<Cell>
@@ -82,21 +82,25 @@ public class LevelLayout
     public char At(Cell cell) => At(cell.X, cell.Y);
 
     // Left to right, top to bottom, so texts can be listed in map order
-    public List<Cell> Find(char letter)
+    public List<Cell> Find(char letter) => FindAny(letter.ToString());
+
+    public List<Cell> FindAny(string letters)
     {
         List<Cell> found = new List<Cell>();
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Map[y].Length; x++)
-                if (Map[y][x] == letter) found.Add(new Cell(x, y));
+                if (letters.IndexOf(Map[y][x]) >= 0) found.Add(new Cell(x, y));
         return found;
     }
 
     // Touching cells with the same letter are one object, a door or a cracked wall for example
-    public List<List<Cell>> Groups(char letter)
+    public List<List<Cell>> Groups(char letter) => GroupsOfAny(letter.ToString());
+
+    public List<List<Cell>> GroupsOfAny(string letters)
     {
         List<List<Cell>> groups = new List<List<Cell>>();
-        HashSet<Cell> open = new HashSet<Cell>(Find(letter));
-        foreach (Cell start in Find(letter))
+        HashSet<Cell> open = new HashSet<Cell>(FindAny(letters));
+        foreach (Cell start in FindAny(letters))
         {
             if (!open.Remove(start)) continue;
             List<Cell> group = new List<Cell> { start };
@@ -106,6 +110,19 @@ public class LevelLayout
             groups.Add(group);
         }
         return groups;
+    }
+
+    // Desks are two tiles long. One of the two can be a log (T), which then lies on it.
+    public const string DeskParts = "dT";
+
+    // Cuts rows of furniture into pieces of a given length
+    public List<List<Cell>> Pieces(string letters, int length)
+    {
+        List<List<Cell>> pieces = new List<List<Cell>>();
+        foreach (List<Cell> group in GroupsOfAny(letters))
+            for (int i = 0; i + length <= group.Count; i += length)
+                pieces.Add(group.GetRange(i, length));
+        return pieces;
     }
 
     // Covers every wall with as few rectangles as is simple to find. Each one becomes a shadow caster.
@@ -207,16 +224,21 @@ public class LevelLayout
         // These have pictures of a fixed size
         CheckShape(Pod, 2, 2);
         CheckShape(Generator, 2, 3);
+        CheckShape(Pillar, 2, 2);
+        CheckShape(MedicalCabinet, 1, 3);
+        CheckShape(FuseCabinet, 1, 3);
         void CheckShape(char letter, int width, int height)
         {
             foreach (List<Cell> group in Groups(letter))
                 Check(group.Count == width * height && group.All(new Rect(group[0].X, group[0].Y, width, height).Contains),
                     $"The '{letter}' at {group[0]} must be {width}x{height} tiles");
         }
-        foreach (char letter in new[] { Desk, Shelf, Bed })
-            foreach (List<Cell> group in Groups(letter))
+        foreach (string letter in new[] { DeskParts, Shelf.ToString(), Bed.ToString() })
+            foreach (List<Cell> group in GroupsOfAny(letter))
                 Check(group.Count % 2 == 0 && (group.All(c => c.X == group[0].X) || group.All(c => c.Y == group[0].Y)),
                     $"The '{letter}' at {group[0]} must be a straight row of an even number of tiles");
+        foreach (List<Cell> desk in Pieces(DeskParts, 2))
+            Check(desk.Count(c => At(c) == StoryTerminal) <= 1, $"The desk at {desk[0]} can only hold one log");
 
         foreach (char letter in new[] { BreakableCrate, CrackedWall, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor })
             foreach (List<Cell> opening in Groups(letter))

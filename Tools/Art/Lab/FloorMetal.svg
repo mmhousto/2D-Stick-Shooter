@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<rect x="0" y="0" width="256" height="256" rx="0" fill="#262b2f" />
+<rect x="3" y="3" width="250" height="250" rx="6" fill="#393f44" />
+<path d="M26 38L38 26" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M26 58L38 70" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M26 102L38 90" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M26 122L38 134" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M26 166L38 154" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M26 186L38 198" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M26 230L38 218" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 26L70 38" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 70L70 58" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 90L70 102" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 134L70 122" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 154L70 166" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 198L70 186" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 218L70 230" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M90 38L102 26" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M90 58L102 70" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M90 102L102 90" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M90 122L102 134" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M90 166L102 154" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M90 186L102 198" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M90 230L102 218" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M122 26L134 38" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M122 70L134 58" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M122 90L134 102" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M122 134L134 122" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M122 154L134 166" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M122 198L134 186" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M122 218L134 230" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M154 38L166 26" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M154 58L166 70" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M154 102L166 90" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M154 122L166 134" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M154 166L166 154" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M154 186L166 198" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M154 230L166 218" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 26L198 38" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 70L198 58" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 90L198 102" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 134L198 122" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 154L198 166" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 198L198 186" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 218L198 230" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M218 38L230 26" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M218 58L230 70" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M218 102L230 90" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M218 122L230 134" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M218 166L230 154" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M218 186L230 198" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M218 230L230 218" fill="none" stroke="#474f55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="14" cy="14" r="4.5" fill="#22272b" />
+<circle cx="242" cy="14" r="4.5" fill="#22272b" />
+<circle cx="14" cy="242" r="4.5" fill="#22272b" />
+<circle cx="242" cy="242" r="4.5" fill="#22272b" />
+</svg>

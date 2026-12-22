@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 // Everything that makes one story level different from the next. LevelBuilder turns it into a scene.
 public class LevelDefinition
@@ -24,6 +25,64 @@ public class LevelDefinition
     // Lockdown enemies per wave, for one player
     public int[] LockdownWaves = new int[0];
 
+    // What the floor of each room looks like. The gaps between rooms get a threshold by themselves.
+    public Floor[] Floors = new Floor[0];
+
+    // Objects that do not stand exactly on their tile
+    public Placement[] Placements = new Placement[0];
+
+    public class Floor
+    {
+        public readonly string Picture;
+        public readonly LevelLayout.Rect Area;
+
+        public Floor(string picture, int x, int y, int width, int height)
+        {
+            Picture = picture;
+            Area = new LevelLayout.Rect(x, y, width, height);
+        }
+    }
+
+    // Moves what stands on one tile, or on a block of tiles, by part of a tile. Right and up are positive, like in Unity.
+    // Things that cover several tiles go by their first one, the leftmost or top one.
+    public class Placement
+    {
+        public readonly LevelLayout.Rect Area;
+        public readonly float Right, Up;
+        public readonly bool Turned;
+
+        public Placement(int x, int y, float right, float up, int width = 1, int height = 1, bool turned = false)
+        {
+            Area = new LevelLayout.Rect(x, y, width, height);
+            Right = right;
+            Up = up;
+            Turned = turned;
+        }
+    }
+
+    public Placement PlacementOf(LevelLayout.Cell cell)
+    {
+        return Placements.FirstOrDefault(p => p.Area.Contains(cell)) ?? new Placement(cell.X, cell.Y, 0f, 0f);
+    }
+
+    // The open tiles between rooms: doorways, doors and everything that blocks one
+    public List<LevelLayout.Cell> Thresholds()
+    {
+        return Cells().Where(c => IsOpen(c) && !Floors.Any(f => f.Area.Contains(c))).ToList();
+    }
+
+    private IEnumerable<LevelLayout.Cell> Cells()
+    {
+        for (int y = 0; y < Layout.Height; y++)
+            for (int x = 0; x < Layout.Width; x++)
+                yield return new LevelLayout.Cell(x, y);
+    }
+
+    private bool IsOpen(LevelLayout.Cell cell)
+    {
+        return Layout.At(cell) != LevelLayout.Wall && Layout.At(cell) != LevelLayout.Nothing;
+    }
+
     // Something the staff left behind, on a computer or on a clipboard
     public class Log
     {
@@ -47,6 +106,26 @@ public class LevelDefinition
         CheckTexts(LevelLayout.Hint, Hints.Length);
         if (Layout.Find(LevelLayout.LockdownTerminal).Count > 0 && LockdownWaves.Length == 0)
             problems.Add("The lockdown has no waves");
+
+        foreach (LevelLayout.Cell cell in Cells())
+        {
+            int floors = Floors.Count(f => f.Area.Contains(cell));
+            if (floors > 1) problems.Add($"Two floors overlap at {cell}");
+            if (floors > 0 && !IsOpen(cell)) problems.Add($"A floor covers the wall at {cell}");
+        }
+        // A doorway has a room on both sides, anything else is a hole in a floor
+        bool HasFloor(int x, int y) => Floors.Any(f => f.Area.Contains(new LevelLayout.Cell(x, y)));
+        foreach (LevelLayout.Cell cell in Thresholds())
+            if (!(HasFloor(cell.X - 1, cell.Y) && HasFloor(cell.X + 1, cell.Y)) && !(HasFloor(cell.X, cell.Y - 1) && HasFloor(cell.X, cell.Y + 1)))
+                problems.Add($"There is no floor at {cell}");
+
+        foreach (Placement placement in Placements)
+        {
+            if (System.Math.Abs(placement.Right) >= 1f || System.Math.Abs(placement.Up) >= 1f)
+                problems.Add($"Move the letter on the map instead of placing ({placement.Area.X}, {placement.Area.Y}) a whole tile away");
+            if (Cells().Where(placement.Area.Contains).All(c => Layout.At(c) == LevelLayout.Floor || !IsOpen(c)))
+                problems.Add($"There is nothing to place at ({placement.Area.X}, {placement.Area.Y})");
+        }
         return problems;
 
         void CheckTexts(char letter, int texts)

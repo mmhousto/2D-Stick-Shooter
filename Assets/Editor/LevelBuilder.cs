@@ -116,10 +116,12 @@ public static class LevelBuilder
             PaintWalls();
             CastWallShadows();
             ResizeFloor();
+            PaintFloors();
             PlacePlayers();
             PlaceEncounters(fast, dupe);
 
             PlaceLowObstacles();
+            PlaceDesks();
             PlaceMachines();
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.BreakableCrate)) PlaceBreakable("Breakable Crate", cell, BreakableHealth, "CrateBreakable");
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Barrel)) PlaceBarrel(cell);
@@ -146,15 +148,18 @@ public static class LevelBuilder
 
         private void CopyTemplate()
         {
-            AssetDatabase.DeleteAsset(level.ScenePath);
-            if (!AssetDatabase.CopyAsset(TemplatePath, level.ScenePath))
-                throw new IOException($"Could not copy {TemplatePath} to {level.ScenePath}");
+            // Not while the old version is open. The .meta file stays, so the scene keeps its id in the build list.
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            File.Copy(TemplatePath, level.ScenePath, true);
+            AssetDatabase.ImportAsset(level.ScenePath);
 
             // Before opening it: Netcode only treats objects as placed in a scene when that scene is in the build list
             List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.ToList();
-            scenes.RemoveAll(s => s.path == level.ScenePath);
-            scenes.Add(new EditorBuildSettingsScene(level.ScenePath, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
+            if (scenes.All(s => s.path != level.ScenePath))
+            {
+                scenes.Add(new EditorBuildSettingsScene(level.ScenePath, true));
+                EditorBuildSettings.scenes = scenes.ToArray();
+            }
 
             scene = EditorSceneManager.OpenScene(level.ScenePath, OpenSceneMode.Single);
         }
@@ -172,7 +177,7 @@ public static class LevelBuilder
 
         private void PaintWalls()
         {
-            TileBase wallTile = Load<TileBase>("Assets/Sprites/Square.asset");
+            TileBase wallTile = Load<TileBase>(Art + "Wall.asset");
             walls.ClearAllTiles();
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Wall)) walls.SetTile(TileOf(cell), wallTile);
             walls.CompressBounds();
@@ -198,17 +203,17 @@ public static class LevelBuilder
                 GameObject wall = new GameObject("Wall Shadow");
                 wall.transform.SetParent(parent, false);
                 wall.transform.position = (first + last) / 2f;
-                // Walls are dark themselves, so light never gives away what is behind them
-                CastShadow(wall, new Vector2(rect.Width, rect.Height), ShadowCaster2D.ShadowCastingOptions.CastAndSelfShadow);
+                CastShadow(wall, new Vector2(rect.Width, rect.Height));
             }
         }
 
-        // Walls and doors block light. Crates and barrels never do, so they do not hide what is behind them.
-        private static void CastShadow(GameObject target, Vector2 size, ShadowCaster2D.ShadowCastingOptions option)
+        // Walls, doors, pillars and cabinets block light. Crates, barrels and machines never do, so they do not hide
+        // what is behind them. Never casts a shadow on the object itself, that would make its picture black.
+        private static void CastShadow(GameObject target, Vector2 size)
         {
             ShadowCaster2D caster = target.GetComponent<ShadowCaster2D>();
             if (caster == null) caster = target.AddComponent<ShadowCaster2D>();
-            caster.castingOption = option;
+            caster.castingOption = ShadowCaster2D.ShadowCastingOptions.CastShadow;
 
             // The outline has no public setter
             SerializedObject data = new SerializedObject(caster);
@@ -229,7 +234,7 @@ public static class LevelBuilder
             return data.FindProperty(name) ?? throw new MissingFieldException($"ShadowCaster2D no longer has {name}, LevelBuilder.CastShadow needs an update");
         }
 
-        // Enemies can walk where there is floor. The template's covers a whole kilometre, which makes every
+        // Enemies can walk where there is floor. Black, because the rooms get their own. The template's covers a whole kilometre, which makes every
         // update of the navigation slow.
         private void ResizeFloor()
         {
@@ -243,6 +248,39 @@ public static class LevelBuilder
             floor.position = new Vector3(center.x, center.y, floor.position.z);
             floor.localScale = new Vector3(layout.Width + FloorMargin * 2f, layout.Height + FloorMargin * 2f, 1f);
             PrefabUtility.RecordPrefabInstancePropertyModifications(floor);
+
+            SpriteRenderer background = floor.GetComponent<SpriteRenderer>();
+            background.color = Color.black;
+            background.sortingOrder = order - 10;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(background);
+        }
+
+        // Only pictures, every room gets one that fits it exactly
+        private void PaintFloors()
+        {
+            Transform parent = Child("Floors").transform;
+            foreach (LevelDefinition.Floor floor in level.Floors)
+            {
+                Vector2 size = new Vector2(floor.Area.Width, floor.Area.Height);
+                Vector3 first = WorldOf(new LevelLayout.Cell(floor.Area.X, floor.Area.Y));
+                Vector3 last = WorldOf(new LevelLayout.Cell(floor.Area.X + floor.Area.Width - 1, floor.Area.Y + floor.Area.Height - 1));
+
+                GameObject room = Stretched("Floor", (first + last) / 2f, floor.Picture, SpriteDrawMode.Tiled, size, -5);
+                room.transform.SetParent(parent, true);
+                Stretched("Edge", room.transform.position, "RoomEdge", SpriteDrawMode.Sliced, size, -4).transform.SetParent(room.transform, true);
+            }
+            foreach (LevelLayout.Cell cell in level.Thresholds())
+                Picture("Threshold", WorldOf(cell), Picture("Threshold"), -5).transform.SetParent(parent, true);
+        }
+
+        // Tiled repeats the picture, Sliced only stretches its middle
+        private GameObject Stretched(string name, Vector3 position, string picture, SpriteDrawMode mode, Vector2 size, int above)
+        {
+            GameObject stretched = Picture(name, position, Picture(picture), above);
+            SpriteRenderer sprite = stretched.GetComponent<SpriteRenderer>();
+            sprite.drawMode = mode;
+            sprite.size = size;
+            return stretched;
         }
 
         private void PlacePlayers()
@@ -285,30 +323,71 @@ public static class LevelBuilder
         {
             PlaceLow("Low Crate", LevelLayout.LowCrate, 1, "CrateLow");
             PlaceLow("Barrier", LevelLayout.Barrier, 1, "Barrier");
-            PlaceLow("Desk", LevelLayout.Desk, 2, "DeskComputer", "DeskPapers");
             PlaceLow("Shelf", LevelLayout.Shelf, 2, "ShelfBoxes", "ShelfChemicals");
             PlaceLow("Bed", LevelLayout.Bed, 2, "Bed", "BedStained");
         }
 
-        // The crates underneath do the work, one per tile. The pictures cover one or two of them, taking turns.
         private void PlaceLow(string name, char letter, int length, params string[] pictures)
         {
             int next = 0;
-            foreach (List<LevelLayout.Cell> group in layout.Groups(letter))
-            {
-                foreach (LevelLayout.Cell cell in group) HidePictures(Place(cratePrefab, name, cell));
+            foreach (List<LevelLayout.Cell> cells in layout.Pieces(letter.ToString(), length))
+                PlaceFurniture(name, cells, letter, pictures[next++ % pictures.Length]);
+        }
 
-                bool vertical = group.Count > 1 && group[0].X == group[1].X;
-                for (int i = 0; i + length <= group.Count; i += length)
-                {
-                    GameObject look = Picture(name + " Picture", Center(group.GetRange(i, length)), Picture(pictures[next++ % pictures.Length]), 0);
-                    // This way around, so the arrows on low crates point forward, to the right
-                    if (vertical) look.transform.rotation = Quaternion.Euler(0f, 0f, -90f);
-                }
+        // Computers go on a desk with a computer, notes on a desk with papers. Other desks take turns.
+        private void PlaceDesks()
+        {
+            List<LevelLayout.Cell> logs = layout.Find(LevelLayout.StoryTerminal);
+            int next = 0;
+            foreach (List<LevelLayout.Cell> cells in layout.Pieces(LevelLayout.DeskParts, 2))
+            {
+                bool papers = next++ % 2 == 1;
+                int index = logs.FindIndex(cells.Contains);
+                if (index >= 0) papers = level.Logs[index].OnPaper;
+                GameObject desk = PlaceFurniture("Desk", cells, LevelLayout.Desk, papers ? "DeskPapers" : "DeskComputer");
+                if (index >= 0) PlaceLog(level.Logs[index], desk);
             }
         }
 
-        // Solid like a wall, but light passes so nothing hides behind them
+        private void PlaceLog(LevelDefinition.Log log, GameObject desk)
+        {
+            StoryTerminal terminal = log.OnPaper
+                ? Usable<StoryTerminal>("Note", desk.transform.position + new Vector3(0.2f, 0.03f), "Note", NoteColor, "NoteRead")
+                : Usable<StoryTerminal>("Story Terminal", desk.transform.position + new Vector3(0f, 0.16f), "Terminal", TerminalColor, "TerminalRead");
+            terminal.log = log.Text;
+            terminal.frame = Picture(log.OnPaper ? "NoteFrame" : "ScreenFrame");
+            terminal.textColor = log.OnPaper ? NoteTextColor : ScreenTextColor;
+            terminal.transform.SetParent(desk.transform, true);
+        }
+
+        // One object, so moving it in the scene moves everything. The crates inside do the work, one per tile.
+        private GameObject PlaceFurniture(string name, List<LevelLayout.Cell> cells, char letter, string picture)
+        {
+            GameObject furniture = Picture(name, Center(cells), Picture(picture), 0);
+            foreach (LevelLayout.Cell cell in cells)
+            {
+                GameObject crate = Place(cratePrefab, "Collider", cell);
+                HidePictures(crate);
+                crate.transform.position = WorldOf(cell);
+                crate.transform.SetParent(furniture.transform, true);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(crate.transform);
+            }
+
+            // In a column they are turned, so the arrows on low crates point forward, to the right
+            LevelLayout.Cell first = cells[0];
+            bool vertical = layout.At(first.X, first.Y - 1) == letter || layout.At(first.X, first.Y + 1) == letter;
+            LevelDefinition.Placement placement = level.PlacementOf(first);
+            furniture.transform.position += Offset(placement);
+            furniture.transform.rotation = Quaternion.Euler(0f, 0f, (vertical ? -90f : 0f) + (placement.Turned ? 180f : 0f));
+            return furniture;
+        }
+
+        private static Vector3 Offset(LevelDefinition.Placement placement)
+        {
+            return new Vector3(placement.Right, placement.Up);
+        }
+
+        // Solid like a wall
         private void PlaceMachines()
         {
             string[] pods = { "PodBroken", "PodCracked", "PodBroken", "PodSealed", "PodBroken", "PodCracked" };
@@ -317,6 +396,17 @@ public static class LevelBuilder
                 Glow(PlaceMachine("Containment Pod", group, pods[next++ % pods.Length]), PodColor, 2.5f);
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Generator))
                 Glow(PlaceMachine("Generator", group, "Generator"), SwitchColor, 3f);
+
+            PlaceCover("Pillar", LevelLayout.Pillar);
+            PlaceCover("MedicalCabinet", LevelLayout.MedicalCabinet);
+            PlaceCover("FuseCabinet", LevelLayout.FuseCabinet);
+        }
+
+        // As high as a wall, so light does not pass either
+        private void PlaceCover(string picture, char letter)
+        {
+            foreach (List<LevelLayout.Cell> group in layout.Groups(letter))
+                CastShadow(PlaceMachine(picture, group, picture), Size(group));
         }
 
         private GameObject PlaceMachine(string name, List<LevelLayout.Cell> cells, string picture)
@@ -380,7 +470,7 @@ public static class LevelBuilder
                 piece.AddComponent<BoxCollider2D>().size = Vector2.one;
                 BlockEnemies(piece);
             }
-            CastShadow(barrier, Size(cells), ShadowCaster2D.ShadowCastingOptions.CastShadow);
+            CastShadow(barrier, Size(cells));
             return barrier;
         }
 
@@ -428,7 +518,7 @@ public static class LevelBuilder
         private void PlaceKeycard()
         {
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Keycard))
-                Usable<Keycard>("Security Keycard", cell, "Keycard", KeycardColor).objectiveAfter = level.AfterKeycard;
+                Usable<Keycard>("Security Keycard", PlaceOf(cell), "Keycard", KeycardColor).objectiveAfter = level.AfterKeycard;
 
             GameObject door = BuildDoor("Security Door", LevelLayout.KeycardDoor, SecurityDoorColor);
             if (door == null) return;
@@ -451,7 +541,7 @@ public static class LevelBuilder
             GameObject door = BuildDoor("Power Door", LevelLayout.PowerDoor, PowerDoorColor);
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.PowerSwitch))
             {
-                PowerSwitch logic = Usable<PowerSwitch>("Power Switch", cell, "PowerSwitchOff", SwitchColor, "PowerSwitchOn", UsedColor);
+                PowerSwitch logic = Usable<PowerSwitch>("Power Switch", PlaceOf(cell), "PowerSwitchOff", SwitchColor, "PowerSwitchOn", UsedColor);
                 logic.door = door;
                 logic.objectiveWhenPowered = level.AfterPower;
             }
@@ -478,7 +568,7 @@ public static class LevelBuilder
                 spawnPoints.Add(point);
             }
 
-            LockdownTerminal terminal = Usable<LockdownTerminal>("Lockdown Terminal", layout.Find(LevelLayout.LockdownTerminal)[0], "LockdownTerminal", LockdownDoorColor, "LockdownTerminalAlarm", AlarmColor);
+            LockdownTerminal terminal = Usable<LockdownTerminal>("Lockdown Terminal", PlaceOf(layout.Find(LevelLayout.LockdownTerminal)[0]), "LockdownTerminal", LockdownDoorColor, "LockdownTerminalAlarm", AlarmColor);
             terminal.exit = exit;
             terminal.spawnPoints = spawnPoints.ToArray();
             terminal.waves = level.LockdownWaves;
@@ -488,21 +578,9 @@ public static class LevelBuilder
         private void PlaceRewardsAndTexts()
         {
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.HealthStation))
-                Usable<HealthStation>("Health Station", cell, "HealthStation", HealthStationColor, "HealthStationEmpty");
+                Usable<HealthStation>("Health Station", PlaceOf(cell), "HealthStation", HealthStationColor, "HealthStationEmpty");
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Cache))
-                Usable<ResearchCache>("Research Cache", cell, "ResearchCache", CacheColor, "ResearchCacheOpen");
-
-            List<LevelLayout.Cell> terminals = layout.Find(LevelLayout.StoryTerminal);
-            for (int i = 0; i < terminals.Count; i++)
-            {
-                LevelDefinition.Log log = level.Logs[i];
-                StoryTerminal terminal = log.OnPaper
-                    ? Usable<StoryTerminal>("Note", terminals[i], "Note", NoteColor, "NoteRead")
-                    : Usable<StoryTerminal>("Story Terminal", terminals[i], "Terminal", TerminalColor, "TerminalRead");
-                terminal.log = log.Text;
-                terminal.frame = Picture(log.OnPaper ? "NoteFrame" : "ScreenFrame");
-                terminal.textColor = log.OnPaper ? NoteTextColor : ScreenTextColor;
-            }
+                Usable<ResearchCache>("Research Cache", PlaceOf(cell), "ResearchCache", CacheColor, "ResearchCacheOpen");
 
             List<LevelLayout.Cell> hints = layout.Find(LevelLayout.Hint);
             for (int i = 0; i < hints.Count; i++)
@@ -543,9 +621,9 @@ public static class LevelBuilder
 
         // Something to use, with a trigger of about two tiles, so players do not have to stand exactly on it.
         // Leave the used color out to have its light go off.
-        private T Usable<T>(string name, LevelLayout.Cell cell, string picture, Color glow, string usedPicture = null, Color? usedGlow = null) where T : InteractableObject
+        private T Usable<T>(string name, Vector3 position, string picture, Color glow, string usedPicture = null, Color? usedGlow = null) where T : InteractableObject
         {
-            GameObject usable = Picture(name, WorldOf(cell), Picture(picture), 1);
+            GameObject usable = Picture(name, position, Picture(picture), 1);
             Glow(usable, glow);
             BoxCollider2D reach = usable.AddComponent<BoxCollider2D>();
             reach.isTrigger = true;
@@ -608,7 +686,7 @@ public static class LevelBuilder
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             instance.name = name;
             instance.transform.SetParent(root, false);
-            instance.transform.position = WorldOf(cell);
+            instance.transform.position = PlaceOf(cell);
             return instance;
         }
 
@@ -621,6 +699,12 @@ public static class LevelBuilder
         private Vector3 WorldOf(LevelLayout.Cell cell)
         {
             return walls.GetCellCenterWorld(TileOf(cell));
+        }
+
+        // The tile, plus what the level says about not standing exactly on it
+        private Vector3 PlaceOf(LevelLayout.Cell cell)
+        {
+            return WorldOf(cell) + Offset(level.PlacementOf(cell));
         }
 
         private Vector3 Center(List<LevelLayout.Cell> cells)

@@ -123,6 +123,29 @@ public class LevelTests
         Assert.That(layout.Validate(), Is.Empty);
     }
 
+    // Otherwise a barrel moved by hand could end up too far from its wall
+    [TestCaseSource(nameof(Levels))]
+    public void PlacedBarrelsStillReachTheirWall(LevelDefinition level)
+    {
+        foreach (List<LevelLayout.Cell> wall in level.Layout.Groups(LevelLayout.CrackedWall))
+        {
+            Assert.That(level.Layout.Find(LevelLayout.Barrel).Any(barrel =>
+            {
+                LevelDefinition.Placement placement = level.PlacementOf(barrel);
+                return wall.Any(c => System.Math.Pow(barrel.X + placement.Right - c.X, 2) + System.Math.Pow(barrel.Y - placement.Up - c.Y, 2)
+                    <= LevelLayout.BlastRadius * LevelLayout.BlastRadius);
+            }), Is.True, $"at {wall[0]}");
+        }
+    }
+
+    [Test]
+    public void FindsARoomWithoutAFloor()
+    {
+        LevelDefinition level = LabLevel.Create();
+        level.Floors = level.Floors.Skip(1).ToArray();
+        Assert.That(level.Validate().Any(p => p.Contains("no floor")), Is.True);
+    }
+
     private static void AssertProblem(string expected, params string[] map)
     {
         List<string> problems = new LevelLayout(map).Validate();
