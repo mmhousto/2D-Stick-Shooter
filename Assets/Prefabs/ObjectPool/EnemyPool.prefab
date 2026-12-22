@@ -44,6 +44,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35bbb2a0e1cc1994a9899589c090bf76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
   enemyPrefab: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+  enemyWeight: 6
+  specialEnemies:
+  - prefab: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
+    weight: 3
+    minLevel: 1
+  - prefab: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
+    weight: 2
+    minLevel: 2
   spawnAmount: 25
   spawnMax: 100

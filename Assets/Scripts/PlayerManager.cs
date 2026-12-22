@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using Cinemachine;
+
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 public class PlayerManager : NetworkBehaviour
 {
 
-    private CinemachineVirtualCamera playerCam;
+    private Unity.Cinemachine.CinemachineVirtualCamera playerCam;
     private Health health;
     private GetPlayerInput input;
     private Health spectated;
@@ -42,7 +42,7 @@ public class PlayerManager : NetworkBehaviour
 
         UpdateSpectating();
 
-        if (playerCam == null) playerCam = GameObject.FindWithTag("PlayerCam").GetComponent<CinemachineVirtualCamera>();
+        if (playerCam == null) playerCam = GameObject.FindWithTag("PlayerCam").GetComponent<Unity.Cinemachine.CinemachineVirtualCamera>();
 
         Transform target = spectated != null ? spectated.transform : transform;
         if (playerCam != null && playerCam.Follow != target)

@@ -86,7 +86,6 @@
   <Project Path="Unity.Multiplayer.Tools.NetworkSimulator.Runtime.csproj" />
   <Project Path="Unity.Services.Authentication.Server.csproj" />
   <Project Path="Unity.Multiplayer.Tools.MetricTestData.csproj" />
-  <Project Path="Unity.Multiplayer.Center.NetcodeForGameObjectsExample.csproj" />
   <Project Path="Unity.AI.Navigation.Editor.csproj" />
   <Project Path="Unity.Multiplayer.Tools.NetworkProfiler.Editor.csproj" />
   <Project Path="Unity.Services.Core.Editor.csproj" />
@@ -110,7 +109,6 @@
   <Project Path="Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor.csproj" />
   <Project Path="Unity.Multiplayer.Tools.NetVis.Configuration.csproj" />
   <Project Path="Unity.Services.Multiplayer.Editor.Matchmaker.Authoring.Core.csproj" />
-  <Project Path="Unity.Multiplayer.Center.Integrations.csproj" />
   <Project Path="Unity.Services.Multiplayer.Editor.csproj" />
   <Project Path="Unity.NetCode.PhysicsInternalAccess.csproj" />
   <Project Path="Unity.Entities.Editor.Properties.csproj" />
@@ -152,7 +150,6 @@
   <Project Path="Unity.Netcode.GameObjects.Editor.CodeGen.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Editor.csproj" />
   <Project Path="Unity.Services.DeploymentApi.csproj" />
-  <Project Path="Unity.Multiplayer.Center.NetcodeForEntitiesExample.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Vivox.csproj" />
   <Project Path="Unity.2D.Common.Runtime.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Core.csproj" />
@@ -253,7 +250,6 @@
   <Project Path="Unity.NetCode.Hybrid.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.NetworkSimulator.Runtime.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.MetricTestData.Player.csproj" />
-  <Project Path="Unity.Multiplayer.Center.NetcodeForGameObjectsExample.Player.csproj" />
   <Project Path="Unity.Timeline.Player.csproj" />
   <Project Path="Assembly-CSharp.Player.csproj" />
   <Project Path="Unity.UnifiedRayTracing.Runtime.Player.csproj" />
@@ -284,7 +280,6 @@
   <Project Path="Unity.Services.Core.Player.csproj" />
   <Project Path="Unity.Collections.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.Common.Player.csproj" />
-  <Project Path="Unity.Multiplayer.Center.NetcodeForEntitiesExample.Player.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Vivox.Player.csproj" />
   <Project Path="Unity.2D.Common.Runtime.Player.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Core.Player.csproj" />
