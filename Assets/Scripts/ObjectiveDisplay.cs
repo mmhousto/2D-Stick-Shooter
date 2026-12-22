@@ -2,7 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// Story text for a level: the current objective at the top of the screen, and messages in the middle
+// Story text for a level: the current objective in the top left corner, and messages in the bottom quarter
 public class ObjectiveDisplay : MonoBehaviour
 {
     [TextArea(2, 5)] public string intro;
@@ -10,8 +10,8 @@ public class ObjectiveDisplay : MonoBehaviour
     public string firstObjective;
 
     private static ObjectiveDisplay instance;
-    private TextMeshProUGUI objectiveLabel;
-    private TextMeshProUGUI messageLabel;
+    private HudPanel objectivePanel;
+    private HudPanel messagePanel;
     private Coroutine hideMessage;
 
     private void Awake()
@@ -25,8 +25,9 @@ public class ObjectiveDisplay : MonoBehaviour
         if (canvas == null) return;
 
         TMP_FontAsset font = canvas.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
-        objectiveLabel = CreateLabel(canvas, font, "Objective", TextAlignmentOptions.Top, 36);
-        messageLabel = CreateLabel(canvas, font, "Story Message", TextAlignmentOptions.Center, 44);
+        objectivePanel = HudPanel.Create(canvas.transform, "Objective", Vector2.up, Vector2.up, new Vector2(30f, -30f), 600f, 30f, font);
+        // Hangs down from a quarter of the screen height. The interact prompt goes below it, the player's bars to the left.
+        messagePanel = HudPanel.Create(canvas.transform, "Story Message", new Vector2(0.5f, 0.25f), new Vector2(0.5f, 1f), Vector2.zero, 840f, 28f, font);
 
         SetObjective(firstObjective);
         if (!string.IsNullOrEmpty(intro)) ShowMessage(intro, introSeconds);
@@ -34,15 +35,15 @@ public class ObjectiveDisplay : MonoBehaviour
 
     public static void SetObjective(string objective)
     {
-        if (instance == null || instance.objectiveLabel == null) return;
-        instance.objectiveLabel.text = string.IsNullOrEmpty(objective) ? "" : $"Objective: {objective}";
+        if (instance == null || instance.objectivePanel == null) return;
+        instance.objectivePanel.Show(string.IsNullOrEmpty(objective) ? "" : $"Objective: {objective}");
     }
 
     public static void ShowMessage(string message, float seconds)
     {
-        if (instance == null || instance.messageLabel == null) return;
+        if (instance == null || instance.messagePanel == null) return;
 
-        instance.messageLabel.text = message;
+        instance.messagePanel.Show(message);
         if (instance.hideMessage != null) instance.StopCoroutine(instance.hideMessage);
         instance.hideMessage = instance.StartCoroutine(instance.HideMessage(seconds));
     }
@@ -51,7 +52,7 @@ public class ObjectiveDisplay : MonoBehaviour
     private IEnumerator HideMessage(float seconds)
     {
         yield return new WaitForSecondsRealtime(seconds);
-        messageLabel.text = "";
+        messagePanel.Show("");
         hideMessage = null;
     }
 
@@ -60,21 +61,5 @@ public class ObjectiveDisplay : MonoBehaviour
         XPManager xp = FindFirstObjectByType<XPManager>();
         if (xp != null && xp.xpBar != null) return xp.xpBar.GetComponentInParent<Canvas>(true).rootCanvas;
         return FindFirstObjectByType<Canvas>();
-    }
-
-    private static TextMeshProUGUI CreateLabel(Canvas canvas, TMP_FontAsset font, string name, TextAlignmentOptions alignment, float size)
-    {
-        TextMeshProUGUI label = new GameObject(name).AddComponent<TextMeshProUGUI>();
-        label.transform.SetParent(canvas.transform, false);
-        label.rectTransform.anchorMin = Vector2.zero;
-        label.rectTransform.anchorMax = Vector2.one;
-        label.rectTransform.sizeDelta = Vector2.zero;
-        label.margin = new Vector4(80, 30, 80, 30);
-        if (font != null) label.font = font;
-        label.fontSize = size;
-        label.alignment = alignment;
-        label.raycastTarget = false;
-        label.text = "";
-        return label;
     }
 }

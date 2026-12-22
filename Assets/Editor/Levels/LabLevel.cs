@@ -3,7 +3,7 @@
 // The way through, and what each part teaches:
 //  1. Containment cell      interact: press the button to open the door
 //  2. Corridor              jump: toppled crates close it off from wall to wall
-//  3. Security office       shoot crates: the staff barricaded the only way out. Side crate hides the evidence locker.
+//  3. Security office       shoot crates: the staff barricaded the only way out. Side crates hide the evidence locker.
 //  4. Main hall             first horde, and the hub. The way on needs power from two generators' switches.
 //  5. Storage, generator    explosives: a barrel is the only thing that opens the cracked wall to switch 1
 //  6. Specimen lab          barrels against a crowd, first DupeSquares
@@ -79,7 +79,7 @@ public static class LabLevel
         "                                       #............#",
         "                                       #............#",
         "                                       #.E........E.#",
-        "                     ########################XX########",
+        "                     ########################XXX#######",
         "                     #...............#................#",
         "  ################## #.E.....E.....E.#................#                  ##################",
         "  #................# #...............#...E..........S.#                  #................#",
@@ -89,7 +89,7 @@ public static class LabLevel
         "  #.....##.........# #....U........................F..#                  #..E..........E..#",
         "  #.....##...F.....# #.E...O...O.U...........U........#######            #######XXXX#######",
         "  #.....##.........# #................................#.....#            #................#",
-        "  #................# #..##..##..##...#................#.....#            #................#",
+        "  #................# #..##..##..##...#................W.....#            #................#",
         "  #..E..........E..# #..##..##..##...#..............O.W..$..#            #................#",
         "  #................# #...............#................W.....#            #.......?........#",
         "  #................# #.............E.#...E....E.......#.....#            #................#",
@@ -120,9 +120,9 @@ public static class LabLevel
         " #..........D.....C...C..E.....CCCC.........#",
         " #..........D..?..C...C..................E..#######",
         " #..P..P....D.....C...C..E.....CCCC.........#.....#",
-        " #..........#.....C...C....#................#.....#",
+        " #..........#.....C...C....#................X.....#",
         " #..........################.....E..........X..$..#",
-        " ############              #..........E.....#.....#",
+        " ############              #..........E.....X.....#",
         "                           #................#.....#",
         "                           ########################",
     };

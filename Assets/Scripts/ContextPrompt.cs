@@ -11,6 +11,7 @@ public class ContextPrompt : MonoBehaviour
     private GameObject contextPrompt;
     private TextMeshProUGUI context;
     private Image contextImage;
+    private GameObject panel;
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || GetComponent<NetworkObject>().IsLocalPlayer;
 
@@ -22,6 +23,32 @@ public class ContextPrompt : MonoBehaviour
         contextPrompt = GameObject.FindWithTag("ContextPrompt");
         context = contextPrompt.GetComponentInChildren<TextMeshProUGUI>(true);
         contextImage = contextPrompt.GetComponentInChildren<Image>(true);
+        AddPanel();
+    }
+
+    // Gray background behind the prompt, sized for the text and the key icon in it
+    private void AddPanel()
+    {
+        RectTransform prompt = context.rectTransform;
+        Image background = new GameObject("Panel").AddComponent<Image>();
+        background.color = HudPanel.BACKGROUND;
+        background.raycastTarget = false;
+        panel = background.gameObject;
+
+        RectTransform rect = background.rectTransform;
+        rect.SetParent(prompt.parent, false);
+        rect.SetAsFirstSibling();
+        rect.anchorMin = prompt.anchorMin;
+        rect.anchorMax = prompt.anchorMax;
+        rect.anchoredPosition = prompt.anchoredPosition;
+        rect.sizeDelta = new Vector2(420f, 64f);
+        panel.SetActive(false);
+    }
+
+    private void ShowPrompt(bool show)
+    {
+        context.gameObject.SetActive(show);
+        panel.SetActive(show);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -30,7 +57,7 @@ public class ContextPrompt : MonoBehaviour
         if (collision.TryGetComponent(out IInteractable interactable))
         {
             if(interactable.Interactable)
-                context.gameObject.SetActive(true);
+                ShowPrompt(true);
         }
     }
 
@@ -40,7 +67,11 @@ public class ContextPrompt : MonoBehaviour
         if (collision.TryGetComponent(out IInteractable interactable) && input.isInteracting)
         {
             if (interactable.Interactable)
+            {
                 interactable.Interact();
+                // Used up, so there is nothing left to press the key for
+                if (context != null && !interactable.Interactable) ShowPrompt(false);
+            }
         }
 
     }
@@ -50,7 +81,7 @@ public class ContextPrompt : MonoBehaviour
         if (context == null) return;
         if (collision.TryGetComponent(out IInteractable interactable))
         {
-            context.gameObject.SetActive(false);
+            ShowPrompt(false);
         }
     }
 }

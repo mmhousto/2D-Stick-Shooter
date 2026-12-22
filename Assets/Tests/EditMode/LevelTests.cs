@@ -88,14 +88,24 @@ public class LevelTests
     }
 
     [Test]
+    public void FindsAnOpeningThatIsTooNarrow()
+    {
+        AssertProblem("narrower than",
+            "########",
+            "#PPPPXG#",
+            "########");
+    }
+
+    [Test]
     public void ABarrelOpensTheWallNextToIt()
     {
         LevelLayout layout = new LevelLayout(new[]
         {
-            "#########",
-            "#PPPP.OW#",
-            "#######G#",
-            "#########"
+            "##########",
+            "#PPPP..W.#",
+            "#.....OWG#",
+            "#......W.#",
+            "##########"
         });
         Assert.That(layout.Validate(), Is.Empty);
     }

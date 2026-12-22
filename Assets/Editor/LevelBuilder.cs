@@ -25,13 +25,15 @@ public static class LevelBuilder
     // Floor around the walls, so the edge of the level never shows the empty background
     private const float FloorMargin = 15f;
 
-    private static readonly Color ContainmentDoorColor = new Color(0.45f, 0.5f, 0.55f);
-    private static readonly Color SecurityDoorColor = new Color(0.6f, 0.1f, 0.1f);
-    private static readonly Color PowerDoorColor = new Color(0.75f, 0.6f, 0.1f);
-    private static readonly Color LockdownDoorColor = new Color(0.8f, 0.25f, 0.05f);
+    private static readonly Color ContainmentDoorColor = new Color(0.7f, 0.85f, 1f);
+    private static readonly Color SecurityDoorColor = new Color(1f, 0.15f, 0.15f);
+    private static readonly Color PowerDoorColor = new Color(1f, 0.85f, 0.1f);
+    private static readonly Color LockdownDoorColor = new Color(1f, 0.45f, 0f);
+    private static readonly Color DoorStripeColor = new Color(0.05f, 0.05f, 0.05f);
     private static readonly Color KeycardColor = new Color(1f, 0.85f, 0.1f);
     private static readonly Color ExitColor = new Color(0.1f, 0.8f, 0.3f, 0.35f);
     private static readonly Color BarrelColor = new Color(0.9f, 0.25f, 0.1f);
+    private static readonly Color BarrelRimColor = new Color(0.35f, 0.07f, 0.03f);
     private static readonly Color CrackedWallColor = new Color(0.55f, 0.5f, 0.45f);
     private static readonly Color SwitchColor = new Color(0.75f, 0.6f, 0.1f);
     private static readonly Color HealthStationColor = new Color(0.2f, 0.9f, 0.4f);
@@ -74,6 +76,8 @@ public static class LevelBuilder
         private GameObject cratePrefab;
         private GameObject breakablePrefab;
         private Sprite square;
+        private Sprite circle;
+        private Material unlit;
         private int order;
 
         public Run(LevelDefinition level)
@@ -89,6 +93,9 @@ public static class LevelBuilder
             GameObject buttonPrefab = Load<GameObject>(Environment + "Button.prefab");
             square = cratePrefab.GetComponent<SpriteRenderer>().sprite;
             order = cratePrefab.GetComponent<SpriteRenderer>().sortingOrder;
+
+            circle = Load<Sprite>("Assets/Sprites/Circle.png");
+            unlit = Load<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
 
             // Before replacing the scene, so a missing prefab cannot leave a half built level
             EnemyAI fast = Load<GameObject>("Assets/Prefabs/FastSquare.prefab").GetComponent<EnemyAI>();
@@ -192,7 +199,7 @@ public static class LevelBuilder
             }
         }
 
-        // The rule: whatever stops a bullet also stops light. Low crates do neither.
+        // Walls and doors block light. Crates and barrels never do, so they do not hide what is behind them.
         private static void CastShadow(GameObject target, Vector2 size, ShadowCaster2D.ShadowCastingOptions option)
         {
             ShadowCaster2D caster = target.GetComponent<ShadowCaster2D>();
@@ -286,7 +293,6 @@ public static class LevelBuilder
             NavMeshModifier area = crate.GetComponent<NavMeshModifier>();
             area.area = NotWalkable;
             PrefabUtility.RecordPrefabInstancePropertyModifications(area);
-            CastShadow(crate, Vector2.one, ShadowCaster2D.ShadowCastingOptions.CastShadow);
             return crate;
         }
 
@@ -294,9 +300,28 @@ public static class LevelBuilder
         {
             GameObject barrel = PlaceBreakable("Explosive Barrel", cell, BarrelHealth);
             barrel.AddComponent<ExplosiveBarrel>();
+
+            // The crate's cross
+            foreach (SpriteRenderer mark in barrel.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (mark.gameObject == barrel) continue;
+                mark.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(mark);
+            }
+
             SpriteRenderer sprite = barrel.GetComponent<SpriteRenderer>();
-            sprite.color = BarrelColor;
+            sprite.sprite = circle;
+            sprite.color = BarrelRimColor;
             PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
+
+            BoxCollider2D box = barrel.GetComponent<BoxCollider2D>();
+            box.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(box);
+            barrel.AddComponent<CircleCollider2D>().radius = 0.5f;
+
+            // Seen from above: a rim, the lid and its cap
+            Decorate(barrel, circle, BarrelColor, Vector2.zero, Vector2.one * 0.8f, 1);
+            Decorate(barrel, circle, BarrelRimColor, new Vector2(0.18f, 0.18f), Vector2.one * 0.2f, 2);
         }
 
         // Doors and cracked walls. Not made from the crate prefab: players can jump over that one,
@@ -321,7 +346,33 @@ public static class LevelBuilder
         private GameObject BuildDoor(string name, char letter, Color color)
         {
             List<LevelLayout.Cell> cells = layout.Find(letter);
-            return cells.Count == 0 ? null : BuildBarrier(name, cells, color);
+            if (cells.Count == 0) return null;
+
+            // Bright, striped and not affected by light, so it never looks like a piece of wall
+            GameObject door = BuildBarrier(name, cells, color);
+            Vector2 size = Size(cells);
+            bool sideways = size.x >= size.y;
+            foreach (SpriteRenderer piece in door.GetComponentsInChildren<SpriteRenderer>())
+            {
+                piece.sharedMaterial = unlit;
+                SpriteRenderer stripe = Decorate(piece.gameObject, square, DoorStripeColor, Vector2.zero, sideways ? new Vector2(0.35f, 1f) : new Vector2(1f, 0.35f), 1);
+                stripe.sharedMaterial = unlit;
+            }
+            return door;
+        }
+
+        // A part of the picture only, without a collider
+        private SpriteRenderer Decorate(GameObject target, Sprite shape, Color color, Vector2 offset, Vector2 size, int above)
+        {
+            SpriteRenderer part = new GameObject("Decoration").AddComponent<SpriteRenderer>();
+            part.transform.SetParent(target.transform, false);
+            part.transform.localPosition = offset;
+            part.transform.localScale = new Vector3(size.x, size.y, 1f);
+            part.sprite = shape;
+            part.sharedMaterial = cratePrefab.GetComponent<SpriteRenderer>().sharedMaterial;
+            part.color = color;
+            part.sortingOrder = order + above;
+            return part;
         }
 
         private void PlaceButton(GameObject prefab)

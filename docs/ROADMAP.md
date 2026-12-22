@@ -22,7 +22,7 @@ Both modes work solo and in online co-op for up to 4 players. Everything is buil
 
 1. **Everything has a reason.** Each object teaches something, blocks the way, gives cover, helps in a fight, or hides a reward. If it does none of these, it goes.
 2. **Teach, test, twist.** Show a new object where it is safe, then use it under pressure, then combine it.
-3. **What stops a bullet stops light.** Walls, doors and breakable crates cast shadows. Low crates do not: you see, shoot and jump over them, and so do enemies.
+3. **Only walls and doors block light.** Crates and barrels cast no shadows. Doors are bright and striped, so they never look like a wall. Every opening is at least 3 tiles wide.
 4. **Color means something.** Red explodes, green heals, blue is a story terminal, yellow is power or the keycard, purple is a secret.
 5. **No dead ends.** The level tests play through each map by its rules and fail when something cannot be reached, a door can be walked around, or crates and barrels can be ignored.
 6. **One secret or more per level**, always hinted at by something visible.
@@ -45,7 +45,7 @@ The first level, made complete and polished, as the reference for every later le
 
 - [x] Lab graybox, 11 areas on 93x53 tiles (was 50x20), built by `ZombSquare > Build Lab Level`
 - [x] Every object has a purpose, see the list at the top of `LabLevel.cs`
-- [x] Shadow casters made from the map, for walls, doors, crates and barrels
+- [x] Shadow casters made from the map, for walls and doors
 - [ ] Playtest the Lab solo and with 4 players, then tune enemy counts and the lockdown
 - [x] Story mode starts in the Lab; objectives and intro text
 - [ ] Lab art pass: lab tileset, props (desks, terminals, broken containment pods), lighting

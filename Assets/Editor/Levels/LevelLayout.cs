@@ -21,6 +21,9 @@ public class LevelLayout
     // How far a barrel reaches, in tiles. The barrel in the game uses the same number.
     public const float BlastRadius = 3f;
 
+    // The player is one tile wide, anything narrower than this is a squeeze
+    public const int MinimumOpening = 3;
+
     private const string Solid = "#XWDLQRO";
     private const string Known = "#. PGCXOWBDKLSQZRVHT?$EFU";
     private const string Enemies = "EFU";
@@ -195,6 +198,10 @@ public class LevelLayout
 
         foreach (List<Cell> wall in Groups(CrackedWall))
             Check(Find(Barrel).Any(b => wall.Any(c => Distance(c, b) <= BlastRadius)), $"No barrel can break the cracked wall at {wall[0]}");
+
+        foreach (char letter in new[] { BreakableCrate, CrackedWall, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor })
+            foreach (List<Cell> opening in Groups(letter))
+                Check(opening.Count >= MinimumOpening, $"The opening '{letter}' at {opening[0]} is narrower than {MinimumOpening} tiles");
 
         foreach (Cell enemy in Enemies.SelectMany(Find))
             Check(Rooms.Count(r => r.Area.Contains(enemy)) == 1, $"The enemy at {enemy} must be in exactly one room");
