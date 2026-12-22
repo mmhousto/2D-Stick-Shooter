@@ -18,4 +18,12 @@ public class Weapon : ScriptableObject
     public float spread;
     [Tooltip("Where the barrel ends, on the picture of the weapon")]
     public float muzzle = 0.48f;
+
+    [Header("Ammo")]
+    [Tooltip("The most one weapon can hold, in shots. Two of a kind share their ammo and hold twice as much. 0: never runs out.")]
+    public int maxAmmo;
+    [Tooltip("What is in it when it is found")]
+    public int foundAmmo;
+    [Tooltip("What an ammo box adds")]
+    public int boxAmmo;
 }

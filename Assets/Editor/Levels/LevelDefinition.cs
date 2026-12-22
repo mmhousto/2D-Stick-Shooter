@@ -22,6 +22,9 @@ public class LevelDefinition
     public Log[] Logs = new Log[0];
     public string[] Hints = new string[0];
 
+    // What lies at every w: the name of an asset in Assets/Weapons
+    public string NewWeapon;
+
     // Lockdown enemies per wave, for one player
     public int[] LockdownWaves = new int[0];
 
@@ -120,6 +123,10 @@ public class LevelDefinition
         List<string> problems = Layout.Validate();
         CheckTexts(LevelLayout.StoryTerminal, Logs.Length);
         CheckTexts(LevelLayout.Hint, Hints.Length);
+        if (Layout.Find(LevelLayout.WeaponPickup).Count > 0 != !string.IsNullOrEmpty(NewWeapon))
+            problems.Add("'w' and NewWeapon only work together");
+        if (Layout.Find(LevelLayout.WeaponPickup).Count > 2)
+            problems.Add("Nobody can carry more than two of a weapon (w)");
         if (Layout.Find(LevelLayout.LockdownTerminal).Count > 0 && LockdownWaves.Length == 0)
             problems.Add("The lockdown has no waves");
         if (Layout.Find(LevelLayout.LockdownTerminal).Count > 0)

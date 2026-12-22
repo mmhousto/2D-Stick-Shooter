@@ -64,7 +64,7 @@ public class ContextPrompt : MonoBehaviour
         if (context == null) return;
         if (collision.TryGetComponent(out IInteractable interactable))
         {
-            if(interactable.Interactable)
+            if (interactable.NeedsButton && interactable.Interactable)
                 ShowPrompt(true);
         }
     }
@@ -72,13 +72,13 @@ public class ContextPrompt : MonoBehaviour
     private void OnTriggerStay2D(Collider2D collision)
     {
         if (input == null) return;
-        if (collision.TryGetComponent(out IInteractable interactable) && input.isInteracting)
+        if (collision.TryGetComponent(out IInteractable interactable) && (input.isInteracting || !interactable.NeedsButton))
         {
             if (interactable.Interactable)
             {
                 interactable.Interact();
                 // Used up, so there is nothing left to press the key for
-                if (context != null && !interactable.Interactable) ShowPrompt(false);
+                if (context != null && interactable.NeedsButton && !interactable.Interactable) ShowPrompt(false);
             }
         }
 
@@ -87,7 +87,7 @@ public class ContextPrompt : MonoBehaviour
     private void OnTriggerExit2D(Collider2D collision)
     {
         if (context == null) return;
-        if (collision.TryGetComponent(out IInteractable interactable))
+        if (collision.TryGetComponent(out IInteractable interactable) && interactable.NeedsButton)
         {
             ShowPrompt(false);
         }

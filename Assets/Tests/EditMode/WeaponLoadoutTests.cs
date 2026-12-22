@@ -2,47 +2,105 @@ using NUnit.Framework;
 
 public class WeaponLoadoutTests
 {
-    private const int Shotblaster = 1, Sniper = 4;
+    private const int Blaster = 0, Shotblaster = 1, Sniper = 2;
+
+    private static WeaponLoadout Create() => new WeaponLoadout(new[]
+    {
+        new AmmoLimits(0, 0, 0),
+        new AmmoLimits(16, 30, 10),
+        new AmmoLimits(2, 4, 3)
+    });
 
     [Test]
-    public void FirstGoesInTheRightHandAndTheSecondInTheLeft()
+    public void OneWeaponIsNeverInBothHands()
     {
-        WeaponLoadout loadout = new WeaponLoadout();
-
+        WeaponLoadout loadout = Create();
         Assert.That(loadout.Take(Shotblaster), Is.EqualTo(Hand.Right));
-        Assert.That(loadout.Equipped(Hand.Right), Is.EqualTo(Shotblaster));
-        Assert.That(loadout.Equipped(Hand.Left), Is.EqualTo(0));
+        Assert.That(loadout.Equipped(Hand.Left), Is.EqualTo(Blaster));
 
-        Assert.That(loadout.Take(Shotblaster), Is.EqualTo(Hand.Left));
+        Assert.That(loadout.Equip(Hand.Left, Shotblaster), Is.False);
+        Assert.That(loadout.EquipNext(Hand.Left), Is.False);
+
+        Assert.That(loadout.Equip(Hand.Right, Blaster), Is.True);
+        Assert.That(loadout.Equip(Hand.Left, Shotblaster), Is.True);
+        Assert.That(loadout.IsFree(Hand.Right, Shotblaster), Is.False);
+    }
+
+    [TestCase(Hand.Right)]
+    [TestCase(Hand.Left)]
+    public void TheSecondOneGoesInTheOtherHand(Hand first)
+    {
+        WeaponLoadout loadout = Create();
+        loadout.Take(Shotblaster);
+        if (first == Hand.Left)
+        {
+            loadout.Equip(Hand.Right, Blaster);
+            loadout.Equip(Hand.Left, Shotblaster);
+        }
+
+        loadout.Take(Shotblaster);
         Assert.That(loadout.Equipped(Hand.Left), Is.EqualTo(Shotblaster));
-
+        Assert.That(loadout.Equipped(Hand.Right), Is.EqualTo(Shotblaster));
+        Assert.That(loadout.CanTake(Shotblaster), Is.False);
         Assert.That(loadout.Take(Shotblaster), Is.Null);
     }
 
     [Test]
-    public void SwitchingGoesAroundOneHandOnly()
+    public void SwitchingSkipsWhatIsEmptyOrInTheOtherHand()
     {
-        WeaponLoadout loadout = new WeaponLoadout();
+        WeaponLoadout loadout = Create();
         Assert.That(loadout.EquipNext(Hand.Right), Is.False, "with one weapon there is nothing to switch to");
 
         loadout.Take(Sniper);
         loadout.Take(Shotblaster);
-        Assert.That(loadout.Owned(Hand.Right), Is.EqualTo(new[] { 0, Shotblaster, Sniper }));
+        Assert.That(loadout.Owned, Is.EqualTo(new[] { Blaster, Shotblaster, Sniper }));
 
-        loadout.EquipNext(Hand.Right);
-        Assert.That(loadout.Equipped(Hand.Right), Is.EqualTo(Sniper));
-        loadout.EquipNext(Hand.Right);
-        Assert.That(loadout.Equipped(Hand.Right), Is.EqualTo(0));
-        Assert.That(loadout.Equipped(Hand.Left), Is.EqualTo(0));
+        loadout.EquipNext(Hand.Left);
+        Assert.That(loadout.Equipped(Hand.Left), Is.EqualTo(Sniper), "the right hand holds the Shotblaster");
+
+        loadout.EquipNext(Hand.Left);
+        while (loadout.Ammo(Sniper) > 0) loadout.Spend(Sniper);
+        Assert.That(loadout.EquipNext(Hand.Left), Is.False, "the sniper is empty");
     }
 
     [Test]
-    public void OnlyHoldsWhatThatHandOwns()
+    public void TheBlasterNeverRunsOut()
     {
-        WeaponLoadout loadout = new WeaponLoadout();
+        WeaponLoadout loadout = Create();
+        for (int i = 0; i < 100; i++) Assert.That(loadout.Spend(Blaster), Is.True);
+        Assert.That(loadout.HasAmmo(Blaster), Is.True);
+        Assert.That(loadout.NeedsAmmo(), Is.False, "an ammo box would be wasted");
+    }
+
+    [Test]
+    public void AmmoRunsOutAndBoxesFillEveryWeaponUpToItsLimit()
+    {
+        WeaponLoadout loadout = Create();
         loadout.Take(Shotblaster);
-        Assert.That(loadout.Equip(Hand.Left, Shotblaster), Is.False);
-        Assert.That(loadout.Equipped(Hand.Left), Is.EqualTo(0));
+        loadout.Take(Sniper);
+
+        Assert.That(loadout.Spend(Sniper) && loadout.Spend(Sniper), Is.True);
+        Assert.That(loadout.Spend(Sniper), Is.False);
+        Assert.That(loadout.Ammo(Sniper), Is.EqualTo(0));
+
+        loadout.TakeAmmoBox();
+        Assert.That(loadout.Ammo(Shotblaster), Is.EqualTo(26));
+        Assert.That(loadout.Ammo(Sniper), Is.EqualTo(3));
+
+        loadout.TakeAmmoBox();
+        Assert.That(loadout.Ammo(Shotblaster), Is.EqualTo(30));
+        Assert.That(loadout.Ammo(Sniper), Is.EqualTo(4));
+        Assert.That(loadout.NeedsAmmo(), Is.False);
+    }
+
+    [Test]
+    public void TwoOfAKindHoldTwiceAsMuch()
+    {
+        WeaponLoadout loadout = Create();
+        loadout.Take(Shotblaster);
+        loadout.Take(Shotblaster);
+        Assert.That(loadout.Ammo(Shotblaster), Is.EqualTo(32));
+        Assert.That(loadout.MaxAmmo(Shotblaster), Is.EqualTo(60));
     }
 
     [TestCase(0f, 1f, 1, 0)]

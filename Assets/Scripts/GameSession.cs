@@ -46,6 +46,8 @@ public static class GameSession
     // The host leaving (or the connection dropping) ends the game for the clients
     public static void ReturnHomeWhenStopped(NetworkManager networkManager)
     {
+        // Called again in every level, and must only be there once
+        networkManager.OnClientStopped -= OnClientStopped;
         networkManager.OnClientStopped += OnClientStopped;
     }
 

@@ -19,6 +19,8 @@ public static class LevelBuilder
 {
     private const string TemplatePath = "Assets/Scenes/GameScene.unity";
     private const string Environment = "Assets/Prefabs/Environment/";
+    private const string WeaponPickupPath = "Assets/Prefabs/Weapon Pickup.prefab";
+    private const string AmmoPickupPath = "Assets/Prefabs/Ammo Pickup.prefab";
     // Drawn in Tools/Art, see the readme there
     private const string Art = "Assets/Sprites/Lab/";
     private const int NotWalkable = 1;
@@ -44,6 +46,12 @@ public static class LevelBuilder
     private static readonly Color HealthStationColor = new Color(0.2f, 0.9f, 0.4f);
     private static readonly Color TerminalColor = new Color(0.2f, 0.7f, 1f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
+
+    [MenuItem("ZombSquare/Build Quarantine Level")]
+    private static void BuildQuarantine()
+    {
+        Build(QuarantineLevel.Create());
+    }
 
     [MenuItem("ZombSquare/Build Lab Level")]
     private static void BuildLab()
@@ -101,13 +109,17 @@ public static class LevelBuilder
             unlit = Load<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
 
             // Before replacing the scene, so a missing prefab cannot leave a half built level
+            GameObject weaponPrefab = Load<GameObject>(WeaponPickupPath);
+            GameObject ammoPrefab = Load<GameObject>(AmmoPickupPath);
+            Weapon newWeapon = string.IsNullOrEmpty(level.NewWeapon) ? null : Load<Weapon>($"Assets/Weapons/{level.NewWeapon}.asset");
             EnemyAI fast = Load<GameObject>("Assets/Prefabs/FastSquare.prefab").GetComponent<EnemyAI>();
             EnemyAI dupe = Load<GameObject>("Assets/Prefabs/DupeSquare.prefab").GetComponent<EnemyAI>();
 
             CopyTemplate();
             RemoveTemplateProps(cratePrefab, breakablePrefab, buttonPrefab,
                 Load<GameObject>(Environment + "Door.prefab"),
-                Load<GameObject>("Assets/Prefabs/Weapon Pickup.prefab"),
+                weaponPrefab,
+                ammoPrefab,
                 Load<GameObject>("Assets/Prefabs/Managers/SpawnPoints.prefab"));
 
             walls = FindAll<Tilemap>().First(t => t.GetComponent<TilemapCollider2D>() != null);
@@ -134,6 +146,7 @@ public static class LevelBuilder
             PlacePower();
             PlaceLockdown();
             PlaceRewardsAndTexts();
+            PlaceWeapons(weaponPrefab, newWeapon, ammoPrefab);
             PlaceExit();
             PlaceStory();
 
@@ -605,6 +618,21 @@ public static class LevelBuilder
                 trigger.size = new Vector2(5f, 5f);
                 area.AddComponent<HintArea>().hint = level.Hints[i];
             }
+        }
+
+        private void PlaceWeapons(GameObject weaponPrefab, Weapon weapon, GameObject ammoPrefab)
+        {
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.WeaponPickup))
+            {
+                GameObject pickup = Place(weaponPrefab, weapon.displayName, cell);
+                WeaponPickup logic = pickup.GetComponent<WeaponPickup>();
+                logic.weapon = weapon;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(logic);
+                SpriteRenderer sprite = pickup.GetComponent<SpriteRenderer>();
+                sprite.sprite = weapon.icon;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
+            }
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.AmmoBox)) Place(ammoPrefab, "Ammo", cell);
         }
 
         private void PlaceExit()

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<!-- An open case with energy cells, seen from above like everything else -->
+<rect x="8" y="22" width="112" height="88" rx="12" fill="#3a4654" stroke="#0e1218" stroke-width="6" />
+<path d="M18 30H110" stroke="#5d6b7a" stroke-width="5" stroke-linecap="round" />
+<rect x="48" y="10" width="32" height="16" rx="6" fill="#76828d" stroke="#0e1218" stroke-width="5" />
+<rect x="20" y="38" width="88" height="60" rx="6" fill="#161c24" stroke="#0e1218" stroke-width="4" />
+<g stroke="#0e1218" stroke-width="4">
+<rect x="27" y="44" width="20" height="48" rx="7" fill="#e07b1a" />
+<rect x="54" y="44" width="20" height="48" rx="7" fill="#e07b1a" />
+<rect x="81" y="44" width="20" height="48" rx="7" fill="#e07b1a" />
+</g>
+<g fill="#76828d"><rect x="29" y="46" width="16" height="9" rx="4" /><rect x="56" y="46" width="16" height="9" rx="4" /><rect x="83" y="46" width="16" height="9" rx="4" /></g>
+<g stroke="#ffc27a" stroke-width="4" stroke-linecap="round"><path d="M33 62V84" /><path d="M60 62V84" /><path d="M87 62V84" /></g>
+<g fill="#76828d"><circle cx="15" cy="66" r="3.500" /><circle cx="113" cy="66" r="3.500" /></g>
+</svg>

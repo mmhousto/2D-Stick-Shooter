@@ -22,6 +22,8 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
         set => requested = !value;
     }
 
+    public virtual bool NeedsButton => true;
+
     protected virtual bool CanInteract() => true;
 
     public void Interact()

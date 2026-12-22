@@ -67,4 +67,15 @@ public class HudPanel : MonoBehaviour
         Vector2 size = label.GetPreferredValues(text, maxWidth, float.PositiveInfinity) + Vector2.one;
         ((RectTransform)transform).sizeDelta = size + padding * 2f;
     }
+
+    // A new object under a UI object, centered on it
+    public static T Add<T>(string name, Transform parent, Vector2 position, Vector2 size) where T : Component
+    {
+        GameObject added = new GameObject(name, typeof(RectTransform));
+        RectTransform rect = (RectTransform)added.transform;
+        rect.SetParent(parent, false);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        return typeof(T) == typeof(RectTransform) ? rect as T : added.AddComponent<T>();
+    }
 }

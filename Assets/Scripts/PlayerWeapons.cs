@@ -19,6 +19,8 @@ public class PlayerWeapons : NetworkBehaviour
     public Weapon[] catalog = new Weapon[0];
     [Tooltip("A white ring, colored and cut into parts for the wheel")]
     public Sprite wheelRing;
+    [Tooltip("Shown instead of a number for weapons that never run out")]
+    public Sprite unlimitedAmmo;
 
     // What everybody else sees this player hold
     private readonly NetworkVariable<byte> left = new NetworkVariable<byte>(0,
@@ -26,7 +28,8 @@ public class PlayerWeapons : NetworkBehaviour
     private readonly NetworkVariable<byte> right = new NetworkVariable<byte>(0,
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
-    private readonly WeaponLoadout loadout = new WeaponLoadout();
+    private WeaponLoadout loadout;
+    private AmmoGauge gauge;
     private readonly float[] heldFor = new float[2];
     private GetPlayerInput input;
     private PlayerShoot shooting;
@@ -41,6 +44,7 @@ public class PlayerWeapons : NetworkBehaviour
     {
         input = GetComponent<GetPlayerInput>();
         shooting = GetComponent<PlayerShoot>();
+        loadout = new WeaponLoadout(catalog.Select(w => new AmmoLimits(w.foundAmmo, w.maxAmmo, w.boxAmmo)).ToList());
     }
 
     private void Start()
@@ -65,6 +69,7 @@ public class PlayerWeapons : NetworkBehaviour
     private void OnDisable()
     {
         LetGo();
+        if (gauge != null) Destroy(gauge.gameObject);
     }
 
     public override void OnDestroy()
@@ -85,7 +90,7 @@ public class PlayerWeapons : NetworkBehaviour
     public bool CanTake(Weapon weapon)
     {
         int index = Array.IndexOf(catalog, weapon);
-        return index >= 0 && loadout.HandFor(index) != null;
+        return index >= 0 && loadout.CanTake(index);
     }
 
     public void Take(Weapon weapon)
@@ -96,12 +101,29 @@ public class PlayerWeapons : NetworkBehaviour
         // An open wheel does not have the new weapon on it
         LetGo();
         ShowHeld(hand);
-        ObjectiveDisplay.ShowMessage($"{weapon.displayName} in your {HandName(hand)} hand.\nTap {ButtonName(hand)} to switch, hold it for the weapon wheel.", 6f);
+        string tip = loadout.CanTake(Array.IndexOf(catalog, weapon))
+            ? $"For the {HandName(Other(hand))} hand, first switch this one with {ButtonName(hand)}."
+            : $"Now you have one for each hand. Tap {ButtonName(hand)} to switch, hold it for the weapon wheel.";
+        ObjectiveDisplay.ShowMessage($"{weapon.displayName} in your {HandName(hand)} hand.\n{tip}", 6f);
+    }
+
+    public bool NeedsAmmo => loadout.NeedsAmmo();
+    public void TakeAmmoBox() => loadout.TakeAmmoBox();
+
+    // Only on the machine that controls the player, ammo is not synced
+    public bool HasAmmo(Hand hand) => loadout.HasAmmo(loadout.Equipped(hand));
+    public bool SpendAmmo(Hand hand) => loadout.Spend(loadout.Equipped(hand));
+
+    // Back to the weapon that never runs out
+    public void PutAwayEmpty(Hand hand)
+    {
+        if (loadout.Equip(hand, 0)) ShowHeld(hand);
     }
 
     private void Update()
     {
         if (!IsLocal) return;
+        ShowAmmo();
         if (PauseManager.isPaused || GameTime.IsFrozen)
         {
             LetGo();
@@ -111,6 +133,25 @@ public class PlayerWeapons : NetworkBehaviour
         CheckButton(Hand.Left, input.isLeftWeapon);
         CheckButton(Hand.Right, input.isRightWeapon);
         if (wheel != null) PointWheel();
+    }
+
+    private void ShowAmmo()
+    {
+        if (gauge == null)
+        {
+            Canvas canvas = ObjectiveDisplay.FindHud();
+            if (canvas == null) return;
+            gauge = AmmoGauge.Create(canvas, unlimitedAmmo);
+        }
+
+        ShowAmmo(Hand.Left);
+        ShowAmmo(Hand.Right);
+    }
+
+    private void ShowAmmo(Hand hand)
+    {
+        int weapon = loadout.Equipped(hand);
+        gauge.Show(hand, catalog[weapon], loadout.Ammo(weapon), loadout.MaxAmmo(weapon));
     }
 
     private void CheckButton(Hand hand, bool isPressed)
@@ -131,14 +172,37 @@ public class PlayerWeapons : NetworkBehaviour
         bool changed = false;
         if (wheel != null && wheelHand == hand)
         {
-            changed = loadout.Equip(hand, loadout.Owned(hand)[wheel.Selected]);
+            changed = loadout.Equip(hand, loadout.Owned[wheel.Selected]);
             CloseWheel();
         }
-        else if (wasTap)
+        // Not while the wheel of the other hand shows what this one holds
+        else if (wasTap && wheel == null)
         {
             changed = loadout.EquipNext(hand);
+            if (!changed && loadout.Owned.Count > 1) ExplainNoSwitch(hand);
         }
         if (changed) ShowHeld(hand);
+    }
+
+    // The other weapons are empty or in the other hand
+    private void ExplainNoSwitch(Hand hand)
+    {
+        int blocked = loadout.Equipped(Other(hand));
+        ObjectiveDisplay.ShowMessage(loadout.IsFree(hand, blocked)
+            ? "Your other weapons are out of ammo."
+            : $"The {catalog[blocked].displayName} is in your {HandName(Other(hand))} hand. Switch that hand first.", 3f);
+    }
+
+    private WeaponWheel.Entry EntryFor(Hand hand, int weapon)
+    {
+        bool isBlocked = !loadout.IsFree(hand, weapon);
+        return new WeaponWheel.Entry
+        {
+            weapon = catalog[weapon],
+            isBlocked = isBlocked,
+            detail = isBlocked ? $"in your {HandName(Other(hand))} hand"
+                : loadout.IsUnlimited(weapon) ? "unlimited" : $"{loadout.Ammo(weapon)} / {loadout.MaxAmmo(weapon)}"
+        };
     }
 
     private void OpenWheel(Hand hand)
@@ -146,9 +210,9 @@ public class PlayerWeapons : NetworkBehaviour
         Canvas canvas = ObjectiveDisplay.FindHud();
         if (canvas == null) return;
 
-        List<int> owned = loadout.Owned(hand).ToList();
+        List<int> owned = loadout.Owned.ToList();
         wheelHand = hand;
-        wheel = WeaponWheel.Open(canvas, wheelRing, $"{HandName(hand)} hand", owned.Select(Find).ToList(), owned.IndexOf(loadout.Equipped(hand)));
+        wheel = WeaponWheel.Open(canvas, wheelRing, $"{HandName(hand)} hand", owned.Select(w => EntryFor(hand, w)).ToList(), owned.IndexOf(loadout.Equipped(hand)));
         // Around the cursor, which is the shortest way to every weapon. With a gamepad on the side of the hand.
         cursorAtOpening = shooting.UsingMouse ? Mouse.current.position.ReadValue() : (Vector2?)null;
         if (cursorAtOpening != null) wheel.MoveTo(cursorAtOpening.Value);
@@ -200,6 +264,7 @@ public class PlayerWeapons : NetworkBehaviour
         if (weapon != null) shooting.Hold(hand, weapon);
     }
 
+    private static Hand Other(Hand hand) => hand == Hand.Left ? Hand.Right : Hand.Left;
     private static string HandName(Hand hand) => hand == Hand.Left ? "left" : "right";
 
     private string ButtonName(Hand hand)

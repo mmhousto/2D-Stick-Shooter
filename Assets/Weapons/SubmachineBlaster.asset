@@ -21,3 +21,6 @@ MonoBehaviour:
   pellets: 1
   spread: 10
   muzzle: 0.62
+  maxAmmo: 300
+  foundAmmo: 120
+  boxAmmo: 100

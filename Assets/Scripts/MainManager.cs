@@ -20,8 +20,6 @@ public class MainManager : NetworkBehaviour
     public enum Mode { Story, Endless }
     public static Mode mode;
 
-    // GameScene stays as the test area and level template
-    private const string STORY_FIRST_LEVEL = "Lab";
     private bool startingGame;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -106,7 +104,7 @@ public class MainManager : NetworkBehaviour
     public void PlayStory()
     {
         mode = Mode.Story;
-        SceneManager.LoadScene(STORY_FIRST_LEVEL);
+        SceneManager.LoadScene(StoryLevels.First);
     }
 
     public void PlayEndless()
@@ -117,7 +115,7 @@ public class MainManager : NetworkBehaviour
 
     public void PlayCOOPStory()
     {
-        StartCoopGame(Mode.Story, STORY_FIRST_LEVEL);
+        StartCoopGame(Mode.Story, StoryLevels.First);
     }
 
     public void PlayCOOPEndless()

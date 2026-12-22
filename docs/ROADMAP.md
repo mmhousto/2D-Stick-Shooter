@@ -23,11 +23,11 @@ Both modes work solo and in online co-op for up to 4 players. Everything is buil
 1. **Everything has a reason.** Each object teaches something, blocks the way, gives cover, helps in a fight, or hides a reward. If it does none of these, it goes.
 2. **Teach, test, twist.** Show a new object where it is safe, then use it under pressure, then combine it.
 3. **Only what is as high as a wall blocks light**: walls, doors, pillars and cabinets. Crates, barrels and machines cast no shadows. Doors are bright and striped, so they never look like a wall. Every opening is at least 3 tiles wide.
-4. **Color means something.** Red explodes, green heals, blue is a story terminal, yellow is power or the keycard, purple is a secret. Enemies: green is fast, glowing red splits in two.
+4. **Color means something.** Red explodes, green heals, blue is a story terminal, yellow is power or the keycard, purple is a secret, orange is weapons and ammo. Enemies: green is fast, glowing red splits in two.
 5. **No dead ends.** The level tests play through each map by its rules and fail when something cannot be reached, a door can be walked around, or crates and barrels can be ignored.
 6. **One secret or more per level**, always hinted at by something visible.
 
-To add a level: copy `Assets/Editor/Levels/LabLevel.cs`, draw the map, add it to `LevelTests` and give it a menu item in `LevelBuilder`.
+To add a level: copy `Assets/Editor/Levels/LabLevel.cs`, draw the map, add it to `LevelTests` and `StoryLevels`, and give it a menu item in `LevelBuilder`.
 
 ## v0.1: where we are
 
@@ -79,7 +79,8 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 
 ## v0.4: Campaign structure and interactables
 
-- [ ] Level flow: story level list, next-level loading for all players, chapter select
+- [x] Story level list, and loading the next level for all players
+- [ ] Chapter select
 - [ ] Save progress (levels unlocked, best times); Steam Cloud in v0.6
 - [x] First set, used in the Lab: explosive barrels, cracked walls, power switches, health stations, story terminals, lockdown terminal, hidden research data
 - [ ] The rest, one new idea per level:
@@ -118,6 +119,14 @@ Suggested route out of the outbreak (titles are placeholders):
 
 Each level uses the same builder as the Lab: map, rooms, objectives, exit.
 
+Level 2, the Quarantine Wing:
+
+- [x] First playable map with 14 areas (`QuarantineLevel.cs`, `ZombSquare > Build Quarantine Level`), made from what the Lab has
+- [x] The Lab leads into it, see `StoryLevels.cs`
+- [ ] ArmorSquare, glass windows, gas valves, zombies asleep in the beds
+- [ ] Its own look: hospital floors, walls, curtains, an ambulance in the bay
+- [ ] Playtest solo and with 4 players, tune enemies and ammo together
+
 ### Weapons
 
 One new weapon per level. Level 2 introduces the Shotblaster, that is decided; the order after it is a suggestion. The art and the idle and fire animations are done (`Tools/Art/Weapons`, `Assets/Animations`), the numbers are a first proposal to playtest. "Shot after" is when the flash shows in the fire animation, so the bullet has to leave then.
@@ -132,13 +141,15 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 
 - [x] Art, idle and fire animation for all five
 - [x] Weapon data in `Assets/Weapons`, change the numbers there
-- [x] Each hand has its own weapons. The first of a kind goes in the right hand, the second in the left. In co-op everybody gets it. No ammo.
+- [x] Both hands share what the player carries. A weapon can go in either hand, but has to be put away in one before the other can take it. Both hands can hold the same only with two of it. In co-op everybody gets what is found.
+- [x] Ammo for everything but the Blaster, shared by two of a kind. Empty weapons switch back to the Blaster. A gauge for each hand in the bottom right.
+- [x] Ammo box (`Assets/Prefabs/Ammo Pickup.prefab`, `A` on a map), from level 2 on. Picked up by walking over it, fills every weapon the team carries. Stays while everyone who touches it is full.
 - [x] Tap Q or E (left or right on the d-pad) for the next weapon of that hand, hold it for the weapon wheel. Interact moved to F.
 - [x] Shots start in front of a wall or an enemy that the barrel reaches into
-- [x] Shotblaster pickup (`Assets/Prefabs/Weapon Pickup.prefab`). Two lie in GameScene to try it, the level builder leaves them out.
-- [ ] Shotblaster pickup in level 2, in a safe room before the first enemy with armor, and the second one later
+- [x] Shotblaster pickup (`Assets/Prefabs/Weapon Pickup.prefab`). Two lie in GameScene to try it, with two ammo boxes. The level builder leaves them out. On a map it is `w`.
+- [x] Shotblaster in level 2, in a safe room before the first fight. The second one is the secret of the level.
 - [ ] Sniper shots that go through a row of enemies
-- [ ] Keep the weapons when the next level loads
+- [ ] Keep weapons, ammo, XP and upgrades when the next level loads
 - [ ] Sounds per weapon
 
 ## v0.6: Steam integration

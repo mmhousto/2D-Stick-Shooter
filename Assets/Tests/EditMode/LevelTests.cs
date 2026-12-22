@@ -9,6 +9,7 @@ public class LevelTests
     private static IEnumerable<TestCaseData> Levels()
     {
         yield return new TestCaseData(LabLevel.Create()).SetName("Lab");
+        yield return new TestCaseData(QuarantineLevel.Create()).SetName("Quarantine");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -24,6 +25,16 @@ public class LevelTests
         LevelLayout.Cell exit = level.Layout.Find(LevelLayout.Exit)[0];
         Assert.That(level.Layout.Reachable("X").Contains(exit), Is.False, "breakable crates can be ignored");
         Assert.That(level.Layout.Reachable("O").Contains(exit), Is.False, "explosive barrels can be ignored");
+    }
+
+    // Players should get to try it before they need it
+    [Test]
+    public void ShotblasterIsFoundBeforeTheFirstFight()
+    {
+        LevelDefinition level = QuarantineLevel.Create();
+        HashSet<LevelLayout.Cell> start = level.Layout.Reachable("B");
+        Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
+        Assert.That(level.Layout.FindAny("EFU").Any(start.Contains), Is.False);
     }
 
     [TestCaseSource(nameof(Levels))]

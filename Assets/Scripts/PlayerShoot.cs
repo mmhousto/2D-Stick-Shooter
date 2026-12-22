@@ -26,6 +26,7 @@ public class PlayerShoot : NetworkBehaviour
 
     private class Gun
     {
+        public Hand hand;
         public Transform direction;
         public Transform muzzle;
         public SpriteRenderer sprite;
@@ -52,8 +53,8 @@ public class PlayerShoot : NetworkBehaviour
         weapons = GetComponent<PlayerWeapons>();
         guns = new[]
         {
-            new Gun { direction = leftFacingDirection.transform, muzzle = bulletLeftSpawn.transform, sprite = leftWeapon },
-            new Gun { direction = rightFacingDirection.transform, muzzle = bulletRightSpawn.transform, sprite = rightWeapon }
+            new Gun { hand = Hand.Left, direction = leftFacingDirection.transform, muzzle = bulletLeftSpawn.transform, sprite = leftWeapon },
+            new Gun { hand = Hand.Right, direction = rightFacingDirection.transform, muzzle = bulletRightSpawn.transform, sprite = rightWeapon }
         };
         bulletObstacles = new ContactFilter2D { useTriggers = false };
         bulletObstacles.SetLayerMask(Physics2D.GetLayerCollisionMask(bulletPrefab.layer));
@@ -162,6 +163,11 @@ public class PlayerShoot : NetworkBehaviour
     {
         gun.wait = Mathf.Max(0, gun.wait - Time.deltaTime);
         if (!isFiring || gun.wait > 0 || gun.weapon == null) return;
+        if (!weapons.HasAmmo(gun.hand))
+        {
+            weapons.PutAwayEmpty(gun.hand);
+            return;
+        }
 
         PlayFireAnimation(gun.sprite);
         gun.shot = StartCoroutine(FireAfterDelay(gun));
@@ -186,12 +192,15 @@ public class PlayerShoot : NetworkBehaviour
     // The shooter's bullets deal the damage, everyone else gets visual copies fired from the same spot
     void Fire(Gun gun)
     {
+        // Two of a kind share their ammo, the other hand may have taken the last shot
+        if (!weapons.SpendAmmo(gun.hand)) return;
+
         Vector3 position = ClearStart(gun.muzzle.position);
         float angle = gun.muzzle.eulerAngles.z;
         if (gun.weapon.pellets == 1) angle += Random.Range(-0.5f, 0.5f) * gun.weapon.spread;
 
         Shoot(gun.weapon, position, angle, true);
-        if (IsSpawned) ShootRpc((byte)weapons.Held(gun == guns[(int)Hand.Left] ? Hand.Left : Hand.Right), position, angle);
+        if (IsSpawned) ShootRpc((byte)weapons.Held(gun.hand), position, angle);
     }
 
     // Long barrels reach into a wall or an enemy right in front of the player. The shot then starts just before it.

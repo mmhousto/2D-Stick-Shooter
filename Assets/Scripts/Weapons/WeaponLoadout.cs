@@ -3,48 +3,120 @@ using System.Collections.Generic;
 
 public enum Hand { Left, Right }
 
-// The weapons one player carries in each hand, as numbers in the list of all weapons. Weapon 0 is the one both hands start with.
+// How much ammo a weapon has. Max 0 means it never runs out.
+public readonly struct AmmoLimits
+{
+    // What a weapon has in it when it is found, what one weapon can hold, and what an ammo box adds
+    public readonly int Found, Max, Box;
+
+    public AmmoLimits(int found, int max, int box)
+    {
+        Found = found;
+        Max = max;
+        Box = box;
+    }
+}
+
+// The weapons and ammo one player carries, as numbers in the list of all weapons. Every weapon is one thing: it can be
+// in either hand, but only in both once the player owns two. Weapon 0 is the exception, players start with two.
 public class WeaponLoadout
 {
-    private readonly List<int>[] owned = { new List<int> { 0 }, new List<int> { 0 } };
+    private const int MaxCopies = 2;
+
+    private readonly IReadOnlyList<AmmoLimits> limits;
+    private readonly int[] copies;
+    private readonly int[] ammo;
     private readonly int[] equipped = new int[2];
+    private readonly List<int> owned = new List<int> { 0 };
 
-    public IReadOnlyList<int> Owned(Hand hand) => owned[(int)hand];
-    public int Equipped(Hand hand) => equipped[(int)hand];
-
-    // The first one of a kind goes in the right hand, the second in the left. Nobody needs a third.
-    public Hand? HandFor(int weapon)
+    public WeaponLoadout(IReadOnlyList<AmmoLimits> limits)
     {
-        if (!owned[(int)Hand.Right].Contains(weapon)) return Hand.Right;
-        if (!owned[(int)Hand.Left].Contains(weapon)) return Hand.Left;
-        return null;
+        this.limits = limits;
+        copies = new int[limits.Count];
+        ammo = new int[limits.Count];
+        copies[0] = MaxCopies;
     }
 
-    // Also puts it in that hand
+    // In the order of the list of all weapons, so the wheel does not depend on what was found first
+    public IReadOnlyList<int> Owned => owned;
+    public int Equipped(Hand hand) => equipped[(int)hand];
+    public bool CanTake(int weapon) => copies[weapon] < MaxCopies;
+
+    // Two of a kind share their ammo, and can hold twice as much
+    public int Ammo(int weapon) => ammo[weapon];
+    public int MaxAmmo(int weapon) => limits[weapon].Max * copies[weapon];
+    public bool IsUnlimited(int weapon) => limits[weapon].Max == 0;
+    public bool HasAmmo(int weapon) => IsUnlimited(weapon) || ammo[weapon] > 0;
+
+    // Goes in the right hand, or in the left when the right one already holds the same
     public Hand? Take(int weapon)
     {
-        Hand? hand = HandFor(weapon);
-        if (hand == null) return null;
+        if (!CanTake(weapon)) return null;
 
-        owned[(int)hand].Add(weapon);
-        // The order of the list of all weapons, so the wheel does not depend on which one was found first
-        owned[(int)hand].Sort();
+        if (copies[weapon]++ == 0)
+        {
+            owned.Add(weapon);
+            owned.Sort();
+        }
+        AddAmmo(weapon, limits[weapon].Found);
+
+        Hand hand = Equipped(Hand.Right) == weapon ? Hand.Left : Hand.Right;
         equipped[(int)hand] = weapon;
         return hand;
+    }
+
+    // False while the only one is in the other hand
+    public bool IsFree(Hand hand, int weapon)
+    {
+        int inOtherHand = equipped[1 - (int)hand] == weapon ? 1 : 0;
+        return copies[weapon] > inOtherHand;
     }
 
     // False when nothing changed
     public bool Equip(Hand hand, int weapon)
     {
-        if (equipped[(int)hand] == weapon || !owned[(int)hand].Contains(weapon)) return false;
+        if (Equipped(hand) == weapon || !IsFree(hand, weapon)) return false;
         equipped[(int)hand] = weapon;
         return true;
     }
 
+    // Skips what the other hand holds, and what is empty
     public bool EquipNext(Hand hand)
     {
-        List<int> weapons = owned[(int)hand];
-        return Equip(hand, weapons[(weapons.IndexOf(equipped[(int)hand]) + 1) % weapons.Count]);
+        int current = owned.IndexOf(Equipped(hand));
+        for (int i = 1; i < owned.Count; i++)
+        {
+            int next = owned[(current + i) % owned.Count];
+            if (HasAmmo(next) && Equip(hand, next)) return true;
+        }
+        return false;
+    }
+
+    // False when it is empty
+    public bool Spend(int weapon)
+    {
+        if (IsUnlimited(weapon)) return true;
+        if (ammo[weapon] == 0) return false;
+        ammo[weapon]--;
+        return true;
+    }
+
+    public bool NeedsAmmo()
+    {
+        foreach (int weapon in owned)
+            if (ammo[weapon] < MaxAmmo(weapon)) return true;
+        return false;
+    }
+
+    // One box has something for every weapon
+    public void TakeAmmoBox()
+    {
+        foreach (int weapon in owned) AddAmmo(weapon, limits[weapon].Box);
+    }
+
+    private void AddAmmo(int weapon, int amount)
+    {
+        ammo[weapon] = Math.Min(ammo[weapon] + amount, MaxAmmo(weapon));
     }
 
     // Which part of a wheel a direction points at. Part 0 is centered at the top, the others follow clockwise.

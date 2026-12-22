@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class NetworkGameManager : NetworkBehaviour
 {
@@ -243,18 +244,23 @@ public class NetworkGameManager : NetworkBehaviour
         LevelComplete();
     }
 
-    // Runs on every peer. TODO: results screen, then the next story level
+    // Runs on every peer. TODO: results screen
     private void LevelComplete()
     {
         isGameOver = true;
         ObjectiveDisplay.SetObjective("");
-        ObjectiveDisplay.ShowMessage("You escaped the Lab!", LEVEL_COMPLETE_SECONDS);
-        StartCoroutine(GoHomeAfter(LEVEL_COMPLETE_SECONDS));
+        ObjectiveDisplay.ShowMessage(StoryLevels.EndingOf(gameObject.scene.name), LEVEL_COMPLETE_SECONDS);
+        StartCoroutine(ContinueStory());
     }
 
-    private IEnumerator GoHomeAfter(float seconds)
+    private IEnumerator ContinueStory()
     {
-        yield return new WaitForSecondsRealtime(seconds);
-        GameSession.GoHome();
+        yield return new WaitForSecondsRealtime(LEVEL_COMPLETE_SECONDS);
+
+        string next = StoryLevels.After(gameObject.scene.name);
+        if (next == null || !Application.CanStreamedLevelBeLoaded(next)) GameSession.GoHome();
+        else if (!IsCoop) SceneManager.LoadScene(next);
+        // The clients follow
+        else if (IsServer) NetworkManager.SceneManager.LoadScene(next, LoadSceneMode.Single);
     }
 }
