@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Lab.unity
     guid: d11438443005d9a4494685bff0148cec
+  - enabled: 1
+    path: Assets/Scenes/Quarantine.unity
+    guid: 3081226ecb370b64e858670d127656e9
   m_configObjects: {}

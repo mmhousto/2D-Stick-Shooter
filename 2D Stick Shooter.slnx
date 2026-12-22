@@ -214,6 +214,7 @@
   <Project Path="Unity.Netcode.GameObjects.PackageChecker.Editor.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Shaders.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Config.Runtime.csproj" />
+  <Project Path="ZombSquare.Weapons.csproj" />
   <Project Path="Unity.InputSystem.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.NetStats.Player.csproj" />
   <Project Path="NavMeshPlus.Player.csproj" />
@@ -234,7 +235,6 @@
   <Project Path="Unity.2D.SpriteShape.Runtime.Player.csproj" />
   <Project Path="Unity.VisualScripting.Core.Player.csproj" />
   <Project Path="Unity.Cinemachine.Player.csproj" />
-  <Project Path="unity-websocket-sharp.Player.csproj" />
   <Project Path="Unity.Services.Multiplayer.Player.csproj" />
   <Project Path="Unity.Services.Authentication.Player.csproj" />
   <Project Path="Unity.VisualScripting.Flow.Player.csproj" />
@@ -254,7 +254,6 @@
   <Project Path="Unity.Multiplayer.Tools.MetricTestData.Player.csproj" />
   <Project Path="Unity.Timeline.Player.csproj" />
   <Project Path="Assembly-CSharp.Player.csproj" />
-  <Project Path="Unity.UnifiedRayTracing.Runtime.Player.csproj" />
   <Project Path="Unity.NetCode.Authoring.Hybrid.Player.csproj" />
   <Project Path="Unity.2D.Tilemap.Extras.Player.csproj" />
   <Project Path="Unity.2D.Animation.Runtime.Player.csproj" />
@@ -265,7 +264,6 @@
   <Project Path="Unity.2D.IK.Runtime.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.NetworkSolutionInterface.Player.csproj" />
   <Project Path="Unity.Services.Core.Configuration.Player.csproj" />
-  <Project Path="Unity.PathTracing.Runtime.Player.csproj" />
   <Project Path="Unity.Services.Core.Telemetry.Player.csproj" />
   <Project Path="Unity.Transforms.Player.csproj" />
   <Project Path="Unity.Scenes.Player.csproj" />
@@ -275,7 +273,6 @@
   <Project Path="Unity.Profiling.Core.Player.csproj" />
   <Project Path="Unity.Services.Core.Analytics.Player.csproj" />
   <Project Path="Unity.InternalAPIEngineBridge.002.Player.csproj" />
-  <Project Path="Unity.SurfaceCache.Runtime.Player.csproj" />
   <Project Path="Unity.Splines.Player.csproj" />
   <Project Path="Unity.AI.Navigation.Player.csproj" />
   <Project Path="Unity.Services.Core.Releases.Internal.Player.csproj" />
@@ -325,4 +322,5 @@
   <Project Path="Unity.RenderPipeline.Universal.ShaderLibrary.Player.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Shaders.Player.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Config.Runtime.Player.csproj" />
+  <Project Path="ZombSquare.Weapons.Player.csproj" />
 </Solution>
