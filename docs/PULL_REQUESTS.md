@@ -30,3 +30,15 @@ Until this is on, **no check compiles the game scripts**. Open the project in Un
 GameCI needs a Docker image for the exact Unity version in `ProjectSettings/ProjectVersion.txt`. New versions can take a while to appear.
 
 Pull requests from forks never run this check, so strangers cannot reach the license.
+
+## Turning on the rules for main
+
+GitHub only enforces the above once these two rulesets are active:
+
+1. Open the repository's Settings > Rules > Rulesets > New ruleset > **Import a ruleset**.
+2. Import `.github/rulesets/main-checks.json` and choose Create. Nobody can skip this one, not even the owner.
+3. Do the same with `.github/rulesets/main-owner-approval.json`.
+
+GitHub does not let anyone approve their own pull request. So the second ruleset lets the repository admin, which is only the owner, merge without that approval. Everyone else needs it.
+
+Also check Settings > Actions > General: workflow permissions on read-only, and "Allow GitHub Actions to create and approve pull requests" off.
