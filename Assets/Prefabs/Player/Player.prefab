@@ -252,7 +252,7 @@ MonoBehaviour:
     Layer: 0
     OriginatingState: -1345325366
     DestinationState: 724912656
-    TransitionDuration: 0.25
+    TransitionDuration: 0
     TriggerNameHash: -118708495
     TransitionIndex: 0
   AnimatorParameterEntries:
@@ -1221,7 +1221,7 @@ MonoBehaviour:
     Layer: 0
     OriginatingState: -1345325366
     DestinationState: 724912656
-    TransitionDuration: 0.25
+    TransitionDuration: 0
     TriggerNameHash: -118708495
     TransitionIndex: 0
   AnimatorParameterEntries:

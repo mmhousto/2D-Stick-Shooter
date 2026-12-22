@@ -476,7 +476,11 @@ public static class LevelBuilder
 
         private GameObject BuildDoor(string name, char letter, Color color)
         {
-            List<LevelLayout.Cell> cells = layout.Find(letter);
+            return BuildDoor(name, layout.Find(letter), color);
+        }
+
+        private GameObject BuildDoor(string name, List<LevelLayout.Cell> cells, Color color)
+        {
             if (cells.Count == 0) return null;
 
             // Bright, striped and not affected by light, so it never looks like a piece of wall
@@ -558,6 +562,10 @@ public static class LevelBuilder
             exit.door = door;
             exit.objectiveAfter = level.AfterLockdown;
 
+            GameObject entrance = BuildDoor("Lockdown Entrance", level.LockdownEntrance(), LockdownDoorColor);
+            entrance.SetActive(false);
+            exit.otherDoor = entrance;
+
             Transform parent = Child("Lockdown Spawns").transform;
             List<Transform> spawnPoints = new List<Transform>();
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.LockdownSpawn))
@@ -570,6 +578,10 @@ public static class LevelBuilder
 
             LockdownTerminal terminal = Usable<LockdownTerminal>("Lockdown Terminal", PlaceOf(layout.Find(LevelLayout.LockdownTerminal)[0]), "LockdownTerminal", LockdownDoorColor, "LockdownTerminalAlarm", AlarmColor);
             terminal.exit = exit;
+            terminal.entrance = entrance;
+            LevelLayout.Rect room = level.LockdownRoom().Area;
+            Vector3 topLeft = WorldOf(new LevelLayout.Cell(room.X, room.Y));
+            terminal.room = new Rect(topLeft.x - 0.5f, topLeft.y + 0.5f - room.Height, room.Width, room.Height);
             terminal.spawnPoints = spawnPoints.ToArray();
             terminal.waves = level.LockdownWaves;
             terminal.objectiveAfter = level.DuringLockdown;

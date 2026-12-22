@@ -12,7 +12,7 @@
 //  7. Observation           switch 2, and a cracked wall that hides a lab nobody mentions
 //  8. Director's office     barricaded from inside, holds the keycard
 //  9. Checkpoint            power door in, keycard door out. Last rest before the lockdown.
-// 10. Quarantine ward       the lockdown: survive the waves
+// 10. Quarantine ward       the lockdown: the door shuts behind the team, survive the waves
 // 11. Airlock               break the last barricade and get everyone out
 public static class LabLevel
 {
@@ -111,7 +111,7 @@ public static class LabLevel
     // Y  pillar (2x2)                     I  medical cabinet, J  fuse cabinet (both 1x3)
     // O  explosive barrel                 W  cracked wall, only an explosion breaks it
     // B  button      opens D              K  keycard       opens L
-    // S  switches    all of them open Q   Z  lockdown      opens R after the waves from V
+    // S  switches    all of them open Q   Z  lockdown      shuts the way in, opens both after the waves from V
     // H  health station                   $  hidden research data (XP for the team)
     // E  enemy       F  FastSquare        U  DupeSquare
     private static readonly string[] Map =

@@ -71,6 +71,22 @@ public class LevelDefinition
         return Cells().Where(c => IsOpen(c) && !Floors.Any(f => f.Area.Contains(c))).ToList();
     }
 
+    // The room the lockdown is in, null without one
+    public Floor LockdownRoom()
+    {
+        return Floors.FirstOrDefault(f => Layout.Find(LevelLayout.LockdownTerminal).Any(f.Area.Contains));
+    }
+
+    // The way into that room. A door shuts there when the lockdown starts.
+    public List<LevelLayout.Cell> LockdownEntrance()
+    {
+        Floor room = LockdownRoom();
+        if (room == null) return new List<LevelLayout.Cell>();
+        return Thresholds().Where(c => Layout.At(c) != LevelLayout.LockdownDoor
+            && (room.Area.Contains(new LevelLayout.Cell(c.X + 1, c.Y)) || room.Area.Contains(new LevelLayout.Cell(c.X - 1, c.Y))
+            || room.Area.Contains(new LevelLayout.Cell(c.X, c.Y + 1)) || room.Area.Contains(new LevelLayout.Cell(c.X, c.Y - 1)))).ToList();
+    }
+
     private IEnumerable<LevelLayout.Cell> Cells()
     {
         for (int y = 0; y < Layout.Height; y++)
@@ -106,6 +122,13 @@ public class LevelDefinition
         CheckTexts(LevelLayout.Hint, Hints.Length);
         if (Layout.Find(LevelLayout.LockdownTerminal).Count > 0 && LockdownWaves.Length == 0)
             problems.Add("The lockdown has no waves");
+        if (Layout.Find(LevelLayout.LockdownTerminal).Count > 0)
+        {
+            // One door has to cover all of it
+            List<LevelLayout.Cell> entrance = LockdownEntrance();
+            int length = entrance.Count == 0 ? 0 : entrance.Max(c => c.X) - entrance.Min(c => c.X) + entrance.Max(c => c.Y) - entrance.Min(c => c.Y) + 1;
+            if (length == 0 || length != entrance.Count) problems.Add("The lockdown room needs exactly one way in, next to the lockdown door");
+        }
 
         foreach (LevelLayout.Cell cell in Cells())
         {

@@ -1,6 +1,6 @@
 # Art
 
-One SVG drawing per object, in a folder per level. They are the source of the sprites in `Assets/Sprites/<level>`.
+One SVG drawing per object, in a folder per level, and one for the weapons. They are the source of the sprites in `Assets/Sprites`.
 
 - **Size**: 128 pixels per tile. A desk covers 2x1 tiles, so it is 256x128.
 - **Style**: flat colors and thick dark outlines (`#0e1218`, 5 to 7 pixels), like the faces of the enemies.
@@ -10,6 +10,16 @@ One SVG drawing per object, in a folder per level. They are the source of the sp
 - **Floors, Wall and Threshold** repeat, so their edges have to line up. Floors are dark on purpose: enemies have to stand out.
 - **RoomEdge** is the dark line around each room, stretched to its size.
 - **ScreenFrame** and **NoteFrame** are stretched around the text of a log. Keep the details in their corners.
+
+## Weapons
+
+`Weapons` has one sheet per weapon: 4 idle pictures, then 6 for firing (the third of those is the flash). Every part is drawn once at the top of the file and placed in all ten pictures, so change it there.
+
+- 344x128 pixels per picture, 256 pixels per tile: guns are shown at half size, so their outlines are not thinner than those of other objects.
+- The muzzle is always at the same height, where bullets leave. Keep it there when you change a gun.
+- Each weapon has its own color, for the body, the energy cells and the flash.
+
+## Changing a drawing
 
 To change one, edit the SVG in any vector program and render it again (needs Node and Playwright):
 

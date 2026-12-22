@@ -1,7 +1,37 @@
 fileFormatVersion: 2
 guid: bb35b2d46675fbc44bf0b6c246bc2fa8
 TextureImporter:
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      213: 1869845481
+    second: Blaster_0
+  - first:
+      213: -1508684824
+    second: Blaster_1
+  - first:
+      213: -825685990
+    second: Blaster_2
+  - first:
+      213: -1192204471
+    second: Blaster_3
+  - first:
+      213: 539972847
+    second: Blaster_4
+  - first:
+      213: -1546098872
+    second: Blaster_5
+  - first:
+      213: 78286510
+    second: Blaster_6
+  - first:
+      213: 114848100
+    second: Blaster_7
+  - first:
+      213: -197987442
+    second: Blaster_8
+  - first:
+      213: 1592757161
+    second: Blaster_9
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -34,7 +64,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -45,15 +75,15 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
-  spriteTessellationDetail: -1
+  spriteTessellationDetail: 0
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
@@ -65,27 +95,14 @@ TextureImporter:
   ignorePngGamma: 0
   applyGammaDecoding: 0
   swizzle: 50462976
-  cookieLightType: 0
+  cookieLightType: 1
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -98,7 +115,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -111,7 +128,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -124,7 +141,20 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -137,7 +167,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -150,7 +180,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -165,18 +195,18 @@ TextureImporter:
       name: Blaster_0
       rect:
         serializedVersion: 2
-        x: 16
-        y: 160
-        width: 96
-        height: 64
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 256
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 25932ef9097143b43af2453c4ffa4ddf
+      spriteID: 2efa2a3fd9c46e7b7e64106257d2961e
       internalID: 1869845481
       vertices: []
       indices: 
@@ -186,18 +216,18 @@ TextureImporter:
       name: Blaster_1
       rect:
         serializedVersion: 2
-        x: 144
-        y: 160
-        width: 96
-        height: 64
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 344
+        y: 256
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5c5f949f2718b7141b8f69906c2758be
+      spriteID: 4f5da4156a75eb1cc349962338a4fda0
       internalID: -1508684824
       vertices: []
       indices: 
@@ -207,18 +237,18 @@ TextureImporter:
       name: Blaster_2
       rect:
         serializedVersion: 2
-        x: 16
-        y: 32
-        width: 96
-        height: 64
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 688
+        y: 256
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a85996b8b00d6434390d0d2543e87fb8
+      spriteID: 0dd6895b9516d100589e0831662fc46f
       internalID: -825685990
       vertices: []
       indices: 
@@ -228,19 +258,145 @@ TextureImporter:
       name: Blaster_3
       rect:
         serializedVersion: 2
-        x: 144
-        y: 32
-        width: 100
-        height: 64
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 1032
+        y: 256
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 97b0966b5a56ddb418230b48442045b1
+      spriteID: fb1487293e5553433cc0edeee7bf7b67
       internalID: -1192204471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blaster_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04f8f66c7f4b2e2f48008be956bcd1b7
+      internalID: 539972847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blaster_5
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 128
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3232ab6a1ab006b0aeb8ef554cc5b096
+      internalID: -1546098872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blaster_6
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 128
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30eba67fc919d3c10e2c71106ee4b118
+      internalID: 78286510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blaster_7
+      rect:
+        serializedVersion: 2
+        x: 1032
+        y: 128
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ca21c43d51ffb179f29017d913dd0bc
+      internalID: 114848100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blaster_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5216e68dbe5099667e7cab70a993d6c6
+      internalID: -197987442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blaster_9
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 0
+        width: 344
+        height: 128
+      alignment: 9
+      pivot: {x: 0.3023256, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17c009f5b5387795741cfdc9fa252df0
+      internalID: 1592757161
       vertices: []
       indices: 
       edges: []
@@ -260,6 +416,12 @@ TextureImporter:
       Blaster_1: -1508684824
       Blaster_2: -825685990
       Blaster_3: -1192204471
+      Blaster_4: 539972847
+      Blaster_5: -1546098872
+      Blaster_6: 78286510
+      Blaster_7: 114848100
+      Blaster_8: -197987442
+      Blaster_9: 1592757161
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

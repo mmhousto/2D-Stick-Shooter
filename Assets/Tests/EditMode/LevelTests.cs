@@ -146,6 +146,13 @@ public class LevelTests
         Assert.That(level.Validate().Any(p => p.Contains("no floor")), Is.True);
     }
 
+    [Test]
+    public void LockdownShutsTheDoorItWasEnteredThrough()
+    {
+        LevelDefinition level = LabLevel.Create();
+        Assert.That(level.LockdownEntrance(), Is.EquivalentTo(level.Layout.Find(LevelLayout.KeycardDoor)));
+    }
+
     private static void AssertProblem(string expected, params string[] map)
     {
         List<string> problems = new LevelLayout(map).Validate();

@@ -47,6 +47,8 @@ The first level, made complete and polished, as the reference for every later le
 - [x] Every object has a purpose, see the list at the top of `LabLevel.cs`
 - [x] Shadow casters made from the map, for walls and doors
 - [x] Art for every object in the Lab, drawn in `Tools/Art/Lab`. Players and enemies still have their first look
+- [x] Lockdown: the door shuts behind the team until the last wave is dead
+- [x] The default Blaster redrawn, and art and animations for four more weapons, see v0.5
 - [ ] Playtest the Lab solo and with 4 players, then tune enemy counts and the lockdown
 - [x] Story mode starts in the Lab; objectives and intro text
 - [ ] Lab art pass: lab tileset, props (desks, terminals, broken containment pods), lighting
@@ -115,6 +117,26 @@ Suggested route out of the outbreak (titles are placeholders):
 | 5 | Cure Facility | Find the cure | Everything learned so far, then the boss | BossSquare |
 
 Each level uses the same builder as the Lab: map, rooms, objectives, exit.
+
+### Weapons
+
+One new weapon per level, starting in level 2. The art and the idle and fire animations are done (`Tools/Art/Weapons`, `Assets/Animations`), the numbers are a first proposal to playtest. "Shot after" is when the flash shows in the fire animation, so the bullet has to leave then.
+
+| Weapon | Found in | Role | Damage | Seconds between shots | Shot after | Muzzle x |
+|---|---|---|---|---|---|---|
+| Blaster | 1 Lab, from the start | Good at everything, best at nothing | 25 | 0.35 | 0.1 s | 0.48 |
+| Shotblaster | 2 Quarantine | Tight rooms and armor. Weak from afar | 6 x 20, spread | 0.9 | 0.05 s | 0.85 |
+| Submachine Blaster (SMB) | 3 Streets | Hordes. Little damage per hit, not precise | 12 | 0.12 | at once | 0.62 |
+| Sniper Blaster | 4 Subway | Long tunnels, goes through a row of enemies. Charges first | 150 | 1.3 | 0.2 s | 1.35 |
+| Assault Blaster (AB) | 5 Cure Facility | Strong and precise at any range | 25 | 0.22 | 0.03 s | 1.0 |
+
+- [x] Art, idle and fire animation for all five
+- [ ] Weapon data (the table above) and `PlayerShoot` using it: damage, fire rate, pellets, spread, piercing, delay, bullet spawn (`Muzzle x`, the height stays the same)
+- [ ] Changing weapon: put its `.overrideController` on the Animator of the gun, on every peer
+- [ ] Decide: does a new weapon go in one hand or both, and does it have ammo?
+- [ ] Pickup in level 2, in a safe room before the first enemy with armor
+- [ ] A bullet must not start behind a wall: long barrels reach further than a wall is away
+- [ ] Sounds per weapon
 
 ## v0.6: Steam integration
 

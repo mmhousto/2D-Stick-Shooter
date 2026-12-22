@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="384" viewBox="0 0 1376 384">
+<!-- The parts, each drawn once. The frames below only place them. -->
+<defs>
+<g id="body">
+<path d="M36 38H12V66H26" fill="none" stroke="#0e1218" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 38H12V66H26" fill="none" stroke="#7d8d9b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 56h24l-10 38q-1 5-7 5h-14q-6 0-5-6Z" fill="#2f3945" stroke="#0e1218" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 74h13M45 84h13" fill="none" stroke="#4b5865" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 60v14q0 8 8 8h8q8 0 8-8V60" fill="none" stroke="#0e1218" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M79.0 60q4 6 0 12" fill="none" stroke="#0e1218" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="122" y="35" width="38" height="18" rx="4" fill="#4b5865" stroke="#0e1218" stroke-width="6"/><path d="M133 44h1M143 44h1" fill="none" stroke="#0e1218" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="152" y="33" width="8" height="22" rx="2" fill="#7d8d9b" stroke="#0e1218" stroke-width="5"/><path d="M31 38L40 30H120L128 38V52L122 60H38L31 53Z" fill="#d63f8c" stroke="#0e1218" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 35H116" fill="none" stroke="#ff9ccc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M92 58H112L108 106H89Z" fill="#6e1745" stroke="#0e1218" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="42" width="22" height="10" rx="4" fill="#6e1745" stroke="#0e1218" stroke-width="4"/>
+</g>
+<g id="part">
+<rect x="58" y="20" width="30" height="12" rx="3" fill="#7d8d9b" stroke="#0e1218" stroke-width="5"/><path d="M66 24v5M74 24v5M82 24v5" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="cells">
+<path d="M97 66H106M96 76H105M95 86H104M94 96H103" fill="none" stroke="#ffb6da" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="49" y="45" width="16" height="4" rx="2" fill="#ffb6da"/>
+</g>
+<g id="flash">
+<path d="M156 44L168 32 164 14 182 28 194 44 182 60 164 74 168 56Z" fill="#ff5fae"/><path d="M158 44L172 36 183 44 172 52Z" fill="#ffffff"/>
+</g>
+<g id="fade"><path d="M157 44L167 34 184 44 167 54Z" fill="#ff5fae"/><circle cx="164" cy="44" r="4" fill="#ffffff"/></g>
+<g id="charge"><circle cx="160" cy="44" r="5" fill="#ff5fae"/></g>
+<g id="charge2"><circle cx="160" cy="44" r="10" fill="#ff5fae"/><circle cx="160" cy="44" r="5" fill="#ffffff"/></g>
+</defs>
+<!-- Idle -->
+<svg x="0" y="0" width="344" height="128"><g transform="translate(24 0)"><use href="#body"/><use href="#part" x="0"/><use href="#cells" opacity="0.35"/></g></svg>
+<svg x="344" y="0" width="344" height="128"><g transform="translate(24 0)"><use href="#body"/><use href="#part" x="0"/><use href="#cells" opacity="0.65"/></g></svg>
+<svg x="688" y="0" width="344" height="128"><g transform="translate(24 0)"><use href="#body"/><use href="#part" x="0"/><use href="#cells" opacity="1"/></g></svg>
+<svg x="1032" y="0" width="344" height="128"><g transform="translate(24 0)"><use href="#body"/><use href="#part" x="0"/><use href="#cells" opacity="0.65"/></g></svg>
+<!-- Fire -->
+<svg x="0" y="128" width="344" height="128"><g transform="translate(24 0)"><use href="#body"/><use href="#part" x="0"/><use href="#cells" opacity="0.8"/><use href="#charge"/></g></svg>
+<svg x="344" y="128" width="344" height="128"><g transform="translate(24 0)"><use href="#body"/><use href="#part" x="0"/><use href="#cells" opacity="1"/><use href="#charge2"/></g></svg>
+<svg x="688" y="128" width="344" height="128"><g transform="translate(20 0)"><use href="#body"/><use href="#part" x="-6"/><use href="#cells" opacity="1"/><use href="#flash"/></g></svg>
+<svg x="1032" y="128" width="344" height="128"><g transform="translate(20.8 0)"><use href="#body"/><use href="#part" x="-10"/><use href="#cells" opacity="0.7"/><use href="#fade"/></g></svg>
+<svg x="0" y="256" width="344" height="128"><g transform="translate(22.4 0)"><use href="#body"/><use href="#part" x="-8"/><use href="#cells" opacity="0.3"/></g></svg>
+<svg x="344" y="256" width="344" height="128"><g transform="translate(23.6 0)"><use href="#body"/><use href="#part" x="-3"/><use href="#cells" opacity="0.35"/></g></svg>
+</svg>
