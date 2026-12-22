@@ -22,7 +22,7 @@ public class LevelLayout
     public const char LockdownTerminal = 'Z', LockdownDoor = 'R', LockdownSpawn = 'V';
     public const char HealthStation = 'H', StoryTerminal = 'T', Hint = '?', Cache = '$';
     public const char WeaponPickup = 'w', AmmoBox = 'A';
-    public const char Enemy = 'E', FastEnemy = 'F', DupeEnemy = 'U';
+    public const char Enemy = 'E', FastEnemy = 'F', DupeEnemy = 'U', ArmorEnemy = '@';
 
     // How far a barrel reaches, in tiles. The barrel in the game uses the same number.
     public const float BlastRadius = 3f;
@@ -31,8 +31,8 @@ public class LevelLayout
     public const int MinimumOpening = 3;
 
     private const string Solid = "#XWDLQRONMYIJ";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU";
-    private const string Enemies = "EFU";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@";
+    private const string Enemies = "EFU@";
 
     public readonly struct Cell : IEquatable<Cell>
     {

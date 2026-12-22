@@ -67,7 +67,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 | ZombSquare | ZombCube: speed 10, 20 contact damage | The current enemy: 100 HP, chases the nearest living player |
 | FastSquare | FastCube: speed 16 (1.6×), faster acceleration | Same body, 1.6× speed, less health |
 | DupeSquare | DupeCube: splits into 2 DupedCubes (5 damage) | Splits into 2 small, fast DupedSquares when killed |
-| ArmorSquare | ZombCube plus an Armor attachment | Armor plates soak hits and break off before the body takes damage |
+| ArmorSquare | ZombCube plus an Armor attachment | Done. Plates on the top and bottom with a blue bar of their own (100) soak every hit and come off before the body (100) takes damage. 0.9× speed. In Endless from team level 5 |
 | ShieldedSquare | ZombCube plus a ShieldCube child | Frontal shield blocks bullets; flank it, or break the shield with sustained fire |
 | BossSquare | BossCube: 500 + 500 HP per player, projectile every 3 s | Final story boss: health scales with players, ranged attack, phases |
 
@@ -123,7 +123,8 @@ Level 2, the Quarantine Wing:
 
 - [x] First playable map with 14 areas (`QuarantineLevel.cs`, `ZombSquare > Build Quarantine Level`), made from what the Lab has
 - [x] The Lab leads into it, see `StoryLevels.cs`
-- [ ] ArmorSquare, glass windows, gas valves, zombies asleep in the beds
+- [x] ArmorSquare in the rooms, and every fourth enemy of the lockdown
+- [ ] Glass windows, gas valves, zombies asleep in the beds
 - [ ] Its own look: hospital floors, walls, curtains, an ambulance in the bay
 - [ ] Playtest solo and with 4 players, tune enemies and ammo together
 
@@ -147,7 +148,7 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [x] Tap Q or E (left or right on the d-pad) for the next weapon of that hand, hold it for the weapon wheel. Interact moved to F.
 - [x] Shots start in front of a wall or an enemy that the barrel reaches into
 - [x] Shotblaster pickup (`Assets/Prefabs/Weapon Pickup.prefab`). Two lie in GameScene to try it, with two ammo boxes. The level builder leaves them out. On a map it is `w`.
-- [x] Shotblaster in level 2, in a safe room before the first fight. The second one is the secret of the level.
+- [x] Shotblaster in level 2, in a safe room before the first fight. A second one, for both hands, comes later.
 - [ ] Sniper shots that go through a row of enemies
 - [ ] Keep weapons, ammo, XP and upgrades when the next level loads
 - [ ] Sounds per weapon

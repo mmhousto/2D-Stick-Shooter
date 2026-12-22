@@ -4405,11 +4405,11 @@ MonoBehaviour:
   margin: 3
   spawns:
   - position: {x: 0.5, y: 2.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: -7.5, y: 1.5, z: 0}
     enemy: {fileID: 0}
   - position: {x: 0.5, y: -0.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: 6.5, y: 2.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
   - position: {x: 6.5, y: -0.5, z: 0}
@@ -7999,7 +7999,7 @@ MonoBehaviour:
   - position: {x: -20.5, y: 11.5, z: 0}
     enemy: {fileID: 0}
   - position: {x: -19.5, y: 9.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: -27.5, y: 10.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
   - position: {x: -19.5, y: 6.5, z: 0}
@@ -9627,7 +9627,7 @@ MonoBehaviour:
   - position: {x: -4.5, y: -5.5, z: 0}
     enemy: {fileID: 0}
   - position: {x: -3.5, y: -13.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: -7.5, y: -12.5, z: 0}
     enemy: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
 --- !u!1 &443619896
@@ -11798,7 +11798,7 @@ MonoBehaviour:
   margin: 3
   spawns:
   - position: {x: -36.5, y: -11.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: -41.5, y: -12.5, z: 0}
     enemy: {fileID: 0}
   - position: {x: -33.5, y: -12.5, z: 0}
@@ -25607,7 +25607,7 @@ MonoBehaviour:
   - position: {x: -7.5, y: 16.5, z: 0}
     enemy: {fileID: 0}
   - position: {x: -8.5, y: 10.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: -3.5, y: 6.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
 --- !u!1 &1166867987
@@ -25960,6 +25960,7 @@ MonoBehaviour:
   - {fileID: 773661516}
   - {fileID: 65839383}
   waves: 080000000a0000000c000000i
+  specialEnemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
 --- !u!61 &1193390403
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -31193,7 +31194,7 @@ MonoBehaviour:
   - position: {x: -41.5, y: 14.5, z: 0}
     enemy: {fileID: 0}
   - position: {x: -35.5, y: 14.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: -41.5, y: 8.5, z: 0}
     enemy: {fileID: 0}
   - position: {x: -35.5, y: 10.5, z: 0}
@@ -32589,9 +32590,9 @@ MonoBehaviour:
   margin: 3
   spawns:
   - position: {x: 46.5, y: 4.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: 46.5, y: -2.5, z: 0}
-    enemy: {fileID: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: 54.5, y: 5.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
   - position: {x: 54.5, y: -3.5, z: 0}
@@ -37185,7 +37186,7 @@ MonoBehaviour:
   objectiveAfter: 
   usedSprite: {fileID: 21300000, guid: 7e1ce297f384467789e9433938859cc1, type: 3}
   usedGlow: {r: 0, g: 0, b: 0, a: 1}
-  log: 'SURGEON: Security hid their spare gun in the morgue and bricked up the door.
+  log: 'SURGEON: The Lab hid its research data in the morgue and bricked up the door.
 
     Badly. The wall is already cracked.'
   frame: {fileID: 21300000, guid: 53e6ae2a255b4fa8aab2349a8dca1b22, type: 3}

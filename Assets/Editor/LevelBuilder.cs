@@ -114,6 +114,7 @@ public static class LevelBuilder
             Weapon newWeapon = string.IsNullOrEmpty(level.NewWeapon) ? null : Load<Weapon>($"Assets/Weapons/{level.NewWeapon}.asset");
             EnemyAI fast = Load<GameObject>("Assets/Prefabs/FastSquare.prefab").GetComponent<EnemyAI>();
             EnemyAI dupe = Load<GameObject>("Assets/Prefabs/DupeSquare.prefab").GetComponent<EnemyAI>();
+            EnemyAI armor = Load<GameObject>("Assets/Prefabs/ArmorSquare.prefab").GetComponent<EnemyAI>();
 
             CopyTemplate();
             RemoveTemplateProps(cratePrefab, breakablePrefab, buttonPrefab,
@@ -131,7 +132,7 @@ public static class LevelBuilder
             ResizeFloor();
             PaintFloors();
             PlacePlayers();
-            PlaceEncounters(fast, dupe);
+            PlaceEncounters(fast, dupe, armor);
 
             PlaceLowObstacles();
             PlaceDesks();
@@ -144,7 +145,7 @@ public static class LevelBuilder
             PlaceButton(buttonPrefab);
             PlaceKeycard();
             PlacePower();
-            PlaceLockdown();
+            PlaceLockdown(armor);
             PlaceRewardsAndTexts();
             PlaceWeapons(weaponPrefab, newWeapon, ammoPrefab);
             PlaceExit();
@@ -308,7 +309,7 @@ public static class LevelBuilder
             }
         }
 
-        private void PlaceEncounters(EnemyAI fast, EnemyAI dupe)
+        private void PlaceEncounters(EnemyAI fast, EnemyAI dupe, EnemyAI armor)
         {
             Transform parent = Child("Encounters").transform;
             foreach (LevelLayout.Room room in layout.Rooms)
@@ -322,6 +323,7 @@ public static class LevelBuilder
                 Add(LevelLayout.Enemy, null);
                 Add(LevelLayout.FastEnemy, fast);
                 Add(LevelLayout.DupeEnemy, dupe);
+                Add(LevelLayout.ArmorEnemy, armor);
 
                 Encounter encounter = new GameObject(room.Name).AddComponent<Encounter>();
                 encounter.transform.SetParent(parent, false);
@@ -565,7 +567,7 @@ public static class LevelBuilder
             }
         }
 
-        private void PlaceLockdown()
+        private void PlaceLockdown(EnemyAI armor)
         {
             GameObject door = BuildDoor("Lockdown Door", LevelLayout.LockdownDoor, LockdownDoorColor);
             if (door == null) return;
@@ -598,6 +600,8 @@ public static class LevelBuilder
             terminal.room = new Rect(topLeft.x - 0.5f, topLeft.y + 0.5f - room.Height, room.Width, room.Height);
             terminal.spawnPoints = spawnPoints.ToArray();
             terminal.waves = level.LockdownWaves;
+            // Only where players already met it
+            if (layout.Find(LevelLayout.ArmorEnemy).Count > 0) terminal.specialEnemy = armor;
             terminal.objectiveAfter = level.DuringLockdown;
         }
 

@@ -21,6 +21,7 @@ public class Health : NetworkBehaviour
 
     private Slider healthBar;
     private EnemyAI enemy;
+    private Armor armor;
     private PlayerManager playerManager;
     private int soloHealth;
     private readonly Dictionary<Collider2D, float> nextContactHit = new Dictionary<Collider2D, float>();
@@ -36,6 +37,7 @@ public class Health : NetworkBehaviour
     private void Awake()
     {
         enemy = GetComponent<EnemyAI>();
+        armor = GetComponent<Armor>();
         playerManager = GetComponent<PlayerManager>();
 
         // Enemies and breakables carry their own world space bar. Players use the HUD bar, see SetupLocalPlayer.
@@ -132,7 +134,7 @@ public class Health : NetworkBehaviour
             return;
         }
 
-        if (soloHealth <= 0) return;
+        if (soloHealth <= 0 || SoakedByArmor(damage)) return;
         int previous = soloHealth;
         soloHealth = Mathf.Max(0, soloHealth - damage);
         if (enemy != null) enemy.Knockback();
@@ -143,11 +145,19 @@ public class Health : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void TakeDamageRpc(int damage)
     {
-        if (damage <= 0 || HealthAmount.Value <= 0) return;
+        if (damage <= 0 || HealthAmount.Value <= 0 || SoakedByArmor(damage)) return;
 
         HealthAmount.Value = Mathf.Max(0, HealthAmount.Value - damage);
         if (enemy != null) enemy.Knockback();
         if (HealthAmount.Value == 0) Die();
+    }
+
+    // Server in coop, local in solo
+    private bool SoakedByArmor(int damage)
+    {
+        if (armor == null || !armor.Soak(damage)) return false;
+        enemy.Knockback();
+        return true;
     }
 
     // Server in coop, local in solo

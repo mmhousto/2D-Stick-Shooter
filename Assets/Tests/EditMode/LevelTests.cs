@@ -34,7 +34,7 @@ public class LevelTests
         LevelDefinition level = QuarantineLevel.Create();
         HashSet<LevelLayout.Cell> start = level.Layout.Reachable("B");
         Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
-        Assert.That(level.Layout.FindAny("EFU").Any(start.Contains), Is.False);
+        Assert.That(level.Layout.FindAny("EFU@").Any(start.Contains), Is.False);
     }
 
     [TestCaseSource(nameof(Levels))]

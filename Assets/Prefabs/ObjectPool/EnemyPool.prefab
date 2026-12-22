@@ -54,5 +54,8 @@ MonoBehaviour:
   - prefab: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
     weight: 2
     minLevel: 2
+  - prefab: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
+    weight: 2
+    minLevel: 5
   spawnAmount: 25
   spawnMax: 100

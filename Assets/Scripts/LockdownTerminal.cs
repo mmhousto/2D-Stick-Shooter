@@ -7,6 +7,8 @@ public class LockdownTerminal : InteractableObject
 {
     private const float SECONDS_BEFORE_WAVE = 3f;
     private const float SECONDS_BETWEEN_ENEMIES = 0.3f;
+    // Every how many enemies the special one comes
+    private const int SPECIAL_EVERY = 4;
 
     public RemoteDoor exit;
     [Tooltip("The door that shuts behind the team. Inactive until the lockdown starts, the exit opens it again.")]
@@ -16,6 +18,8 @@ public class LockdownTerminal : InteractableObject
     public Transform[] spawnPoints = new Transform[0];
     [Tooltip("Enemies per wave for one player")]
     public int[] waves = new int[0];
+    [Tooltip("Optional: the enemy this level introduces, sent in between the others")]
+    public EnemyAI specialEnemy;
 
     protected override void OnActivated()
     {
@@ -61,7 +65,9 @@ public class LockdownTerminal : InteractableObject
             int count = Encounter.ForTeam(wave);
             for (int i = 0; i < count; i++)
             {
-                EnemyAI enemy = EnemyPool.instance.SpawnRandom(spawnPoints[i % spawnPoints.Length].position);
+                Vector3 position = spawnPoints[i % spawnPoints.Length].position;
+                bool isSpecial = specialEnemy != null && i % SPECIAL_EVERY == SPECIAL_EVERY - 1;
+                EnemyAI enemy = isSpecial ? EnemyPool.instance.Spawn(specialEnemy, position) : EnemyPool.instance.SpawnRandom(position);
                 enemy.Chase();
                 alive.Add((enemy, enemy.Lives));
                 yield return new WaitForSeconds(SECONDS_BETWEEN_ENEMIES);

@@ -79,6 +79,14 @@ for scene, guid in re.findall(r"path: (Assets/.+)\n\s+guid: ([0-9a-f]{32})", bui
     elif guids.get(guid) != scene + ".meta":
         problems.append(f"{scene}: the build list has a different guid for it")
 
+# A scene built before the entrance door existed has a lockdown that players can walk out of
+for name in files:
+    if not str(name).endswith(".unity"):
+        continue
+    for script in re.split(r"^--- ", Path(name).read_text(errors="replace"), flags=re.M):
+        if "Assembly-CSharp::LockdownTerminal" in script and not re.search(r"^  entrance: \{fileID: [1-9]", script, re.M):
+            problems.append(f"{name}: the lockdown has no entrance door, run its Build menu item again")
+
 for problem in problems:
     print(f"::error::{problem}")
 print(f"Checked {len(files)} files, {len(problems)} problems")

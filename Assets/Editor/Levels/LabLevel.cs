@@ -114,7 +114,7 @@ public static class LabLevel
     // S  switches    all of them open Q   Z  lockdown      shuts the way in, opens both after the waves from V
     // H  health station                   $  hidden research data (XP for the team)
     // E  enemy       F  FastSquare        U  DupeSquare
-    // w  new weapon  A  ammo box          (not used in the Lab)
+    // w  new weapon  A  ammo box          @  ArmorSquare       (not used in the Lab)
     private static readonly string[] Map =
     {
         "                                       ##############",
