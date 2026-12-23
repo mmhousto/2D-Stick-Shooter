@@ -31,6 +31,12 @@ public class LevelDefinition
     // What the floor of each room looks like. The gaps between rooms get a threshold by themselves.
     public Floor[] Floors = new Floor[0];
 
+    // Other pictures for the same objects in one part of the map, barriers that are benches in a waiting room
+    public Swap[] Swaps = new Swap[0];
+
+    // Only to look at, players walk over it
+    public Decoration[] Decorations = new Decoration[0];
+
     // Objects that do not stand exactly on their tile
     public Placement[] Placements = new Placement[0];
 
@@ -44,6 +50,40 @@ public class LevelDefinition
             Picture = picture;
             Area = new LevelLayout.Rect(x, y, width, height);
         }
+    }
+
+    public class Swap
+    {
+        public readonly string From, To;
+        public readonly LevelLayout.Rect Area;
+
+        public Swap(string from, string to, int x, int y, int width, int height)
+        {
+            From = from;
+            To = to;
+            Area = new LevelLayout.Rect(x, y, width, height);
+        }
+    }
+
+    // The middle of the picture in tiles, where 1.5 is the edge between tile 1 and tile 2
+    public class Decoration
+    {
+        public readonly string Picture;
+        public readonly float X, Y;
+        public readonly bool Upright;
+
+        public Decoration(string picture, float x, float y, bool upright = false)
+        {
+            Picture = picture;
+            X = x;
+            Y = y;
+            Upright = upright;
+        }
+    }
+
+    public string PictureAt(LevelLayout.Cell cell, string picture)
+    {
+        return Swaps.FirstOrDefault(s => s.From == picture && s.Area.Contains(cell))?.To ?? picture;
     }
 
     // Moves what stands on one tile, or on a block of tiles, by part of a tile. Right and up are positive, like in Unity.
@@ -148,6 +188,13 @@ public class LevelDefinition
         foreach (LevelLayout.Cell cell in Thresholds())
             if (!(HasFloor(cell.X - 1, cell.Y) && HasFloor(cell.X + 1, cell.Y)) && !(HasFloor(cell.X, cell.Y - 1) && HasFloor(cell.X, cell.Y + 1)))
                 problems.Add($"There is no floor at {cell}");
+
+        foreach (Swap swap in Swaps)
+            if (Cells().Where(swap.Area.Contains).All(c => Layout.At(c) == LevelLayout.Floor || !IsOpen(c)))
+                problems.Add($"There is nothing to swap for {swap.To}");
+        foreach (Decoration decoration in Decorations)
+            if (!HasFloor((int)System.Math.Floor(decoration.X), (int)System.Math.Floor(decoration.Y)))
+                problems.Add($"{decoration.Picture} is not in a room at ({decoration.X}, {decoration.Y})");
 
         foreach (Placement placement in Placements)
         {

@@ -97,8 +97,8 @@ public class NetworkGameManager : NetworkBehaviour
     // Kills give XP to the whole team
     public void AwardXP(int amount)
     {
-        if (IsCoop) AwardXPRpc(amount);
-        bool leveledUp = XPManager.IncreaseXP(amount);
+        bool leveledUp = RunProgress.AddXP(amount);
+        if (IsCoop) ShowXPRpc(RunProgress.Level, RunProgress.Xp);
         if (!leveledUp) return;
 
         if (IsCoop)
@@ -197,10 +197,11 @@ public class NetworkGameManager : NetworkBehaviour
         GameSession.GoHome();
     }
 
-    [Rpc(SendTo.NotServer)]
-    private void AwardXPRpc(int amount)
+    // The totals, so a client that missed some while loading is right again
+    [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+    private void ShowXPRpc(int level, int xp)
     {
-        XPManager.IncreaseXP(amount);
+        RunProgress.SetXP(level, xp);
     }
 
     // Interactables are not network objects, but their position is identical on every peer
@@ -256,6 +257,8 @@ public class NetworkGameManager : NetworkBehaviour
     private IEnumerator ContinueStory()
     {
         yield return new WaitForSecondsRealtime(LEVEL_COMPLETE_SECONDS);
+        // The last kills may have brought upgrades, those come along to the next level
+        yield return new WaitWhile(() => GameTime.IsFrozen);
 
         string next = StoryLevels.After(gameObject.scene.name);
         if (next == null || !Application.CanStreamedLevelBeLoaded(next)) GameSession.GoHome();

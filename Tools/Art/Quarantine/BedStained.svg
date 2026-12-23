@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="0 0 256 128">
+<circle cx="26" cy="16" r="9" fill="#1c2229" stroke="#0e1218" stroke-width="4" />
+<circle cx="26" cy="112" r="9" fill="#1c2229" stroke="#0e1218" stroke-width="4" />
+<circle cx="230" cy="16" r="9" fill="#1c2229" stroke="#0e1218" stroke-width="4" />
+<circle cx="230" cy="112" r="9" fill="#1c2229" stroke="#0e1218" stroke-width="4" />
+<rect x="8" y="16" width="240" height="96" rx="12" fill="#c3d0d4" stroke="#0e1218" stroke-width="6" />
+<rect x="18" y="25" width="220" height="78" rx="8" fill="#eef3f6" stroke="#0e1218" stroke-width="4" />
+<rect x="4" y="30" width="14" height="68" rx="5" fill="#4e8f86" stroke="#0e1218" stroke-width="5" />
+<rect x="28" y="34" width="46" height="60" rx="12" fill="#ffffff" stroke="#0e1218" stroke-width="4" />
+<path d="M38 46q10 18 0 36" fill="none" stroke="#b9c6cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M92 27H226Q236 27 236 36V92Q236 101 226 101H92Z" fill="#5fa79b" stroke="#0e1218" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M92 27H112V101H92Z" fill="#dcebe7" stroke="#0e1218" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M146 46q22-14 40 2 26-2 24 18 6 20-18 20-10 12-24 2-26 2-24-16-10-14 2-26Z" fill="#8f1d1a" stroke="#8f1d1a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="218" cy="42" r="6" fill="#8f1d1a" />
+<circle cx="134" cy="88" r="5" fill="#8f1d1a" />
+<path d="M50 44q14 6 10 22-14 6-18-6-2-12 8-16Z" fill="#b1322c" stroke="#b1322c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M128 18v24l-9 12M128 110v-22l10-8" fill="none" stroke="#6b4a32" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M196 18v16l8 8M196 110v-14" fill="none" stroke="#6b4a32" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M96 14H212" fill="none" stroke="#0e1218" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><path d="M96 14H212" fill="none" stroke="#9fb0bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M96 114H212" fill="none" stroke="#0e1218" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><path d="M96 114H212" fill="none" stroke="#9fb0bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

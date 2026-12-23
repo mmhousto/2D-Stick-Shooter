@@ -2,28 +2,17 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// XP is tracked locally. In coop NetworkGameManager.AwardXP gives every peer the same amounts.
+// Shows the XP. RunProgress keeps it, in coop NetworkGameManager.AwardXP gives every peer the same.
 public class XPManager : MonoBehaviour
 {
     public Slider xpBar;
     public TextMeshProUGUI levelLabel;
-    public static int level;
-    public static int xp;
-    private static int minXP;
-    private static int maxXP;
-
-    private void Awake()
-    {
-        level = 1;
-        xp = 0;
-        minXP = 0;
-        maxXP = (int)(100 * Mathf.Pow(1.9f, level - 1));
-    }
+    public static int level => RunProgress.Level;
 
     // Start is called before the first frame update
     void Start()
     {
-        xpBar.minValue = minXP;
+        xpBar.minValue = 0;
         SetLevelAndXP();
     }
 
@@ -38,22 +27,10 @@ public class XPManager : MonoBehaviour
         if (levelLabel.text != level.ToString())
             levelLabel.text = level.ToString();
 
-        if (xpBar.maxValue != maxXP)
-            xpBar.maxValue = maxXP;
+        if (xpBar.maxValue != RunProgress.XpNeeded)
+            xpBar.maxValue = RunProgress.XpNeeded;
 
-        if (xpBar.value != xp)
-            xpBar.value = xp;
-    }
-
-    // Returns true on level up
-    public static bool IncreaseXP(int xpToIncrease)
-    {
-        xp += xpToIncrease;
-        if (xp <= maxXP) return false;
-
-        level++;
-        xp = minXP;
-        maxXP = (int)(100 * Mathf.Pow(1.9f, level - 1));
-        return true;
+        if (xpBar.value != RunProgress.Xp)
+            xpBar.value = RunProgress.Xp;
     }
 }

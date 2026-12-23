@@ -16,7 +16,8 @@ public class PlayerMovement : NetworkBehaviour
     [SerializeField]
     private float moveSpeed = 5f;
     private float MAX_VELOCITY = 15f;
-    private static float playerMovementSpeed;
+    private float startSpeed;
+    private float playerMovementSpeed => startSpeed * RunProgress.MoveSpeed;
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
 
@@ -34,7 +35,7 @@ public class PlayerMovement : NetworkBehaviour
         _rb = GetComponent<Rigidbody2D>();
         _rb.sleepMode = RigidbodySleepMode2D.NeverSleep; // keeps contact damage ticking while standing still
         initialZPosition = transform.position.z;
-        playerMovementSpeed = moveSpeed;
+        startSpeed = moveSpeed;
     }
 
     // Dying mid jump must not leave the player at jump height
@@ -149,7 +150,7 @@ public class PlayerMovement : NetworkBehaviour
 
     public static void IncreaseMovementSpeed()
     {
-        playerMovementSpeed = playerMovementSpeed + playerMovementSpeed * 0.1f;
+        RunProgress.ImproveMoveSpeed();
         UpgradeManager.UpgradeChosen();
     }
 

@@ -43,9 +43,6 @@ public class PlayerShoot : NetworkBehaviour
     private ContactFilter2D bulletObstacles;
     private readonly RaycastHit2D[] obstacle = new RaycastHit2D[1];
 
-    // Goes down with upgrades, for every weapon
-    private static float fireIntervalMultiplier = 1f;
-
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
 
     private void Awake()
@@ -71,7 +68,6 @@ public class PlayerShoot : NetworkBehaviour
         _playerInput = GetComponent<GetPlayerInput>();
         playerInputComponent = GetComponent<PlayerInput>();
         body = GetComponent<Rigidbody2D>();
-        fireIntervalMultiplier = 1f;
     }
 
     private void OnDisable()
@@ -171,7 +167,7 @@ public class PlayerShoot : NetworkBehaviour
 
         PlayFireAnimation(gun.sprite);
         gun.shot = StartCoroutine(FireAfterDelay(gun));
-        gun.wait = gun.weapon.fireInterval * fireIntervalMultiplier;
+        gun.wait = gun.weapon.fireInterval * RunProgress.FireInterval;
     }
 
     // The shot leaves together with the flash in the animation
@@ -249,7 +245,7 @@ public class PlayerShoot : NetworkBehaviour
 
     public static void IncreaseFireRate()
     {
-        fireIntervalMultiplier *= 0.9f;
+        RunProgress.ImproveFireRate();
         UpgradeManager.UpgradeChosen();
     }
 }

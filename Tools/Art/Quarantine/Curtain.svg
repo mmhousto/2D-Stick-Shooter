@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="48" viewBox="0 0 256 48">
+<rect x="3" y="19" width="250" height="10" rx="5" fill="#c3d0d4" stroke="#0e1218" stroke-width="4" />
+<path d="M12 10q12 -9 24 0q12 -9 24 0q12 -9 24 0q12 -9 24 0q12 -9 24 0q12 -9 24 0q12 -9 24 0q12 -9 24 0V38q-12 9 -24 0q-12 9 -24 0q-12 9 -24 0q-12 9 -24 0q-12 9 -24 0q-12 9 -24 0q-12 9 -24 0q-12 9 -24 0Z" fill="#7fc4b8" stroke="#0e1218" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M36 12V36" fill="none" stroke="#4e8f86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M60 12V36" fill="none" stroke="#4e8f86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M84 12V36" fill="none" stroke="#4e8f86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M108 12V36" fill="none" stroke="#4e8f86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M132 12V36" fill="none" stroke="#4e8f86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M156 12V36" fill="none" stroke="#4e8f86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M180 12V36" fill="none" stroke="#4e8f86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M23 13V34" fill="none" stroke="#b4e2d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M47 13V34" fill="none" stroke="#b4e2d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M71 13V34" fill="none" stroke="#b4e2d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M95 13V34" fill="none" stroke="#b4e2d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M119 13V34" fill="none" stroke="#b4e2d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M143 13V34" fill="none" stroke="#b4e2d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M167 13V34" fill="none" stroke="#b4e2d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M191 13V34" fill="none" stroke="#b4e2d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="219" cy="24" r="6" fill="#eef3f6" stroke="#0e1218" stroke-width="3" />
+<circle cx="236" cy="24" r="6" fill="#eef3f6" stroke="#0e1218" stroke-width="3" />
+</svg>

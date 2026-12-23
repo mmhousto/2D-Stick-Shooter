@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<rect x="0" y="0" width="256" height="256" rx="0" fill="#223832" />
+<rect x="2" y="2" width="60" height="60" rx="3" fill="#36584e" />
+<rect x="66" y="2" width="60" height="60" rx="3" fill="#315047" />
+<rect x="130" y="2" width="60" height="60" rx="3" fill="#36584e" />
+<rect x="194" y="2" width="60" height="60" rx="3" fill="#315047" />
+<rect x="2" y="66" width="60" height="60" rx="3" fill="#315047" />
+<rect x="66" y="66" width="60" height="60" rx="3" fill="#36584e" />
+<rect x="130" y="66" width="60" height="60" rx="3" fill="#315047" />
+<rect x="194" y="66" width="60" height="60" rx="3" fill="#36584e" />
+<rect x="2" y="130" width="60" height="60" rx="3" fill="#36584e" />
+<rect x="66" y="130" width="60" height="60" rx="3" fill="#315047" />
+<rect x="130" y="130" width="60" height="60" rx="3" fill="#36584e" />
+<rect x="194" y="130" width="60" height="60" rx="3" fill="#315047" />
+<rect x="2" y="194" width="60" height="60" rx="3" fill="#315047" />
+<rect x="66" y="194" width="60" height="60" rx="3" fill="#36584e" />
+<rect x="130" y="194" width="60" height="60" rx="3" fill="#315047" />
+<rect x="194" y="194" width="60" height="60" rx="3" fill="#36584e" />
+<path d="M78 40l14-16M206 170l12-14" fill="none" stroke="#477063" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -49,7 +49,11 @@ public class PlayerWeapons : NetworkBehaviour
 
     private void Start()
     {
-        if (IsLocal) Local = this;
+        if (IsLocal)
+        {
+            Local = this;
+            loadout = RunProgress.Loadout(loadout);
+        }
         ShowHeld(Hand.Left);
         ShowHeld(Hand.Right);
     }

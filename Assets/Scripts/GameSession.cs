@@ -19,6 +19,8 @@ public static class GameSession
     private static void ResetState()
     {
         leaving = false;
+        // For levels opened without going through the menu
+        RunProgress.Reset();
     }
 
     private static List<ISession> CurrentSessions()

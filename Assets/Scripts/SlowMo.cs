@@ -17,7 +17,8 @@ public class SlowMo : NetworkBehaviour
 
     private Slider slowMoMeter;
     public float slowMoValue;
-    private float maxSlowMo = 1.5f;
+    private const float START_SLOW_MO = 1.5f;
+    private float maxSlowMo => START_SLOW_MO * RunProgress.SlowMo;
     private GetPlayerInput playerInput;
     private Coroutine endSlowMo;
 
@@ -97,7 +98,7 @@ public class SlowMo : NetworkBehaviour
 
     private void ApplyUpgrade()
     {
-        maxSlowMo += maxSlowMo * 0.1f;
+        RunProgress.ImproveSlowMo();
         slowMoValue = maxSlowMo;
         slowMoMeter.maxValue = maxSlowMo;
         slowMoMeter.value = slowMoValue;

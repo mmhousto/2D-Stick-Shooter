@@ -22,10 +22,10 @@ public class MainManager : NetworkBehaviour
 
     private bool startingGame;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    // Every run starts in the menu, and ends there. The levels have a MainManager too, those must keep it.
+    private void Awake()
     {
-
+        if (gameObject.scene.buildIndex == 0) RunProgress.Reset();
     }
 
     public void BackToMainFromModeSelect()

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<rect x="0" y="0" width="256" height="256" rx="0" fill="#363d4a" />
+<rect x="0" y="0" width="128" height="128" rx="0" fill="#3b4351" />
+<rect x="128" y="128" width="128" height="128" rx="0" fill="#3b4351" />
+<path d="M18 20v24M32 84v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 20v24M72 84v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M98 20v24M112 84v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M146 20v24M160 84v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 20v24M200 84v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M226 20v24M240 84v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M18 148v24M32 212v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 148v24M72 212v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M98 148v24M112 212v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M146 148v24M160 212v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M186 148v24M200 212v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M226 148v24M240 212v24" fill="none" stroke="#465062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

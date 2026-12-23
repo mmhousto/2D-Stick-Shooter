@@ -1,8 +1,8 @@
 // Story Level 2: the Quarantine Wing of the hospital above the Lab. Edit the map, then run
 // ZombSquare > Build Quarantine Level to rebuild the scene. See LabLevel for how changes made by hand get in here.
 //
-// First version, made from what the Lab already has plus the ArmorSquare. Still to come: glass windows, gas valves and
-// zombies asleep in the beds.
+// It has its own pictures in Assets/Sprites/Quarantine. Still to come: glass windows, gas valves and zombies asleep in
+// the beds.
 //
 // The way through, and what each part is for:
 //  1. Intake                quiet start, the wing is locked
@@ -49,11 +49,35 @@ public static class QuarantineLevel
             new LevelDefinition.Floor("FloorHall", 41, 14, 26, 6),      // East Corridor
             new LevelDefinition.Floor("FloorTile", 41, 1, 14, 12),      // Pharmacy
             new LevelDefinition.Floor("FloorOffice", 56, 3, 11, 8),     // Records
-            new LevelDefinition.Floor("FloorTile", 41, 21, 14, 12),     // Operating Theatre
-            new LevelDefinition.Floor("FloorMetal", 56, 25, 9, 8),      // Morgue
+            new LevelDefinition.Floor("FloorTheatre", 41, 21, 14, 12),  // Operating Theatre
+            new LevelDefinition.Floor("FloorMorgue", 56, 25, 9, 8),     // Morgue
             new LevelDefinition.Floor("FloorMetal", 68, 11, 11, 12),    // Decontamination
             new LevelDefinition.Floor("FloorHall", 80, 6, 20, 22),      // Isolation hall
-            new LevelDefinition.Floor("FloorMetal", 101, 11, 13, 12)    // Ambulance Bay
+            new LevelDefinition.Floor("FloorBay", 101, 11, 13, 12)      // Ambulance Bay
+        },
+
+        Swaps = new[]
+        {
+            new LevelDefinition.Swap("Barrier", "Bench", 27, 21, 13, 12),                // Waiting Room
+            new LevelDefinition.Swap("Bed", "OperatingTable", 41, 21, 14, 12),           // Operating Theatre
+            new LevelDefinition.Swap("BedStained", "OperatingTable", 41, 21, 14, 12),
+            new LevelDefinition.Swap("Bed", "MorgueTray", 56, 25, 9, 8),                 // Morgue
+            new LevelDefinition.Swap("BedStained", "MorgueTray", 56, 25, 9, 8)
+        },
+
+        // Between the beds: ward A, ward B, triage
+        Decorations = new[]
+        {
+            new LevelDefinition.Decoration("Curtain", 12.5f, 3.5f),
+            new LevelDefinition.Decoration("Curtain", 12.5f, 6.5f),
+            new LevelDefinition.Decoration("Curtain", 12.5f, 9.5f),
+            new LevelDefinition.Decoration("Curtain", 24.5f, 3.5f),
+            new LevelDefinition.Decoration("Curtain", 24.5f, 6.5f),
+            new LevelDefinition.Decoration("Curtain", 24.5f, 9.5f),
+            new LevelDefinition.Decoration("Curtain", 32.5f, 1.5f, true),
+            new LevelDefinition.Decoration("Curtain", 32.5f, 10.5f, true),
+            new LevelDefinition.Decoration("Curtain", 14.5f, 25.5f),
+            new LevelDefinition.Decoration("Curtain", 22.5f, 25.5f)
         },
 
         Intro = "The hospital above the Lab.\nThey locked the wing with everyone still inside.",

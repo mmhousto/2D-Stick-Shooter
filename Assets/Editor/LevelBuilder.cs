@@ -21,8 +21,9 @@ public static class LevelBuilder
     private const string Environment = "Assets/Prefabs/Environment/";
     private const string WeaponPickupPath = "Assets/Prefabs/Weapon Pickup.prefab";
     private const string AmmoPickupPath = "Assets/Prefabs/Ammo Pickup.prefab";
-    // Drawn in Tools/Art, see the readme there
-    private const string Art = "Assets/Sprites/Lab/";
+    // Drawn in Tools/Art, see the readme there. A level can have a folder with its own look, what is not in it comes from the Lab.
+    private const string Art = "Assets/Sprites/";
+    private const string SharedArt = "Lab";
     private const int NotWalkable = 1;
     private const int BreakableHealth = 75;
     private const int BarrelHealth = 25;
@@ -131,6 +132,7 @@ public static class LevelBuilder
             CastWallShadows();
             ResizeFloor();
             PaintFloors();
+            PlaceDecorations();
             PlacePlayers();
             PlaceEncounters(fast, dupe, armor);
 
@@ -192,7 +194,7 @@ public static class LevelBuilder
 
         private void PaintWalls()
         {
-            TileBase wallTile = Load<TileBase>(Art + "Wall.asset");
+            TileBase wallTile = Load<TileBase>(ArtPath("Wall.asset"));
             walls.ClearAllTiles();
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Wall)) walls.SetTile(TileOf(cell), wallTile);
             walls.CompressBounds();
@@ -288,6 +290,20 @@ public static class LevelBuilder
                 Picture("Threshold", WorldOf(cell), Picture("Threshold"), -5).transform.SetParent(parent, true);
         }
 
+        private void PlaceDecorations()
+        {
+            if (level.Decorations.Length == 0) return;
+
+            Transform parent = Child("Decorations").transform;
+            foreach (LevelDefinition.Decoration decoration in level.Decorations)
+            {
+                Vector3 position = WorldOf(new LevelLayout.Cell(0, 0)) + new Vector3(decoration.X, -decoration.Y);
+                GameObject look = Picture(decoration.Picture, position, Picture(decoration.Picture), -1);
+                if (decoration.Upright) look.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+                look.transform.SetParent(parent, true);
+            }
+        }
+
         // Tiled repeats the picture, Sliced only stretches its middle
         private GameObject Stretched(string name, Vector3 position, string picture, SpriteDrawMode mode, Vector2 size, int above)
         {
@@ -379,7 +395,7 @@ public static class LevelBuilder
         // One object, so moving it in the scene moves everything. The crates inside do the work, one per tile.
         private GameObject PlaceFurniture(string name, List<LevelLayout.Cell> cells, char letter, string picture)
         {
-            GameObject furniture = Picture(name, Center(cells), Picture(picture), 0);
+            GameObject furniture = Picture(name, Center(cells), Picture(level.PictureAt(cells[0], picture)), 0);
             foreach (LevelLayout.Cell cell in cells)
             {
                 GameObject crate = Place(cratePrefab, "Collider", cell);
@@ -692,9 +708,15 @@ public static class LevelBuilder
             glow.targetSortingLayers = SortingLayer.layers.Select(layer => layer.id).ToArray();
         }
 
-        private static Sprite Picture(string name)
+        private Sprite Picture(string name)
         {
-            return Load<Sprite>($"{Art}{name}.png");
+            return Load<Sprite>(ArtPath($"{name}.png"));
+        }
+
+        private string ArtPath(string file)
+        {
+            string own = $"{Art}{level.Name}/{file}";
+            return AssetDatabase.AssetPathExists(own) ? own : $"{Art}{SharedArt}/{file}";
         }
 
         // Pictures are drawn at their real size, 128 pixels per tile

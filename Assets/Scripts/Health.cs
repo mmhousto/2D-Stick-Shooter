@@ -53,6 +53,7 @@ public class Health : NetworkBehaviour
         if (IsPlayer) Players.Add(this);
         if (IsCoop) return;
 
+        if (IsPlayer) maxHealth = RunProgress.MaxHealthOf(0, maxHealth);
         soloHealth = maxHealth;
         if (IsPlayer) SetupLocalPlayer();
         UpdateBar();
@@ -67,8 +68,8 @@ public class Health : NetworkBehaviour
     {
         if (IsServer)
         {
-            maxHealthAmount.Value = maxHealth;
-            HealthAmount.Value = maxHealth;
+            maxHealthAmount.Value = IsPlayer ? RunProgress.MaxHealthOf(OwnerClientId, maxHealth) : maxHealth;
+            HealthAmount.Value = maxHealthAmount.Value;
         }
 
         HealthAmount.OnValueChanged += OnHealthChanged;
@@ -241,6 +242,7 @@ public class Health : NetworkBehaviour
         }
 
         maxHealth += (int)(maxHealth * 0.1f);
+        RunProgress.SetMaxHealth(0, maxHealth);
         GetFullHP();
     }
 
@@ -249,6 +251,7 @@ public class Health : NetworkBehaviour
     {
         if (HealthAmount.Value <= 0) return;
         maxHealthAmount.Value += (int)(maxHealthAmount.Value * 0.1f);
+        RunProgress.SetMaxHealth(OwnerClientId, maxHealthAmount.Value);
         HealthAmount.Value = maxHealthAmount.Value;
     }
 }

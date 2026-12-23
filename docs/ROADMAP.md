@@ -125,7 +125,7 @@ Level 2, the Quarantine Wing:
 - [x] The Lab leads into it, see `StoryLevels.cs`
 - [x] ArmorSquare in the rooms, and every fourth enemy of the lockdown
 - [ ] Glass windows, gas valves, zombies asleep in the beds
-- [ ] Its own look: hospital floors, walls, curtains, an ambulance in the bay
+- [x] Its own look: hospital floors, walls, beds, benches, curtains, an ambulance in the bay (`Tools/Art/Quarantine`)
 - [ ] Playtest solo and with 4 players, tune enemies and ammo together
 
 ### Weapons
@@ -150,7 +150,7 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [x] Shotblaster pickup (`Assets/Prefabs/Weapon Pickup.prefab`). Two lie in GameScene to try it, with two ammo boxes. The level builder leaves them out. On a map it is `w`.
 - [x] Shotblaster in level 2, in a safe room before the first fight. A second one, for both hands, comes later.
 - [ ] Sniper shots that go through a row of enemies
-- [ ] Keep weapons, ammo, XP and upgrades when the next level loads
+- [x] Keep weapons, ammo, XP and upgrades when the next level loads (`RunProgress`). A new run starts from nothing, and everybody starts a level with full health.
 - [ ] Sounds per weapon
 
 ## v0.6: Steam integration
