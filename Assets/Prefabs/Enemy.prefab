@@ -511,6 +511,7 @@ MonoBehaviour:
   player: {fileID: 0}
   agent: {fileID: 4089625381139217126}
   indexSpawnedAt: 0
+  data: {fileID: 11400000, guid: bb59b5ceb1bc4fbd9be18279078ae56f, type: 2}
 --- !u!195 &4089625381139217126
 NavMeshAgent:
   m_ObjectHideFlags: 0

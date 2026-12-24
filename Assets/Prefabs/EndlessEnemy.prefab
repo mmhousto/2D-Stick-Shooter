@@ -257,6 +257,7 @@ MonoBehaviour:
   player: {fileID: 0}
   agent: {fileID: 7806575869775143265}
   indexSpawnedAt: 0
+  data: {fileID: 11400000, guid: bb59b5ceb1bc4fbd9be18279078ae56f, type: 2}
 --- !u!114 &-3552625378598992860
 MonoBehaviour:
   m_ObjectHideFlags: 0

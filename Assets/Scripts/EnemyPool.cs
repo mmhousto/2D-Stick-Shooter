@@ -27,16 +27,24 @@ public class EnemyPool : NetworkBehaviour
     public int spawnAmount = 20;
     public int spawnMax = 100;
 
+    // For each player after the first. There are also more enemies then, see Encounter.ForTeam.
+    private const float HEALTH_PER_EXTRA_PLAYER = 0.2f;
+
+    // Endless raises it over time
+    [NonSerialized] public float healthScale = 1f;
+
+    // Every living enemy. Filled where enemies are spawned: on the server, or in solo.
+    public readonly HashSet<EnemyAI> Active = new HashSet<EnemyAI>();
+
     private readonly Dictionary<EnemyAI, ObjectPool<EnemyAI>> pools = new Dictionary<EnemyAI, ObjectPool<EnemyAI>>();
 
-    public int CountActive
+    public int CountActive => Active.Count;
+
+    // How much health, armor or shield an enemy that spawns now really gets
+    public static int Toughen(int amount)
     {
-        get
-        {
-            int count = 0;
-            foreach (ObjectPool<EnemyAI> pool in pools.Values) count += pool.CountActive;
-            return count;
-        }
+        float scale = instance != null ? instance.healthScale : 1f;
+        return Mathf.RoundToInt(amount * scale * (1f + HEALTH_PER_EXTRA_PLAYER * Mathf.Max(0, Health.Players.Count - 1)));
     }
 
     private void Awake()
@@ -52,6 +60,7 @@ public class EnemyPool : NetworkBehaviour
     public EnemyAI Spawn(EnemyAI prefab, Vector3 position)
     {
         EnemyAI enemy = GetPool(prefab).Get();
+        Active.Add(enemy);
         enemy.agent.enabled = false;
         enemy.transform.position = position;
         enemy.agent.enabled = true;
@@ -68,6 +77,7 @@ public class EnemyPool : NetworkBehaviour
 
     public void Release(EnemyAI enemy)
     {
+        Active.Remove(enemy);
         GetPool(enemy.sourcePrefab).Release(enemy);
     }
 
@@ -108,7 +118,7 @@ public class EnemyPool : NetworkBehaviour
     {
         EnemyAI enemy = Instantiate(prefab);
         enemy.sourcePrefab = prefab;
-        enemy.agent.speed = enemyPrefab.GetComponent<UnityEngine.AI.NavMeshAgent>().speed * prefab.speedMultiplier;
+        enemy.agent.speed = enemyPrefab.GetComponent<UnityEngine.AI.NavMeshAgent>().speed * prefab.data.speed;
         return enemy;
     }
 

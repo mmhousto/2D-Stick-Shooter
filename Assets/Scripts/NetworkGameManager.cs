@@ -12,7 +12,6 @@ public class NetworkGameManager : NetworkBehaviour
 
     public GameObject playerPrefab;
     public Transform[] spawnPoints;
-    public Transform[] enemySpawnPoints;
     private int spawnedPlayerCount = 0;
     private bool isGameOver;
     private bool loadingLevel;
@@ -78,8 +77,7 @@ public class NetworkGameManager : NetworkBehaviour
             return;
         }
 
-        GameObject player = Instantiate(playerPrefab, spawnPoints[0].position, Quaternion.identity);
-        AttachEnemySpawnPoints(player.transform, 0);
+        Instantiate(playerPrefab, spawnPoints[0].position, Quaternion.identity);
     }
 
     // Clients ask for their player once their copy of the scene is spawned
@@ -102,18 +100,7 @@ public class NetworkGameManager : NetworkBehaviour
         Vector3 position = spawnPoints[spawnedPlayerCount % spawnPoints.Length].position;
         GameObject player = Instantiate(playerPrefab, position, Quaternion.identity);
         player.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId, true);
-        AttachEnemySpawnPoints(player.transform, spawnedPlayerCount);
         spawnedPlayerCount++;
-    }
-
-    private void AttachEnemySpawnPoints(Transform player, int index)
-    {
-        if (MainManager.mode != MainManager.Mode.Endless || index >= enemySpawnPoints.Length) return;
-        if (enemySpawnPoints[index] == null) return;
-
-        enemySpawnPoints[index].SetParent(player);
-        enemySpawnPoints[index].localPosition = Vector3.zero;
-        enemySpawnPoints[index].gameObject.SetActive(true);
     }
 
     // Kills give XP to the whole team
@@ -217,13 +204,15 @@ public class NetworkGameManager : NetworkBehaviour
     private void GameOver(LevelStats result)
     {
         isGameOver = true;
+        List<(string, string)> more = new List<(string, string)> { ("Team level", RunProgress.Level.ToString()) };
+        if (EndlessDirector.Instance != null) more.Insert(0, ("Wave", EndlessDirector.Instance.WaveNumber.ToString()));
         EndScreen.Show(new EndScreen.Content
         {
             title = "GAME OVER",
             text = IsCoop ? "Nobody is left standing." : "The virus got you.",
             stats = result,
             you = LocalPlayer,
-            more = { ("Team level", RunProgress.Level.ToString()) },
+            more = more,
             mainName = "RESTART",
             main = IsHostOrSolo ? Restart : (System.Action)null,
             waiting = "Waiting for the host to restart..."

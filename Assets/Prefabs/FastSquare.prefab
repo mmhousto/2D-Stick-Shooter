@@ -9,6 +9,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: data
+      value: 
+      objectReference: {fileID: 11400000, guid: 1beaad46ea9b407f85f05889ec1aa048, type: 2}
+    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: marking
       value: 
       objectReference: {fileID: 21300000, guid: d48220e9b60d43b38efcddfef1627ae8, type: 3}
@@ -75,18 +79,6 @@ PrefabInstance:
     - target: {fileID: 4843406408261540049, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_Color.r
       value: 0.080116145
-      objectReference: {fileID: 0}
-    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: xp
-      value: 15
-      objectReference: {fileID: 0}
-    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: speedMultiplier
-      value: 1.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 7032449501477291578, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: maxHealth
-      value: 75
       objectReference: {fileID: 0}
     - target: {fileID: 7339821866432265436, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_Name

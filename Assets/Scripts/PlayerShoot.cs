@@ -148,13 +148,21 @@ public class PlayerShoot : NetworkBehaviour
         {
             Vector2 enemy = nearby[i].bounds.center;
             float off = Mathf.DeltaAngle(angle, GetAngleFromVector(enemy - center));
-            if (Mathf.Abs(off) >= Mathf.Abs(closest) || !nearby[i].TryGetComponent(out EnemyAI _)) continue;
+            if (Mathf.Abs(off) >= Mathf.Abs(closest) || !CanBeHurt(nearby[i])) continue;
             if (Physics2D.Linecast(center, enemy, bulletObstacles, obstacle) > 0 && obstacle[0].collider != nearby[i]) continue;
 
             closest = off;
             turn = StickRules.AssistTurn(off, assist);
         }
         return angle + turn;
+    }
+
+    // Shooting the big one is no use while it still has the small one on top
+    static bool CanBeHurt(Collider2D target)
+    {
+        Shield shield = target.GetComponentInParent<Shield>();
+        if (shield != null && shield.IsUp) return target == shield.small;
+        return target.TryGetComponent(out EnemyAI _);
     }
 
     // False on remote players

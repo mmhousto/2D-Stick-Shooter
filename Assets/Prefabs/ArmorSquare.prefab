@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: data
+      value: 
+      objectReference: {fileID: 11400000, guid: 5681f93deb5f4daa9bb3edf3d9e06e2c, type: 2}
     - target: {fileID: -5719012391648365881, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 950146555
@@ -51,18 +55,6 @@ PrefabInstance:
     - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: xp
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: speedMultiplier
-      value: 0.9
-      objectReference: {fileID: 0}
-    - target: {fileID: 7032449501477291578, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: maxHealth
-      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 7339821866432265436, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_Name
@@ -279,7 +271,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Armor
   ShowTopMostFoldoutHeaderGroup: 1
-  maxArmor: 100
   plates:
   - {fileID: 6203915574820031102}
   - {fileID: 6203915574820031112}

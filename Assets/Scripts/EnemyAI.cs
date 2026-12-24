@@ -11,10 +11,8 @@ public class EnemyAI : MonoBehaviour
     public Transform player;
     public NavMeshAgent agent;
     public int indexSpawnedAt = -1;
-    public int contactDamage = 5;
-    public int xp = 10;
-    [Tooltip("Times the speed of the mode's standard enemy")]
-    public float speedMultiplier = 1f;
+    [Tooltip("Health, speed, damage and XP")]
+    public EnemyData data;
 
     [Tooltip("Optional: the sign under it for players who turned enemy markings on")]
     public Sprite marking;

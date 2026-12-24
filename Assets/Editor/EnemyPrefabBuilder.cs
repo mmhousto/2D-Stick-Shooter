@@ -49,13 +49,21 @@ public static class EnemyPrefabBuilder
 
     private static void Configure(GameObject root, int health, int damage, int xp, float speed, Color color)
     {
-        root.GetComponent<Health>().maxHealth = health;
         root.GetComponent<SpriteRenderer>().color = color;
 
-        EnemyAI enemy = root.GetComponent<EnemyAI>();
-        enemy.contactDamage = damage;
-        enemy.xp = xp;
-        enemy.speedMultiplier = speed;
+        // Kept when it is there already, like the prefabs
+        string path = $"Assets/Enemies/{root.name}.asset";
+        EnemyData data = AssetDatabase.LoadAssetAtPath<EnemyData>(path);
+        if (data == null)
+        {
+            data = ScriptableObject.CreateInstance<EnemyData>();
+            data.health = health;
+            data.contactDamage = damage;
+            data.xp = xp;
+            data.speed = speed;
+            AssetDatabase.CreateAsset(data, path);
+        }
+        root.GetComponent<EnemyAI>().data = data;
     }
 
     // For players who cannot go by the color, see GameSettings.EnemyMarkings

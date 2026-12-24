@@ -17,14 +17,16 @@ public class Health : NetworkBehaviour
 
     public NetworkVariable<int> HealthAmount = new NetworkVariable<int>();
     private NetworkVariable<int> maxHealthAmount = new NetworkVariable<int>();
+    [Tooltip("Enemies have theirs in their data")]
     public int maxHealth = 100;
 
     private Slider healthBar;
     private EnemyAI enemy;
     private Armor armor;
+    private Shield shield;
     private PlayerManager playerManager;
     private int soloHealth;
-    private readonly Dictionary<Collider2D, float> nextContactHit = new Dictionary<Collider2D, float>();
+    private readonly Dictionary<EnemyAI, float> nextContactHit = new Dictionary<EnemyAI, float>();
 
     public bool IsDead => CurrentHealth <= 0;
     public bool IsHurt => CurrentHealth < CurrentMaxHealth;
@@ -38,6 +40,7 @@ public class Health : NetworkBehaviour
     {
         enemy = GetComponent<EnemyAI>();
         armor = GetComponent<Armor>();
+        shield = GetComponent<Shield>();
         playerManager = GetComponent<PlayerManager>();
 
         // Enemies and breakables carry their own world space bar. Players use the HUD bar, see SetupLocalPlayer.
@@ -51,6 +54,8 @@ public class Health : NetworkBehaviour
             healthBar.gameObject.SetActive(false);
 
         if (IsPlayer) Players.Add(this);
+        // Enemies are reused, and can be tougher in their next life
+        if (enemy != null) maxHealth = EnemyPool.Toughen(enemy.data.health);
         if (IsCoop) return;
 
         if (IsPlayer) maxHealth = RunProgress.MaxHealthOf(0, maxHealth);
@@ -129,6 +134,11 @@ public class Health : NetworkBehaviour
     // For what the local player does or notices. Call once per hit, on the machine that detected it.
     public void TakeDamage(int damage)
     {
+        if (IsShielded)
+        {
+            shield.Pulse();
+            return;
+        }
         if (!IsCoop) TakeDamage(damage, 0);
         else if (IsSpawned && CurrentHealth > 0) TakeDamageRpc(damage);
     }
@@ -137,14 +147,17 @@ public class Health : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void TakeDamageRpc(int damage, RpcParams rpcParams = default)
     {
-        TakeDamage(damage, rpcParams.Receive.SenderClientId);
+        if (!IsShielded) TakeDamage(damage, rpcParams.Receive.SenderClientId);
     }
+
+    private bool IsShielded => shield != null && shield.IsUp;
 
     // Server in coop, local in solo. By is the player who gets the kill, or LevelStats.NOBODY.
     public void TakeDamage(int damage, ulong by)
     {
         if (IsCoop && !(IsSpawned && IsServer)) return;
-        if (damage <= 0 || CurrentHealth <= 0 || SoakedByArmor(damage)) return;
+        if (damage <= 0 || CurrentHealth <= 0) return;
+        if ((shield != null && shield.Soak(damage)) || SoakedByArmor(damage)) return;
 
         int previous = CurrentHealth;
         int left = Mathf.Max(0, previous - damage);
@@ -171,7 +184,7 @@ public class Health : NetworkBehaviour
         {
             Vector3 position = transform.position;
             NetworkGameManager.Instance.CountKill(by);
-            NetworkGameManager.Instance.AwardXP(enemy.xp);
+            NetworkGameManager.Instance.AwardXP(enemy.data.xp);
             EnemyPool.instance.Release(enemy);
             if (TryGetComponent(out SplitOnDeath split)) split.Split(position);
         }
@@ -204,16 +217,19 @@ public class Health : NetworkBehaviour
 
     private void OnCollisionExit2D(Collision2D collision)
     {
-        nextContactHit.Remove(collision.collider);
+        // Not when only the small one on top of it is gone
+        if (collision.collider.TryGetComponent(out EnemyAI attacker)) nextContactHit.Remove(attacker);
     }
 
     private void ContactDamage(Collision2D collision)
     {
-        if (!IsPlayer || !IsLocal || !collision.gameObject.TryGetComponent(out EnemyAI attacker)) return;
-        if (nextContactHit.TryGetValue(collision.collider, out float nextHit) && Time.time < nextHit) return;
+        if (!IsPlayer || !IsLocal || !collision.collider.CompareTag("Enemy")) return;
+        // Also touching the small one on top of an enemy
+        EnemyAI attacker = collision.collider.GetComponentInParent<EnemyAI>();
+        if (attacker == null || (nextContactHit.TryGetValue(attacker, out float nextHit) && Time.time < nextHit)) return;
 
-        nextContactHit[collision.collider] = Time.time + CONTACT_INTERVAL;
-        TakeDamage(attacker.contactDamage);
+        nextContactHit[attacker] = Time.time + CONTACT_INTERVAL;
+        TakeDamage(attacker.data.contactDamage);
     }
 
     // Server only in coop. Brings a dead player back where they died.

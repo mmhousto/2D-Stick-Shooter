@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a5d292b85d04d239451ce20a21eff7c, type: 3}
+  m_Name: EndlessRules
+  m_EditorClassIdentifier: Assembly-CSharp::EndlessRules
+  sameRun: 0
+  enemies:
+  - prefab: {fileID: 427602355712328824, guid: f35b85238d73d474abcb05ce3d6bea63, type: 3}
+    wave:
+      name: ZombSquare
+      cost: 1
+      weight: 3
+      firstWaveEarliest: 1
+      firstWaveLatest: 1
+      tip: ""
+  - prefab: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
+    wave:
+      name: FastSquare
+      cost: 1.5
+      weight: 2
+      firstWaveEarliest: 2
+      firstWaveLatest: 3
+      tip: "New: FastSquare, the green ones.\nQuick, but they go down sooner."
+  - prefab: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
+    wave:
+      name: DupeSquare
+      cost: 2
+      weight: 1.5
+      firstWaveEarliest: 4
+      firstWaveLatest: 5
+      tip: "New: DupeSquare, glowing red.\nIt splits into two small ones when it goes down."
+  - prefab: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
+    wave:
+      name: ArmorSquare
+      cost: 2.5
+      weight: 1.2
+      firstWaveEarliest: 6
+      firstWaveLatest: 8
+      tip: "New: ArmorSquare.\nShoot off its armor first, then the zombie."
+  - prefab: {fileID: 7245448110675117595, guid: 1450ddfa203543caafccb036e1d7c63e, type: 3}
+    wave:
+      name: ShieldedSquare
+      cost: 2.5
+      weight: 1.2
+      firstWaveEarliest: 9
+      firstWaveLatest: 11
+      tip: "New: ShieldedSquare.\nShoot the small one on top first. Nothing hurts the big one before that."
+  waves:
+    firstWavePoints: 6
+    pointsPerWave: 2.5
+    pointsPerExtraPlayer: 0.5
+    mostEnemies: 80
+    bigWaveEvery: 5
+    bigWaveSize: 1.5
+    variety: 0.6
+    mostlyShare: 0.7
+    newTypeShare: 0.4
+    tougherAfterWave: 10
+    healthPerWave: 0.04
+    mostHealth: 4
+    kinds:
+    - name: Horde
+      mostly: []
+      weight: 3
+      size: 1
+      secondsBetweenEnemies: 0.5
+      pattern: 0
+    - name: Swarm
+      mostly:
+      - ZombSquare
+      weight: 1
+      size: 1.2
+      secondsBetweenEnemies: 0.25
+      pattern: 0
+    - name: Stampede
+      mostly:
+      - FastSquare
+      weight: 1.5
+      size: 1
+      secondsBetweenEnemies: 0.3
+      pattern: 1
+    - name: Outbreak
+      mostly:
+      - DupeSquare
+      weight: 1.5
+      size: 1
+      secondsBetweenEnemies: 0.5
+      pattern: 3
+    - name: Pincer
+      mostly: []
+      weight: 1.5
+      size: 1
+      secondsBetweenEnemies: 0.4
+      pattern: 2
+    - name: Siege
+      mostly:
+      - ArmorSquare
+      - ShieldedSquare
+      weight: 1.5
+      size: 1
+      secondsBetweenEnemies: 0.8
+      pattern: 2
+  secondsBeforeFirstWave: 6
+  secondsBetweenWaves: 8
+  aliveAtFirst: 10
+  alivePerWave: 1
+  mostAlive: 35
+  closest: 13
+  farthest: 16
+  lost: 35

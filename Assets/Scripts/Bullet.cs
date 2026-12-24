@@ -44,6 +44,12 @@ public class Bullet : MonoBehaviour
         {
             health.TakeDamage(damage);
         }
+        else if (dealsDamage)
+        {
+            // The small one on top has no health of its own
+            Shield shield = collision.collider.GetComponentInParent<Shield>();
+            if (shield != null) shield.TakeDamage(damage);
+        }
         if (dealsDamage)
         {
             GlassWindow window = collision.gameObject.GetComponentInParent<GlassWindow>();

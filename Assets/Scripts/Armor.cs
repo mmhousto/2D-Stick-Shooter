@@ -10,7 +10,6 @@ public class Armor : NetworkBehaviour
     private const float BAR_ABOVE_HEALTH = 0.15f;
     private static readonly Color BAR_COLOR = new Color(0.2f, 0.6f, 1f);
 
-    public int maxArmor = 100;
     public SpriteRenderer[] plates = new SpriteRenderer[0];
 
     private readonly NetworkVariable<int> armorAmount = new NetworkVariable<int>();
@@ -19,6 +18,7 @@ public class Armor : NetworkBehaviour
     private Slider bar;
     private EnemyAI enemy;
 
+    private int Full => EnemyPool.Toughen(enemy.data.armor);
     private int Current => IsSpawned ? armorAmount.Value : soloArmor;
 
     private void Awake()
@@ -31,23 +31,27 @@ public class Armor : NetworkBehaviour
         bar.name = "Armor Bar";
         ((RectTransform)bar.transform).anchoredPosition += Vector2.up * BAR_ABOVE_HEALTH;
         bar.fillRect.GetComponent<Image>().color = BAR_COLOR;
-        bar.maxValue = maxArmor;
     }
 
     // Enemies are reused, each life starts with new plates
     private void OnEnable()
     {
-        soloArmor = maxArmor;
-        shown = maxArmor;
-        Show(maxArmor);
+        soloArmor = Full;
+        StartWith(soloArmor);
     }
 
     public override void OnNetworkSpawn()
     {
-        if (IsServer) armorAmount.Value = maxArmor;
+        if (IsServer) armorAmount.Value = Full;
         armorAmount.OnValueChanged += OnArmorChanged;
-        shown = armorAmount.Value;
-        Show(shown);
+        StartWith(armorAmount.Value);
+    }
+
+    private void StartWith(int amount)
+    {
+        bar.maxValue = amount;
+        shown = amount;
+        Show(amount);
     }
 
     public override void OnNetworkDespawn()
@@ -89,6 +93,6 @@ public class Armor : NetworkBehaviour
         }
 
         bar.value = amount;
-        bar.gameObject.SetActive(amount > 0 && amount < maxArmor);
+        bar.gameObject.SetActive(amount > 0 && amount < bar.maxValue);
     }
 }

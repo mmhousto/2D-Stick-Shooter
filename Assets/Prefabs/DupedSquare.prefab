@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: data
+      value: 
+      objectReference: {fileID: 11400000, guid: 0b9731739fab492b9ff7f68a9d24c3d1, type: 2}
     - target: {fileID: -5719012391648365881, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 1189066323
@@ -76,22 +80,6 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 66fb6c7215199874685b2b3cc6157ce4, type: 2}
-    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: xp
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: contactDamage
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: speedMultiplier
-      value: 1.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 7032449501477291578, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
-      propertyPath: maxHealth
-      value: 50
-      objectReference: {fileID: 0}
     - target: {fileID: 7339821866432265436, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: m_Name
       value: DupedSquare

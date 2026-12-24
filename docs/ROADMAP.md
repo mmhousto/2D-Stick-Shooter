@@ -68,15 +68,19 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 | ZombSquare | ZombCube: speed 10, 20 contact damage | The current enemy: 100 HP, chases the nearest living player |
 | FastSquare | FastCube: speed 16 (1.6×), faster acceleration | Same body, 1.6× speed, less health |
 | DupeSquare | DupeCube: splits into 2 DupedCubes (5 damage) | Splits into 2 small, fast DupedSquares when killed |
-| ArmorSquare | ZombCube plus an Armor attachment | Done. Plates on the top and bottom with a blue bar of their own (100) soak every hit and come off before the body (100) takes damage. 0.9× speed. In Endless from team level 5 |
-| ShieldedSquare | ZombCube plus a ShieldCube child | Frontal shield blocks bullets; flank it, or break the shield with sustained fire |
+| ArmorSquare | ZombCube plus an Armor attachment | Done. Plates on the top and bottom with a blue bar of their own (100) soak every hit and come off before the body (100) takes damage. 0.9× speed |
+| ShieldedSquare | ZombCube plus a ShieldCube child | Done. A normal enemy with a small ZombSquare (50) on top. Shots at the big one do nothing until the small one is gone, and from below it hides behind the big one: go around. Explosions and gas take the small one first |
 | BossSquare | BossCube: 500 + 500 HP per player, projectile every 3 s | Final story boss: health scales with players, ranged attack, phases |
 
-- [ ] Enemy data (health, speed, damage, XP) as ScriptableObjects so balance lives in one place
-- [ ] Enemy health scales with player count in co-op
-- [ ] Endless waves: a wave counter, more and tougher enemies each wave, a short breather between them
-- [ ] Endless waves introduce types gradually (Fast first, then Dupe, Armor, Shielded)
-- [ ] All new behaviour stays server-authoritative, with visuals synced to clients
+- [x] Enemy data (health, speed, damage, XP, armor, shield) in `Assets/Enemies`, change the numbers there
+- [x] Enemy health scales with player count in co-op: 20% more for each extra player, also in Story. Together with 50% more enemies that is 4 times as much for 4 players
+- [x] Endless waves: a wave counter, more and tougher enemies each wave, a short breather between them
+- [x] Every Endless run is different (`EndlessRun.cs`), within the rules in `Assets/Endless/EndlessRules.asset`: when types join, how common each is, and which kind of wave comes next (Horde, Swarm, Stampede, Outbreak, Pincer, Siege). Every fifth wave is a big one. Set Same Run there to play one again, its number is in the console
+- [ ] Arena layouts and art that change per run, once the levels have all their art
+- [x] Endless waves introduce types gradually (Fast in wave 2 or 3, Dupe in 4 or 5, Armor from 6 to 8, Shielded from 9 to 11), each with a tip
+- [x] All new behaviour stays server-authoritative, with visuals synced to clients
+- [ ] BossSquare, together with level 5
+- [ ] Playtest Endless solo and with 4 players, then tune the numbers
 
 ## v0.4: Campaign structure and interactables
 
