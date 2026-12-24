@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
 using System.Threading.Tasks;
 using TMPro;
 using Unity.Multiplayer.Widgets;
@@ -22,7 +25,18 @@ public class VoiceChat : MonoBehaviour
     private const string SYSTEM_DEVICE = "Default System Device";
     private const int ORDER = 300;
     private const float CHECK_INTERVAL = 0.1f;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // The browser first asks whether the game may use the microphone, and Vivox waits 30 seconds for the answer
+    private const float SECONDS_TO_CONNECT = 45f;
+
+    // In a browser the mute methods of Vivox do nothing. These are what it uses itself, 1 is on and 0 is off.
+    [DllImport("__Internal")]
+    private static extern void vx_setLocalCapture(int isOn);
+    [DllImport("__Internal")]
+    private static extern void vx_setLocalRender(int isOn);
+#else
     private const float SECONDS_TO_CONNECT = 15f;
+#endif
     // Vivox still tidies up right after leaving
     private const float SECONDS_BETWEEN_CHANNELS = 0.5f;
     // The object of the lobby package that joins and leaves the channel, and what it does when the room is entered and left
@@ -40,6 +54,10 @@ public class VoiceChat : MonoBehaviour
     private HudPanel sign;
     private bool gamepadWalksMenus;
     private bool isTalkingByTap;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    private bool isTransmissionOff;
+    private bool isSilenced;
+#endif
 
     private WidgetConfiguration configuration;
     private bool projectEnablesVoice;
@@ -55,6 +73,9 @@ public class VoiceChat : MonoBehaviour
     public static event Action StateChanged;
     // Right before the channel is joined again
     public static event Action Rejoining;
+
+    // A browser decides itself which speaker and microphone are used, and how loud voices are
+    public static bool IsInBrowser => Application.platform == RuntimePlatform.WebGLPlayer;
 
     private static bool IsReady => instance != null && instance.isReady;
 
@@ -115,6 +136,9 @@ public class VoiceChat : MonoBehaviour
         {
             nextCheck = Time.unscaledTime + CHECK_INTERVAL;
             WatchRoom();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (isSilenced) ApplyVolume();
+#endif
         }
 
         bool talk = isReady && State == RoomState.Joined && Application.isFocused && WantsToTalk();
@@ -134,6 +158,7 @@ public class VoiceChat : MonoBehaviour
             vivox = VivoxService.Instance;
             if (vivox == null) return;
             vivox.LoggedIn += OnLoggedIn;
+            vivox.ChannelJoined += OnChannelJoined;
             vivox.AvailableInputDevicesChanged += OnDevicesChanged;
             vivox.AvailableOutputDevicesChanged += OnDevicesChanged;
         }
@@ -152,6 +177,7 @@ public class VoiceChat : MonoBehaviour
         if (vivox != null)
         {
             vivox.LoggedIn -= OnLoggedIn;
+            vivox.ChannelJoined -= OnChannelJoined;
             vivox.AvailableInputDevicesChanged -= OnDevicesChanged;
             vivox.AvailableOutputDevicesChanged -= OnDevicesChanged;
         }
@@ -249,6 +275,13 @@ public class VoiceChat : MonoBehaviour
         else Debug.LogWarning($"Voice chat cannot be joined or left: {PACKAGE_MANAGER} of the Multiplayer Widgets is missing");
     }
 
+    // Also runs while the browser tab is hidden, when there are no updates
+    private void OnChannelJoined(string channel)
+    {
+        StopTalking();
+        ApplyVolume();
+    }
+
     private bool WantsToTalk()
     {
         bool canPress = !Controls.IsListening && !IsTyping();
@@ -283,9 +316,21 @@ public class VoiceChat : MonoBehaviour
 
     private void SetMicrophone(bool on)
     {
-        if (!isReady || vivox.IsInputDeviceMuted == !on) return;
+        if (!isReady) return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Otherwise Vivox turns the microphone on by itself when the sound of a channel connects
+        if (!on && vivox.IsLoggedIn && !isTransmissionOff)
+        {
+            isTransmissionOff = IsInChannel;
+            _ = vivox.SetChannelTransmissionModeAsync(TransmissionMode.None);
+        }
+        if (!IsInChannel) isTransmissionOff = false;
+        vx_setLocalCapture(on ? 1 : 0);
+#else
+        if (vivox.IsInputDeviceMuted == !on) return;
         if (on) vivox.UnmuteInputDevice();
         else vivox.MuteInputDevice();
+#endif
     }
 
     // In the background there may be no more updates to notice that the button was let go
@@ -322,6 +367,12 @@ public class VoiceChat : MonoBehaviour
         if (!isReady) return;
 
         int percent = Mathf.RoundToInt(GameSettings.Voice.Value * GameSettings.Master.Value / 100f);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Only on or off. Again for players who join later, but not without need: it fails for a player without sound.
+        if (percent == 0) vx_setLocalRender(0);
+        else if (isSilenced) vx_setLocalRender(1);
+        isSilenced = percent == 0;
+#else
         if (percent == 0)
         {
             vivox.MuteOutputDevice();
@@ -331,12 +382,13 @@ public class VoiceChat : MonoBehaviour
         vivox.UnmuteOutputDevice();
         // Vivox goes from -50 to 50, where 0 is the normal loudness and more gets distorted
         vivox.SetOutputDeviceVolume(percent / 2 - 50);
+#endif
     }
 
     // The options want to list the devices, also when nobody opened the multiplayer menu yet. Does not sign in.
     public static async void FindDevices()
     {
-        if (IsReady || isStarting) return;
+        if (IsInBrowser || IsReady || isStarting) return;
         isStarting = true;
         try
         {
@@ -396,13 +448,14 @@ public class VoiceChat : MonoBehaviour
 
     private void OnDevicesChanged()
     {
+        if (IsInBrowser) return;
         ApplyDevices();
         DevicesChanged?.Invoke();
     }
 
     private async void ApplyDevices()
     {
-        if (!isReady) return;
+        if (!isReady || IsInBrowser) return;
         try
         {
             string output = PlaceOf(OUTPUT_KEY, OutputDevices().Select(d => d.DeviceID)) > 0 ? PlayerPrefs.GetString(OUTPUT_KEY) : SYSTEM_DEVICE;
