@@ -43,6 +43,11 @@ public class Bullet : MonoBehaviour
         {
             health.TakeDamage(damage);
         }
+        if (dealsDamage)
+        {
+            GlassWindow window = collision.gameObject.GetComponentInParent<GlassWindow>();
+            if (window != null) window.Shatter();
+        }
 
         if (collision.transform.CompareTag("Enemy"))
         {

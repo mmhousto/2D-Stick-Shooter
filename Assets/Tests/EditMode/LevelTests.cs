@@ -53,6 +53,32 @@ public class LevelTests
     }
 
     [Test]
+    public void GlassOpensWhenShot()
+    {
+        LevelLayout layout = new LevelLayout(new[]
+        {
+            "#########",
+            "#PP.=...#",
+            "#PP.=.G.#",
+            "#...=...#",
+            "#########"
+        });
+        LevelLayout.Cell exit = layout.Find(LevelLayout.Exit)[0];
+        Assert.That(layout.Validate(), Is.Empty);
+        Assert.That(layout.Reachable("=").Contains(exit), Is.False);
+    }
+
+    [Test]
+    public void OnlyOneSleepsInABed()
+    {
+        AssertProblem("Only one can sleep",
+            "########",
+            "#PPPP..#",
+            "#.zz.G.#",
+            "########");
+    }
+
+    [Test]
     public void FindsAnUnreachableExit()
     {
         AssertProblem("cannot be reached",

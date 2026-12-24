@@ -1,20 +1,20 @@
 // Story Level 2: the Quarantine Wing of the hospital above the Lab. Edit the map, then run
 // ZombSquare > Build Quarantine Level to rebuild the scene. See LabLevel for how changes made by hand get in here.
 //
-// It has its own pictures in Assets/Sprites/Quarantine. Still to come: glass windows, gas valves and zombies asleep in
-// the beds.
+// It has its own pictures in Assets/Sprites/Quarantine. New here are glass windows, gas valves and
+// zombies asleep in the beds.
 //
 // The way through, and what each part is for:
 //  1. Intake                quiet start, the wing is locked
 //  2. Security locker       the Shotblaster, an ammo box, and the button that opens the wing. No enemies until then.
 //  3. West corridor         first targets, with crates and barriers to keep a distance
-//  4. Ward A                tight, beds on both sides: what the Shotblaster is made for
-//  5. Ward B                switch 1. Reached through ward A or from the corridor.
-//  6. Triage, waiting room  not needed to finish: health and ammo, but guarded
+//  4. Ward A                tight, beds on both sides, some still taken: sneak past, or use the Shotblaster
+//  5. Ward B                switch 1. From the corridor, or through the glass from ward A.
+//  6. Triage, waiting room  not needed to finish: health and ammo, but behind gas and behind glass
 //  7. East corridor         behind the staff's barricade
-//  8. Pharmacy              the barrel opens the cracked wall to the records
+//  8. Pharmacy              behind glass. The barrel opens the cracked wall to the records
 //  9. Records               switch 2
-// 10. Operating theatre     the keycard. Another cracked wall with a barrel hides the morgue.
+// 10. Operating theatre     the keycard, in gas until the valve by the door is closed. Another cracked wall with a barrel hides the morgue.
 // 11. Morgue                the secret: hidden research data, XP for the team
 // 12. Decontamination       power door in, keycard door out. Health and ammo before the lockdown.
 // 13. Isolation hall        the lockdown, with barrels in every corner
@@ -80,6 +80,20 @@ public static class QuarantineLevel
             new LevelDefinition.Decoration("Curtain", 22.5f, 25.5f)
         },
 
+        // Moved by hand in the scene
+        Placements = new[]
+        {
+            new LevelDefinition.Placement(20, 1, 0f, -0.05f),
+            new LevelDefinition.Placement(65, 3, -0.07f, -0.16f),
+            new LevelDefinition.Placement(8, 14, 0f, -0.15f),
+            // The benches
+            new LevelDefinition.Placement(29, 24, -0.5f, 0f, width: 4, height: 5),
+            new LevelDefinition.Placement(35, 24, -0.45f, 0f, width: 4, height: 5),
+            // The beds in the isolation hall
+            new LevelDefinition.Placement(88, 12, 0.61f, -0.44f, width: 4),
+            new LevelDefinition.Placement(90, 21, 0.04f, 0f, width: 4)
+        },
+
         Intro = "The hospital above the Lab.\nThey locked the wing with everyone still inside.",
         FirstObjective = "Find a weapon in the security locker and open the wing",
         AfterButton = "Restore the power, both switches",
@@ -94,7 +108,7 @@ public static class QuarantineLevel
         // Ward A, records, decontamination, intake, waiting room, operating theatre
         Logs = new[]
         {
-            LevelDefinition.Log.Note("NURSE: They stopped answering to their names today.\nWe strapped them down. It will not hold."),
+            LevelDefinition.Log.Note("NURSE: They stopped answering to their names today.\nNow they sleep in their straps. Do not make a noise in there."),
             LevelDefinition.Log.Screen("RECORDS: 212 patients admitted. 0 released.\nThe Lab told us it was the flu."),
             LevelDefinition.Log.Screen("DECONTAMINATION: The hall beyond locks down when the terminal is used.\nStock up. There is no way back."),
             LevelDefinition.Log.Screen("INTAKE: The wing is sealed.\nIt opens from the security locker, north of this desk."),
@@ -102,12 +116,14 @@ public static class QuarantineLevel
             LevelDefinition.Log.Note("SURGEON: The Lab hid its research data in the morgue and bricked up the door.\nBadly. The wall is already cracked.")
         },
 
-        // Pharmacy, security locker, west corridor
+        // Pharmacy, security locker, ward A, west corridor, between pharmacy and theatre
         Hints = new[]
         {
             "The wall to the records is cracked. The barrel should do it.",
             "The Blaster never runs out, everything else does. Ammo boxes fill all your weapons.",
-            "The staff blocked the corridor with crates. Shoot them."
+            "Some patients are asleep. Gunfire close by wakes them, and so does walking right up to a bed.",
+            "The staff blocked the corridor with crates. Shoot them.",
+            "Shoot the glass to get into the pharmacy. The theatre is full of gas: it hurts you and the zombies until the valve inside is closed."
         },
 
         LockdownWaves = new[] { 8, 10, 12 }
@@ -115,38 +131,39 @@ public static class QuarantineLevel
 
     // The letters are explained in LabLevel. New here:
     // w  the new weapon      A  ammo box      @  ArmorSquare
+    // =  glass window        v  gas valve     z  zombie asleep in a bed, takes the place of one b
     private static readonly string[] Map =
     {
         "           #############################################",
         "           #........dT....#.............#.E......E.....#",
-        "############bb..........bb#...bb..bb....#..............#############",
-        "#..........#...E.....@....#............S#..ssss..ss....#........dT.#",
+        "############bb..........bz#...bz..bb....#..............#############",
+        "#..........#...E.....@....#............S#..ssss..ss....#.........dT#",
         "#ss........#......I.......#.............#..............#..ssss.....#",
-        "#....w..A..#bb....I.....bb.......I......#..............W...........#           ######################",
-        "#ss........#......I..............I..E...#..ssss....?.O.W......E..S.#           #..........V.........#",
-        "#..........#.........U.......F...I......#.......@......W...........#           #.V................V.#",
-        "#ss........#bb..........bb...........@..#..............#...........#           #..O..............O..#",
+        "#....w..A..#bz....I.....bb=......I......#..............W...........#           ######################",
+        "#ss........#......I.......=......I..E...#..ssss....?.O.W......E..S.#           #..........V.........#",
+        "#..........#.........U....=..F...I......#.......@......W...........#           #.V................V.#",
+        "#ss........#bb..........bz=..........@..#..............#...........#           #..O..............O..#",
         "#....?...B.#...E..........#.............#..ssss..ss....#..ssss.....#           #....................#",
-        "#..........#..............#...bb..bb....#..............#A..........#############.....YY.......YY....###############",
-        "#..........#bb..........bb#..........U..#A...........F.#############H.........A#.....YY.......YY....#.....X.......#",
+        "#..........#..............#...bb..bz....#..............#A..........#############.....YY.......YY....###############",
+        "#..........#bz..........bb#..........U..#A...........F.#############H.........A#.....YY.......YY....#.....X.......#",
         "#..........#..............#A............#..............#           #...........#........bbbb........#.....X....F..#",
-        "####....#########....###########....##########....##################.....dT....#....................#..@..X.......#",
-        "#......dT..#..........r.................#...........YY.............#...........#....................#.....X.......#",
+        "####....#########....###########....##########====##################.....dT....#....................#..@..X.......#",
+        "#.......dT.#..........r.................#...........YY.............#...........#....................#.....X.......#",
         "#.P.P......D..........r...E.......F.....X...........YY...@.....F...Q...........L....................R.....X.GGGGGG#",
-        "#..........D..................CC.....?..X........E..........r......Q...........L....A.....Z.........R.....X.GGGGGG#",
-        "#..........D..................CC........X...................r......Q...........L................A...R.....X.GGGGGG#",
+        "#..........D......?...........CC.....?..X........E..........r......Q...........L....A.....Z.........R.....X.GGGGGG#",
+        "#..........D..................CC........X......?............r......Q...........L................A...R.....X.GGGGGG#",
         "#.P.P......D..........r....E........E...X...........YY...@.....U...Q...........L....................R.....X.......#",
         "#..........#..........r.................#...........YY.............#.....I.....#....................#.....X.......#",
-        "#################....##########....###########....##################.....I.....#....................#..@..X.......#",
-        "           #..............#.............#H.............#           #.....I.....#.....YY.bbbb..YY....#.....X....F..#",
-        "           #..............#.............#..E...........#           #..........A#.....YY.......YY....#.....X.......#",
+        "#################....##########====###########....##################.....I.....#....................#..@..X.......#",
+        "           #..............#.............#H.............#           #.....I.....#.....YY...bbbbYY....#.....X....F..#",
+        "           #..............#.............#..E..........v#           #..........A#.....YY.......YY....#.....X.......#",
         "           #..............#.............#...........E..#           #############....................###############",
         "           #..bb......bb..#..rrrr..rrrr.#..............###########             #....................#",
         "           #..............#.............#..I.......I...#.........#             #..O..............O..#",
         "           #..............#...E.....F...#..I...bb..I...#..bb...bb#             #.V................V.#",
         "           #..bb......bb..#.............#..I.......I...#.........#             #..........V.........#",
         "           #..............#..rrrr..rrrr.#......bb......W.......bb#             ######################",
-        "           #........@.....#.............#.............OW.........#",
+        "           #........@....v#.............#.............OW.........#",
         "           #...E.......F..#......F......#........U.....W..bb...bb#",
         "           #..............#.Td........E.#...dT.......@.#.........#",
         "           #H............A#.............#K.............#........$#",

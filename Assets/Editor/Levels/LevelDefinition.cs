@@ -114,6 +114,9 @@ public class LevelDefinition
         return Cells().Where(c => IsOpen(c) && !Floors.Any(f => f.Area.Contains(c))).ToList();
     }
 
+    // The room something is in, null between rooms
+    public Floor FloorAt(LevelLayout.Cell cell) => Floors.FirstOrDefault(f => f.Area.Contains(cell));
+
     // The room the lockdown is in, null without one
     public Floor LockdownRoom()
     {
@@ -189,6 +192,8 @@ public class LevelDefinition
             if (!(HasFloor(cell.X - 1, cell.Y) && HasFloor(cell.X + 1, cell.Y)) && !(HasFloor(cell.X, cell.Y - 1) && HasFloor(cell.X, cell.Y + 1)))
                 problems.Add($"There is no floor at {cell}");
 
+        foreach (LevelLayout.Cell valve in Layout.Find(LevelLayout.GasValve))
+            if (FloorAt(valve) == null) problems.Add($"The gas valve at {valve} needs a room to fill");
         foreach (Swap swap in Swaps)
             if (Cells().Where(swap.Area.Contains).All(c => Layout.At(c) == LevelLayout.Floor || !IsOpen(c)))
                 problems.Add($"There is nothing to swap for {swap.To}");

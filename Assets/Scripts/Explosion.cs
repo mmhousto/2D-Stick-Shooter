@@ -15,9 +15,13 @@ public class Explosion : MonoBehaviour
     // Server in coop, local in solo
     public static void Damage(Vector3 position)
     {
+        SleepingZombie.Hear(position, SleepingZombie.EXPLOSION);
         HashSet<Health> hit = new HashSet<Health>();
         foreach (Collider2D found in Physics2D.OverlapCircleAll(position, RADIUS))
         {
+            GlassWindow window = found.GetComponentInParent<GlassWindow>();
+            if (window != null) window.Shatter();
+
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !found.TryGetComponent(out Health health) || !hit.Add(health)) continue;
             health.TakeDamage(found.CompareTag("Player") ? PLAYER_DAMAGE : ENEMY_DAMAGE);

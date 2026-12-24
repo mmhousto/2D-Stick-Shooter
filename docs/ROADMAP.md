@@ -124,7 +124,8 @@ Level 2, the Quarantine Wing:
 - [x] First playable map with 14 areas (`QuarantineLevel.cs`, `ZombSquare > Build Quarantine Level`), made from what the Lab has
 - [x] The Lab leads into it, see `StoryLevels.cs`
 - [x] ArmorSquare in the rooms, and every fourth enemy of the lockdown
-- [ ] Glass windows, gas valves, zombies asleep in the beds
+- [x] Glass windows (`=` on a map), gas valves (`v`, fills the room it is in) and zombies asleep in the beds (`z`)
+- [ ] Sounds for breaking glass, leaking gas and a zombie waking up
 - [x] Its own look: hospital floors, walls, beds, benches, curtains, an ambulance in the bay (`Tools/Art/Quarantine`)
 - [ ] Playtest solo and with 4 players, tune enemies and ammo together
 

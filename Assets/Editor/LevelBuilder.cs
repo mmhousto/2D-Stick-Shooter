@@ -46,6 +46,7 @@ public static class LevelBuilder
     private static readonly Color SwitchColor = new Color(0.75f, 0.6f, 0.1f);
     private static readonly Color HealthStationColor = new Color(0.2f, 0.9f, 0.4f);
     private static readonly Color TerminalColor = new Color(0.2f, 0.7f, 1f);
+    private static readonly Color ValveColor = new Color(0.8f, 0.9f, 0.3f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
 
     [MenuItem("ZombSquare/Build Quarantine Level")]
@@ -143,6 +144,8 @@ public static class LevelBuilder
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Barrel)) PlaceBarrel(cell);
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.CrackedWall))
                 BuildBarrier("Cracked Wall", group, Picture("CrackedWall"), Color.white).AddComponent<CrackedWall>();
+            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Window)) PlaceWindow(group);
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.GasValve)) PlaceGasValve(cell);
 
             PlaceButton(buttonPrefab);
             PlaceKeycard();
@@ -356,14 +359,30 @@ public static class LevelBuilder
             PlaceLow("Low Crate", LevelLayout.LowCrate, 1, "CrateLow");
             PlaceLow("Barrier", LevelLayout.Barrier, 1, "Barrier");
             PlaceLow("Shelf", LevelLayout.Shelf, 2, "ShelfBoxes", "ShelfChemicals");
-            PlaceLow("Bed", LevelLayout.Bed, 2, "Bed", "BedStained");
+            PlaceBeds();
+        }
+
+        private void PlaceBeds()
+        {
+            int next = 0;
+            foreach (List<LevelLayout.Cell> cells in layout.Pieces(LevelLayout.BedParts, 2))
+            {
+                GameObject bed = PlaceFurniture("Bed", cells, LevelLayout.BedParts, next++ % 2 == 0 ? "Bed" : "BedStained");
+                if (cells.All(c => layout.At(c) != LevelLayout.Sleeper)) continue;
+
+                // Lies the way the bed does, and moves along with it
+                GameObject zombie = Picture("Sleeping Zombie", bed.transform.position, Picture("ZombieAsleep"), 1);
+                zombie.transform.rotation = bed.transform.rotation;
+                zombie.transform.SetParent(bed.transform, true);
+                zombie.AddComponent<SleepingZombie>().usedSprite = Picture("ZombieAwake");
+            }
         }
 
         private void PlaceLow(string name, char letter, int length, params string[] pictures)
         {
             int next = 0;
             foreach (List<LevelLayout.Cell> cells in layout.Pieces(letter.ToString(), length))
-                PlaceFurniture(name, cells, letter, pictures[next++ % pictures.Length]);
+                PlaceFurniture(name, cells, letter.ToString(), pictures[next++ % pictures.Length]);
         }
 
         // Computers go on a desk with a computer, notes on a desk with papers. Other desks take turns.
@@ -376,7 +395,7 @@ public static class LevelBuilder
                 bool papers = next++ % 2 == 1;
                 int index = logs.FindIndex(cells.Contains);
                 if (index >= 0) papers = level.Logs[index].OnPaper;
-                GameObject desk = PlaceFurniture("Desk", cells, LevelLayout.Desk, papers ? "DeskPapers" : "DeskComputer");
+                GameObject desk = PlaceFurniture("Desk", cells, LevelLayout.Desk.ToString(), papers ? "DeskPapers" : "DeskComputer");
                 if (index >= 0) PlaceLog(level.Logs[index], desk);
             }
         }
@@ -385,7 +404,7 @@ public static class LevelBuilder
         {
             StoryTerminal terminal = log.OnPaper
                 ? Usable<StoryTerminal>("Note", desk.transform.position + new Vector3(0.2f, 0.03f), "Note", NoteColor, "NoteRead")
-                : Usable<StoryTerminal>("Story Terminal", desk.transform.position + new Vector3(0f, 0.16f), "Terminal", TerminalColor, "TerminalRead");
+                : Usable<StoryTerminal>("Story Terminal", desk.transform.position + new Vector3(-0.04f, 0.15f), "Terminal", TerminalColor, "TerminalRead");
             terminal.log = log.Text;
             terminal.frame = Picture(log.OnPaper ? "NoteFrame" : "ScreenFrame");
             terminal.textColor = log.OnPaper ? NoteTextColor : ScreenTextColor;
@@ -393,7 +412,7 @@ public static class LevelBuilder
         }
 
         // One object, so moving it in the scene moves everything. The crates inside do the work, one per tile.
-        private GameObject PlaceFurniture(string name, List<LevelLayout.Cell> cells, char letter, string picture)
+        private GameObject PlaceFurniture(string name, List<LevelLayout.Cell> cells, string letters, string picture)
         {
             GameObject furniture = Picture(name, Center(cells), Picture(level.PictureAt(cells[0], picture)), 0);
             foreach (LevelLayout.Cell cell in cells)
@@ -407,7 +426,7 @@ public static class LevelBuilder
 
             // In a column they are turned, so the arrows on low crates point forward, to the right
             LevelLayout.Cell first = cells[0];
-            bool vertical = layout.At(first.X, first.Y - 1) == letter || layout.At(first.X, first.Y + 1) == letter;
+            bool vertical = letters.IndexOf(layout.At(first.X, first.Y - 1)) >= 0 || letters.IndexOf(layout.At(first.X, first.Y + 1)) >= 0;
             LevelDefinition.Placement placement = level.PlacementOf(first);
             furniture.transform.position += Offset(placement);
             furniture.transform.rotation = Quaternion.Euler(0f, 0f, (vertical ? -90f : 0f) + (placement.Turned ? 180f : 0f));
@@ -443,7 +462,7 @@ public static class LevelBuilder
 
         private GameObject PlaceMachine(string name, List<LevelLayout.Cell> cells, string picture)
         {
-            GameObject machine = Picture(name, Center(cells), Picture(picture), 0);
+            GameObject machine = Picture(name, Center(cells) + Offset(level.PlacementOf(cells[0])), Picture(picture), 0);
             machine.AddComponent<BoxCollider2D>().size = Size(cells);
             BlockEnemies(machine);
             return machine;
@@ -490,7 +509,7 @@ public static class LevelBuilder
 
         // Doors and cracked walls. Not made from the crate prefab: players can jump over that one,
         // enemies climb it and bullets pass it.
-        private GameObject BuildBarrier(string name, List<LevelLayout.Cell> cells, Sprite picture, Color color)
+        private GameObject BuildBarrier(string name, List<LevelLayout.Cell> cells, Sprite picture, Color color, bool castsShadow = true)
         {
             GameObject barrier = Child(name);
             barrier.transform.position = Center(cells);
@@ -502,8 +521,36 @@ public static class LevelBuilder
                 piece.AddComponent<BoxCollider2D>().size = Vector2.one;
                 BlockEnemies(piece);
             }
-            CastShadow(barrier, Size(cells));
+            if (castsShadow) CastShadow(barrier, Size(cells));
             return barrier;
+        }
+
+        // Light passes, so both sides see each other
+        private void PlaceWindow(List<LevelLayout.Cell> cells)
+        {
+            GameObject window = BuildBarrier("Glass Window", cells, Picture("Window"), Color.white, false);
+            Vector2 size = Size(cells);
+            if (size.y > size.x)
+                foreach (SpriteRenderer pane in window.GetComponentsInChildren<SpriteRenderer>())
+                    pane.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+
+            GlassWindow glass = window.AddComponent<GlassWindow>();
+            glass.shards = Picture("WindowBroken");
+            glass.shardsOrder = order - 4;
+        }
+
+        // Fills the whole room it is in. Above everybody, so they are in the gas and not on it.
+        private void PlaceGasValve(LevelLayout.Cell cell)
+        {
+            LevelLayout.Rect area = level.FloorAt(cell).Area;
+            Vector3 first = WorldOf(new LevelLayout.Cell(area.X, area.Y));
+            Vector3 last = WorldOf(new LevelLayout.Cell(area.X + area.Width - 1, area.Y + area.Height - 1));
+            GameObject gas = Stretched("Gas", (first + last) / 2f, "Gas", SpriteDrawMode.Tiled, new Vector2(area.Width, area.Height), 5);
+
+            GasValve valve = Usable<GasValve>("Gas Valve", PlaceOf(cell), "GasValveOpen", ValveColor, "GasValveClosed");
+            valve.gas = gas.GetComponent<SpriteRenderer>();
+            // Has to be found in there
+            valve.GetComponent<SpriteRenderer>().sortingOrder = order + 6;
         }
 
         private GameObject BuildDoor(string name, char letter, Color color)

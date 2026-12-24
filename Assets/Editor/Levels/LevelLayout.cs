@@ -12,10 +12,12 @@ public class LevelLayout
     public const char PlayerSpawn = 'P', Exit = 'G';
     // Low things to jump over. They only differ in looks.
     public const char LowCrate = 'C', Desk = 'd', Shelf = 's', Bed = 'b', Barrier = 'r';
-    public const string LowObstacles = "Cdsbr";
+    public const string LowObstacles = "Cdsbzr";
     // Solid like a wall. Pillars and cabinets also block light like one.
     public const char Pod = 'N', Generator = 'M', Pillar = 'Y', MedicalCabinet = 'I', FuseCabinet = 'J';
     public const char BreakableCrate = 'X', Barrel = 'O', CrackedWall = 'W';
+    // Glass breaks when shot. A valve fills its room with gas. A sleeper takes the place of one b and lies in that bed.
+    public const char Window = '=', GasValve = 'v', Sleeper = 'z';
     public const char Button = 'B', ButtonDoor = 'D';
     public const char Keycard = 'K', KeycardDoor = 'L';
     public const char PowerSwitch = 'S', PowerDoor = 'Q';
@@ -30,8 +32,8 @@ public class LevelLayout
     // The player is one tile wide, anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONMYIJ";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@";
+    private const string Solid = "#XWDLQRONMYIJ=";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@=vz";
     private const string Enemies = "EFU@";
 
     public readonly struct Cell : IEquatable<Cell>
@@ -115,6 +117,7 @@ public class LevelLayout
 
     // Desks are two tiles long. One of the two can be a log (T), which then lies on it.
     public const string DeskParts = "dT";
+    public const string BedParts = "bz";
 
     // Cuts rows of furniture into pieces of a given length
     public List<List<Cell>> Pieces(string letters, int length)
@@ -173,8 +176,8 @@ public class LevelLayout
             if (!ignore.Contains(PowerSwitch) && switches.Count > 0 && switches.All(reached.Contains))
                 next.UnionWith(Find(PowerDoor));
 
-            // Crates and barrels go once somebody can shoot them
-            foreach (char letter in new[] { BreakableCrate, Barrel })
+            // Crates, barrels and glass go once somebody can shoot them
+            foreach (char letter in new[] { BreakableCrate, Barrel, Window })
                 if (!ignore.Contains(letter)) next.UnionWith(Find(letter).Where(c => Neighbours(c).Any(reached.Contains)));
 
             foreach (Cell barrel in Find(Barrel).Where(next.Contains))
@@ -234,14 +237,16 @@ public class LevelLayout
                 Check(group.Count == width * height && group.All(new Rect(group[0].X, group[0].Y, width, height).Contains),
                     $"The '{letter}' at {group[0]} must be {width}x{height} tiles");
         }
-        foreach (string letter in new[] { DeskParts, Shelf.ToString(), Bed.ToString() })
+        foreach (string letter in new[] { DeskParts, Shelf.ToString(), BedParts })
             foreach (List<Cell> group in GroupsOfAny(letter))
                 Check(group.Count % 2 == 0 && (group.All(c => c.X == group[0].X) || group.All(c => c.Y == group[0].Y)),
                     $"The '{letter}' at {group[0]} must be a straight row of an even number of tiles");
         foreach (List<Cell> desk in Pieces(DeskParts, 2))
             Check(desk.Count(c => At(c) == StoryTerminal) <= 1, $"The desk at {desk[0]} can only hold one log");
+        foreach (List<Cell> bed in Pieces(BedParts, 2))
+            Check(bed.Count(c => At(c) == Sleeper) <= 1, $"Only one can sleep in the bed at {bed[0]}");
 
-        foreach (char letter in new[] { BreakableCrate, CrackedWall, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor })
+        foreach (char letter in new[] { BreakableCrate, CrackedWall, Window, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor })
             foreach (List<Cell> opening in Groups(letter))
                 Check(opening.Count >= MinimumOpening, $"The opening '{letter}' at {opening[0]} is narrower than {MinimumOpening} tiles");
 

@@ -60,6 +60,7 @@ public static class LabLevel
             new LevelDefinition.Placement(35, 22, -0.46f, -0.01f),
             new LevelDefinition.Placement(53, 10, 0.15f, -0.17f),
             // Storage, main hall
+            new LevelDefinition.Placement(12, 11, 0f, -0.64f),
             new LevelDefinition.Placement(12, 22, 0.03f, -0.16f),
             new LevelDefinition.Placement(49, 29, 0.04f, -0.39f, height: 5),
             new LevelDefinition.Placement(34, 36, 0.01f, -0.15f, turned: true),
@@ -115,6 +116,7 @@ public static class LabLevel
     // H  health station                   $  hidden research data (XP for the team)
     // E  enemy       F  FastSquare        U  DupeSquare
     // w  new weapon  A  ammo box          @  ArmorSquare       (not used in the Lab)
+    // =  glass       v  gas valve, fills its room   z  sleeping zombie, takes the place of one b  (not used in the Lab)
     private static readonly string[] Map =
     {
         "                                       ##############",

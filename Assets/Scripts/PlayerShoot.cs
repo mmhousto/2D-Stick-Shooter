@@ -218,6 +218,7 @@ public class PlayerShoot : NetworkBehaviour
 
     void Shoot(Weapon weapon, Vector3 position, float angle, bool dealsDamage)
     {
+        SleepingZombie.Hear(position, SleepingZombie.GUNFIRE);
         if (bulletPool == null) return;
 
         if (playerSoundEffects != null)
