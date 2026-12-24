@@ -39,6 +39,7 @@ public static class Controls
         new Row("Interact", "Interact"),
         new Row("Left weapon / wheel", "LeftWeapon"),
         new Row("Right weapon / wheel", "RightWeapon"),
+        new Row("Push to talk", "Talk"),
         new Row("Pause", "Pause")
     };
 
@@ -109,6 +110,13 @@ public static class Controls
         if (!TryFind(row, device, out InputAction action, out int index)) return "Left stick";
         string name = action.GetBindingDisplayString(index, InputBinding.DisplayStringOptions.DontIncludeInteractions);
         return string.IsNullOrEmpty(name) ? "-" : name;
+    }
+
+    // As the Input System writes it. Null when there is none.
+    public static string PathOf(string action, string device)
+    {
+        Row row = Array.Find(ROWS, r => r.action == action);
+        return row != null && TryFind(row, device, out InputAction found, out int index) ? found.bindings[index].effectivePath : null;
     }
 
     // For texts, on what the player is using right now

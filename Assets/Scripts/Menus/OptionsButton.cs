@@ -12,6 +12,8 @@ public class OptionsButton : MonoBehaviour
     private void Awake()
     {
         GetComponent<Button>().onClick.AddListener(Open);
+        // Push to talk already works in the lobby
+        Controls.Use(actions);
     }
 
     // The menu this button is in makes room for the options

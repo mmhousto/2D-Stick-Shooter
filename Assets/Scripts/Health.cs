@@ -126,31 +126,34 @@ public class Health : NetworkBehaviour
             healthBar.gameObject.SetActive(CurrentHealth > 0 && CurrentHealth < CurrentMaxHealth);
     }
 
-    // Call once per hit, on the machine that detected it
+    // For what the local player does or notices. Call once per hit, on the machine that detected it.
     public void TakeDamage(int damage)
     {
-        if (IsCoop)
-        {
-            if (IsSpawned && CurrentHealth > 0) TakeDamageRpc(damage);
-            return;
-        }
-
-        if (soloHealth <= 0 || SoakedByArmor(damage)) return;
-        int previous = soloHealth;
-        soloHealth = Mathf.Max(0, soloHealth - damage);
-        if (enemy != null) enemy.Knockback();
-        OnHealthChanged(previous, soloHealth);
-        if (soloHealth == 0) Die();
+        if (!IsCoop) TakeDamage(damage, 0);
+        else if (IsSpawned && CurrentHealth > 0) TakeDamageRpc(damage);
     }
 
+    // The kill belongs to whoever sent this, nobody can report one for somebody else
     [Rpc(SendTo.Server)]
-    private void TakeDamageRpc(int damage)
+    private void TakeDamageRpc(int damage, RpcParams rpcParams = default)
     {
-        if (damage <= 0 || HealthAmount.Value <= 0 || SoakedByArmor(damage)) return;
+        TakeDamage(damage, rpcParams.Receive.SenderClientId);
+    }
 
-        HealthAmount.Value = Mathf.Max(0, HealthAmount.Value - damage);
+    // Server in coop, local in solo. By is the player who gets the kill, or LevelStats.NOBODY.
+    public void TakeDamage(int damage, ulong by)
+    {
+        if (IsCoop && !(IsSpawned && IsServer)) return;
+        if (damage <= 0 || CurrentHealth <= 0 || SoakedByArmor(damage)) return;
+
+        int previous = CurrentHealth;
+        int left = Mathf.Max(0, previous - damage);
+        if (IsCoop) HealthAmount.Value = left;
+        else soloHealth = left;
         if (enemy != null) enemy.Knockback();
-        if (HealthAmount.Value == 0) Die();
+        // The network value tells about it by itself
+        if (!IsCoop) OnHealthChanged(previous, left);
+        if (left == 0) Die(by);
     }
 
     // Server in coop, local in solo
@@ -162,12 +165,12 @@ public class Health : NetworkBehaviour
     }
 
     // Server in coop, local in solo
-    private void Die()
+    private void Die(ulong by)
     {
         if (enemy != null)
         {
             Vector3 position = transform.position;
-            NetworkGameManager.Instance.CountKill();
+            NetworkGameManager.Instance.CountKill(by);
             NetworkGameManager.Instance.AwardXP(enemy.xp);
             EnemyPool.instance.Release(enemy);
             if (TryGetComponent(out SplitOnDeath split)) split.Split(position);
@@ -175,12 +178,12 @@ public class Health : NetworkBehaviour
         else if (IsPlayer)
         {
             // Kept for respawning, the health reaching 0 already disabled it (see OnHealthChanged)
-            NetworkGameManager.Instance.CountDeath();
+            NetworkGameManager.Instance.CountDeath(IsCoop ? OwnerClientId : 0);
             NetworkGameManager.Instance.CheckGameOver();
         }
         else
         {
-            if (TryGetComponent(out ExplosiveBarrel barrel)) barrel.Explode();
+            if (TryGetComponent(out ExplosiveBarrel barrel)) barrel.Explode(by);
 
             if (IsSpawned) NetworkObject.Despawn(true);
             else Destroy(gameObject);

@@ -23,6 +23,8 @@ public class PlayerShoot : NetworkBehaviour
     private const float MUZZLE_HEIGHT = 0.16f;
     private const float SHOT_STRENGTH = 25f;
     private const float SWITCH_SECONDS = 0.2f;
+    // About as far as the screen shows
+    private const float ASSIST_RANGE = 14f;
 
     private class Gun
     {
@@ -42,6 +44,8 @@ public class PlayerShoot : NetworkBehaviour
     private BulletPool bulletPool;
     private ContactFilter2D bulletObstacles;
     private readonly RaycastHit2D[] obstacle = new RaycastHit2D[1];
+    private ContactFilter2D enemies;
+    private readonly Collider2D[] nearby = new Collider2D[64];
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
 
@@ -55,6 +59,9 @@ public class PlayerShoot : NetworkBehaviour
         };
         bulletObstacles = new ContactFilter2D { useTriggers = false };
         bulletObstacles.SetLayerMask(Physics2D.GetLayerCollisionMask(bulletPrefab.layer));
+        // Enemies also carry a large trigger for noticing players
+        enemies = new ContactFilter2D { useTriggers = false };
+        enemies.SetLayerMask(LayerMask.GetMask("Enemy"));
     }
 
     // Start is called before the first frame update
@@ -110,7 +117,7 @@ public class PlayerShoot : NetworkBehaviour
 
         // Movement input aims the left gun, also while holding Stop to aim without walking
         if (_playerInput.move != Vector2.zero)
-            leftFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, GetAngleFromVector(_playerInput.move)));
+            leftFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, AssistedAngle(_playerInput.move)));
         // On PC an idle player aims both guns with the mouse. Holding Stop keeps the direction set with it.
         else if (UsingMouse && !_playerInput.isStopping && body.linearVelocity.sqrMagnitude < 0.0001f)
             leftFacingDirection.transform.rotation = rightFacingDirection.transform.rotation;
@@ -122,7 +129,32 @@ public class PlayerShoot : NetworkBehaviour
         if (aim == Vector2.zero)
             rightFacingDirection.transform.rotation = leftFacingDirection.transform.rotation;
         else
-            rightFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, GetAngleFromVector(aim)));
+            rightFacingDirection.transform.rotation = Quaternion.Euler(new Vector3(0, 0, AssistedAngle(aim)));
+    }
+
+    // A stick is less exact than a mouse, so it gets a little help towards the enemy closest to the aim.
+    // Never through walls, that would tell where they are.
+    float AssistedAngle(Vector2 aim)
+    {
+        float angle = GetAngleFromVector(aim);
+        int assist = GameSettings.AimAssist.Value;
+        if (assist == 0 || !Controls.UsingGamepad) return angle;
+
+        Vector2 center = transform.position;
+        float closest = StickRules.Cone(assist);
+        float turn = 0f;
+        int count = Physics2D.OverlapCircle(center, ASSIST_RANGE, enemies, nearby);
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 enemy = nearby[i].bounds.center;
+            float off = Mathf.DeltaAngle(angle, GetAngleFromVector(enemy - center));
+            if (Mathf.Abs(off) >= Mathf.Abs(closest) || !nearby[i].TryGetComponent(out EnemyAI _)) continue;
+            if (Physics2D.Linecast(center, enemy, bulletObstacles, obstacle) > 0 && obstacle[0].collider != nearby[i]) continue;
+
+            closest = off;
+            turn = StickRules.AssistTurn(off, assist);
+        }
+        return angle + turn;
     }
 
     // False on remote players

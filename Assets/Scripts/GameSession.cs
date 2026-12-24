@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Netcode;
+using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
 using UnityEngine;
@@ -22,6 +23,10 @@ public static class GameSession
         // For levels opened without going through the menu
         RunProgress.Reset();
     }
+
+    // What the others see in the results. Empty when not signed in.
+    public static string PlayerName => UnityServices.State == ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn
+        ? AuthenticationService.Instance.PlayerName ?? "" : "";
 
     private static List<ISession> CurrentSessions()
     {

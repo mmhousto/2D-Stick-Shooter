@@ -16,8 +16,8 @@ public class ExplosiveBarrel : MonoBehaviour
     }
 
     // Server in coop, local in solo
-    public void Explode()
+    public void Explode(ulong by)
     {
-        NetworkGameManager.Instance.Explode(transform.position);
+        NetworkGameManager.Instance.Explode(transform.position, by);
     }
 }

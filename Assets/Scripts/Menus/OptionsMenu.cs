@@ -7,11 +7,12 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Controls, audio, quality and accessibility. Exists only while it is open. Every change counts at once and is kept.
+// Controls, controller, audio, quality and accessibility. Exists only while it is open. Every change counts at once and is kept.
 public class OptionsMenu : MonoBehaviour
 {
     private const int ORDER = 200;
-    private static readonly string[] TABS = { "CONTROLS", "AUDIO", "QUALITY", "ACCESSIBILITY" };
+    private static readonly string[] TABS = { "CONTROLS", "CONTROLLER", "AUDIO", "QUALITY", "ACCESSIBILITY" };
+    private const int CONTROLS = 0, CONTROLLER = 1, AUDIO = 2, QUALITY = 3;
     private static readonly string[] OFF_ON = { "Off", "On" };
     private static readonly string[] HOLD_TAP = { "Hold", "Tap on and off" };
 
@@ -19,7 +20,7 @@ public class OptionsMenu : MonoBehaviour
     private const float TOP = 270f;
     private static readonly Vector2 ROW_SIZE = new Vector2(1240f, 64f);
     private const float ROW_STEP = 72f;
-    private const float KEY_STEP = 45f;
+    private const float KEY_STEP = 42f;
     // Clicking through a list of resolutions should not switch the screen at every one of them
     private const float RESOLUTION_WAIT = 0.8f;
     // The key that was just chosen must not also press something in here
@@ -60,6 +61,7 @@ public class OptionsMenu : MonoBehaviour
         instance.menuBehind = menuBehind;
         menuBehind.SetActive(false);
         instance.Build();
+        VoiceChat.DevicesChanged += instance.OnDevicesChanged;
     }
 
     public static void Close()
@@ -80,6 +82,7 @@ public class OptionsMenu : MonoBehaviour
     // The scene can go away with it still open, when a coop game ends
     private void OnDestroy()
     {
+        VoiceChat.DevicesChanged -= OnDevicesChanged;
         if (instance != this) return;
         instance = null;
         Controls.StopListening();
@@ -96,7 +99,7 @@ public class OptionsMenu : MonoBehaviour
         {
             int tab = i;
             Vector2 position = new Vector2((i - (TABS.Length - 1) / 2f) * width, 350f);
-            tabs.Add(MenuUI.Button(TABS[i], root, position, new Vector2(width - 10f, 66f), 30f, () => ShowTab(tab)));
+            tabs.Add(MenuUI.Button(TABS[i], root, position, new Vector2(width - 10f, 66f), 28f, () => ShowTab(tab)));
         }
 
         help = MenuUI.Label("", root, new Vector2(0f, -372f), new Vector2(ROW_SIZE.x, 50f), 26f);
@@ -130,9 +133,10 @@ public class OptionsMenu : MonoBehaviour
             tabs[i].colors = colors;
         }
 
-        if (tab == 0) ShowControls();
-        else if (tab == 1) ShowAudio();
-        else if (tab == 2) ShowQuality();
+        if (tab == CONTROLS) ShowControls();
+        else if (tab == CONTROLLER) ShowController();
+        else if (tab == AUDIO) ShowAudio();
+        else if (tab == QUALITY) ShowQuality();
         else ShowAccessibility();
     }
 
@@ -150,8 +154,8 @@ public class OptionsMenu : MonoBehaviour
             Controls.Row row = Controls.ROWS[i];
             float y = TOP - 35f - i * KEY_STEP;
             MenuUI.Label(row.label, page, new Vector2(left + NAME_WIDTH / 2f + 20f, y), new Vector2(NAME_WIDTH - 40f, 40f), 28f, TextAlignmentOptions.Left);
-            AddKey(row, Controls.KEYBOARD, new Vector2(columns[0], y), new Vector2(KEY_WIDTH, 40f));
-            AddKey(row, Controls.GAMEPAD, new Vector2(columns[1], y), new Vector2(KEY_WIDTH, 40f));
+            AddKey(row, Controls.KEYBOARD, new Vector2(columns[0], y), new Vector2(KEY_WIDTH, 38f));
+            AddKey(row, Controls.GAMEPAD, new Vector2(columns[1], y), new Vector2(KEY_WIDTH, 38f));
         }
         ShowKeys();
     }
@@ -194,12 +198,35 @@ public class OptionsMenu : MonoBehaviour
         });
     }
 
+    private void ShowController()
+    {
+        string[] sizes = { "Small", "Medium", "Large", "Very large" };
+        AddSetting("Aim assist", "Turns the gun a little towards an enemy you almost aim at", new[] { "Off", "Light", "Medium", "Strong" }, GameSettings.AimAssist);
+        AddSetting("Left stick dead zone", "Larger if you walk without touching the stick", sizes, GameSettings.LeftDeadZone);
+        AddSetting("Right stick dead zone", "Larger if you aim without touching the stick", sizes, GameSettings.RightDeadZone);
+    }
+
     private void ShowAudio()
     {
         AddSetting("Master volume", "Everything together", null, GameSettings.Master);
         AddSetting("Music", "", null, GameSettings.Music);
         AddSetting("Sound effects", "Shots and hits", null, GameSettings.Sfx);
         AddSetting("Voice chat", "How loud you hear the other players", null, GameSettings.Voice);
+        AddRow("Output (speaker / headset)", "Where you hear the other players. The sound of the game follows your system.",
+            VoiceChat.Outputs, () => VoiceChat.Output, value => VoiceChat.Output = value);
+        AddRow("Input (microphone)", Controls.Fill("Only on while you hold {Talk}"),
+            VoiceChat.Inputs, () => VoiceChat.Input, value => VoiceChat.Input = value);
+        VoiceChat.FindDevices();
+    }
+
+    // The list came in, or a headset was plugged in. The player stays on the same line.
+    private void OnDevicesChanged()
+    {
+        if (openTab != AUDIO) return;
+        GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        int row = rows.FindIndex(r => r.gameObject == selected);
+        ShowTab(AUDIO);
+        if (row >= 0) Select(rows[row].gameObject);
     }
 
     private void ShowQuality()
@@ -245,14 +272,20 @@ public class OptionsMenu : MonoBehaviour
 
     private void ResetTab()
     {
-        if (openTab == 0)
+        if (openTab == CONTROLS)
         {
             Controls.Reset();
             ShowKeys();
         }
-        else GameSettings.Reset(openTab == 1 ? GameSettings.AudioPage : openTab == 2 ? GameSettings.QualityPage : GameSettings.AccessibilityPage);
+        else if (openTab == CONTROLLER) GameSettings.Reset(GameSettings.ControllerPage);
+        else if (openTab == AUDIO)
+        {
+            GameSettings.Reset(GameSettings.AudioPage);
+            VoiceChat.ResetDevices();
+        }
+        else GameSettings.Reset(openTab == QUALITY ? GameSettings.QualityPage : GameSettings.AccessibilityPage);
 
-        if (openTab == 2)
+        if (openTab == QUALITY)
         {
             windowed = false;
             // The last one is the largest, which is what the screen itself has

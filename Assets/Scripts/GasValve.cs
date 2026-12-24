@@ -55,7 +55,7 @@ public class GasValve : InteractableObject
             if (found.isTrigger || !(found.CompareTag("Player") || found.CompareTag("Enemy"))) continue;
             // Not somebody in the doorway who only touches it
             if (!Contains(area, found.transform.position)) continue;
-            if (found.TryGetComponent(out Health health)) health.TakeDamage(DAMAGE);
+            if (found.TryGetComponent(out Health health)) health.TakeDamage(DAMAGE, LevelStats.NOBODY);
         }
     }
 

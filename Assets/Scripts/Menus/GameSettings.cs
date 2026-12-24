@@ -57,6 +57,11 @@ public static class GameSettings
     public static readonly Setting VSync = new Setting("Quality.VSync", 1, 1);
     public static readonly Setting FrameLimit = new Setting("Quality.FrameLimit", 2, 4);
 
+    // Places in the lists in StickRules. Only for controllers.
+    public static readonly Setting AimAssist = new Setting("Stick.AimAssist", 2, 3);
+    public static readonly Setting LeftDeadZone = new Setting("Stick.LeftDeadZone", 0, 3);
+    public static readonly Setting RightDeadZone = new Setting("Stick.RightDeadZone", 0, 3);
+
     public static readonly Setting TextSize = new Setting("Access.TextSize", 0, 2);
     public static readonly Setting MessageTime = new Setting("Access.MessageTime", 0, 2);
     public static readonly Setting EnemyMarkings = new Setting("Access.EnemyMarkings", 0, 1);
@@ -66,6 +71,7 @@ public static class GameSettings
     public static readonly Setting GameSpeed = new Setting("Access.GameSpeed", 0, 3);
 
     public static readonly Setting[] AudioPage = { Master, Music, Sfx, Voice };
+    public static readonly Setting[] ControllerPage = { AimAssist, LeftDeadZone, RightDeadZone };
     public static readonly Setting[] QualityPage = { Sharpness, SmoothEdges, VSync, FrameLimit };
     public static readonly Setting[] AccessibilityPage = { TextSize, MessageTime, EnemyMarkings, ReduceFlashes, FireByTapping, StopByTapping, GameSpeed };
 
@@ -86,7 +92,7 @@ public static class GameSettings
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Load()
     {
-        foreach (Setting[] page in new[] { AudioPage, QualityPage, AccessibilityPage })
+        foreach (Setting[] page in new[] { ControllerPage, AudioPage, QualityPage, AccessibilityPage })
             foreach (Setting setting in page) setting.Load();
         KeepProjectSettings();
         Apply();

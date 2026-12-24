@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,7 +18,7 @@ public class NetworkGameManager : NetworkBehaviour
     private bool loadingLevel;
 
     // Counted by the server in coop, local in solo
-    private LevelStats stats;
+    private readonly LevelStats stats = new LevelStats();
 
     // True when the team failed this level and started it again
     public static bool IsNewTry { get; private set; }
@@ -43,8 +45,8 @@ public class NetworkGameManager : NetworkBehaviour
         if (!isGameOver && !GameTime.IsFrozen) stats.Seconds += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
     }
 
-    public void CountKill() => stats.Kills++;
-    public void CountDeath() => stats.Deaths++;
+    public void CountKill(ulong player) => stats.CountKill(player);
+    public void CountDeath(ulong player) => stats.CountDeath(player);
 
     public override void OnNetworkSpawn()
     {
@@ -72,7 +74,7 @@ public class NetworkGameManager : NetworkBehaviour
             GameSession.ReturnHomeWhenStopped(NetworkManager);
 
             // Not earlier: the host's scene objects spawn before clients are told to load the scene
-            if (NetworkManager.IsServer) SpawnPlayer(NetworkManager.LocalClientId);
+            if (NetworkManager.IsServer) SpawnPlayer(NetworkManager.LocalClientId, GameSession.PlayerName);
             return;
         }
 
@@ -83,18 +85,19 @@ public class NetworkGameManager : NetworkBehaviour
     // Clients ask for their player once their copy of the scene is spawned
     protected override void OnInSceneObjectsSpawned()
     {
-        if (IsCoop && !IsServer) RequestPlayerRpc();
+        if (IsCoop && !IsServer) RequestPlayerRpc(LevelStats.CleanName(GameSession.PlayerName));
     }
 
     [Rpc(SendTo.Server)]
-    private void RequestPlayerRpc(RpcParams rpcParams = default)
+    private void RequestPlayerRpc(FixedString64Bytes playerName, RpcParams rpcParams = default)
     {
-        SpawnPlayer(rpcParams.Receive.SenderClientId);
+        SpawnPlayer(rpcParams.Receive.SenderClientId, playerName.ToString());
     }
 
-    private void SpawnPlayer(ulong clientId)
+    private void SpawnPlayer(ulong clientId, string playerName)
     {
         if (NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId) != null) return;
+        stats.Name(clientId, playerName);
 
         Vector3 position = spawnPoints[spawnedPlayerCount % spawnPoints.Length].position;
         GameObject player = Instantiate(playerPrefab, position, Quaternion.identity);
@@ -201,29 +204,60 @@ public class NetworkGameManager : NetworkBehaviour
         }
 
         isGameOver = true;
-        GameOverRpc(stats.Seconds, stats.Kills, stats.Deaths);
+        GameOverRpc(stats.Seconds, ToSend(stats));
     }
 
     [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
-    private void GameOverRpc(float seconds, int kills, int deaths)
+    private void GameOverRpc(float seconds, PlayerStats[] players)
     {
-        GameOver(new LevelStats { Seconds = seconds, Kills = kills, Deaths = deaths });
+        GameOver(Received(seconds, players));
     }
 
     // Runs on every peer
     private void GameOver(LevelStats result)
     {
         isGameOver = true;
-        List<(string, string)> lines = Lines(result);
-        lines.Add(("Team level", RunProgress.Level.ToString()));
-        EndScreen.Show("GAME OVER", IsCoop ? "Nobody is left standing." : "The virus got you.", lines,
-            "RESTART", IsHostOrSolo ? Restart : (System.Action)null, "Waiting for the host to restart...");
+        EndScreen.Show(new EndScreen.Content
+        {
+            title = "GAME OVER",
+            text = IsCoop ? "Nobody is left standing." : "The virus got you.",
+            stats = result,
+            you = LocalPlayer,
+            more = { ("Team level", RunProgress.Level.ToString()) },
+            mainName = "RESTART",
+            main = IsHostOrSolo ? Restart : (System.Action)null,
+            waiting = "Waiting for the host to restart..."
+        });
     }
 
-    private static List<(string, string)> Lines(LevelStats result) => new List<(string, string)>
+    private ulong LocalPlayer => IsCoop ? NetworkManager.LocalClientId : 0;
+
+    // One player of LevelStats on the network
+    public struct PlayerStats : INetworkSerializable
     {
-        ("Time", result.Time), ("Kills", result.Kills.ToString()), ("Deaths", result.Deaths.ToString())
-    };
+        public ulong Id;
+        public FixedString64Bytes Name;
+        public int Kills;
+        public int Deaths;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Id);
+            serializer.SerializeValue(ref Name);
+            serializer.SerializeValue(ref Kills);
+            serializer.SerializeValue(ref Deaths);
+        }
+    }
+
+    private static PlayerStats[] ToSend(LevelStats result) => result.Players
+        .Select(p => new PlayerStats { Id = p.Id, Name = p.Name, Kills = p.Kills, Deaths = p.Deaths }).ToArray();
+
+    private static LevelStats Received(float seconds, PlayerStats[] players)
+    {
+        LevelStats result = new LevelStats { Seconds = seconds };
+        foreach (PlayerStats player in players) result.Add(player.Id, player.Name.ToString(), player.Kills, player.Deaths);
+        return result;
+    }
 
     // Everybody gets back what they had when the level started, see RunProgress.EnterLevel
     private void Restart() => LoadLevel(LevelName);
@@ -267,11 +301,11 @@ public class NetworkGameManager : NetworkBehaviour
     }
 
     // Server in coop, local in solo
-    public void Explode(Vector3 position)
+    public void Explode(Vector3 position, ulong by)
     {
         if (IsCoop) ExplodeRpc(position);
         else Explosion.Show(position);
-        Explosion.Damage(position);
+        Explosion.Damage(position, by);
     }
 
     [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
@@ -286,14 +320,14 @@ public class NetworkGameManager : NetworkBehaviour
         if (isGameOver) return;
         isGameOver = true;
 
-        if (IsCoop) LevelCompleteRpc(stats.Seconds, stats.Kills, stats.Deaths);
+        if (IsCoop) LevelCompleteRpc(stats.Seconds, ToSend(stats));
         else LevelComplete(stats);
     }
 
     [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
-    private void LevelCompleteRpc(float seconds, int kills, int deaths)
+    private void LevelCompleteRpc(float seconds, PlayerStats[] players)
     {
-        LevelComplete(new LevelStats { Seconds = seconds, Kills = kills, Deaths = deaths });
+        LevelComplete(Received(seconds, players));
     }
 
     // Runs on every peer
@@ -309,27 +343,37 @@ public class NetworkGameManager : NetworkBehaviour
         // The last kills may have brought upgrades, those come along to the next level
         yield return new WaitWhile(() => GameTime.IsFrozen);
 
-        List<(string, string)> lines = Lines(result);
-        AddLogs(lines, "Notes found", areNotes: true);
-        AddLogs(lines, "Terminals read", areNotes: false);
+        // What one player finds counts for the team, so this is the same for everybody
+        List<(string, string)> found = new List<(string, string)>();
+        AddFound<StoryTerminal>(found, "Notes", log => log.isNote);
+        AddFound<StoryTerminal>(found, "Terminals", log => !log.isNote);
+        AddFound<ResearchCache>(found, "Hidden research data", cache => true);
 
         string next = StoryLevels.After(LevelName);
         bool hasNext = next != null && Application.CanStreamedLevelBeLoaded(next);
         System.Action goOn = null;
         if (hasNext && IsHostOrSolo) goOn = () => LoadLevel(next);
-        EndScreen.Show("LEVEL COMPLETE", StoryLevels.EndingOf(LevelName), lines,
-            "NEXT LEVEL", goOn, hasNext ? "Waiting for the host to go on..." : null);
+        EndScreen.Show(new EndScreen.Content
+        {
+            title = "LEVEL COMPLETE",
+            text = StoryLevels.EndingOf(LevelName),
+            stats = result,
+            you = LocalPlayer,
+            found = found,
+            mainName = "NEXT LEVEL",
+            main = goOn,
+            waiting = hasNext ? "Waiting for the host to go on..." : null
+        });
     }
 
-    // What one player reads counts for the team, so this is the same for everybody
-    private static void AddLogs(List<(string, string)> lines, string name, bool areNotes)
+    private static void AddFound<T>(List<(string, string)> lines, string name, System.Predicate<T> counts) where T : InteractableObject
     {
         int found = 0, all = 0;
-        foreach (StoryTerminal log in FindObjectsByType<StoryTerminal>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (T thing in FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (log.isNote != areNotes) continue;
+            if (!counts(thing)) continue;
             all++;
-            if (log.WasUsed) found++;
+            if (thing.WasUsed) found++;
         }
         if (all > 0) lines.Add((name, $"{found} / {all}"));
     }

@@ -54,7 +54,7 @@ The first level, made complete and polished, as the reference for every later le
 - [x] Lab art pass: walls and floors, props (desks, terminals, broken containment pods), lights on everything useful, and a red alarm light during the lockdown
 - [x] Story beats: a story card before each level (skippable, not shown on a restart) and an ending on the results screen. Texts in `StoryLevels.cs`
 - [x] Encounter-based spawning: each room has a set number of enemies, more in co-op
-- [x] Level-complete results screen (time, kills, deaths, notes and terminals found), then Level 2 or home. The host goes on for everyone
+- [x] Level-complete results screen (time, kills and deaths per player, then notes, terminals and hidden research data), then Level 2 or home. The host goes on for everyone
 - [x] Game Over screen with stats, Go Home and Restart (host reloads the level for everyone). Everybody gets back the XP, weapons, ammo and upgrades they came into the level with
 - [x] Options in the main menu and the pause menu: controls for keyboard and controller, audio, quality, accessibility
 - [x] FastSquare and DupeSquare, the first two new enemies (created by `ZombSquare > Build Enemy Prefabs`)
@@ -174,8 +174,9 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [ ] Audio: music per level, SFX for every action (volume settings are done). New sound sources need `SoundVolume.Follow` to listen to them
 - [ ] Juice: screen shake, hit-stop, damage numbers (optional)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
-- [ ] Aim assist on controller, stick dead zones
-- [ ] Voice chat: the volume is in the options, but the chat itself is off (`Enable Voice Chat` in `DefaultWidgetConfiguration`)
+- [x] Aim assist and stick dead zones for controllers (`StickRules.cs`)
+- [x] Voice chat in coop with push to talk, and a choice of speaker and microphone (`VoiceChat.cs`). The microphone is off unless the button is held
+- [ ] Voice chat: mute or block a player during a level, not only in the lobby
 - [ ] Controller glyphs that switch between keyboard, Xbox and PlayStation prompts
 - [x] Accessibility: enemy markings, text size, message time, fewer flashes, tap instead of hold, game speed (solo)
 - [ ] Screen shake toggle, once there is screen shake

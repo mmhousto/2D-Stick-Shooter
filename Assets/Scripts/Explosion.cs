@@ -12,8 +12,8 @@ public class Explosion : MonoBehaviour
     private const int PLAYER_DAMAGE = 20;
     private const float SECONDS = 0.4f;
 
-    // Server in coop, local in solo
-    public static void Damage(Vector3 position)
+    // Server in coop, local in solo. By is the player who set it off, also through other barrels.
+    public static void Damage(Vector3 position, ulong by)
     {
         SleepingZombie.Hear(position, SleepingZombie.EXPLOSION);
         HashSet<Health> hit = new HashSet<Health>();
@@ -24,7 +24,7 @@ public class Explosion : MonoBehaviour
 
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !found.TryGetComponent(out Health health) || !hit.Add(health)) continue;
-            health.TakeDamage(found.CompareTag("Player") ? PLAYER_DAMAGE : ENEMY_DAMAGE);
+            health.TakeDamage(found.CompareTag("Player") ? PLAYER_DAMAGE : ENEMY_DAMAGE, by);
         }
     }
 

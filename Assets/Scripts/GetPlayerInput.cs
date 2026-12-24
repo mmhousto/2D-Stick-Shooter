@@ -41,14 +41,19 @@ public class GetPlayerInput : MonoBehaviour
         return !isOn;
     }
 
+    private static Vector2 OutsideDeadZone(Vector2 stick, GameSettings.Setting zone)
+    {
+        return Controls.UsingGamepad ? stick * StickRules.DeadZoneScale(stick.magnitude, zone.Value) : stick;
+    }
+
     public void OnMove(InputValue value)
     {
-        MoveInput(value.Get<Vector2>());
+        MoveInput(OutsideDeadZone(value.Get<Vector2>(), GameSettings.LeftDeadZone));
     }
 
     public void OnLook(InputValue value)
     {
-        LookInput(value.Get<Vector2>());
+        LookInput(OutsideDeadZone(value.Get<Vector2>(), GameSettings.RightDeadZone));
     }
 
     public void OnJump(InputValue value)

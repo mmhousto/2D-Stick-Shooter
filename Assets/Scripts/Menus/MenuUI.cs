@@ -24,7 +24,7 @@ public static class MenuUI
     }
 
     // On top of everything in the scene, and as large on every screen
-    public static RectTransform Screen(string name, int order, Color shade)
+    public static RectTransform Screen(string name, int order, Color shade, bool blocksClicks = true)
     {
         GameObject root = new GameObject(name, typeof(RectTransform));
         Canvas canvas = root.AddComponent<Canvas>();
@@ -35,10 +35,11 @@ public static class MenuUI
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         // Always fits, also on a wide or a small screen
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-        root.AddComponent<GraphicRaycaster>();
+        if (blocksClicks) root.AddComponent<GraphicRaycaster>();
 
         Image background = HudPanel.Add<Image>("Shade", root.transform, Vector2.zero, Vector2.zero);
         background.color = shade;
+        background.raycastTarget = blocksClicks;
         background.rectTransform.anchorMin = Vector2.zero;
         background.rectTransform.anchorMax = Vector2.one;
         return (RectTransform)root.transform;

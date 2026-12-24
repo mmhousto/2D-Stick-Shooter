@@ -7,22 +7,44 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // The results of a level, and game over. The game stands still behind it. The next scene takes it away.
+// First how it went, for every player. After a story level also what the team found, on a second page.
 public class EndScreen : MonoBehaviour
 {
+    public class Content
+    {
+        public string title, text;
+        public LevelStats stats;
+        // Which of the players is on this machine
+        public ulong you;
+        // More lines below the stats, and the ones for the second page. No second page without any.
+        public List<(string name, string value)> more = new List<(string, string)>();
+        public List<(string name, string value)> found = new List<(string, string)>();
+        // What the host or a solo player goes on with. Null for the others, they wait and read why.
+        public string mainName;
+        public Action main;
+        public string waiting;
+    }
+
     private const int ORDER = 100;
     // Nobody should choose something with the click that was meant to be a shot
     private const float SECONDS_BEFORE_BUTTONS = 0.8f;
-    private const float LINE = 58f;
+    // A double click must not go through two pages
+    private const float SECONDS_BETWEEN_PAGES = 0.3f;
+    private const float TOP = 170f;
+    // The lines share this, so a full team still fits
+    private const float LINES_HEIGHT = 365f;
+    private const float MAX_LINE = 58f;
+    private const float LEFT = -430f;
 
     private static EndScreen instance;
 
     private readonly List<Button> buttons = new List<Button>();
+    private Content content;
+    private RectTransform root, page;
 
     public static bool IsOpen => instance != null;
 
-    // Main is what the host or a solo player goes on with. Null for the others, they wait and read why.
-    public static void Show(string title, string text, IReadOnlyList<(string name, string value)> lines,
-        string mainName, Action main, string waiting)
+    public static void Show(Content content)
     {
         if (instance != null) return;
         OptionsMenu.Close();
@@ -31,47 +53,124 @@ public class EndScreen : MonoBehaviour
 
         PauseHandler handler = FindFirstObjectByType<PauseHandler>();
         if (handler != null) MenuUI.CopyLook(handler.resumeButton);
-        RectTransform root = MenuUI.Screen(title, ORDER, new Color(0f, 0f, 0f, 0.8f));
+        RectTransform root = MenuUI.Screen(content.title, ORDER, new Color(0f, 0f, 0f, 0.8f));
         instance = root.gameObject.AddComponent<EndScreen>();
-        instance.Build(root, title, text, lines, mainName, main, waiting);
+        instance.root = root;
+        instance.content = content;
+        MenuUI.Panel(root, Vector2.zero, new Vector2(1100f, 960f));
+        MenuUI.Label(content.title, root, new Vector2(0f, 395f), new Vector2(1000f, 110f), 84f);
+        instance.ShowStats();
+        instance.WaitForButtons(SECONDS_BEFORE_BUTTONS);
     }
 
-    private void Build(RectTransform root, string title, string text, IReadOnlyList<(string name, string value)> lines,
-        string mainName, Action main, string waiting)
+    private void ShowStats()
     {
-        MenuUI.Panel(root, Vector2.zero, new Vector2(1100f, 960f));
-        MenuUI.Label(title, root, new Vector2(0f, 395f), new Vector2(1000f, 110f), 84f);
-        MenuUI.Label(text, root, new Vector2(0f, 262f), new Vector2(1000f, 130f), 34f);
+        StartPage(content.text);
+        LevelStats stats = content.stats;
+        List<string[]> lines = new List<string[]> { new[] { "Time", "", stats.Time } };
+        if (stats.IsTeam)
+        {
+            lines.Add(new[] { "", "Kills", "Deaths" });
+            foreach (LevelStats.Player player in stats.Players)
+                lines.Add(new[] { player.Id == content.you ? player.Name + " (you)" : player.Name, player.Kills.ToString(),
+                    player.Id == LevelStats.NOBODY ? "" : player.Deaths.ToString() });
+            lines.Add(new[] { "Total", stats.Kills.ToString(), stats.Deaths.ToString() });
+        }
+        else
+        {
+            lines.Add(new[] { "Kills", "", stats.Kills.ToString() });
+            lines.Add(new[] { "Deaths", "", stats.Deaths.ToString() });
+        }
+        foreach ((string name, string value) in content.more) lines.Add(new[] { name, "", value });
+        AddLines(lines);
 
+        if (content.found.Count > 0) AddButton("CONTINUE", 0f, -270f, 560f, () => Turn(ShowFound));
+        else AddMain();
+        AddButton("GO HOME", 0f, -390f, 560f, GoHome);
+        SelectFirst();
+    }
+
+    private void ShowFound()
+    {
+        StartPage(content.stats.IsTeam ? "What your team found" : "What you found");
+        List<string[]> lines = new List<string[]>();
+        foreach ((string name, string value) in content.found) lines.Add(new[] { name, "", value });
+        AddLines(lines);
+
+        AddMain();
+        AddButton("BACK", -145f, -390f, 270f, () => Turn(ShowStats));
+        AddButton("GO HOME", 145f, -390f, 270f, GoHome);
+        SelectFirst();
+    }
+
+    private void Turn(Action toPage)
+    {
+        toPage();
+        WaitForButtons(SECONDS_BETWEEN_PAGES);
+    }
+
+    private void WaitForButtons(float seconds)
+    {
+        SetButtons(false);
+        StartCoroutine(TurnOnButtons(seconds));
+    }
+
+    private void StartPage(string text)
+    {
+        if (page != null)
+        {
+            // Destroying waits for the end of the frame, until then nothing on it may be selected
+            page.gameObject.SetActive(false);
+            Destroy(page.gameObject);
+        }
+        buttons.Clear();
+        page = HudPanel.Add<RectTransform>("Page", root, Vector2.zero, Vector2.zero);
+        MenuUI.Label(text, page, new Vector2(0f, 262f), new Vector2(1000f, 130f), 34f);
+    }
+
+    // A name and two numbers. The middle one is empty where there is only one.
+    private void AddLines(List<string[]> lines)
+    {
+        float height = Mathf.Min(MAX_LINE, LINES_HEIGHT / lines.Count);
+        float size = height * 0.68f;
         for (int i = 0; i < lines.Count; i++)
         {
-            float y = 150f - i * LINE;
-            MenuUI.Label(lines[i].name, root, new Vector2(-190f, y), new Vector2(380f, LINE), 40f, TextAlignmentOptions.Left);
-            MenuUI.Label(lines[i].value, root, new Vector2(230f, y), new Vector2(300f, LINE), 40f, TextAlignmentOptions.Right);
+            float y = TOP - (i + 0.5f) * height;
+            MenuUI.Label(lines[i][0], page, new Vector2(LEFT + 260f, y), new Vector2(520f, height), size, TextAlignmentOptions.Left);
+            MenuUI.Label(lines[i][1], page, new Vector2(170f, y), new Vector2(160f, height), size, TextAlignmentOptions.Right);
+            MenuUI.Label(lines[i][2], page, new Vector2(340f, y), new Vector2(180f, height), size, TextAlignmentOptions.Right);
         }
-
-        if (main != null) AddButton(root, mainName, -270f, main);
-        else if (waiting != null) MenuUI.Label(waiting, root, new Vector2(0f, -270f), new Vector2(1000f, 80f), 34f);
-        AddButton(root, "GO HOME", -390f, GameSession.GoHome);
-        StartCoroutine(TurnOnButtons());
     }
 
-    private void AddButton(RectTransform root, string text, float y, Action action)
+    private void AddMain()
     {
-        Button button = MenuUI.Button(text, root, new Vector2(0f, y), new Vector2(560f, 104f), 46f, () =>
-        {
-            // Once is enough, loading takes a moment
-            SetButtons(false);
-            action();
-        });
-        button.interactable = false;
-        buttons.Add(button);
+        if (content.main != null) AddButton(content.mainName, 0f, -270f, 560f, () => Leave(content.main));
+        else if (content.waiting != null) MenuUI.Label(content.waiting, page, new Vector2(0f, -270f), new Vector2(1000f, 80f), 34f);
     }
 
-    private IEnumerator TurnOnButtons()
+    private void GoHome() => Leave(GameSession.GoHome);
+
+    // Once is enough, loading takes a moment
+    private void Leave(Action action)
     {
-        yield return new WaitForSecondsRealtime(SECONDS_BEFORE_BUTTONS);
+        SetButtons(false);
+        action();
+    }
+
+    private void AddButton(string text, float x, float y, float width, Action action)
+    {
+        buttons.Add(MenuUI.Button(text, page, new Vector2(x, y), new Vector2(width, 104f), 46f, action));
+    }
+
+    private IEnumerator TurnOnButtons(float seconds)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
         SetButtons(true);
+        SelectFirst();
+    }
+
+    private void SelectFirst()
+    {
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(buttons[0].gameObject);
     }
 
