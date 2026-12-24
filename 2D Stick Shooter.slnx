@@ -149,6 +149,7 @@
   <Project Path="Unity.CollabProxy.Editor.csproj" />
   <Project Path="Unity.Multiplayer.Tools.Common.csproj" />
   <Project Path="Unity.Netcode.GameObjects.Editor.CodeGen.csproj" />
+  <Project Path="ZombSquare.Weapons.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Editor.csproj" />
   <Project Path="Unity.Services.DeploymentApi.csproj" />
   <Project Path="ZombSquare.Levels.Tests.csproj" />
@@ -214,7 +215,6 @@
   <Project Path="Unity.Netcode.GameObjects.PackageChecker.Editor.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Shaders.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Config.Runtime.csproj" />
-  <Project Path="ZombSquare.Weapons.csproj" />
   <Project Path="Unity.InputSystem.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.NetStats.Player.csproj" />
   <Project Path="NavMeshPlus.Player.csproj" />
@@ -279,6 +279,7 @@
   <Project Path="Unity.Services.Core.Player.csproj" />
   <Project Path="Unity.Collections.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.Common.Player.csproj" />
+  <Project Path="ZombSquare.Weapons.Player.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Vivox.Player.csproj" />
   <Project Path="Unity.2D.Common.Runtime.Player.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Core.Player.csproj" />
@@ -322,5 +323,4 @@
   <Project Path="Unity.RenderPipeline.Universal.ShaderLibrary.Player.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Shaders.Player.csproj" />
   <Project Path="Unity.RenderPipelines.Universal.Config.Runtime.Player.csproj" />
-  <Project Path="ZombSquare.Weapons.Player.csproj" />
 </Solution>
