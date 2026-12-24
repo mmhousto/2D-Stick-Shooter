@@ -163,10 +163,11 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [ ] Steam Cloud saves
 - [ ] Rich presence ("Story: The Lab", "Endless: Wave 12")
 - [ ] **Decision: co-op networking**
-  - **Unity Relay** (current): works today, cross-platform, but has usage costs at scale.
+  - **Direct over Unity Transport, client-server** (current, `DirectConnection.cs`): free, but only inside one local network. Over the internet the host would have to forward a port (UDP 7777) and share their public address, which every player in the room then sees. Traffic is not encrypted.
+  - **Unity Relay** (used before): works over the internet and cross-platform, hides addresses, but has usage costs at scale.
   - **Steam lobbies and Steam Networking Sockets transport for NGO**: free relay, friend invites and Join Game from the Steam overlay, but Steam-only.
 
-  A common setup is Steam on Steam builds and Relay elsewhere, behind one session interface.
+  A common setup is Steam on Steam builds and Relay elsewhere, behind one session interface. The release needs one that works over the internet.
 
 ## v0.7: Polish and options
 

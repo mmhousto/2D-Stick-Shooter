@@ -3091,7 +3091,7 @@ MonoBehaviour:
   m_MaxPayloadSize: 6144
   m_HeartbeatTimeoutMS: 500
   m_ConnectTimeoutMS: 1000
-  m_MaxConnectAttempts: 60
+  m_MaxConnectAttempts: 10
   m_DisconnectTimeoutMS: 30000
   ConnectionData:
     Address: 127.0.0.1
@@ -9821,6 +9821,7 @@ GameObject:
   - component: {fileID: 2047435998}
   - component: {fileID: 2047435999}
   - component: {fileID: 1204417721}
+  - component: {fileID: 1204417722}
   m_Layer: 5
   m_Name: Multiplayer Lobby
   m_TagString: Untagged
@@ -10776,6 +10777,19 @@ MonoBehaviour:
   configuration: {fileID: 11400000, guid: a9ac8fa1da084d245809215e21be7b6b, type: 2}
   button: {fileID: 1204417705}
   playerList: {fileID: 1649029906}
+--- !u!114 &1204417722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2047435997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f81e9a7a4356464bbe57ed421c8de877, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  configuration: {fileID: 11400000, guid: a9ac8fa1da084d245809215e21be7b6b, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
