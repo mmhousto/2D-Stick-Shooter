@@ -1,0 +1,7 @@
+<!-- Web, console and mobile builds leave out code that nothing refers to. The Multiplayer Widgets find their managers
+     by name, and VoiceChat.cs calls methods of VivoxManager by name, which does not count as referring to them. -->
+<linker>
+  <assembly fullname="Unity.Multiplayer.Widgets.Core" preserve="all"/>
+  <assembly fullname="Unity.Multiplayer.Widgets.Session" preserve="all"/>
+  <assembly fullname="Unity.Multiplayer.Widgets.Vivox" preserve="all" ignoreIfMissing="1"/>
+</linker>
