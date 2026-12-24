@@ -98,7 +98,7 @@ public static class LabLevel
             "One last barricade. Break it and run.",
             "That wall is cracked. Shoot the barrel next to it.",
             "These crates are weak. Shoot them.",
-            "The crates block the way. Hold jump and move over them."
+            "The crates block the way. Hold {Jump} and move over them."
         },
 
         LockdownWaves = new[] { 6, 8, 10 }

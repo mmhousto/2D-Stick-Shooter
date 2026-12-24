@@ -406,6 +406,7 @@ public static class LevelBuilder
                 ? Usable<StoryTerminal>("Note", desk.transform.position + new Vector3(0.2f, 0.03f), "Note", NoteColor, "NoteRead")
                 : Usable<StoryTerminal>("Story Terminal", desk.transform.position + new Vector3(-0.04f, 0.15f), "Terminal", TerminalColor, "TerminalRead");
             terminal.log = log.Text;
+            terminal.isNote = log.OnPaper;
             terminal.frame = Picture(log.OnPaper ? "NoteFrame" : "ScreenFrame");
             terminal.textColor = log.OnPaper ? NoteTextColor : ScreenTextColor;
             terminal.transform.SetParent(desk.transform, true);

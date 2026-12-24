@@ -8,6 +8,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: marking
+      value: 
+      objectReference: {fileID: 21300000, guid: 67b6d5f55dab4baf9c26f6c5f67ff8b6, type: 3}
+    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: markingMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: b2573aeed4827e34fa762d78d56b0652, type: 2}
     - target: {fileID: -5719012391648365881, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 3672554795

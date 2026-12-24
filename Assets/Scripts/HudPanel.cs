@@ -12,6 +12,9 @@ public class HudPanel : MonoBehaviour
     private UnityEngine.UI.Image background;
     private TextMeshProUGUI label;
     private float maxWidth;
+    private float fontSize;
+    private Sprite shownFrame;
+    private Color? shownColor;
 
     // The corner is where the panel is attached to the screen, from (0, 0) bottom left to (1, 1) top right.
     // The pivot is the point of the panel that goes there.
@@ -43,8 +46,21 @@ public class HudPanel : MonoBehaviour
         panel.background = background;
         panel.label = text;
         panel.maxWidth = maxWidth;
+        panel.fontSize = fontSize;
+        GameSettings.Changed += panel.Refresh;
         panel.Show("");
         return panel;
+    }
+
+    private void OnDestroy()
+    {
+        GameSettings.Changed -= Refresh;
+    }
+
+    // The text size can change while something is shown
+    private void Refresh()
+    {
+        if (gameObject.activeSelf) Show(label.text, shownFrame, shownColor);
     }
 
     // The frame is a sprite with borders, stretched around the text
@@ -54,6 +70,9 @@ public class HudPanel : MonoBehaviour
         gameObject.SetActive(hasText);
         if (!hasText) return;
 
+        shownFrame = frame;
+        shownColor = textColor;
+        label.fontSize = fontSize * GameSettings.TextScale;
         background.sprite = frame;
         background.type = UnityEngine.UI.Image.Type.Sliced;
         background.color = frame != null ? Color.white : BACKGROUND;
@@ -64,7 +83,7 @@ public class HudPanel : MonoBehaviour
         label.color = textColor ?? Color.white;
         label.text = text;
         // One extra, so rounding never pushes the last word to a new line
-        Vector2 size = label.GetPreferredValues(text, maxWidth, float.PositiveInfinity) + Vector2.one;
+        Vector2 size = label.GetPreferredValues(text, maxWidth * GameSettings.TextScale, float.PositiveInfinity) + Vector2.one;
         ((RectTransform)transform).sizeDelta = size + padding * 2f;
     }
 

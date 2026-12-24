@@ -49,13 +49,14 @@ The first level, made complete and polished, as the reference for every later le
 - [x] Art for every object in the Lab, drawn in `Tools/Art/Lab`. Players and enemies still have their first look
 - [x] Lockdown: the door shuts behind the team until the last wave is dead
 - [x] The default Blaster redrawn, and art and animations for four more weapons, see v0.5
-- [ ] Playtest the Lab solo and with 4 players, then tune enemy counts and the lockdown
+- [ ] Still open when the `v0.2` branch was cut: playtest the Lab solo and with 4 players, then tune enemy counts and the lockdown
 - [x] Story mode starts in the Lab; objectives and intro text
-- [ ] Lab art pass: lab tileset, props (desks, terminals, broken containment pods), lighting
-- [ ] Story beats: intro (experiment gone wrong, virus outbreak), exit (breaking out)
+- [x] Lab art pass: walls and floors, props (desks, terminals, broken containment pods), lights on everything useful, and a red alarm light during the lockdown
+- [x] Story beats: a story card before each level (skippable, not shown on a restart) and an ending on the results screen. Texts in `StoryLevels.cs`
 - [x] Encounter-based spawning: each room has a set number of enemies, more in co-op
-- [ ] Level-complete results screen (time, kills, deaths), then Level 2 or Main Menu
-- [ ] Game Over screen with stats, Go Home and Restart (host reloads the level for everyone)
+- [x] Level-complete results screen (time, kills, deaths, notes and terminals found), then Level 2 or home. The host goes on for everyone
+- [x] Game Over screen with stats, Go Home and Restart (host reloads the level for everyone). Everybody gets back the XP, weapons, ammo and upgrades they came into the level with
+- [x] Options in the main menu and the pause menu: controls for keyboard and controller, audio, quality, accessibility
 - [x] FastSquare and DupeSquare, the first two new enemies (created by `ZombSquare > Build Enemy Prefabs`)
 
 ## v0.3: Enemy roster
@@ -170,11 +171,14 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 ## v0.7: Polish and options
 
 - [ ] Art: final tilesets, enemy and player sprites and animations, VFX (muzzle flash, hits, deaths, dupe splits)
-- [ ] Audio: music per level, SFX for every action, mixer with volume settings
+- [ ] Audio: music per level, SFX for every action (volume settings are done). New sound sources need `SoundVolume.Follow` to listen to them
 - [ ] Juice: screen shake, hit-stop, damage numbers (optional)
-- [ ] Settings: audio, display (resolution, window mode, V-Sync), control rebinding, aim assist on controller
+- [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
+- [ ] Aim assist on controller, stick dead zones
+- [ ] Voice chat: the volume is in the options, but the chat itself is off (`Enable Voice Chat` in `DefaultWidgetConfiguration`)
 - [ ] Controller glyphs that switch between keyboard, Xbox and PlayStation prompts
-- [ ] Accessibility: colourblind-safe enemy markings, text size, screen shake toggle
+- [x] Accessibility: enemy markings, text size, message time, fewer flashes, tap instead of hold, game speed (solo)
+- [ ] Screen shake toggle, once there is screen shake
 
 ## v0.8: Content complete
 

@@ -18,6 +18,7 @@ public class AudioManager : MonoBehaviour
         else
         {
             instance = this;
+            SoundVolume.Follow(GetComponent<AudioSource>(), GameSettings.Music);
         }
         DontDestroyOnLoad(gameObject);
     }

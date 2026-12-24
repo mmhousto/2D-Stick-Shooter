@@ -54,4 +54,52 @@ public class RunProgressTests
         Assert.That(RunProgress.MaxHealthOf(0, 100), Is.EqualTo(100));
         Assert.That(RunProgress.Loadout(Create()).Owned.Count, Is.EqualTo(1));
     }
+
+    [Test]
+    public void TryingALevelAgainStartsWithWhatThePlayersCameWith()
+    {
+        RunProgress.AddXP(50);
+        RunProgress.SetMaxHealth(3, 110);
+        RunProgress.Loadout(Create()).Take(1);
+        Assert.That(RunProgress.EnterLevel("Lab"), Is.False);
+
+        // Twice, the second try must not change what the third one gets
+        for (int i = 0; i < 2; i++)
+        {
+            RunProgress.AddXP(60);
+            RunProgress.ImproveFireRate();
+            RunProgress.SetMaxHealth(3, 121);
+            RunProgress.SetMaxHealth(4, 121);
+            RunProgress.Loadout(Create()).Spend(1);
+
+            Assert.That(RunProgress.EnterLevel("Lab"), Is.True);
+            Assert.That(RunProgress.Level, Is.EqualTo(1));
+            Assert.That(RunProgress.Xp, Is.EqualTo(50));
+            Assert.That(RunProgress.FireInterval, Is.EqualTo(1f));
+            Assert.That(RunProgress.MaxHealthOf(3, 100), Is.EqualTo(110));
+            Assert.That(RunProgress.MaxHealthOf(4, 100), Is.EqualTo(100));
+            Assert.That(RunProgress.Loadout(Create()).Ammo(1), Is.EqualTo(16));
+            Assert.That(RunProgress.Loadout(Create()).Equipped(Hand.Right), Is.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public void TheNextLevelIsNotANewTry()
+    {
+        RunProgress.EnterLevel("Lab");
+        RunProgress.AddXP(101);
+        Assert.That(RunProgress.EnterLevel("Quarantine"), Is.False);
+        Assert.That(RunProgress.Level, Is.EqualTo(2));
+
+        RunProgress.Reset();
+        Assert.That(RunProgress.EnterLevel("Quarantine"), Is.False);
+    }
+
+    [TestCase(7.9f, "0:07")]
+    [TestCase(247f, "4:07")]
+    [TestCase(3847f, "1:04:07")]
+    public void TimesAreReadable(float seconds, string expected)
+    {
+        Assert.That(new LevelStats { Seconds = seconds }.Time, Is.EqualTo(expected));
+    }
 }

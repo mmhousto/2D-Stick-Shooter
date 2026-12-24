@@ -13,7 +13,13 @@ public class NetworkGameManager : NetworkBehaviour
     public Transform[] enemySpawnPoints;
     private int spawnedPlayerCount = 0;
     private bool isGameOver;
-    private const float LEVEL_COMPLETE_SECONDS = 4f;
+    private bool loadingLevel;
+
+    // Counted by the server in coop, local in solo
+    private LevelStats stats;
+
+    // True when the team failed this level and started it again
+    public static bool IsNewTry { get; private set; }
 
     // Server only: how many upgrades each player still has to pick
     private readonly Dictionary<ulong, int> pendingUpgrades = new Dictionary<ulong, int>();
@@ -25,7 +31,20 @@ public class NetworkGameManager : NetworkBehaviour
     {
         Instance = this;
         GameTime.Reset();
+        IsNewTry = RunProgress.EnterLevel(LevelName);
     }
+
+    private string LevelName => gameObject.scene.name;
+    private bool IsHostOrSolo => !IsCoop || IsServer;
+
+    // Real time without the pauses. Slow motion is no way to get a better time.
+    private void Update()
+    {
+        if (!isGameOver && !GameTime.IsFrozen) stats.Seconds += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
+    }
+
+    public void CountKill() => stats.Kills++;
+    public void CountDeath() => stats.Deaths++;
 
     public override void OnNetworkSpawn()
     {
@@ -168,7 +187,7 @@ public class NetworkGameManager : NetworkBehaviour
         {
             if (Health.Local != null && !Health.Local.IsDead) return;
             isGameOver = true;
-            GameOver();
+            GameOver(stats);
             return;
         }
 
@@ -182,19 +201,51 @@ public class NetworkGameManager : NetworkBehaviour
         }
 
         isGameOver = true;
-        GameOverRpc();
+        GameOverRpc(stats.Seconds, stats.Kills, stats.Deaths);
     }
 
-    [Rpc(SendTo.Everyone)]
-    private void GameOverRpc()
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+    private void GameOverRpc(float seconds, int kills, int deaths)
     {
-        GameOver();
+        GameOver(new LevelStats { Seconds = seconds, Kills = kills, Deaths = deaths });
     }
 
-    // Runs on every peer. TODO: show the game over screen here (stats, Go Home, Restart)
-    private void GameOver()
+    // Runs on every peer
+    private void GameOver(LevelStats result)
     {
-        GameSession.GoHome();
+        isGameOver = true;
+        List<(string, string)> lines = Lines(result);
+        lines.Add(("Team level", RunProgress.Level.ToString()));
+        EndScreen.Show("GAME OVER", IsCoop ? "Nobody is left standing." : "The virus got you.", lines,
+            "RESTART", IsHostOrSolo ? Restart : (System.Action)null, "Waiting for the host to restart...");
+    }
+
+    private static List<(string, string)> Lines(LevelStats result) => new List<(string, string)>
+    {
+        ("Time", result.Time), ("Kills", result.Kills.ToString()), ("Deaths", result.Deaths.ToString())
+    };
+
+    // Everybody gets back what they had when the level started, see RunProgress.EnterLevel
+    private void Restart() => LoadLevel(LevelName);
+
+    // Host in coop, local in solo. The clients follow the host.
+    private void LoadLevel(string scene)
+    {
+        if (!isGameOver || loadingLevel) return;
+
+        if (!IsCoop)
+        {
+            loadingLevel = true;
+            SceneManager.LoadScene(scene);
+            return;
+        }
+
+        if (!IsServer) return;
+        SceneEventProgressStatus status = NetworkManager.SceneManager.LoadScene(scene, LoadSceneMode.Single);
+        loadingLevel = status == SceneEventProgressStatus.Started;
+        if (loadingLevel) return;
+        Debug.LogWarning($"Could not load {scene}: {status}");
+        EndScreen.AllowAnotherTry();
     }
 
     // The totals, so a client that missed some while loading is right again
@@ -235,35 +286,51 @@ public class NetworkGameManager : NetworkBehaviour
         if (isGameOver) return;
         isGameOver = true;
 
-        if (IsCoop) LevelCompleteRpc();
-        else LevelComplete();
+        if (IsCoop) LevelCompleteRpc(stats.Seconds, stats.Kills, stats.Deaths);
+        else LevelComplete(stats);
     }
 
-    [Rpc(SendTo.Everyone)]
-    private void LevelCompleteRpc()
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+    private void LevelCompleteRpc(float seconds, int kills, int deaths)
     {
-        LevelComplete();
+        LevelComplete(new LevelStats { Seconds = seconds, Kills = kills, Deaths = deaths });
     }
 
-    // Runs on every peer. TODO: results screen
-    private void LevelComplete()
+    // Runs on every peer
+    private void LevelComplete(LevelStats result)
     {
         isGameOver = true;
         ObjectiveDisplay.SetObjective("");
-        ObjectiveDisplay.ShowMessage(StoryLevels.EndingOf(gameObject.scene.name), LEVEL_COMPLETE_SECONDS);
-        StartCoroutine(ContinueStory());
+        StartCoroutine(ShowResults(result));
     }
 
-    private IEnumerator ContinueStory()
+    private IEnumerator ShowResults(LevelStats result)
     {
-        yield return new WaitForSecondsRealtime(LEVEL_COMPLETE_SECONDS);
         // The last kills may have brought upgrades, those come along to the next level
         yield return new WaitWhile(() => GameTime.IsFrozen);
 
-        string next = StoryLevels.After(gameObject.scene.name);
-        if (next == null || !Application.CanStreamedLevelBeLoaded(next)) GameSession.GoHome();
-        else if (!IsCoop) SceneManager.LoadScene(next);
-        // The clients follow
-        else if (IsServer) NetworkManager.SceneManager.LoadScene(next, LoadSceneMode.Single);
+        List<(string, string)> lines = Lines(result);
+        AddLogs(lines, "Notes found", areNotes: true);
+        AddLogs(lines, "Terminals read", areNotes: false);
+
+        string next = StoryLevels.After(LevelName);
+        bool hasNext = next != null && Application.CanStreamedLevelBeLoaded(next);
+        System.Action goOn = null;
+        if (hasNext && IsHostOrSolo) goOn = () => LoadLevel(next);
+        EndScreen.Show("LEVEL COMPLETE", StoryLevels.EndingOf(LevelName), lines,
+            "NEXT LEVEL", goOn, hasNext ? "Waiting for the host to go on..." : null);
+    }
+
+    // What one player reads counts for the team, so this is the same for everybody
+    private static void AddLogs(List<(string, string)> lines, string name, bool areNotes)
+    {
+        int found = 0, all = 0;
+        foreach (StoryTerminal log in FindObjectsByType<StoryTerminal>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (log.isNote != areNotes) continue;
+            all++;
+            if (log.WasUsed) found++;
+        }
+        if (all > 0) lines.Add((name, $"{found} / {all}"));
     }
 }

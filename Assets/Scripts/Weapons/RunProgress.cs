@@ -18,6 +18,18 @@ public static class RunProgress
     private static readonly Dictionary<ulong, int> maxHealth = new Dictionary<ulong, int>();
     private static WeaponLoadout loadout;
 
+    // What the players had when they came into the level they are in, for starting it again
+    private static Checkpoint checkpoint;
+
+    private class Checkpoint
+    {
+        public string levelName;
+        public int level, xp;
+        public float fireInterval, moveSpeed, slowMo;
+        public Dictionary<ulong, int> maxHealth;
+        public WeaponLoadout loadout;
+    }
+
     static RunProgress()
     {
         Reset();
@@ -30,6 +42,33 @@ public static class RunProgress
         FireInterval = MoveSpeed = SlowMo = 1f;
         maxHealth.Clear();
         loadout = null;
+        checkpoint = null;
+    }
+
+    // Call before anything in the level reads this. Coming into the same level again puts everything back to how it was
+    // the first time, so nobody gets stronger by failing. Every machine does it for itself. True if it is a new try.
+    public static bool EnterLevel(string levelName)
+    {
+        if (checkpoint == null || checkpoint.levelName != levelName)
+        {
+            checkpoint = new Checkpoint
+            {
+                levelName = levelName, level = Level, xp = Xp,
+                fireInterval = FireInterval, moveSpeed = MoveSpeed, slowMo = SlowMo,
+                maxHealth = new Dictionary<ulong, int>(maxHealth), loadout = loadout?.Copy()
+            };
+            return false;
+        }
+
+        Level = checkpoint.level;
+        Xp = checkpoint.xp;
+        FireInterval = checkpoint.fireInterval;
+        MoveSpeed = checkpoint.moveSpeed;
+        SlowMo = checkpoint.slowMo;
+        maxHealth.Clear();
+        foreach (KeyValuePair<ulong, int> player in checkpoint.maxHealth) maxHealth[player.Key] = player.Value;
+        loadout = checkpoint.loadout?.Copy();
+        return true;
     }
 
     // Returns true on level up

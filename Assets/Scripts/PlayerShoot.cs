@@ -61,6 +61,7 @@ public class PlayerShoot : NetworkBehaviour
     void Start()
     {
         playerSoundEffects = GetComponent<AudioSource>();
+        SoundVolume.Follow(playerSoundEffects, GameSettings.Sfx);
         bulletPool = BulletPool.instance;
 
         if (!IsLocal) return;

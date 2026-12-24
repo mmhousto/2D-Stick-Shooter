@@ -10,6 +10,7 @@ public class PauseManager : MonoBehaviour
     private PauseHandler pauseHandler;
     private GetPlayerInput playerInput;
     public static bool isPaused;
+    private static PauseManager local;
 
     // Start is called before the first frame update
     void Start()
@@ -23,6 +24,7 @@ public class PauseManager : MonoBehaviour
 
         pauseHandler = GameObject.FindWithTag("PauseHandler").GetComponent<PauseHandler>();
         playerInput = GetComponent<GetPlayerInput>();
+        local = this;
         isPaused = false;
         pauseHandler.resumeButton.GetComponent<Button>().onClick.AddListener(PauseResume);
     }
@@ -32,8 +34,10 @@ public class PauseManager : MonoBehaviour
     {
         if (playerInput.isPausing)
         {
-            PauseResume();
             playerInput.isPausing = false;
+            // From the options this goes back to the pause menu, one step at a time
+            if (OptionsMenu.IsOpen) OptionsMenu.Close();
+            else if (!EndScreen.IsOpen && !StoryCard.IsOpen) PauseResume();
         }
     }
 
@@ -51,6 +55,12 @@ public class PauseManager : MonoBehaviour
             GameTime.SetMenuPause(false);
             pauseHandler.pauseMenu.SetActive(false);
         }
+    }
+
+    // When the game ends while the menu is open
+    public static void Close()
+    {
+        if (local != null && isPaused) local.PauseResume();
     }
 
     public void GoHome()

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 // Using it sets off the alarm: the way in shuts, and both doors open once every wave is dead
 public class LockdownTerminal : InteractableObject
@@ -9,6 +10,7 @@ public class LockdownTerminal : InteractableObject
     private const float SECONDS_BETWEEN_ENEMIES = 0.3f;
     // Every how many enemies the special one comes
     private const int SPECIAL_EVERY = 4;
+    private const float ALARM_SPEED = 2.5f;
 
     public RemoteDoor exit;
     [Tooltip("The door that shuts behind the team. Inactive until the lockdown starts, the exit opens it again.")]
@@ -30,6 +32,7 @@ public class LockdownTerminal : InteractableObject
             entrance.SetActive(true);
             LevelNavMesh.Rebuild();
         }
+        StartCoroutine(FlashAlarm());
         if (HasControl) StartCoroutine(RunWaves());
     }
 
@@ -53,6 +56,26 @@ public class LockdownTerminal : InteractableObject
             Mathf.Clamp(position.x, room.xMin + 1f, room.xMax - 1f),
             Mathf.Clamp(position.y, room.yMin + 1f, room.yMax - 1f),
             position.z);
+    }
+
+    // Runs on every peer, until the doors open again
+    private IEnumerator FlashAlarm()
+    {
+        Light2D alarm = new GameObject("Alarm").AddComponent<Light2D>();
+        alarm.transform.SetParent(transform, false);
+        alarm.transform.position = new Vector3(room.center.x, room.center.y, transform.position.z);
+        alarm.lightType = Light2D.LightType.Point;
+        alarm.color = new Color(1f, 0.1f, 0.05f);
+        alarm.pointLightOuterRadius = room.size.magnitude * 0.6f;
+
+        while (exit != null && !exit.WasUsed)
+        {
+            // Swells slowly, far from what is a risk for people who react to flashing lights
+            float swell = GameSettings.ReduceFlashes.IsOn ? 0.5f : (1f - Mathf.Cos(Time.time * ALARM_SPEED)) / 2f;
+            alarm.intensity = Mathf.Lerp(0.1f, 0.7f, swell);
+            yield return null;
+        }
+        Destroy(alarm.gameObject);
     }
 
     private IEnumerator RunWaves()

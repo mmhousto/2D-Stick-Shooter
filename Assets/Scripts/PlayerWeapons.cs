@@ -271,9 +271,8 @@ public class PlayerWeapons : NetworkBehaviour
     private static Hand Other(Hand hand) => hand == Hand.Left ? Hand.Right : Hand.Left;
     private static string HandName(Hand hand) => hand == Hand.Left ? "left" : "right";
 
-    private string ButtonName(Hand hand)
+    private static string ButtonName(Hand hand)
     {
-        if (shooting.UsingMouse) return hand == Hand.Left ? "Q" : "E";
-        return hand == Hand.Left ? "left on the d-pad" : "right on the d-pad";
+        return Controls.NameOf(hand == Hand.Left ? "LeftWeapon" : "RightWeapon");
     }
 }

@@ -10883,6 +10883,7 @@ MonoBehaviour:
     I can hear her behind the wall.'
   frame: {fileID: 21300000, guid: 53e6ae2a255b4fa8aab2349a8dca1b22, type: 3}
   textColor: {r: 0.17, g: 0.2, b: 0.28, a: 1}
+  isNote: 1
 --- !u!61 &480633494
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -12486,6 +12487,7 @@ MonoBehaviour:
     Now they sleep in their straps. Do not make a noise in there.'
   frame: {fileID: 21300000, guid: 53e6ae2a255b4fa8aab2349a8dca1b22, type: 3}
   textColor: {r: 0.17, g: 0.2, b: 0.28, a: 1}
+  isNote: 1
 --- !u!61 &532518942
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -20941,6 +20943,7 @@ MonoBehaviour:
     It opens from the security locker, north of this desk.'
   frame: {fileID: 21300000, guid: 6469d5493be544a8bb10f082d2cb96a3, type: 3}
   textColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  isNote: 0
 --- !u!61 &976442511
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -21392,6 +21395,7 @@ MonoBehaviour:
     The Lab told us it was the flu.'
   frame: {fileID: 21300000, guid: 6469d5493be544a8bb10f082d2cb96a3, type: 3}
   textColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  isNote: 0
 --- !u!61 &982386947
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -38203,6 +38207,7 @@ MonoBehaviour:
     Badly. The wall is already cracked.'
   frame: {fileID: 21300000, guid: 53e6ae2a255b4fa8aab2349a8dca1b22, type: 3}
   textColor: {r: 0.17, g: 0.2, b: 0.28, a: 1}
+  isNote: 1
 --- !u!61 &1593572948
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -48083,6 +48088,7 @@ MonoBehaviour:
     Stock up. There is no way back.'
   frame: {fileID: 21300000, guid: 6469d5493be544a8bb10f082d2cb96a3, type: 3}
   textColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  isNote: 0
 --- !u!61 &2022057986
 BoxCollider2D:
   m_ObjectHideFlags: 0

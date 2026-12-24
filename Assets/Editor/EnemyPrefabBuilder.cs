@@ -23,6 +23,7 @@ public static class EnemyPrefabBuilder
         {
             Configure(root, health: 75, damage: 5, xp: 15, speed: 1.6f, new Color(0.08f, 0.68f, 0f));
             root.GetComponent<NavMeshAgent>().acceleration = 12f;
+            Mark(root, "MarkFast");
         });
 
         EnemyAI duped = GetOrCreate("DupedSquare", root =>
@@ -37,6 +38,7 @@ public static class EnemyPrefabBuilder
             Configure(root, health: 100, damage: 5, xp: 10, speed: 1f, Color.red);
             root.GetComponent<SpriteRenderer>().sharedMaterial = glow;
             root.AddComponent<SplitOnDeath>().splitInto = duped;
+            Mark(root, "MarkSplits");
         });
 
         RegisterNetworkPrefabs(fast, duped, dupe);
@@ -54,6 +56,14 @@ public static class EnemyPrefabBuilder
         enemy.contactDamage = damage;
         enemy.xp = xp;
         enemy.speedMultiplier = speed;
+    }
+
+    // For players who cannot go by the color, see GameSettings.EnemyMarkings
+    private static void Mark(GameObject root, string sprite)
+    {
+        EnemyAI enemy = root.GetComponent<EnemyAI>();
+        enemy.marking = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Sprites/Enemies/{sprite}.png");
+        enemy.markingMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Default.mat");
     }
 
     private static EnemyAI GetOrCreate(string name, Action<GameObject> setup)

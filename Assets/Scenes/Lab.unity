@@ -6449,6 +6449,7 @@ MonoBehaviour:
     The green ones are fast. Do not let them get close.'
   frame: {fileID: 21300000, guid: 6469d5493be544a8bb10f082d2cb96a3, type: 3}
   textColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  isNote: 0
 --- !u!61 &338462734
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -15644,6 +15645,7 @@ MonoBehaviour:
     My keycard stays with me.'
   frame: {fileID: 21300000, guid: 53e6ae2a255b4fa8aab2349a8dca1b22, type: 3}
   textColor: {r: 0.17, g: 0.2, b: 0.28, a: 1}
+  isNote: 1
 --- !u!61 &693416811
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -22430,6 +22432,7 @@ MonoBehaviour:
     Switches: generator room behind storage, and observation.'
   frame: {fileID: 21300000, guid: 6469d5493be544a8bb10f082d2cb96a3, type: 3}
   textColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  isNote: 0
 --- !u!61 &950262042
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -23209,7 +23212,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e209f0ee4cd44d5a0afd81245f78c3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HintArea
-  hint: The crates block the way. Hold jump and move over them.
+  hint: 'The crates block the way. Hold {Jump} and move over them.'
 --- !u!61 &979295074
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -24610,6 +24613,7 @@ MonoBehaviour:
     The ward beyond locks down when the terminal is used.'
   frame: {fileID: 21300000, guid: 6469d5493be544a8bb10f082d2cb96a3, type: 3}
   textColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  isNote: 0
 --- !u!61 &1018029144
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -26865,6 +26869,7 @@ MonoBehaviour:
     If you can read this, shoot your way through.'
   frame: {fileID: 21300000, guid: 53e6ae2a255b4fa8aab2349a8dca1b22, type: 3}
   textColor: {r: 0.17, g: 0.2, b: 0.28, a: 1}
+  isNote: 1
 --- !u!61 &1132510683
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -38511,6 +38516,7 @@ MonoBehaviour:
     Both switches, or the checkpoint stays dark.'
   frame: {fileID: 21300000, guid: 53e6ae2a255b4fa8aab2349a8dca1b22, type: 3}
   textColor: {r: 0.17, g: 0.2, b: 0.28, a: 1}
+  isNote: 1
 --- !u!61 &1740031060
 BoxCollider2D:
   m_ObjectHideFlags: 0

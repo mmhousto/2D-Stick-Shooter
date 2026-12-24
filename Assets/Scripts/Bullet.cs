@@ -20,6 +20,7 @@ public class Bullet : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         bulletHitEffect = GameObject.FindWithTag("BulletHitEffect").GetComponent<ParticleSystem>();
         hitSource = bulletHitEffect.GetComponent<AudioSource>();
+        SoundVolume.Follow(hitSource, GameSettings.Sfx);
     }
 
     private void OnEnable()

@@ -20,6 +20,27 @@ public class GetPlayerInput : MonoBehaviour
     public bool isNext;
     public bool isPrev;
 
+    private void OnEnable()
+    {
+        GameSettings.Changed += ClearInput;
+        Controls.Changed += ClearInput;
+    }
+
+    private void OnDisable()
+    {
+        GameSettings.Changed -= ClearInput;
+        Controls.Changed -= ClearInput;
+    }
+
+    // These actions tell when they are pressed and when they are let go. Tapping turns it on until the next tap,
+    // for players who cannot hold a button down. Clicks in a menu do not count.
+    private static bool HoldOrTap(bool isPressed, bool isOn, GameSettings.Setting byTapping)
+    {
+        if (!byTapping.IsOn) return isPressed;
+        if (!isPressed || PauseManager.isPaused || GameTime.IsFrozen) return isOn;
+        return !isOn;
+    }
+
     public void OnMove(InputValue value)
     {
         MoveInput(value.Get<Vector2>());
@@ -37,7 +58,7 @@ public class GetPlayerInput : MonoBehaviour
 
     public void OnStop(InputValue value)
     {
-        StopInput(value.isPressed);
+        StopInput(HoldOrTap(value.isPressed, isStopping, GameSettings.StopByTapping));
     }
 
     public void OnAutoMove(InputValue value)
@@ -47,12 +68,12 @@ public class GetPlayerInput : MonoBehaviour
 
     public void OnFire(InputValue value)
     {
-        FireInput(value.isPressed);
+        FireInput(HoldOrTap(value.isPressed, isFiring, GameSettings.FireByTapping));
     }
 
     public void OnLeftFire(InputValue value)
     {
-        LeftFireInput(value.isPressed);
+        LeftFireInput(HoldOrTap(value.isPressed, isLeftFiring, GameSettings.FireByTapping));
     }
 
     public void OnInteract(InputValue value)

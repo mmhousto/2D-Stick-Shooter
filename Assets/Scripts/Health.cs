@@ -167,6 +167,7 @@ public class Health : NetworkBehaviour
         if (enemy != null)
         {
             Vector3 position = transform.position;
+            NetworkGameManager.Instance.CountKill();
             NetworkGameManager.Instance.AwardXP(enemy.xp);
             EnemyPool.instance.Release(enemy);
             if (TryGetComponent(out SplitOnDeath split)) split.Split(position);
@@ -174,6 +175,7 @@ public class Health : NetworkBehaviour
         else if (IsPlayer)
         {
             // Kept for respawning, the health reaching 0 already disabled it (see OnHealthChanged)
+            NetworkGameManager.Instance.CountDeath();
             NetworkGameManager.Instance.CheckGameOver();
         }
         else

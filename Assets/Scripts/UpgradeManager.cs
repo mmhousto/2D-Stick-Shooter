@@ -37,7 +37,7 @@ public class UpgradeManager : MonoBehaviour
 
         if (upgradesOwed > 0)
             ShowStatus($"Choose an upgrade: {Mathf.CeilToInt(timeLeft)}", TextAlignmentOptions.Bottom);
-        else if (IsCoop && GameTime.IsFrozen)
+        else if (IsCoop && GameTime.IsFrozen && !EndScreen.IsOpen)
             ShowStatus("Waiting for other players...", TextAlignmentOptions.Center);
         else
             ShowStatus("", TextAlignmentOptions.Center);

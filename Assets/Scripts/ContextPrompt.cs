@@ -17,7 +17,10 @@ public class ContextPrompt : MonoBehaviour
     private GameObject contextPrompt;
     private TextMeshProUGUI context;
     private Image contextImage;
-    private GameObject panel;
+    private RectTransform panel;
+    private string standardText;
+    private const float STANDARD_WIDTH = 420f;
+    private const float MARGIN = 40f;
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || GetComponent<NetworkObject>().IsLocalPlayer;
 
@@ -30,6 +33,7 @@ public class ContextPrompt : MonoBehaviour
         contextPrompt = GameObject.FindWithTag("ContextPrompt");
         context = contextPrompt.GetComponentInChildren<TextMeshProUGUI>(true);
         contextImage = contextPrompt.GetComponentInChildren<Image>(true);
+        standardText = context.text;
         AddPanel();
     }
 
@@ -40,23 +44,33 @@ public class ContextPrompt : MonoBehaviour
         Image background = new GameObject("Panel").AddComponent<Image>();
         background.color = HudPanel.BACKGROUND;
         background.raycastTarget = false;
-        panel = background.gameObject;
 
         RectTransform rect = background.rectTransform;
+        panel = rect;
         rect.SetParent(prompt.parent, false);
         rect.SetAsFirstSibling();
         rect.anchorMin = prompt.anchorMin;
         rect.anchorMax = prompt.anchorMax;
         rect.anchoredPosition = prompt.anchoredPosition;
-        rect.sizeDelta = new Vector2(420f, 64f);
-        panel.SetActive(false);
+        rect.sizeDelta = new Vector2(STANDARD_WIDTH, 64f);
+        panel.gameObject.SetActive(false);
     }
 
     private void ShowPrompt(bool show)
     {
-        if (show) contextImage.sprite = playerInput.currentControlScheme == "Gamepad" ? gamepadButton : keyboardButton;
+        if (show)
+        {
+            // There is only a picture of the standard button, any other one is written
+            bool isStandard = Controls.IsStandard("Interact");
+            contextImage.gameObject.SetActive(isStandard);
+            contextImage.sprite = playerInput.currentControlScheme == "Gamepad" ? gamepadButton : keyboardButton;
+            context.text = isStandard ? standardText : $"Press {Controls.NameOf("Interact")} to Interact";
+            float width = isStandard ? STANDARD_WIDTH : Mathf.Max(STANDARD_WIDTH, context.preferredWidth + MARGIN);
+            panel.sizeDelta = new Vector2(width, panel.sizeDelta.y);
+            panel.localScale = context.rectTransform.localScale = Vector3.one * GameSettings.TextScale;
+        }
         context.gameObject.SetActive(show);
-        panel.SetActive(show);
+        panel.gameObject.SetActive(show);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)

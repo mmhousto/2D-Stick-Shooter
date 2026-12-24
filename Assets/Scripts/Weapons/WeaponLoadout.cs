@@ -37,6 +37,17 @@ public class WeaponLoadout
         copies[0] = MaxCopies;
     }
 
+    public WeaponLoadout Copy()
+    {
+        WeaponLoadout copy = new WeaponLoadout(limits);
+        copies.CopyTo(copy.copies, 0);
+        ammo.CopyTo(copy.ammo, 0);
+        equipped.CopyTo(copy.equipped, 0);
+        copy.owned.Clear();
+        copy.owned.AddRange(owned);
+        return copy;
+    }
+
     // In the order of the list of all weapons, so the wheel does not depend on what was found first
     public IReadOnlyList<int> Owned => owned;
     public int Equipped(Hand hand) => equipped[(int)hand];

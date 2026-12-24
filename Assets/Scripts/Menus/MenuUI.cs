@@ -1,0 +1,97 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Parts for the menus that are made in code. They look like the buttons made in the editor.
+public static class MenuUI
+{
+    // Dark enough for white text, also for players who cannot tell red from gray
+    public static readonly Color ROW = new Color(0.26f, 0.26f, 0.26f, 1f);
+    public static readonly Color SELECTED = new Color(0.75f, 0.08f, 0.08f, 1f);
+    private static readonly Color PANEL = new Color(0.12f, 0.12f, 0.12f, 0.97f);
+
+    private static TMP_FontAsset font;
+    private static Sprite shape;
+
+    // Takes the font and the shape from a button of the scene
+    public static void CopyLook(GameObject button)
+    {
+        if (button == null) return;
+        TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (text != null) font = text.font;
+        if (button.TryGetComponent(out Image image)) shape = image.sprite;
+    }
+
+    // On top of everything in the scene, and as large on every screen
+    public static RectTransform Screen(string name, int order, Color shade)
+    {
+        GameObject root = new GameObject(name, typeof(RectTransform));
+        Canvas canvas = root.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = order;
+        CanvasScaler scaler = root.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        // Always fits, also on a wide or a small screen
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        root.AddComponent<GraphicRaycaster>();
+
+        Image background = HudPanel.Add<Image>("Shade", root.transform, Vector2.zero, Vector2.zero);
+        background.color = shade;
+        background.rectTransform.anchorMin = Vector2.zero;
+        background.rectTransform.anchorMax = Vector2.one;
+        return (RectTransform)root.transform;
+    }
+
+    public static Image Box(string name, Transform parent, Vector2 position, Vector2 size, Color color)
+    {
+        Image box = HudPanel.Add<Image>(name, parent, position, size);
+        box.sprite = shape;
+        box.type = Image.Type.Sliced;
+        box.color = color;
+        return box;
+    }
+
+    public static Image Panel(Transform parent, Vector2 position, Vector2 size) => Box("Panel", parent, position, size, PANEL);
+
+    public static TextMeshProUGUI Label(string text, Transform parent, Vector2 position, Vector2 size, float fontSize,
+        TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+    {
+        TextMeshProUGUI label = HudPanel.Add<TextMeshProUGUI>("Text", parent, position, size);
+        if (font != null) label.font = font;
+        // Long names, like those of some keys, get smaller instead of running out of their place
+        label.enableAutoSizing = true;
+        label.fontSizeMax = fontSize;
+        label.fontSizeMin = fontSize / 2f;
+        label.alignment = alignment;
+        label.color = Color.white;
+        label.raycastTarget = false;
+        label.text = text;
+        return label;
+    }
+
+    public static Button Button(string text, Transform parent, Vector2 position, Vector2 size, float fontSize, Action onClick)
+    {
+        Image image = Box(text, parent, position, size, Color.white);
+        Button button = image.gameObject.AddComponent<Button>();
+        Paint(button, image);
+        button.onClick.AddListener(() => onClick());
+        Label(text, image.transform, Vector2.zero, size - new Vector2(20f, 8f), fontSize);
+        return button;
+    }
+
+    public static void Paint(Selectable target, Image image)
+    {
+        image.color = Color.white;
+        target.targetGraphic = image;
+        ColorBlock colors = ColorBlock.defaultColorBlock;
+        colors.normalColor = ROW;
+        colors.highlightedColor = colors.selectedColor = SELECTED;
+        colors.pressedColor = new Color(0.5f, 0.05f, 0.05f, 1f);
+        colors.disabledColor = new Color(0.16f, 0.16f, 0.16f, 1f);
+        // Real time, so it also works while the game stands still
+        colors.fadeDuration = 0.05f;
+        target.colors = colors;
+    }
+}

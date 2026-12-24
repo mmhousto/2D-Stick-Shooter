@@ -9,6 +9,8 @@ public class StoryTerminal : InteractableObject
     [Tooltip("What the text is shown on: a screen or a sheet of paper")]
     public Sprite frame;
     public Color textColor = Color.white;
+    [Tooltip("A note, not a terminal. The results count them apart.")]
+    public bool isNote;
 
     protected override void OnActivated()
     {

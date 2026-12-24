@@ -41,6 +41,7 @@ public class Explosion : MonoBehaviour
 
     private IEnumerator Start()
     {
+        float brightness = GameSettings.ReduceFlashes.IsOn ? 0.8f : 3f;
         Light2D glow = gameObject.AddComponent<Light2D>();
         glow.lightType = Light2D.LightType.Point;
         glow.color = new Color(1f, 0.55f, 0.15f);
@@ -55,8 +56,8 @@ public class Explosion : MonoBehaviour
         for (float time = 0f; time < SECONDS; time += Time.deltaTime)
         {
             float progress = time / SECONDS;
-            glow.intensity = 3f * (1f - progress);
-            blast.color = new Color(1f, 0.5f, 0.1f, 0.8f * (1f - progress));
+            glow.intensity = brightness * (1f - progress);
+            blast.color = new Color(1f, 0.5f, 0.1f, (GameSettings.ReduceFlashes.IsOn ? 0.4f : 0.8f) * (1f - progress));
             blast.transform.localScale = Vector3.one * Mathf.Lerp(1f, RADIUS * 2f, Mathf.Sqrt(progress));
             yield return null;
         }

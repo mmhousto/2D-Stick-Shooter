@@ -30,7 +30,10 @@ public class ObjectiveDisplay : MonoBehaviour
         messagePanel = HudPanel.Create(canvas.transform, "Story Message", new Vector2(0.5f, 0.25f), new Vector2(0.5f, 1f), Vector2.zero, 840f, 28f, font);
 
         SetObjective(firstObjective);
-        if (!string.IsNullOrEmpty(intro)) ShowMessage(intro, introSeconds);
+        // Once is enough, trying again goes straight into the level
+        string opening = StoryLevels.OpeningOf(gameObject.scene.name);
+        if (opening == null) ShowMessage(intro, introSeconds);
+        else if (!NetworkGameManager.IsNewTry) StoryCard.Show(opening);
     }
 
     public static void SetObjective(string objective)
@@ -52,7 +55,7 @@ public class ObjectiveDisplay : MonoBehaviour
     // Real time, so it still clears while an upgrade menu has the game paused
     private IEnumerator HideMessage(float seconds)
     {
-        yield return new WaitForSecondsRealtime(seconds);
+        yield return new WaitForSecondsRealtime(seconds * GameSettings.MessageTimeScale);
         messagePanel.Show("");
         hideMessage = null;
     }

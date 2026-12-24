@@ -33,7 +33,10 @@ public class PlayerManager : NetworkBehaviour
     // so a remote player spawning first would leave the local player without any device.
     private void Start()
     {
-        if (IsLocal) GetComponent<PlayerInput>().enabled = true;
+        if (!IsLocal) return;
+        PlayerInput playerInput = GetComponent<PlayerInput>();
+        playerInput.enabled = true;
+        Controls.Use(playerInput);
     }
 
     private void Update()

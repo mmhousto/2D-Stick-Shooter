@@ -16,6 +16,11 @@ public class EnemyAI : MonoBehaviour
     [Tooltip("Times the speed of the mode's standard enemy")]
     public float speedMultiplier = 1f;
 
+    [Tooltip("Optional: the sign under it for players who turned enemy markings on")]
+    public Sprite marking;
+    [Tooltip("Lit by the lights of the level")]
+    public Material markingMaterial;
+
     // The prefab whose pool this belongs to
     [System.NonSerialized] public EnemyAI sourcePrefab;
 
@@ -29,6 +34,7 @@ public class EnemyAI : MonoBehaviour
     protected Color originalColor;
     private float nextRetarget;
     private Coroutine flash;
+    private SpriteRenderer markingRenderer;
 
     private static bool HasControl => MainManager.players == MainManager.Players.Solo
         || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer);
@@ -43,6 +49,29 @@ public class EnemyAI : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null)
             originalColor = spriteRenderer.color;
+        if (marking != null && spriteRenderer != null) AddMarking();
+    }
+
+    // Lit like the enemy, so it gives nobody away in the dark
+    private void AddMarking()
+    {
+        markingRenderer = new GameObject("Marking").AddComponent<SpriteRenderer>();
+        markingRenderer.transform.SetParent(transform, false);
+        markingRenderer.transform.localPosition = new Vector3(0f, -0.72f, 0f);
+        markingRenderer.sprite = marking;
+        // The enemy itself may glow
+        markingRenderer.sharedMaterial = markingMaterial;
+        markingRenderer.sortingLayerID = spriteRenderer.sortingLayerID;
+        markingRenderer.sortingOrder = spriteRenderer.sortingOrder + 2;
+        GameSettings.Changed += ShowMarking;
+        ShowMarking();
+    }
+
+    private void ShowMarking() => markingRenderer.enabled = GameSettings.EnemyMarkings.IsOn;
+
+    private void OnDestroy()
+    {
+        GameSettings.Changed -= ShowMarking;
     }
 
     private void OnDisable()
@@ -134,7 +163,8 @@ public class EnemyAI : MonoBehaviour
 
     private IEnumerator FlashCoroutine()
     {
-        spriteRenderer.color = new Color(255, 50, 50);
+        // Far over white, which makes it light up
+        spriteRenderer.color = GameSettings.ReduceFlashes.IsOn ? Color.Lerp(originalColor, Color.white, 0.5f) : new Color(255, 50, 50);
         yield return new WaitForSeconds(0.15f);
         spriteRenderer.color = originalColor;
         flash = null;
