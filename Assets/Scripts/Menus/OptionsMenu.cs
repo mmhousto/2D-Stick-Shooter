@@ -212,9 +212,11 @@ public class OptionsMenu : MonoBehaviour
         AddSetting("Music", "", null, GameSettings.Music);
         AddSetting("Sound effects", "Shots and hits", null, GameSettings.Sfx);
         AddSetting("Voice chat", "How loud you hear the other players", null, GameSettings.Voice);
+        AddSetting("Auto join voice chat", "When you enter a room. The lobby also has a button for it.", OFF_ON, GameSettings.AutoJoinVoice);
+        AddSetting("Push to talk", Controls.Fill("Hold {Talk} while you talk, or press it once to start and again to stop"), new[] { "Hold", "Toggle" }, GameSettings.TalkByTapping);
         AddRow("Output (speaker / headset)", "Where you hear the other players. The sound of the game follows your system.",
             VoiceChat.Outputs, () => VoiceChat.Output, value => VoiceChat.Output = value);
-        AddRow("Input (microphone)", Controls.Fill("Only on while you hold {Talk}"),
+        AddRow("Input (microphone)", "Off unless you push to talk",
             VoiceChat.Inputs, () => VoiceChat.Input, value => VoiceChat.Input = value);
         VoiceChat.FindDevices();
     }

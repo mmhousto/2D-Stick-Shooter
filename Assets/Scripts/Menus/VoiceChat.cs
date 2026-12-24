@@ -3,15 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using TMPro;
+using Unity.Multiplayer.Widgets;
 using Unity.Services.Core;
 using Unity.Services.Vivox;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// Push to talk, and the speaker and microphone for voice chat. The room itself joins and leaves the voice channel,
-// that is Enable Voice Chat in DefaultWidgetConfiguration.
-// The microphone is off unless the player holds the button down, and the screen shows it while it is on.
+// Push to talk, joining and leaving voice, and the speaker and microphone for it.
+// The microphone is off unless the player pushes to talk, and the screen shows it while it is on.
+// The lobby package joins one channel per room, with or without sound: Enable Voice Chat in its configuration. Changing
+// that later means leaving the channel and joining it again.
 public class VoiceChat : MonoBehaviour
 {
     private const string OUTPUT_KEY = "Voice.Output";
@@ -19,6 +21,15 @@ public class VoiceChat : MonoBehaviour
     // Vivox's name for whatever the system uses
     private const string SYSTEM_DEVICE = "Default System Device";
     private const int ORDER = 300;
+    private const float CHECK_INTERVAL = 0.1f;
+    private const float SECONDS_TO_CONNECT = 15f;
+    // Vivox still tidies up right after leaving
+    private const float SECONDS_BETWEEN_CHANNELS = 0.5f;
+    // The object of the lobby package that joins and leaves the channel, and what it does when the room is entered and left
+    private const string PACKAGE_MANAGER = "VivoxManager", PACKAGE_JOIN = "OnSessionJoined", PACKAGE_LEAVE = "OnSessionLeft";
+
+    public enum RoomState { NoRoom, Connecting, Joined, NotJoined }
+    private enum Step { None, Leaving, Joining }
 
     private static VoiceChat instance;
     private static bool isStarting;
@@ -27,16 +38,31 @@ public class VoiceChat : MonoBehaviour
     private bool isReady;
     private InputAction keyboardTalk, gamepadTalk;
     private HudPanel sign;
+    private bool gamepadWalksMenus;
+    private bool isTalkingByTap;
+
+    private WidgetConfiguration configuration;
+    private bool projectEnablesVoice;
+    private Step step;
+    private bool wantsVoice;
+    private bool wasInRoom;
+    private float nextCheck, connectUntil, joinAt;
 
     // The lists of devices are there, or something was plugged in
     public static event Action DevicesChanged;
+
+    public static RoomState State { get; private set; }
+    public static event Action StateChanged;
+    // Right before the channel is joined again
+    public static event Action Rejoining;
 
     private static bool IsReady => instance != null && instance.isReady;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
     {
-        DevicesChanged = null;
+        DevicesChanged = StateChanged = Rejoining = null;
+        State = RoomState.NoRoom;
         isStarting = false;
         GameObject voice = new GameObject("Voice Chat");
         DontDestroyOnLoad(voice);
@@ -57,6 +83,8 @@ public class VoiceChat : MonoBehaviour
         Forget();
         keyboardTalk?.Dispose();
         gamepadTalk?.Dispose();
+        // In the editor it would stay changed after playing
+        if (configuration != null) configuration.EnableVoiceChat = projectEnablesVoice;
     }
 
     // Own actions, because those of the player are off in the lobby and change when the player dies
@@ -66,6 +94,9 @@ public class VoiceChat : MonoBehaviour
         gamepadTalk?.Dispose();
         keyboardTalk = ActionFor(Controls.KEYBOARD);
         gamepadTalk = ActionFor(Controls.GAMEPAD);
+
+        string button = Controls.PathOf("Talk", Controls.GAMEPAD) ?? "";
+        gamepadWalksMenus = button.Contains("/dpad") || button.EndsWith("/buttonSouth") || button.EndsWith("/buttonEast");
     }
 
     private static InputAction ActionFor(string device)
@@ -80,7 +111,15 @@ public class VoiceChat : MonoBehaviour
     private void Update()
     {
         Watch();
-        bool talk = isReady && vivox.IsLoggedIn && vivox.ActiveChannels.Count > 0 && WantsToTalk();
+        if (Time.unscaledTime >= nextCheck)
+        {
+            nextCheck = Time.unscaledTime + CHECK_INTERVAL;
+            WatchRoom();
+        }
+
+        bool talk = isReady && State == RoomState.Joined && Application.isFocused && WantsToTalk();
+        // Leaving voice or the window ends it, so it never comes back on by itself
+        if (!talk) isTalkingByTap = false;
         // Every frame, because the lobby's player list can also turn the microphone on
         SetMicrophone(talk);
         ShowSign(talk);
@@ -133,12 +172,100 @@ public class VoiceChat : MonoBehaviour
         ApplyDevices();
     }
 
+    // For the lobby, before a room is entered
+    public static void Use(WidgetConfiguration lobbyConfiguration)
+    {
+        if (instance == null || instance.configuration == lobbyConfiguration) return;
+        instance.configuration = lobbyConfiguration;
+        instance.projectEnablesVoice = lobbyConfiguration.EnableVoiceChat;
+        instance.WatchRoom();
+    }
+
+    public static void JoinOrLeave()
+    {
+        if (instance == null || (State != RoomState.Joined && State != RoomState.NotJoined)) return;
+        instance.Switch(State != RoomState.Joined);
+    }
+
+    private bool IsInChannel => isReady && vivox.IsLoggedIn && vivox.ActiveChannels.Count > 0;
+
+    private void Switch(bool toVoice)
+    {
+        wantsVoice = toVoice;
+        step = Step.Leaving;
+        joinAt = -1f;
+        connectUntil = Time.unscaledTime + SECONDS_TO_CONNECT;
+        // Not there after a failed connection
+        if (IsInChannel) TellPackage(PACKAGE_LEAVE);
+        WatchRoom();
+    }
+
+    private void WatchRoom()
+    {
+        if (configuration == null) return;
+
+        bool isInRoom = GameSession.IsInRoom;
+        if (isInRoom && !wasInRoom) connectUntil = Time.unscaledTime + SECONDS_TO_CONNECT;
+        wasInRoom = isInRoom;
+        if (!isInRoom)
+        {
+            step = Step.None;
+            configuration.EnableVoiceChat = GameSettings.AutoJoinVoice.IsOn;
+            SetState(RoomState.NoRoom);
+            return;
+        }
+
+        if (Time.unscaledTime >= connectUntil) step = Step.None;
+        else if (step == Step.Joining && IsInChannel) step = Step.None;
+        else if (step == Step.Leaving && !IsInChannel)
+        {
+            if (joinAt < 0f) joinAt = Time.unscaledTime + SECONDS_BETWEEN_CHANNELS;
+            else if (Time.unscaledTime >= joinAt)
+            {
+                step = Step.Joining;
+                configuration.EnableVoiceChat = wantsVoice;
+                Rejoining?.Invoke();
+                TellPackage(PACKAGE_JOIN);
+            }
+        }
+
+        if (step != Step.None) SetState(RoomState.Connecting);
+        else if (IsInChannel) SetState(configuration.EnableVoiceChat ? RoomState.Joined : RoomState.NotJoined);
+        else SetState(Time.unscaledTime < connectUntil ? RoomState.Connecting : RoomState.NotJoined);
+    }
+
+    private static void SetState(RoomState state)
+    {
+        if (State == state) return;
+        State = state;
+        StateChanged?.Invoke();
+    }
+
+    // The package only does this by itself when a room is entered or left
+    private static void TellPackage(string message)
+    {
+        GameObject manager = GameObject.Find(PACKAGE_MANAGER);
+        if (manager != null) manager.SendMessage(message);
+        else Debug.LogWarning($"Voice chat cannot be joined or left: {PACKAGE_MANAGER} of the Multiplayer Widgets is missing");
+    }
+
     private bool WantsToTalk()
     {
-        if (!Application.isFocused || Controls.IsListening || IsTyping()) return false;
-        if (keyboardTalk != null && keyboardTalk.IsPressed()) return true;
-        // On a controller the same buttons walk through the menus
-        return gamepadTalk != null && gamepadTalk.IsPressed() && !IsInMenu();
+        bool canPress = !Controls.IsListening && !IsTyping();
+        // Some buttons of a controller also walk through the menus
+        bool canUseGamepad = canPress && !(gamepadWalksMenus && IsInMenu());
+
+        if (!GameSettings.TalkByTapping.IsOn)
+        {
+            isTalkingByTap = false;
+            return (canPress && keyboardTalk != null && keyboardTalk.IsPressed())
+                || (canUseGamepad && gamepadTalk != null && gamepadTalk.IsPressed());
+        }
+
+        bool tapped = (canPress && keyboardTalk != null && keyboardTalk.WasPressedThisFrame())
+            || (canUseGamepad && gamepadTalk != null && gamepadTalk.WasPressedThisFrame());
+        if (tapped) isTalkingByTap = !isTalkingByTap;
+        return isTalkingByTap;
     }
 
     private static bool IsTyping()
@@ -164,12 +291,18 @@ public class VoiceChat : MonoBehaviour
     // In the background there may be no more updates to notice that the button was let go
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (!hasFocus) SetMicrophone(false);
+        if (!hasFocus) StopTalking();
     }
 
     private void OnApplicationPause(bool isPaused)
     {
-        if (isPaused) SetMicrophone(false);
+        if (isPaused) StopTalking();
+    }
+
+    private void StopTalking()
+    {
+        isTalkingByTap = false;
+        SetMicrophone(false);
     }
 
     private void ShowSign(bool on)

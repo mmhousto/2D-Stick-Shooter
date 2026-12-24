@@ -24,6 +24,8 @@ public static class GameSession
         RunProgress.Reset();
     }
 
+    public static bool IsInRoom => CurrentSessions().Count > 0;
+
     // What the others see in the results. Empty when not signed in.
     public static string PlayerName => UnityServices.State == ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn
         ? AuthenticationService.Instance.PlayerName ?? "" : "";

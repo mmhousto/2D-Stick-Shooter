@@ -175,7 +175,7 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [ ] Juice: screen shake, hit-stop, damage numbers (optional)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
 - [x] Aim assist and stick dead zones for controllers (`StickRules.cs`)
-- [x] Voice chat in coop with push to talk, and a choice of speaker and microphone (`VoiceChat.cs`). The microphone is off unless the button is held
+- [x] Voice chat in coop with push to talk (hold or toggle), auto join or a button in the lobby, and a choice of speaker and microphone (`VoiceChat.cs`). The microphone is off unless the player pushes to talk. Joining later uses the `VivoxManager` of the Multiplayer Widgets by name, so check it when that package changes
 - [ ] Voice chat: mute or block a player during a level, not only in the lobby
 - [ ] Controller glyphs that switch between keyboard, Xbox and PlayStation prompts
 - [x] Accessibility: enemy markings, text size, message time, fewer flashes, tap instead of hold, game speed (solo)

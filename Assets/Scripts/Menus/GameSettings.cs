@@ -51,6 +51,9 @@ public static class GameSettings
     public static readonly Setting Sfx = new Setting("Volume.Sfx", 100, 100);
     public static readonly Setting Voice = new Setting("Volume.Voice", 100, 100);
 
+    public static readonly Setting AutoJoinVoice = new Setting("Voice.AutoJoin", 1, 1);
+    public static readonly Setting TalkByTapping = new Setting("Voice.TalkByTapping", 0, 1);
+
     // Places in the lists below
     public static readonly Setting Sharpness = new Setting("Quality.Sharpness", 2, 2);
     public static readonly Setting SmoothEdges = new Setting("Quality.SmoothEdges", 0, 2);
@@ -70,7 +73,7 @@ public static class GameSettings
     public static readonly Setting StopByTapping = new Setting("Access.StopByTapping", 0, 1);
     public static readonly Setting GameSpeed = new Setting("Access.GameSpeed", 0, 3);
 
-    public static readonly Setting[] AudioPage = { Master, Music, Sfx, Voice };
+    public static readonly Setting[] AudioPage = { Master, Music, Sfx, Voice, AutoJoinVoice, TalkByTapping };
     public static readonly Setting[] ControllerPage = { AimAssist, LeftDeadZone, RightDeadZone };
     public static readonly Setting[] QualityPage = { Sharpness, SmoothEdges, VSync, FrameLimit };
     public static readonly Setting[] AccessibilityPage = { TextSize, MessageTime, EnemyMarkings, ReduceFlashes, FireByTapping, StopByTapping, GameSpeed };

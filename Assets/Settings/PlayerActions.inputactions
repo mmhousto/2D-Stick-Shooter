@@ -504,7 +504,7 @@
                 {
                     "name": "",
                     "id": "9db21a5f-230f-4c7d-91aa-d899c318c858",
-                    "path": "<Gamepad>/dpad/up",
+                    "path": "<Gamepad>/rightStickPress",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
