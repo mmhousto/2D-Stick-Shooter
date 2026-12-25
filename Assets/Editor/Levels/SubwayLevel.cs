@@ -154,7 +154,7 @@ public static class SubwayLevel
             "The gate has no power. One switch is in the control room, the other in the store behind maintenance.",
             "In the dark they only notice you close by, or when you shoot. The fuse box turns the lights on for everybody.",
             "Two tracks, two trains. The signal room is behind the north one.",
-            "It is dark in here. Your flashlight points where your right gun aims."
+            "It is dark in here. Your flashlights point where your guns aim."
         },
 
         LockdownWaves = new[] { 30, 36, 42 }

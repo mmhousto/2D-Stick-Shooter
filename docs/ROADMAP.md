@@ -104,9 +104,9 @@ Level 3, the City Streets:
 Level 4, the Subway:
 
 - [x] First playable map with 18 areas on 208x44 tiles (`SubwayLevel.cs`), 155 enemies for one player, lockdown waves of 30, 36 and 42
-- [ ] Build its scene once in Unity with `ZombSquare > Build Subway Level`. The Streets lead into it as soon as the scene exists
+- [x] Its scene is built, and the Streets lead into it
 - [x] Trains (`t` on a map, 4 rows from wall to wall): every 15 seconds. The edges of the track turn red 3 seconds before, then it kills everything on the track
-- [x] Dark rooms with a fuse box (`u`): only flashlights, zombies notice who is closer than 4.5 tiles or shoots, and lose who gets 8 tiles away. The fuse box turns the lights on for good, and everybody in there comes
+- [x] Dark rooms with a fuse box (`u`): only the flashlights on both guns, zombies notice who is closer than 4.5 tiles or shoots, and lose who gets 8 tiles away. The fuse box turns the lights on for good, and everybody in there comes
 - [x] Steam pipes (`p`, on a wall): one shot fills the way across for 14 seconds, works once
 - [x] The lockdown is held on the platform between two tracks, everything has to come over them
 - [x] Sniper Blaster at the start, before the first fight

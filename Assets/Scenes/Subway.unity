@@ -75017,7 +75017,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e209f0ee4cd44d5a0afd81245f78c3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HintArea
-  hint: It is dark in here. Your flashlight points where your right gun aims.
+  hint: It is dark in here. Your flashlights point where your guns aim.
 --- !u!61 &1726072592
 BoxCollider2D:
   m_ObjectHideFlags: 0
