@@ -13,7 +13,7 @@ One SVG drawing per object, in a folder per level, one for the weapons and one f
 - **Streets**: `Generator` is the charging pump there, `Pillar` a hologram of a tree and `MedicalCabinet` a locker. Cars are drawn driving to the right.
 - **Subway**: `Bed` is a bench there, `Barrier` a ticket gate, `Generator` a water pump, `MedicalCabinet` a signal cabinet and `StreetLamp` a platform light. Trains are drawn driving to the right, `SteamPipe` hangs on the wall above it. `TrackEdge` is white, the game colors it.
 - **CureFacility**: `Bed` is a hospital bed as in Quarantine, `Generator` a tank and `Dumpster` a crate on rails. `TurretBarrel` points to the right and turns around the middle of its picture. `PillarBroken` is what the boss leaves of a pillar.
-- **Enemies**: `Shot` is white, whoever fires it gives it a color. The boss is 384x384, three tiles.
+- **Enemies**: one picture each, face included, 128x128 for one tile. `DupeSquare`, `DupedSquare` and `SmallSquare` (on top of the ShieldedSquare) are 176x176 to leave room for their glow. The eyes of the `ArmorSquare` sit between its plates. The game shows `DupedSquare` and `SmallSquare` smaller, so their lines are thicker. `Shot` is white, whoever fires it gives it a color. The boss is 384x384, three tiles.
 - **ScreenFrame** and **NoteFrame** are stretched around the text of a log. Keep the details in their corners.
 
 ## Weapons

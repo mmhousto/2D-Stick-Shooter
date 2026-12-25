@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="152" height="56" viewBox="0 0 152 56">
 <!-- The top plate of the ArmorSquare. The bottom one is the same, turned upside down. -->
-<rect x="3" y="3" width="146" height="50" rx="4" fill="#15181e" stroke="#050608" stroke-width="6" />
-<path d="M9 9H143V22H9Z" fill="#2b313a" />
-<path d="M9 9H143" stroke="#59636f" stroke-width="3" />
-<path d="M9 47H143" stroke="#0a0c10" stroke-width="4" />
-<path d="M52 24V46M100 24V46" stroke="#0a0c10" stroke-width="3" />
-<g fill="#59636f"><circle cx="19" cy="35" r="4" /><circle cx="133" cy="35" r="4" /></g>
+<path d="M4 14L14 4H138L148 14V44L140 52H12L4 44Z" fill="#262d36" stroke="#0e1218" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M12 24V16L18 11H134L140 16V24Z" fill="#465260" stroke="#465260" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M20 12H98" fill="none" stroke="#8a98a4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M52 26V48M100 26V48" fill="none" stroke="#0e1218" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="22" cy="37" r="5" fill="#8a98a4" stroke="#0e1218" stroke-width="4" />
+<circle cx="130" cy="37" r="5" fill="#8a98a4" stroke="#0e1218" stroke-width="4" />
+<path d="M66 40l12-8M74 43l8-5" fill="none" stroke="#5d6a75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M108 34l10 7" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

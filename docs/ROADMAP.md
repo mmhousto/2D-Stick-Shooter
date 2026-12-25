@@ -80,6 +80,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 - [x] Endless waves introduce types gradually (Fast in wave 2 or 3, Dupe in 4 or 5, Armor from 6 to 8, Shielded from 9 to 11), each with a tip
 - [x] All new behaviour stays server-authoritative, with visuals synced to clients
 - [x] BossSquare, together with level 5 in v0.5
+- [x] Every enemy drawn in the style of the levels (`Tools/Art/Enemies`)
 - [ ] Playtest Endless solo and with 4 players, then tune the numbers
 - [x] Story playtested in co-op, both levels. After it: more enemies in the rooms (79 in the Lab, 97 in Quarantine) and lockdowns (from 14 and from 20 for one player, 40 alive at most), 8 instead of 16 shots in a found Shotblaster and no ammo box next to it
 - [x] Co-op HUD: every player with health and slow motion below the objective, and how to switch players while spectating
@@ -147,7 +148,7 @@ The rest of v0.4:
 Level 5, the Cure Facility:
 
 - [x] First playable map with 19 areas on 211x46 tiles (`CureFacilityLevel.cs`), 157 enemies for one player. Waves of 8, 14 and 18 come with the three phases of the boss
-- [ ] Build its scene: `ZombSquare > Build Cure Facility Level`
+- [x] Its scene is built, and the Subway leads into it
 - [x] Turrets (`i` on a map, 2x2): light up for 0.6 seconds, then fire three shots where they aimed. Their terminal (`j`), one per room, turns them against the zombies
 - [x] Laser grids (`g`): stop and hurt players, bullets go through. Off once every emitter (`e`) close to it is shot
 - [x] Pressure plates (`o`) and their door (`a`): opens once both are down, with two players, or one and a crate on rails (`q`)

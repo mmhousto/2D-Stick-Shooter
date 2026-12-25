@@ -208,9 +208,9 @@ public class EnemyAI : MonoBehaviour
 
     private IEnumerator FlashCoroutine()
     {
-        // Far over white, which makes it light up
+        // Over white, which makes it light up. The dark lines of the picture stay visible.
         if (flashesSoftly) spriteRenderer.color = Color.Lerp(originalColor, Color.red, 0.3f);
-        else spriteRenderer.color = GameSettings.ReduceFlashes.IsOn ? Color.Lerp(originalColor, Color.white, 0.5f) : new Color(255, 50, 50);
+        else spriteRenderer.color = GameSettings.ReduceFlashes.IsOn ? new Color(1.6f, 1.6f, 1.6f) : new Color(7f, 4f, 4f);
         yield return new WaitForSeconds(0.15f);
         spriteRenderer.color = originalColor;
         flash = null;
