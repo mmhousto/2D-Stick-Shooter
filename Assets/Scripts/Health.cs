@@ -56,7 +56,7 @@ public class Health : NetworkBehaviour
 
         if (IsPlayer) Players.Add(this);
         // Enemies are reused, and can be tougher in their next life
-        if (enemy != null) maxHealth = EnemyPool.Toughen(enemy.data.health);
+        if (enemy != null) maxHealth = EnemyPool.Toughen(enemy.data.health, enemy.data.healthPerExtraPlayer);
         if (IsCoop) return;
 
         if (IsPlayer) maxHealth = RunProgress.MaxHealthOf(0, maxHealth);
@@ -181,7 +181,13 @@ public class Health : NetworkBehaviour
     // Server in coop, local in solo
     private void Die(ulong by)
     {
-        if (enemy != null)
+        if (TryGetComponent(out BossSquare _))
+        {
+            // Stays where it fell, and is no kill, see BossSquare
+            NetworkGameManager.Instance.AwardXP(enemy.data.xp);
+            EnemyPool.instance.Retire(enemy);
+        }
+        else if (enemy != null)
         {
             Vector3 position = transform.position;
             NetworkGameManager.Instance.CountKill(by);

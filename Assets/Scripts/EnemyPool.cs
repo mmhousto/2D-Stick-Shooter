@@ -41,10 +41,10 @@ public class EnemyPool : NetworkBehaviour
     public int CountActive => Active.Count;
 
     // How much health, armor or shield an enemy that spawns now really gets
-    public static int Toughen(int amount)
+    public static int Toughen(int amount, float perExtraPlayer = HEALTH_PER_EXTRA_PLAYER)
     {
         float scale = instance != null ? instance.healthScale : 1f;
-        return Mathf.RoundToInt(amount * scale * (1f + HEALTH_PER_EXTRA_PLAYER * Mathf.Max(0, Health.Players.Count - 1)));
+        return Mathf.RoundToInt(amount * scale * (1f + perExtraPlayer * Mathf.Max(0, Health.Players.Count - 1)));
     }
 
     private void Awake()
@@ -79,6 +79,12 @@ public class EnemyPool : NetworkBehaviour
     {
         Active.Remove(enemy);
         GetPool(enemy.sourcePrefab).Release(enemy);
+    }
+
+    // Stays in the scene, but is no enemy anymore
+    public void Retire(EnemyAI enemy)
+    {
+        Active.Remove(enemy);
     }
 
     private EnemyAI PickType()

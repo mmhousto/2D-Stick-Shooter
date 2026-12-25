@@ -3,20 +3,22 @@ using System;
 // The story, in order. New levels go here once their scene exists.
 public static class StoryLevels
 {
-    private static readonly string[] SCENES = { "Lab", "Quarantine", "Streets", "Subway" };
+    private static readonly string[] SCENES = { "Lab", "Quarantine", "Streets", "Subway", "CureFacility" };
     private static readonly string[] ENDINGS =
     {
         "The blast door shuts behind you. The Lab is quiet again.\nThe tunnel out comes up under the city hospital.",
         "The ambulance breaks through the last barricade.\nThe city is dark, and the sirens have stopped.",
         "The gate drops shut behind you.\nBelow the city it is darker still, and something on the tracks is moving.",
-        "The doors open on a station without a name.\nThe lights are on. Somebody has been paying the bill."
+        "The doors open on a station without a name.\nThe lights are on. Somebody has been paying the bill.",
+        "It falls, and it stays down.\nOne vial. It is still cold.\n\nYou have the cure."
     };
     private static readonly string[] OPENINGS =
     {
         "It was meant to cure everything.\n\nLast night the test subjects stopped breathing.\nThen they stood up.\n\nYou wake up in a containment cell, and the alarm is the only thing still working. The Zombie Virus is loose in the Lab.\n\nBreak out.",
         "The city hospital.\n\nThe first patients came in three days ago. The doctors were told it was the flu, and then somebody sealed the wing from the outside.\n\nThere is an ambulance on the far side.\n\nGet to it.",
         "The city.\n\nThe ambulance made it eleven blocks.\n\nThe army has closed every bridge and is not letting anyone through. The only way under the blockade is the old subway, on the other side of town.\n\nThe streets are full of them. They are also full of cars with fuel in the tank.\n\nGet across.",
-        "The old subway.\n\nThe trains still run. Nobody is driving them.\n\nOne line is not on the map. The Lab built it for itself, and it goes to the only place they were still working when everything else stopped.\n\nFollow the line."
+        "The old subway.\n\nThe trains still run. Nobody is driving them.\n\nOne line is not on the map. The Lab built it for itself, and it goes to the only place they were still working when everything else stopped.\n\nFollow the line.",
+        "They had a cure.\n\nThey had it before the first patient came in, and they kept it here.\n\nThey also kept the first test subject. It has had a lot of time to grow.\n\nTake the cure."
     };
 
     public static string First => SCENES[0];

@@ -28,9 +28,6 @@ Level 5 has to feel like the end of the game, and level 10 has to feel fair. So:
 
 ## Cards for the levels to come
 
-**5, Cure Facility.** Opening: "They had a cure.\n\nThey had it before the first patient came in, and they kept it here.\n\nThey also kept the first test subject. It has had a lot of time to grow.\n\nTake the cure."
-Ending: "It falls, and it stays down.\nOne vial. It is still cold.\n\nYou have the cure."
-
 **6, Flooded Harbor.** Opening: "One vial saves one person.\n\nThe radio says the government has a lab outside the blockade, and that it can make enough for everybody. It asks anyone with a sample to come.\n\nThe roads are gone. The harbor is under water, but the freight line behind it still has power.\n\nBring them the cure."
 Ending: "The maglev pulls out of the dock.\nBehind you, something breaks the surface of the water."
 

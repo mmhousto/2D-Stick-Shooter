@@ -12,6 +12,7 @@ public class LevelTests
         yield return new TestCaseData(QuarantineLevel.Create()).SetName("Quarantine");
         yield return new TestCaseData(StreetsLevel.Create()).SetName("Streets");
         yield return new TestCaseData(SubwayLevel.Create()).SetName("Subway");
+        yield return new TestCaseData(CureFacilityLevel.Create()).SetName("CureFacility");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -55,6 +56,71 @@ public class LevelTests
         HashSet<LevelLayout.Cell> start = level.Layout.Reachable("X");
         Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
         Assert.That(level.Layout.FindAny("EFU@&").Any(start.Contains), Is.False);
+    }
+
+    [Test]
+    public void AssaultBlasterIsFoundBeforeTheFirstFight()
+    {
+        LevelDefinition level = CureFacilityLevel.Create();
+        HashSet<LevelLayout.Cell> start = level.Layout.Reachable("X");
+        Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
+        Assert.That(level.Layout.FindAny("EFU@&").Any(start.Contains), Is.False);
+    }
+
+    [Test]
+    public void TheCureIsBehindTheBoss()
+    {
+        LevelLayout layout = CureFacilityLevel.Create().Layout;
+        Assert.That(layout.Find(LevelLayout.Boss).Count, Is.EqualTo(1));
+        Assert.That(layout.Reachable("Z").Overlaps(layout.Find(LevelLayout.Cure)), Is.False);
+    }
+
+    [Test]
+    public void ALaserIsShotThroughItsBeams()
+    {
+        LevelLayout layout = new LevelLayout(new[]
+        {
+            "#########",
+            "#PP.g...#",
+            "#PP.g..e#",
+            "#...g.G.#",
+            "#########"
+        });
+        Assert.That(layout.Validate(), Is.Empty);
+        AssertProblem("cannot be reached",
+            "##########",
+            "#PP.g....#",
+            "#PP.g.##.#",
+            "#...gG#e.#",
+            "##########");
+    }
+
+    [Test]
+    public void FindsPlatesThatNeedTwoPlayers()
+    {
+        AssertProblem("Nobody alone",
+            "###############",
+            "#PPPP...oo..aG#",
+            "#.oo....oo..aG#",
+            "#.oo........aG#",
+            "###############");
+        Assert.That(new LevelLayout(new[]
+        {
+            "################",
+            "#PPPPqq......aG#",
+            "#....qq...oo.aG#",
+            "#.oo.qq...oo.aG#",
+            "#.oo.........###",
+            "################"
+        }).Validate(), Is.Empty);
+    }
+
+    [Test]
+    public void FindsATurretWithoutATerminal()
+    {
+        LevelDefinition level = CureFacilityLevel.Create();
+        level.Floors = level.Floors.Select(f => f.Area.X == 108 ? new LevelDefinition.Floor(f.Picture, 108, 15, 18, 10) : f).ToArray();
+        Assert.That(level.Validate().Any(p => p.Contains("exactly one terminal")), Is.True);
     }
 
     // Standing where the terminal is has to be safe

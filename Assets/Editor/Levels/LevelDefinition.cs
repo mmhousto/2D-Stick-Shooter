@@ -16,6 +16,8 @@ public class LevelDefinition
     public string AfterPower;
     public string DuringLockdown;
     public string AfterLockdown;
+    public string AfterPlates;
+    public string AfterCure;
 
     // Texts for the story terminals (T) and hints (?), in the order the letters appear on the map:
     // top row first, then left to right
@@ -25,8 +27,11 @@ public class LevelDefinition
     // What lies at every w: the name of an asset in Assets/Weapons
     public string NewWeapon;
 
-    // Lockdown enemies per wave, for one player
+    // Lockdown enemies per wave, for one player. With a boss (m) one wave comes with each of its phases.
     public int[] LockdownWaves = new int[0];
+
+    // The boss in the game uses the same number
+    public const int BossPhases = 3;
 
     // What the floor of each room looks like. The gaps between rooms get a threshold by themselves.
     public Floor[] Floors = new Floor[0];
@@ -197,6 +202,20 @@ public class LevelDefinition
 
         foreach (LevelLayout.Cell valve in Layout.Find(LevelLayout.GasValve))
             if (FloorAt(valve) == null) problems.Add($"The gas valve at {valve} needs a room to fill");
+        foreach (LevelLayout.Cell turret in Layout.Find(LevelLayout.Turret))
+        {
+            Floor room = FloorAt(turret);
+            if (room == null || Layout.Find(LevelLayout.TurretTerminal).Count(room.Area.Contains) != 1)
+                problems.Add($"The turret at {turret} needs exactly one terminal (j) in its room");
+        }
+        foreach (LevelLayout.Cell terminal in Layout.Find(LevelLayout.TurretTerminal))
+            if (FloorAt(terminal) == null || !Layout.Find(LevelLayout.Turret).Any(FloorAt(terminal).Area.Contains))
+                problems.Add($"The turret terminal at {terminal} has no turret in its room");
+        foreach (LevelLayout.Cell boss in Layout.Find(LevelLayout.Boss))
+        {
+            if (LockdownRoom()?.Area.Contains(boss) != true) problems.Add("The boss (m) has to be in the room of the lockdown");
+            if (LockdownWaves.Length != BossPhases) problems.Add($"A boss needs {BossPhases} waves, one for each phase");
+        }
         List<Floor> dark = DarkRooms.Select(FloorAt).ToList();
         if (dark.Contains(null) || dark.Distinct().Count() != dark.Count) problems.Add("Every dark room needs a floor of its own");
         foreach (Floor room in dark.Where(f => f != null))

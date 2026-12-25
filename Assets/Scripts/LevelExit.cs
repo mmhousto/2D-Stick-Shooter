@@ -5,6 +5,9 @@ using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public class LevelExit : MonoBehaviour
 {
+    [Tooltip("Optional: what has to be used before anybody can leave")]
+    public InteractableObject needs;
+
     private Collider2D area;
 
     private void Awake()
@@ -17,6 +20,8 @@ public class LevelExit : MonoBehaviour
     {
         // The server decides in coop
         if (MainManager.players == MainManager.Players.Coop && !NetworkManager.Singleton.IsServer) return;
+
+        if (needs != null && !needs.WasUsed) return;
 
         int alive = 0;
         foreach (Health player in Health.Players)

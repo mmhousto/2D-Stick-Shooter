@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<rect x="0" y="0" width="256" height="256" rx="0" fill="#23272a" />
+<rect x="2" y="2" width="124" height="124" rx="4" fill="#363c40" />
+<rect x="2" y="130" width="124" height="124" rx="4" fill="#32383c" />
+<rect x="130" y="2" width="124" height="124" rx="4" fill="#32383c" />
+<rect x="130" y="130" width="124" height="124" rx="4" fill="#363c40" />
+<path d="M14 20l12 12M48 32l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M14 84l12 12M48 96l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M14 148l12 12M48 160l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M14 212l12 12M48 224l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M78 20l12 12M112 32l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M78 84l12 12M112 96l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M78 148l12 12M112 160l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M78 212l12 12M112 224l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M142 20l12 12M176 32l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M142 84l12 12M176 96l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M142 148l12 12M176 160l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M142 212l12 12M176 224l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M206 20l12 12M240 32l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M206 84l12 12M240 96l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M206 148l12 12M240 160l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M206 212l12 12M240 224l12-12" fill="none" stroke="#454b50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

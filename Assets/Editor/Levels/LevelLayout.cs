@@ -31,6 +31,11 @@ public class LevelLayout
     // A track runs from wall to wall, trains kill everybody on it. A pipe on a wall fills the way across from it with steam once shot.
     // A fuse box switches the lights on in its dark room, see LevelDefinition.DarkRooms.
     public const char Track = 't', SteamPipe = 'p', FuseBox = 'u';
+    // Turrets change sides at the terminal of their room. Lasers go off once every emitter closest to them is shot, which works through them.
+    // Plates open their door when all are down at once. A dumpster has to be able to roll onto one of them, for those who play alone.
+    public const char Turret = 'i', TurretTerminal = 'j', Laser = 'g', Emitter = 'e', Plate = 'o', PlateDoor = 'a';
+    // The boss wakes up at the lockdown terminal of its room. The exit only works once somebody took the cure.
+    public const char Boss = 'm', Cure = 'k';
     public const int TrackHeight = 4;
     public const int SteamWidth = 3;
 
@@ -43,8 +48,8 @@ public class LevelLayout
     // The player is one tile wide, anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONMYIJ=cqlp";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpu";
+    private const string Solid = "#XWDLQRONMYIJ=cqlpigea";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk";
     private const string Enemies = "EFU@&";
 
     public readonly struct Cell : IEquatable<Cell>
@@ -186,6 +191,12 @@ public class LevelLayout
             if (Has(LockdownTerminal)) next.UnionWith(Find(LockdownDoor));
             if (!ignore.Contains(PowerSwitch) && switches.Count > 0 && switches.All(reached.Contains))
                 next.UnionWith(Find(PowerDoor));
+            if (!ignore.Contains(Plate) && Find(Plate).Count > 0 && Find(Plate).All(reached.Contains)) next.UnionWith(Find(PlateDoor));
+            if (!ignore.Contains(Emitter))
+                foreach (List<Cell> laser in Groups(Laser))
+                    if (EmittersOf(laser).All(e => CanBeShot(e, reached))) next.UnionWith(laser);
+            // Gone once shot, like the crates
+            if (!ignore.Contains(Emitter)) next.UnionWith(Find(Emitter).Where(e => CanBeShot(e, reached)));
 
             // Crates, barrels and glass go once somebody can shoot them
             foreach (char letter in new[] { BreakableCrate, Barrel, Window })
@@ -204,6 +215,25 @@ public class LevelLayout
             opened = next;
         }
     }
+
+    // Those that are closer to it than to any other laser
+    public List<Cell> EmittersOf(List<Cell> laser)
+    {
+        List<List<Cell>> all = Groups(Laser);
+        return Find(Emitter).Where(e => all.OrderBy(l => l.Min(c => Distance(c, e))).First()[0].Equals(laser[0])).ToList();
+    }
+
+    // In a straight line from where somebody can stand. Lasers do not stop bullets.
+    private bool CanBeShot(Cell target, HashSet<Cell> reached)
+    {
+        foreach ((int x, int y) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            for (Cell c = new Cell(target.X + x, target.Y + y); At(c) == Laser || At(c) != Nothing && Solid.IndexOf(At(c)) < 0; c = new Cell(c.X + x, c.Y + y))
+                if (reached.Contains(c)) return true;
+        return false;
+    }
+
+    // Where a dumpster stops, always to the right
+    public static List<Cell> AfterRolling(List<Cell> dumpster) => dumpster.Select(c => new Cell(c.X + DumpsterRoll, c.Y)).ToList();
 
     // What a pipe fills: from its wall across to the next one. Null when it does not hang on a wall like it should.
     public Rect? SteamFrom(Cell pipe)
@@ -241,9 +271,12 @@ public class LevelLayout
         CheckPair(Keycard, KeycardDoor);
         CheckPair(PowerSwitch, PowerDoor);
         CheckPair(LockdownTerminal, LockdownDoor);
+        CheckPair(Plate, PlateDoor);
+        CheckPair(Emitter, Laser);
+        CheckPair(Turret, TurretTerminal);
         void CheckPair(char key, char door) => Check(Find(key).Count > 0 == Find(door).Count > 0, $"'{key}' and '{door}' only work together");
 
-        foreach (char single in new[] { Button, ButtonDoor, Keycard, KeycardDoor, PowerDoor, LockdownTerminal, LockdownDoor })
+        foreach (char single in new[] { Button, ButtonDoor, Keycard, KeycardDoor, PowerDoor, LockdownTerminal, LockdownDoor, PlateDoor, Boss, Cure })
             Check(Groups(single).Count <= 1, $"Only one '{single}' is supported per level");
 
         // Open floor next to nothing is a hole in the outer wall
@@ -271,11 +304,21 @@ public class LevelLayout
             Check(car.Count == 8 && (car.All(new Rect(car[0].X, car[0].Y, 4, 2).Contains) || car.All(new Rect(car[0].X, car[0].Y, 2, 4).Contains)),
                 $"The car at {car[0]} must be 4x2 or 2x4 tiles");
         foreach (List<Cell> dumpster in Groups(Dumpster))
-            Check(dumpster.All(c => Enumerable.Range(1, DumpsterRoll).Select(i => new Cell(c.X + i, c.Y)).All(next => At(next) == Floor || At(next) == Dumpster)),
+            Check(dumpster.All(c => Enumerable.Range(1, DumpsterRoll).Select(i => new Cell(c.X + i, c.Y)).All(next => At(next) == Floor || At(next) == Dumpster || At(next) == Plate)),
                 $"The dumpster at {dumpster[0]} needs {DumpsterRoll} free tiles to roll to the right");
         foreach (List<Cell> fuel in Groups(Fuel))
             Check(Find(Barrel).Any(b => fuel.Any(c => Distance(c, b) <= BlastRadius))
                 || Groups(Car).Any(car => fuel.Any(c => DistanceToMiddle(c, car) <= BlastRadius)), $"No barrel or car can light the fuel at {fuel[0]}");
+        CheckShape(Turret, 2, 2);
+        CheckShape(Plate, 2, 2);
+        Check(Groups(Plate).Count != 1, "One plate (o) alone is just a button, use two");
+        Check(Find(Plate).Count == 0 || Groups(Dumpster).Any(d => Groups(Plate).Any(p => p.Any(c => DistanceToMiddle(c, AfterRolling(d)) < 0.8))),
+            "Nobody alone can hold down all plates (o), a dumpster has to stop on one of them");
+        foreach (List<Cell> laser in Groups(Laser))
+        {
+            Check(laser.All(c => c.X == laser[0].X) || laser.All(c => c.Y == laser[0].Y), $"The laser at {laser[0]} must be a straight line");
+            Check(EmittersOf(laser).Count > 0, $"The laser at {laser[0]} has no emitter (e)");
+        }
         foreach (List<Cell> track in Groups(Track))
         {
             Rect area = new Rect(track[0].X, track[0].Y, track.Max(c => c.X) - track[0].X + 1, TrackHeight);
@@ -303,7 +346,7 @@ public class LevelLayout
         foreach (List<Cell> bed in Pieces(BedParts, 2))
             Check(bed.Count(c => At(c) == Sleeper) <= 1, $"Only one can sleep in the bed at {bed[0]}");
 
-        foreach (char letter in new[] { BreakableCrate, CrackedWall, Window, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor })
+        foreach (char letter in new[] { BreakableCrate, CrackedWall, Window, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor, PlateDoor, Laser })
             foreach (List<Cell> opening in Groups(letter))
                 Check(opening.Count >= MinimumOpening, $"The opening '{letter}' at {opening[0]} is narrower than {MinimumOpening} tiles");
 
@@ -311,7 +354,7 @@ public class LevelLayout
             Check(Rooms.Count(r => r.Area.Contains(enemy)) == 1, $"The enemy at {enemy} must be in exactly one room");
 
         // A door that can be walked around has no purpose
-        foreach ((char key, char door) in new[] { (Button, ButtonDoor), (Keycard, KeycardDoor), (PowerSwitch, PowerDoor), (LockdownTerminal, LockdownDoor) })
+        foreach ((char key, char door) in new[] { (Button, ButtonDoor), (Keycard, KeycardDoor), (PowerSwitch, PowerDoor), (LockdownTerminal, LockdownDoor), (Plate, PlateDoor), (Emitter, Laser) })
             if (Find(key).Count > 0)
                 Check(!Find(Exit).Any(Reachable(key.ToString()).Contains), $"The exit can be reached without using '{key}'");
 

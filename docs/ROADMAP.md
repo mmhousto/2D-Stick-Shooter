@@ -79,7 +79,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 - [ ] Arena layouts and art that change per run, once the levels have all their art
 - [x] Endless waves introduce types gradually (Fast in wave 2 or 3, Dupe in 4 or 5, Armor from 6 to 8, Shielded from 9 to 11), each with a tip
 - [x] All new behaviour stays server-authoritative, with visuals synced to clients
-- [ ] BossSquare, together with level 5 in v0.5
+- [x] BossSquare, together with level 5 in v0.5
 - [ ] Playtest Endless solo and with 4 players, then tune the numbers
 - [x] Story playtested in co-op, both levels. After it: more enemies in the rooms (79 in the Lab, 97 in Quarantine) and lockdowns (from 14 and from 20 for one player, 40 alive at most), 8 instead of 16 shots in a found Shotblaster and no ammo box next to it
 - [x] Co-op HUD: every player with health and slow motion below the objective, and how to switch players while spectating
@@ -137,15 +137,27 @@ The rest of v0.4:
 | Train on a timer | Kills everything on the tracks, also you | 4 Subway |
 | Steam pipe | Shoot it to block a tunnel for a while | 4 Subway |
 | Turret terminal | Turns a hostile turret to your side | 5 Cure Facility |
-| Laser grid | Off by switch, or by destroying its emitter | 5 Cure Facility |
+| Laser grid | Stops players, not bullets. Off by destroying its emitters | 5 Cure Facility |
 | Pressure plates | Two at once in co-op, a pushable crate does it alone | 5 Cure Facility |
 
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
 ## v0.5: Story level 5, the first boss
 
-- [ ] Level 5, the Cure Facility: map, art, turrets, laser grid, pressure plates, Assault Blaster, and the BossSquare
-- [ ] The boss only looks dead: a complete fight, a body that stays, and no kill for it on the results screen
+Level 5, the Cure Facility:
+
+- [x] First playable map with 19 areas on 211x46 tiles (`CureFacilityLevel.cs`), 157 enemies for one player. Waves of 8, 14 and 18 come with the three phases of the boss
+- [ ] Build its scene: `ZombSquare > Build Cure Facility Level`
+- [x] Turrets (`i` on a map, 2x2): light up for 0.6 seconds, then fire three shots where they aimed. Their terminal (`j`), one per room, turns them against the zombies
+- [x] Laser grids (`g`): stop and hurt players, bullets go through. Off once every emitter (`e`) close to it is shot
+- [x] Pressure plates (`o`) and their door (`a`): opens once both are down, with two players, or one and a crate on rails (`q`)
+- [x] BossSquare (`m`): 6000 health and half of that more for each extra player. Fans, rings and spirals of shots, and a charge along a red path. Breaks the pillars of the arena
+- [x] The boss only looks dead: a complete fight, a body that stays, and no kill for it on the results screen
+- [x] The cure (`k`), and an exit that only opens for a team that has it
+- [x] Assault Blaster at the start, before the first fight
+- [x] Its own look (`Tools/Art/CureFacility`)
+- [ ] Sounds for turrets, lasers, plates and the boss, and music for the fight
+- [ ] Playtest solo and with 4 players: health of the boss, its attacks, turrets, ammo
 
 Part one of the story, out of the outbreak (part two follows in v0.6 to v0.10):
 

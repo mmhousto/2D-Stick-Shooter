@@ -29,6 +29,7 @@ public static class LevelBuilder
     private const int BreakableHealth = 75;
     private const int BarrelHealth = 25;
     private const int CarHealth = 150;
+    private const int EmitterHealth = 50;
     // Floor around the walls, so the edge of the level never shows the empty background
     private const float FloorMargin = 15f;
 
@@ -52,7 +53,17 @@ public static class LevelBuilder
     private static readonly Color LampColor = new Color(1f, 0.85f, 0.6f);
     private static readonly Color TrainColor = new Color(0.45f, 0.85f, 1f);
     private static readonly Color SteamColor = new Color(0.9f, 0.95f, 1f);
+    private static readonly Color PlateDoorColor = new Color(0.3f, 1f, 0.55f);
+    private static readonly Color LaserColor = new Color(1f, 0.15f, 0.15f);
+    private static readonly Color HostileColor = new Color(1f, 0.25f, 0.15f);
+    private static readonly Color FriendlyColor = new Color(0.2f, 0.9f, 0.4f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
+
+    [MenuItem("ZombSquare/Build Cure Facility Level")]
+    private static void BuildCureFacility()
+    {
+        Build(CureFacilityLevel.Create());
+    }
 
     [MenuItem("ZombSquare/Build Subway Level")]
     private static void BuildSubway()
@@ -83,6 +94,7 @@ public static class LevelBuilder
         List<string> problems = level.Validate();
         if (!Mathf.Approximately(Explosion.RADIUS, LevelLayout.BlastRadius)) problems.Add("Explosion.RADIUS and LevelLayout.BlastRadius differ");
         if (Dumpster.ROLL != LevelLayout.DumpsterRoll) problems.Add("Dumpster.ROLL and LevelLayout.DumpsterRoll differ");
+        if (BossSquare.PHASES != LevelDefinition.BossPhases) problems.Add("BossSquare.PHASES and LevelDefinition.BossPhases differ");
         if (problems.Count > 0)
         {
             Debug.LogError($"{level.Name} was not built:\n{string.Join("\n", problems)}");
@@ -137,6 +149,8 @@ public static class LevelBuilder
             EnemyAI armor = Load<GameObject>("Assets/Prefabs/ArmorSquare.prefab").GetComponent<EnemyAI>();
             EnemyAI shielded = Load<GameObject>("Assets/Prefabs/ShieldedSquare.prefab").GetComponent<EnemyAI>();
 
+            BossSquare boss = Load<GameObject>("Assets/Prefabs/BossSquare.prefab").GetComponent<BossSquare>();
+
             CopyTemplate();
             RemoveTemplateProps(cratePrefab, breakablePrefab, buttonPrefab,
                 Load<GameObject>(Environment + "Door.prefab"),
@@ -172,11 +186,14 @@ public static class LevelBuilder
             PlaceTracks();
             PlaceSteamPipes();
             PlaceFuseBoxes();
+            PlaceTurrets();
+            PlaceLasers();
+            PlacePlates();
 
             PlaceButton(buttonPrefab);
             PlaceKeycard();
             PlacePower();
-            PlaceLockdown(armor, shielded);
+            PlaceLockdown(armor, shielded, boss);
             PlaceRewardsAndTexts();
             PlaceWeapons(weaponPrefab, newWeapon, ammoPrefab);
             PlaceExit();
@@ -709,9 +726,7 @@ public static class LevelBuilder
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.FuseBox))
             {
                 FuseBox logic = Usable<FuseBox>("Fuse Box", PlaceOf(cell), "FuseBoxOff", SwitchColor, "FuseBoxOn", UsedColor);
-                LevelLayout.Rect room = level.FloorAt(cell).Area;
-                Vector3 bottomLeft = WorldOf(new LevelLayout.Cell(room.X, room.Y + room.Height - 1));
-                logic.room = new Rect(bottomLeft.x - 0.5f, bottomLeft.y - 0.5f, room.Width, room.Height);
+                logic.room = InWorld(level.FloorAt(cell).Area);
                 logic.lamps = root.GetComponentsInChildren<Light2D>(true)
                     .Where(l => l.name == LampName && logic.room.Contains((Vector2)l.transform.position)).ToArray();
             }
@@ -840,7 +855,7 @@ public static class LevelBuilder
             }
         }
 
-        private void PlaceLockdown(EnemyAI armor, EnemyAI shielded)
+        private void PlaceLockdown(EnemyAI armor, EnemyAI shielded, BossSquare boss)
         {
             GameObject door = BuildDoor("Lockdown Door", LevelLayout.LockdownDoor, LockdownDoorColor);
             if (door == null) return;
@@ -868,15 +883,120 @@ public static class LevelBuilder
             LockdownTerminal terminal = Usable<LockdownTerminal>("Lockdown Terminal", PlaceOf(layout.Find(LevelLayout.LockdownTerminal)[0]), "LockdownTerminal", LockdownDoorColor, "LockdownTerminalAlarm", AlarmColor);
             terminal.exit = exit;
             terminal.entrance = entrance;
-            LevelLayout.Rect room = level.LockdownRoom().Area;
-            Vector3 topLeft = WorldOf(new LevelLayout.Cell(room.X, room.Y));
-            terminal.room = new Rect(topLeft.x - 0.5f, topLeft.y + 0.5f - room.Height, room.Width, room.Height);
+            terminal.room = InWorld(level.LockdownRoom().Area);
             terminal.spawnPoints = spawnPoints.ToArray();
             terminal.waves = level.LockdownWaves;
             // The newest one, and only where players already met it
             if (layout.Find(LevelLayout.ShieldedEnemy).Count > 0) terminal.specialEnemy = shielded;
             else if (layout.Find(LevelLayout.ArmorEnemy).Count > 0) terminal.specialEnemy = armor;
             terminal.objectiveAfter = level.DuringLockdown;
+            PlaceBoss(terminal, boss);
+        }
+
+        private void PlaceBoss(LockdownTerminal terminal, BossSquare boss)
+        {
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Boss))
+            {
+                terminal.boss = boss;
+                terminal.bossSpawn = Child("Boss Spawn").transform;
+                terminal.bossSpawn.position = PlaceOf(cell);
+            }
+            if (terminal.boss == null) return;
+
+            // It comes through the pillars of its room
+            foreach (GameObject pillar in FindAll<BoxCollider2D>().Select(c => c.gameObject).Where(g => g.name == "Pillar"))
+            {
+                if (!terminal.room.Contains((Vector2)pillar.transform.position)) continue;
+                BossCover cover = pillar.AddComponent<BossCover>();
+                cover.rubble = Picture("PillarBroken");
+                cover.rubbleOrder = order - 1;
+            }
+        }
+
+        private void PlaceTurrets()
+        {
+            List<Turret> turrets = new List<Turret>();
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Turret))
+            {
+                GameObject turret = PlaceMachine("Turret", cells, "TurretBase");
+                Glow(turret, HostileColor, 3f);
+                Turret logic = turret.AddComponent<Turret>();
+                logic.eye = turret.GetComponent<Light2D>();
+                logic.ownColor = FriendlyColor;
+                GameObject barrel = Picture("Barrel", turret.transform.position, Picture("TurretBarrel"), 4);
+                barrel.transform.SetParent(turret.transform, true);
+                logic.barrel = barrel.GetComponent<SpriteRenderer>();
+                logic.ownBarrel = Picture("TurretBarrelOurs");
+                // Leaves from below the barrel
+                Sprite picture = Load<Sprite>("Assets/Sprites/Enemies/Shot.png");
+                logic.shot = new Shot.Look { picture = picture, material = unlit, color = HostileColor, damage = 8, speed = 11f, order = order + 3 };
+                logic.ownShot = new Shot.Look { picture = picture, material = unlit, color = FriendlyColor, damage = 25, speed = 16f, order = order + 3 };
+                turrets.Add(logic);
+            }
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.TurretTerminal))
+            {
+                TurretTerminal terminal = Usable<TurretTerminal>("Turret Terminal", PlaceOf(cell), "TurretTerminal", HostileColor, "TurretTerminalOurs", FriendlyColor);
+                Rect room = InWorld(level.FloorAt(cell).Area);
+                terminal.turrets = turrets.Where(t => room.Contains((Vector2)t.transform.position)).ToArray();
+            }
+        }
+
+        private void PlaceLasers()
+        {
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Laser))
+            {
+                Vector2 size = Size(cells);
+                bool upright = size.y > size.x;
+                // Solid for players only, see LaserGrid
+                LaserGrid grid = Child("Laser Grid").AddComponent<LaserGrid>();
+                grid.transform.position = Center(cells);
+                grid.gameObject.AddComponent<BoxCollider2D>().size = upright ? new Vector2(0.5f, size.y) : new Vector2(size.x, 0.5f);
+                BlockEnemies(grid.gameObject);
+                foreach (LevelLayout.Cell cell in cells)
+                {
+                    GameObject beam = Picture("Beam", WorldOf(cell), Picture("Laser"), 2);
+                    beam.GetComponent<SpriteRenderer>().sharedMaterial = unlit;
+                    if (upright) beam.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+                    beam.transform.SetParent(grid.transform, true);
+                }
+                Glow(grid.gameObject, LaserColor, Mathf.Max(size.x, size.y) * 0.7f);
+
+                grid.emitters = layout.EmittersOf(cells).Select(cell =>
+                {
+                    GameObject emitter = PlaceBreakable("Laser Emitter", cell, EmitterHealth, "LaserEmitter");
+                    Glow(emitter, LaserColor, 2.5f);
+                    return emitter;
+                }).ToArray();
+            }
+        }
+
+        private void PlacePlates()
+        {
+            GameObject door = BuildDoor("Plate Door", LevelLayout.PlateDoor, PlateDoorColor);
+            if (door == null) return;
+
+            // Apart from the door, which is gone once it opens
+            PlateDoor logic = Child("Plate Door Logic").AddComponent<PlateDoor>();
+            logic.transform.position = door.transform.position;
+            logic.door = door;
+            logic.objectiveAfter = level.AfterPlates;
+            logic.plates = layout.Groups(LevelLayout.Plate).Select(cells =>
+            {
+                GameObject look = Picture("Pressure Plate", Center(cells), Picture("PlateUp"), -2);
+                PressurePlate plate = look.AddComponent<PressurePlate>();
+                plate.picture = look.GetComponent<SpriteRenderer>();
+                plate.up = Picture("PlateUp");
+                plate.down = Picture("PlateDown");
+                plate.area = new Rect((Vector2)Center(cells) - Size(cells) / 2f, Size(cells));
+                plate.weights = root.GetComponentsInChildren<Dumpster>();
+                return plate;
+            }).ToArray();
+        }
+
+        private Rect InWorld(LevelLayout.Rect area)
+        {
+            Vector3 bottomLeft = WorldOf(new LevelLayout.Cell(area.X, area.Y + area.Height - 1));
+            return new Rect(bottomLeft.x - 0.5f, bottomLeft.y - 0.5f, area.Width, area.Height);
         }
 
         private void PlaceRewardsAndTexts()
@@ -928,7 +1048,13 @@ public static class LevelBuilder
             look.transform.SetParent(exit.transform, true);
             look.transform.localScale = new Vector3(area.size.x / sprite.bounds.size.x, area.size.y / sprite.bounds.size.y, 1f);
 
-            exit.AddComponent<LevelExit>();
+            LevelExit logic = exit.AddComponent<LevelExit>();
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Cure))
+            {
+                Cure cure = Usable<Cure>("Cure", PlaceOf(cell), "Cure", UsedColor, "CureTaken");
+                cure.objectiveAfter = level.AfterCure;
+                logic.needs = cure;
+            }
         }
 
         private void PlaceStory()

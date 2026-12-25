@@ -1,9 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// Using it sets off the alarm: the way in shuts, and both doors open once every wave is dead
+// Using it sets off the alarm: the way in shuts, and both doors open once every wave is dead, or the boss is down
 public class LockdownTerminal : InteractableObject
 {
     private const float SECONDS_BEFORE_WAVE = 3f;
@@ -13,6 +14,10 @@ public class LockdownTerminal : InteractableObject
     // A big wave of a full team comes in as fast as room is made, so it stays playable and smooth
     private const int MOST_ALIVE = 40;
     private const float ALARM_SPEED = 2.5f;
+    private const float SECONDS_AFTER_BOSS = 3f;
+    // To take down everybody else: armor or a small one on top, the body, and what it splits into
+    private const int LAYERS = 4;
+    private const int ENOUGH = 100000;
 
     public RemoteDoor exit;
     [Tooltip("The door that shuts behind the team. Inactive until the lockdown starts, the exit opens it again.")]
@@ -24,10 +29,13 @@ public class LockdownTerminal : InteractableObject
     public int[] waves = new int[0];
     [Tooltip("Optional: the enemy this level introduces, sent in between the others")]
     public EnemyAI specialEnemy;
+    [Tooltip("Optional: it wakes up, and one wave comes with each of its phases")]
+    public BossSquare boss;
+    public Transform bossSpawn;
 
     protected override void OnActivated()
     {
-        ObjectiveDisplay.ShowMessage("LOCKDOWN", 3f);
+        ObjectiveDisplay.ShowMessage(boss != null ? $"{boss.displayName} IS AWAKE" : "LOCKDOWN", 3f);
         if (entrance != null)
         {
             BringInside();
@@ -35,7 +43,7 @@ public class LockdownTerminal : InteractableObject
             LevelNavMesh.Rebuild();
         }
         StartCoroutine(FlashAlarm());
-        if (HasControl) StartCoroutine(RunWaves());
+        if (HasControl) StartCoroutine(boss != null ? RunBoss() : RunWaves());
     }
 
     // The whole time, because players come back to life where they died, which can be on the other side of the door
@@ -87,20 +95,48 @@ public class LockdownTerminal : InteractableObject
         {
             yield return new WaitForSeconds(SECONDS_BEFORE_WAVE);
 
-            int count = Encounter.ForTeam(wave);
-            for (int i = 0; i < count; i++)
-            {
-                Vector3 position = spawnPoints[i % spawnPoints.Length].position;
-                bool isSpecial = specialEnemy != null && i % SPECIAL_EVERY == SPECIAL_EVERY - 1;
-                EnemyAI enemy = isSpecial ? EnemyPool.instance.Spawn(specialEnemy, position) : EnemyPool.instance.SpawnRandom(position);
-                enemy.Chase();
-                alive.Add((enemy, enemy.Lives));
-                yield return new WaitForSeconds(SECONDS_BETWEEN_ENEMIES);
-                while (CountLiving(alive) >= MOST_ALIVE) yield return null;
-            }
-
+            yield return SendWave(wave, alive);
             while (CountLiving(alive) > 0) yield return null;
         }
+        exit.ActivateForEveryone();
+    }
+
+    private IEnumerator SendWave(int wave, List<(EnemyAI enemy, int lives)> alive)
+    {
+        int count = Encounter.ForTeam(wave);
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 position = spawnPoints[i % spawnPoints.Length].position;
+            bool isSpecial = specialEnemy != null && i % SPECIAL_EVERY == SPECIAL_EVERY - 1;
+            EnemyAI enemy = isSpecial ? EnemyPool.instance.Spawn(specialEnemy, position) : EnemyPool.instance.SpawnRandom(position);
+            enemy.Chase();
+            alive.Add((enemy, enemy.Lives));
+            yield return new WaitForSeconds(SECONDS_BETWEEN_ENEMIES);
+            while (CountLiving(alive) >= MOST_ALIVE) yield return null;
+        }
+    }
+
+    private IEnumerator RunBoss()
+    {
+        yield return new WaitForSeconds(SECONDS_BEFORE_WAVE);
+        BossSquare awake = EnemyPool.instance.Spawn(boss.GetComponent<EnemyAI>(), bossSpawn.position).GetComponent<BossSquare>();
+        awake.Begin(room);
+
+        List<(EnemyAI enemy, int lives)> alive = new List<(EnemyAI, int)>();
+        List<Coroutine> sending = new List<Coroutine>();
+        int sent = 0;
+        while (!awake.IsDown)
+        {
+            if (sent <= awake.Phase && sent < waves.Length) sending.Add(StartCoroutine(SendWave(waves[sent++], alive)));
+            yield return null;
+        }
+
+        // The rest goes down with it
+        foreach (Coroutine wave in sending) StopCoroutine(wave);
+        for (int i = 0; i < LAYERS; i++)
+            foreach (EnemyAI enemy in EnemyPool.instance.Active.ToArray())
+                if (room.Contains((Vector2)enemy.transform.position)) enemy.GetComponent<Health>().TakeDamage(ENOUGH, LevelStats.NOBODY);
+        yield return new WaitForSeconds(SECONDS_AFTER_BOSS);
         exit.ActivateForEveryone();
     }
 

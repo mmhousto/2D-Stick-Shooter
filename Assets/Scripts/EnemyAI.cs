@@ -23,6 +23,9 @@ public class EnemyAI : MonoBehaviour
     [Tooltip("Lit by the lights of the level")]
     public Material markingMaterial;
 
+    [Tooltip("For big ones: a flash that size would be hard on the eyes")]
+    public bool flashesSoftly;
+
     // The prefab whose pool this belongs to
     [System.NonSerialized] public EnemyAI sourcePrefab;
 
@@ -206,7 +209,8 @@ public class EnemyAI : MonoBehaviour
     private IEnumerator FlashCoroutine()
     {
         // Far over white, which makes it light up
-        spriteRenderer.color = GameSettings.ReduceFlashes.IsOn ? Color.Lerp(originalColor, Color.white, 0.5f) : new Color(255, 50, 50);
+        if (flashesSoftly) spriteRenderer.color = Color.Lerp(originalColor, Color.red, 0.3f);
+        else spriteRenderer.color = GameSettings.ReduceFlashes.IsOn ? Color.Lerp(originalColor, Color.white, 0.5f) : new Color(255, 50, 50);
         yield return new WaitForSeconds(0.15f);
         spriteRenderer.color = originalColor;
         flash = null;
