@@ -31,6 +31,7 @@ public class Health : NetworkBehaviour
     public bool IsDead => CurrentHealth <= 0;
     public bool IsHurt => CurrentHealth < CurrentMaxHealth;
     public int CurrentHealth => IsSpawned ? HealthAmount.Value : soloHealth;
+    public float PartLeft => CurrentMaxHealth > 0 ? Mathf.Clamp01((float)CurrentHealth / CurrentMaxHealth) : 0f;
     private int CurrentMaxHealth => IsSpawned ? maxHealthAmount.Value : maxHealth;
     private static bool IsCoop => MainManager.players == MainManager.Players.Coop;
     private bool IsPlayer => CompareTag("Player");

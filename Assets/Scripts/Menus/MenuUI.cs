@@ -9,6 +9,8 @@ public static class MenuUI
     // Dark enough for white text, also for players who cannot tell red from gray
     public static readonly Color ROW = new Color(0.26f, 0.26f, 0.26f, 1f);
     public static readonly Color SELECTED = new Color(0.75f, 0.08f, 0.08f, 1f);
+    // Text on a panel, brighter than the buttons so it stays readable
+    public static readonly Color RED = new Color(1f, 0.25f, 0.2f, 1f);
     private static readonly Color PANEL = new Color(0.12f, 0.12f, 0.12f, 0.97f);
 
     private static TMP_FontAsset font;

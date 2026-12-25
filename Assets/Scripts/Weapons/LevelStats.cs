@@ -39,6 +39,8 @@ public class LevelStats
         if (clean != "") player.Name = clean;
     }
 
+    public string NameOf(ulong id) => Find(id).Name;
+
     // As the server sent it
     public void Add(ulong id, string name, int kills, int deaths)
     {

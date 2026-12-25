@@ -13,6 +13,7 @@ public class EndScreen : MonoBehaviour
     public class Content
     {
         public string title, text;
+        public Color titleColor = Color.white;
         public LevelStats stats;
         // Which of the players is on this machine
         public ulong you;
@@ -30,10 +31,11 @@ public class EndScreen : MonoBehaviour
     private const float SECONDS_BEFORE_BUTTONS = 0.8f;
     // A double click must not go through two pages
     private const float SECONDS_BETWEEN_PAGES = 0.3f;
-    private const float TOP = 170f;
+    private const float TOP = 280f;
     // The lines share this, so a full team still fits
-    private const float LINES_HEIGHT = 365f;
-    private const float MAX_LINE = 58f;
+    private const float LINES_HEIGHT = 480f;
+    private const float MAX_LINE = 52f;
+    private const float TEXT_SIZE = 25f;
     private const float LEFT = -430f;
 
     private static EndScreen instance;
@@ -58,7 +60,7 @@ public class EndScreen : MonoBehaviour
         instance.root = root;
         instance.content = content;
         MenuUI.Panel(root, Vector2.zero, new Vector2(1100f, 960f));
-        MenuUI.Label(content.title, root, new Vector2(0f, 395f), new Vector2(1000f, 110f), 84f);
+        MenuUI.Label(content.title, root, new Vector2(0f, 415f), new Vector2(1000f, 80f), 58f).color = content.titleColor;
         instance.ShowStats();
         instance.WaitForButtons(SECONDS_BEFORE_BUTTONS);
     }
@@ -68,12 +70,16 @@ public class EndScreen : MonoBehaviour
         StartPage(content.text);
         LevelStats stats = content.stats;
         List<string[]> lines = new List<string[]> { new[] { "Time", "", stats.Time } };
+        int yours = -1;
         if (stats.IsTeam)
         {
             lines.Add(new[] { "", "Kills", "Deaths" });
             foreach (LevelStats.Player player in stats.Players)
+            {
+                if (player.Id == content.you) yours = lines.Count;
                 lines.Add(new[] { player.Id == content.you ? player.Name + " (you)" : player.Name, player.Kills.ToString(),
                     player.Id == LevelStats.NOBODY ? "" : player.Deaths.ToString() });
+            }
             lines.Add(new[] { "Total", stats.Kills.ToString(), stats.Deaths.ToString() });
         }
         else
@@ -82,9 +88,9 @@ public class EndScreen : MonoBehaviour
             lines.Add(new[] { "Deaths", "", stats.Deaths.ToString() });
         }
         foreach ((string name, string value) in content.more) lines.Add(new[] { name, "", value });
-        AddLines(lines);
+        AddLines(lines, yours);
 
-        if (content.found.Count > 0) AddButton("CONTINUE", 0f, -270f, 560f, () => Turn(ShowFound));
+        if (content.found.Count > 0) AddButton("CONTINUE", 0f, -285f, 560f, () => Turn(ShowFound));
         else AddMain();
         AddButton("GO HOME", 0f, -390f, 560f, GoHome);
         SelectFirst();
@@ -125,27 +131,28 @@ public class EndScreen : MonoBehaviour
         }
         buttons.Clear();
         page = HudPanel.Add<RectTransform>("Page", root, Vector2.zero, Vector2.zero);
-        MenuUI.Label(text, page, new Vector2(0f, 262f), new Vector2(1000f, 130f), 34f);
+        MenuUI.Label(text, page, new Vector2(0f, 328f), new Vector2(1000f, 80f), 24f);
     }
 
-    // A name and two numbers. The middle one is empty where there is only one.
-    private void AddLines(List<string[]> lines)
+    // A name and two numbers. The middle one is empty where there is only one. Yours is red, to find it among the others.
+    private void AddLines(List<string[]> lines, int yours = -1)
     {
         float height = Mathf.Min(MAX_LINE, LINES_HEIGHT / lines.Count);
-        float size = height * 0.68f;
+        float size = Mathf.Min(TEXT_SIZE, height * 0.6f);
         for (int i = 0; i < lines.Count; i++)
         {
             float y = TOP - (i + 0.5f) * height;
-            MenuUI.Label(lines[i][0], page, new Vector2(LEFT + 260f, y), new Vector2(520f, height), size, TextAlignmentOptions.Left);
-            MenuUI.Label(lines[i][1], page, new Vector2(170f, y), new Vector2(160f, height), size, TextAlignmentOptions.Right);
-            MenuUI.Label(lines[i][2], page, new Vector2(340f, y), new Vector2(180f, height), size, TextAlignmentOptions.Right);
+            Color color = i == yours ? MenuUI.RED : Color.white;
+            MenuUI.Label(lines[i][0], page, new Vector2(LEFT + 260f, y), new Vector2(520f, height), size, TextAlignmentOptions.Left).color = color;
+            MenuUI.Label(lines[i][1], page, new Vector2(170f, y), new Vector2(160f, height), size, TextAlignmentOptions.Right).color = color;
+            MenuUI.Label(lines[i][2], page, new Vector2(340f, y), new Vector2(180f, height), size, TextAlignmentOptions.Right).color = color;
         }
     }
 
     private void AddMain()
     {
-        if (content.main != null) AddButton(content.mainName, 0f, -270f, 560f, () => Leave(content.main));
-        else if (content.waiting != null) MenuUI.Label(content.waiting, page, new Vector2(0f, -270f), new Vector2(1000f, 80f), 34f);
+        if (content.main != null) AddButton(content.mainName, 0f, -285f, 560f, () => Leave(content.main));
+        else if (content.waiting != null) MenuUI.Label(content.waiting, page, new Vector2(0f, -285f), new Vector2(1000f, 60f), 24f);
     }
 
     private void GoHome() => Leave(GameSession.GoHome);
@@ -159,7 +166,7 @@ public class EndScreen : MonoBehaviour
 
     private void AddButton(string text, float x, float y, float width, Action action)
     {
-        buttons.Add(MenuUI.Button(text, page, new Vector2(x, y), new Vector2(width, 104f), 46f, action));
+        buttons.Add(MenuUI.Button(text, page, new Vector2(x, y), new Vector2(width, 84f), 32f, action));
     }
 
     private IEnumerator TurnOnButtons(float seconds)

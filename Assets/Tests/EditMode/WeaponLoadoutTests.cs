@@ -103,6 +103,28 @@ public class WeaponLoadoutTests
         Assert.That(loadout.MaxAmmo(Shotblaster), Is.EqualTo(60));
     }
 
+    [Test]
+    public void ABiggerReserveComesWithAmmoAndStays()
+    {
+        WeaponLoadout loadout = Create();
+        Assert.That(loadout.UsesAmmo(), Is.False, "nothing to upgrade with only the Blaster");
+        loadout.Take(Shotblaster);
+        Assert.That(loadout.UsesAmmo(), Is.True);
+
+        WeaponLoadout before = loadout.Copy();
+        loadout.ImproveReserve();
+        Assert.That(loadout.MaxAmmo(Shotblaster), Is.EqualTo(36));
+        Assert.That(loadout.Ammo(Shotblaster), Is.EqualTo(22));
+        Assert.That(before.MaxAmmo(Shotblaster), Is.EqualTo(30), "trying a level again gives back the old one");
+        Assert.That(loadout.Copy().MaxAmmo(Shotblaster), Is.EqualTo(36));
+
+        loadout.Take(Shotblaster);
+        Assert.That(loadout.MaxAmmo(Shotblaster), Is.EqualTo(72));
+        loadout.Take(Sniper);
+        Assert.That(loadout.MaxAmmo(Sniper), Is.EqualTo(5), "also for weapons found later");
+        Assert.That(loadout.IsUnlimited(Blaster) && loadout.MaxAmmo(Blaster) == 0, Is.True);
+    }
+
     [TestCase(0f, 1f, 1, 0)]
     [TestCase(0f, -1f, 1, 0)]
     [TestCase(0.1f, 1f, 2, 0)]

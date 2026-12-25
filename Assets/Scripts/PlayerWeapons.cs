@@ -113,6 +113,8 @@ public class PlayerWeapons : NetworkBehaviour
 
     public bool NeedsAmmo => loadout.NeedsAmmo();
     public void TakeAmmoBox() => loadout.TakeAmmoBox();
+    public bool UsesAmmo => loadout.UsesAmmo();
+    public void ImproveAmmoReserve() => loadout.ImproveReserve();
 
     // Only on the machine that controls the player, ammo is not synced
     public bool HasAmmo(Hand hand) => loadout.HasAmmo(loadout.Equipped(hand));

@@ -22,12 +22,15 @@ public readonly struct AmmoLimits
 public class WeaponLoadout
 {
     private const int MaxCopies = 2;
+    private const float ReservePerUpgrade = 1.2f;
 
     private readonly IReadOnlyList<AmmoLimits> limits;
     private readonly int[] copies;
     private readonly int[] ammo;
     private readonly int[] equipped = new int[2];
     private readonly List<int> owned = new List<int> { 0 };
+    // How much more than usual every weapon can hold, from upgrades
+    private float reserve = 1f;
 
     public WeaponLoadout(IReadOnlyList<AmmoLimits> limits)
     {
@@ -43,6 +46,7 @@ public class WeaponLoadout
         copies.CopyTo(copy.copies, 0);
         ammo.CopyTo(copy.ammo, 0);
         equipped.CopyTo(copy.equipped, 0);
+        copy.reserve = reserve;
         copy.owned.Clear();
         copy.owned.AddRange(owned);
         return copy;
@@ -55,7 +59,7 @@ public class WeaponLoadout
 
     // Two of a kind share their ammo, and can hold twice as much
     public int Ammo(int weapon) => ammo[weapon];
-    public int MaxAmmo(int weapon) => limits[weapon].Max * copies[weapon];
+    public int MaxAmmo(int weapon) => (int)Math.Round(limits[weapon].Max * copies[weapon] * reserve);
     public bool IsUnlimited(int weapon) => limits[weapon].Max == 0;
     public bool HasAmmo(int weapon) => IsUnlimited(weapon) || ammo[weapon] > 0;
 
@@ -123,6 +127,18 @@ public class WeaponLoadout
     public void TakeAmmoBox()
     {
         foreach (int weapon in owned) AddAmmo(weapon, limits[weapon].Box);
+    }
+
+    // False with only weapons that never run out
+    public bool UsesAmmo() => owned.Exists(weapon => !IsUnlimited(weapon));
+
+    // Comes with the ammo for the new room, also for weapons found later it holds more
+    public void ImproveReserve()
+    {
+        int[] before = new int[limits.Count];
+        foreach (int weapon in owned) before[weapon] = MaxAmmo(weapon);
+        reserve *= ReservePerUpgrade;
+        foreach (int weapon in owned) AddAmmo(weapon, MaxAmmo(weapon) - before[weapon]);
     }
 
     private void AddAmmo(int weapon, int amount)

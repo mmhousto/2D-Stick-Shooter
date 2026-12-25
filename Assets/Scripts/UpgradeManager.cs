@@ -30,7 +30,7 @@ public class UpgradeManager : MonoBehaviour
         {
             // Also reopens the menu when several level ups were earned at once
             if (!upgradeMenu.gameObject.activeSelf)
-                upgradeMenu.gameObject.SetActive(true);
+                upgradeMenu.Open();
 
             TickTimer();
         }
@@ -52,7 +52,7 @@ public class UpgradeManager : MonoBehaviour
         if (timeLeft > 0) return;
 
         int owed = upgradesOwed;
-        upgradeMenu.upgradeButtons[0].GetComponent<Button>().onClick.Invoke();
+        upgradeMenu.First.GetComponent<Button>().onClick.Invoke();
 
         // Never hold up the game because a button is not hooked up
         if (upgradesOwed == owed) UpgradeChosen();

@@ -15,6 +15,11 @@ public class SlowMo : NetworkBehaviour
     private NetworkVariable<bool> isSlowing = new NetworkVariable<bool>(false,
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+    // How full the meter is, for the team list of the others. In steps, so it is not sent every frame.
+    private const byte METER_STEPS = 20;
+    private NetworkVariable<byte> meterSteps = new NetworkVariable<byte>(METER_STEPS,
+        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
     private Slider slowMoMeter;
     public float slowMoValue;
     private const float START_SLOW_MO = 1.5f;
@@ -22,6 +27,7 @@ public class SlowMo : NetworkBehaviour
     private GetPlayerInput playerInput;
     private Coroutine endSlowMo;
 
+    public float PartLeft => IsLocal ? Mathf.Clamp01(slowMoValue / maxSlowMo) : Mathf.Clamp01((float)meterSteps.Value / METER_STEPS);
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
 
     public override void OnNetworkSpawn()
@@ -72,6 +78,7 @@ public class SlowMo : NetworkBehaviour
             playerInput.isAutoMoving = false;
         }
 
+        if (IsSpawned) meterSteps.Value = (byte)Mathf.RoundToInt(PartLeft * METER_STEPS);
         if (!IsSpawned)
             SetActive(playerInput.isAutoMoving);
         else if (isSlowing.Value != playerInput.isAutoMoving)

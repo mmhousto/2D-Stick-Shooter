@@ -910,7 +910,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3467332873237661234, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: upgradeButtons.Array.size
-      value: 4
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 3467332873237661234, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: 'upgradeButtons.Array.data[0]'
@@ -928,6 +928,10 @@ PrefabInstance:
       propertyPath: 'upgradeButtons.Array.data[3]'
       value: 
       objectReference: {fileID: 8728847876060098674}
+    - target: {fileID: 3467332873237661234, guid: deb7159887567ce40a608aaa240ce090, type: 3}
+      propertyPath: 'upgradeButtons.Array.data[4]'
+      value: 
+      objectReference: {fileID: 491831703933493937}
     - target: {fileID: 4264732920778329259, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_fontSize
       value: 41.3
@@ -1128,5 +1132,10 @@ GameObject:
 --- !u!1 &9061681293643594712 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2239443466765858388, guid: deb7159887567ce40a608aaa240ce090, type: 3}
+  m_PrefabInstance: {fileID: 7121764239748386188}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &491831703933493937 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7207659926124195645, guid: deb7159887567ce40a608aaa240ce090, type: 3}
   m_PrefabInstance: {fileID: 7121764239748386188}
   m_PrefabAsset: {fileID: 0}

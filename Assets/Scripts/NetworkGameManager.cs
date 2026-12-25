@@ -71,6 +71,7 @@ public class NetworkGameManager : NetworkBehaviour
         if (IsCoop)
         {
             GameSession.ReturnHomeWhenStopped(NetworkManager);
+            TeamDisplay.Create();
 
             // Not earlier: the host's scene objects spawn before clients are told to load the scene
             if (NetworkManager.IsServer) SpawnPlayer(NetworkManager.LocalClientId, GameSession.PlayerName);
@@ -99,6 +100,7 @@ public class NetworkGameManager : NetworkBehaviour
 
         Vector3 position = spawnPoints[spawnedPlayerCount % spawnPoints.Length].position;
         GameObject player = Instantiate(playerPrefab, position, Quaternion.identity);
+        player.GetComponent<PlayerManager>().nameAtStart = stats.NameOf(clientId);
         player.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId, true);
         spawnedPlayerCount++;
     }
@@ -209,6 +211,7 @@ public class NetworkGameManager : NetworkBehaviour
         EndScreen.Show(new EndScreen.Content
         {
             title = "GAME OVER",
+            titleColor = MenuUI.RED,
             text = IsCoop ? "Nobody is left standing." : "The virus got you.",
             stats = result,
             you = LocalPlayer,

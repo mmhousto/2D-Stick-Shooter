@@ -4432,6 +4432,12 @@ MonoBehaviour:
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
   - position: {x: 6.5, y: -0.5, z: 0}
     enemy: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
+  - position: {x: -11.5, y: 2.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -13.5, y: 0.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -1.5, y: 1.5, z: 0}
+    enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
 --- !u!1 &203694312
 GameObject:
   m_ObjectHideFlags: 0
@@ -8072,7 +8078,6 @@ Transform:
   - {fileID: 1799354518}
   - {fileID: 1342994958}
   - {fileID: 259132203}
-  - {fileID: 1000024193}
   - {fileID: 1894235084}
   - {fileID: 1397589918}
   - {fileID: 395602225}
@@ -8340,6 +8345,10 @@ MonoBehaviour:
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
   - position: {x: -19.5, y: 6.5, z: 0}
     enemy: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
+  - position: {x: -19.5, y: 15.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -28.5, y: 14.5, z: 0}
+    enemy: {fileID: 0}
 --- !u!1 &384939002
 GameObject:
   m_ObjectHideFlags: 0
@@ -10074,6 +10083,12 @@ MonoBehaviour:
     enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: -7.5, y: -12.5, z: 0}
     enemy: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
+  - position: {x: -14.5, y: -11.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -11.5, y: -8.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -3.5, y: -9.5, z: 0}
+    enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
 --- !u!1 &443619896
 GameObject:
   m_ObjectHideFlags: 0
@@ -12248,6 +12263,10 @@ MonoBehaviour:
     enemy: {fileID: 0}
   - position: {x: -33.5, y: -12.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
+  - position: {x: -39.5, y: -8.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -43.5, y: -4.5, z: 0}
+    enemy: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
 --- !u!1 &527769624
 GameObject:
   m_ObjectHideFlags: 0
@@ -14138,6 +14157,10 @@ MonoBehaviour:
   margin: 3
   spawns:
   - position: {x: 5.5, y: 11.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: 0.5, y: 10.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: 8.5, y: 8.5, z: 0}
     enemy: {fileID: 0}
 --- !u!1 &676359566
 GameObject:
@@ -21274,6 +21297,12 @@ MonoBehaviour:
     enemy: {fileID: 0}
   - position: {x: -22.5, y: 2.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
+  - position: {x: -32.5, y: -0.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -23.5, y: -0.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -29.5, y: 1.5, z: 0}
+    enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
 --- !u!1001 &982264878
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22412,68 +22441,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 8153551709369027167, guid: d29e76ea5d6f92c4aa2ec1ddefda3581, type: 3}
   m_PrefabInstance: {fileID: 999345345}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &1000024192
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 354531884}
-    m_Modifications:
-    - target: {fileID: 5283901774612080011, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_Name
-      value: Ammo
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -48.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 12.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
---- !u!4 &1000024193 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5283901774612080012, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-  m_PrefabInstance: {fileID: 1000024192}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1002126556
 GameObject:
@@ -26325,6 +26292,10 @@ MonoBehaviour:
     enemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
   - position: {x: -3.5, y: 6.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
+  - position: {x: -13.5, y: 6.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -3.5, y: 13.5, z: 0}
+    enemy: {fileID: 0}
 --- !u!1 &1166867987
 GameObject:
   m_ObjectHideFlags: 0
@@ -26674,7 +26645,7 @@ MonoBehaviour:
   - {fileID: 798219566}
   - {fileID: 773661516}
   - {fileID: 65839383}
-  waves: 080000000a0000000c000000i
+  waves: 0a0000000d00000010000000i
   specialEnemy: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
 --- !u!61 &1193390403
 BoxCollider2D:
@@ -32106,6 +32077,10 @@ MonoBehaviour:
     enemy: {fileID: 0}
   - position: {x: -35.5, y: 10.5, z: 0}
     enemy: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
+  - position: {x: -40.5, y: 11.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -38.5, y: 15.5, z: 0}
+    enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
 --- !u!1 &1365574862
 GameObject:
   m_ObjectHideFlags: 0
@@ -33503,6 +33478,12 @@ MonoBehaviour:
   - position: {x: 54.5, y: 5.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
   - position: {x: 54.5, y: -3.5, z: 0}
+    enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
+  - position: {x: 47.5, y: 1.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: 51.5, y: -2.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: 51.5, y: 5.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
 --- !u!1 &1428211743
 GameObject:
@@ -41622,6 +41603,10 @@ MonoBehaviour:
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
   - position: {x: -23.5, y: -12.5, z: 0}
     enemy: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
+  - position: {x: -23.5, y: -4.5, z: 0}
+    enemy: {fileID: 0}
+  - position: {x: -28.5, y: -4.5, z: 0}
+    enemy: {fileID: 0}
 --- !u!1 &1721842992
 GameObject:
   m_ObjectHideFlags: 0

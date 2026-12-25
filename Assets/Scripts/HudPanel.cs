@@ -9,6 +9,10 @@ public class HudPanel : MonoBehaviour
     // Keeps the text clear of the edge of a frame
     private static readonly Vector2 FRAME_PADDING = new Vector2(52f, 34f);
 
+    // The objective or the wave. The team list goes below it.
+    private static HudPanel topLeft;
+    public static float TopLeftHeight => topLeft != null && topLeft.gameObject.activeSelf ? ((RectTransform)topLeft.transform).sizeDelta.y : 0f;
+
     private UnityEngine.UI.Image background;
     private TextMeshProUGUI label;
     private float maxWidth;
@@ -47,6 +51,7 @@ public class HudPanel : MonoBehaviour
         panel.label = text;
         panel.maxWidth = maxWidth;
         panel.fontSize = fontSize;
+        if (corner == Vector2.up) topLeft = panel;
         GameSettings.Changed += panel.Refresh;
         panel.Show("");
         return panel;

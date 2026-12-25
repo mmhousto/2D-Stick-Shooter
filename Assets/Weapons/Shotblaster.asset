@@ -22,5 +22,5 @@ MonoBehaviour:
   spread: 24
   muzzle: 0.85
   maxAmmo: 30
-  foundAmmo: 16
+  foundAmmo: 8
   boxAmmo: 10

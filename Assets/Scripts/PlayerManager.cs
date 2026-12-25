@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 
+using TMPro;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -14,12 +16,40 @@ public class PlayerManager : NetworkBehaviour
     private GetPlayerInput input;
     private Health spectated;
     private bool isAlive = true;
+    private HudPanel spectatingPanel;
+    private string spectatingText = "";
+
+    // The server fills it in before spawning the player, already cleaned
+    [System.NonSerialized] public string nameAtStart = "";
+    private readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>();
+
+    // For the HUD of everybody
+    public string DisplayName { get; private set; } = "Player";
 
     // Only what the prefab shows, some sprites are hidden on purpose
     private List<Renderer> visibleRenderers;
     private List<Light2D> visibleLights;
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
+
+    public override void OnNetworkSpawn()
+    {
+        if (IsServer) playerName.Value = nameAtStart;
+        playerName.OnValueChanged += OnNameChanged;
+        OnNameChanged(default, playerName.Value);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        playerName.OnValueChanged -= OnNameChanged;
+    }
+
+    // Comes from another machine, so it is cleaned here too
+    private void OnNameChanged(FixedString64Bytes previous, FixedString64Bytes current)
+    {
+        string clean = LevelStats.CleanName(current.ToString());
+        DisplayName = clean != "" ? clean : $"Player {OwnerClientId + 1}";
+    }
 
     private void Awake()
     {
@@ -44,6 +74,7 @@ public class PlayerManager : NetworkBehaviour
         if (!IsLocal) return;
 
         UpdateSpectating();
+        ShowSpectating();
 
         if (playerCam == null) playerCam = GameObject.FindWithTag("PlayerCam").GetComponent<Unity.Cinemachine.CinemachineVirtualCamera>();
 
@@ -75,6 +106,30 @@ public class PlayerManager : NetworkBehaviour
         GetComponent<PlayerInput>().SwitchCurrentActionMap(alive ? "Player" : "Dead");
         input.ClearInput();
         spectated = null;
+    }
+
+    // Who the camera follows, and how to see somebody else
+    private void ShowSpectating()
+    {
+        string text = "";
+        if (spectated != null)
+        {
+            text = $"Spectating {spectated.GetComponent<PlayerManager>().DisplayName}";
+            if (Health.Players.Count(p => p != health && !p.IsDead) > 1)
+                text += Controls.UsingGamepad ? "\nD-pad Left or Right: switch players" : "\nLeft or Right Arrow: switch players";
+        }
+        if (text == spectatingText) return;
+
+        if (spectatingPanel == null)
+        {
+            Canvas canvas = ObjectiveDisplay.FindHud();
+            if (canvas == null) return;
+            // Where the interact prompt is, a dead player never gets that one
+            spectatingPanel = HudPanel.Create(canvas.transform, "Spectating", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 28f), 860f, 22f, canvas.GetComponentInChildren<TextMeshProUGUI>(true)?.font);
+        }
+        spectatingText = text;
+        spectatingPanel.Show(text);
     }
 
     private void UpdateSpectating()
