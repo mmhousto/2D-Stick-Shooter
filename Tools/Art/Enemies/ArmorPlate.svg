@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="152" height="56" viewBox="0 0 152 56">
 <!-- The top plate of the ArmorSquare. The bottom one is the same, turned upside down. -->
-<path d="M4 14L14 4H138L148 14V44L140 52H12L4 44Z" fill="#262d36" stroke="#0e1218" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M12 24V16L18 11H134L140 16V24Z" fill="#465260" stroke="#465260" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M20 12H98" fill="none" stroke="#8a98a4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 4H148V52H4Z" fill="#262d36" stroke="#0e1218" stroke-width="7" />
+<rect x="8" y="8" width="136" height="16" rx="0" fill="#465260" />
+<path d="M10 11H98" fill="none" stroke="#8a98a4" stroke-width="4" />
 <path d="M52 26V48M100 26V48" fill="none" stroke="#0e1218" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="22" cy="37" r="5" fill="#8a98a4" stroke="#0e1218" stroke-width="4" />
 <circle cx="130" cy="37" r="5" fill="#8a98a4" stroke="#0e1218" stroke-width="4" />

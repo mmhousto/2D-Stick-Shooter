@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
-<path d="M30 34L70 16 190 22 316 14 356 44 366 180 360 330 322 368 200 360 74 370 26 338 16 200Z" fill="#a01713" stroke="#0e1218" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M44 320L38 200 48 50 84 34 190 40 300 34" fill="none" stroke="#cc2c20" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M330 60l10 130-8 128-26 28-100-8" fill="none" stroke="#6e0d0c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M18 18H366V366H18Z" fill="#a01713" stroke="#0e1218" stroke-width="11" />
+<path d="M34 300V34H290" fill="none" stroke="#cc2c20" stroke-width="10" />
+<path d="M349 90V349H100" fill="none" stroke="#6e0d0c" stroke-width="12" />
 <path d="M40 120l34 12 10 30M342 140l-30 14-6 26" fill="none" stroke="#59f0a8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M60 300l30-18 8-26M330 300l-34-12-10-24" fill="none" stroke="#59f0a8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
 <rect x="6" y="164" width="56" height="46" rx="8" fill="#59656f" stroke="#0e1218" stroke-width="8" />
