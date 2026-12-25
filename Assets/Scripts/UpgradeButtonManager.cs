@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 // The upgrades to choose from. When there are more than fit, some are left out at random every time.
 public class UpgradeButtonManager : MonoBehaviour
 {
-    private const int SHOWN = 4;
+    private const int SHOWN = 3;
 
     public GameObject[] upgradeButtons;
     [Tooltip("Only offered to players with a weapon that can run out of ammo")]

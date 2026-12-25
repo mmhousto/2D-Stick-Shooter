@@ -101,7 +101,7 @@ public static class LabLevel
             "The crates block the way. Hold {Jump} and move over them."
         },
 
-        LockdownWaves = new[] { 8, 11, 14 }
+        LockdownWaves = new[] { 14, 17, 20 }
     };
 
     // #  wall        .  floor             (space)  nothing

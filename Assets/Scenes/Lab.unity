@@ -10718,7 +10718,7 @@ MonoBehaviour:
   - {fileID: 1202258469}
   - {fileID: 1522447390}
   - {fileID: 204870716}
-  waves: 080000000b0000000e000000i
+  waves: 0e0000001100000014000000i
   specialEnemy: {fileID: 0}
 --- !u!61 &469672950
 BoxCollider2D:

@@ -10,6 +10,8 @@ public class LockdownTerminal : InteractableObject
     private const float SECONDS_BETWEEN_ENEMIES = 0.3f;
     // Every how many enemies the special one comes
     private const int SPECIAL_EVERY = 4;
+    // A big wave of a full team comes in as fast as room is made, so it stays playable and smooth
+    private const int MOST_ALIVE = 40;
     private const float ALARM_SPEED = 2.5f;
 
     public RemoteDoor exit;
@@ -94,14 +96,18 @@ public class LockdownTerminal : InteractableObject
                 enemy.Chase();
                 alive.Add((enemy, enemy.Lives));
                 yield return new WaitForSeconds(SECONDS_BETWEEN_ENEMIES);
+                while (CountLiving(alive) >= MOST_ALIVE) yield return null;
             }
 
-            while (alive.Count > 0)
-            {
-                alive.RemoveAll(entry => entry.enemy == null || entry.enemy.Lives != entry.lives);
-                yield return null;
-            }
+            while (CountLiving(alive) > 0) yield return null;
         }
         exit.ActivateForEveryone();
+    }
+
+    // Forgets the dead. Enemies are reused, so one with another life is not the same anymore.
+    private static int CountLiving(List<(EnemyAI enemy, int lives)> alive)
+    {
+        alive.RemoveAll(entry => entry.enemy == null || entry.enemy.Lives != entry.lives);
+        return alive.Count;
     }
 }

@@ -81,9 +81,9 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 - [x] All new behaviour stays server-authoritative, with visuals synced to clients
 - [ ] BossSquare, together with level 5
 - [ ] Playtest Endless solo and with 4 players, then tune the numbers
-- [x] Story playtested in co-op, both levels. After it: more enemies in the rooms and lockdowns of the Lab and Quarantine, 8 instead of 16 shots in a found Shotblaster and no ammo box next to it
+- [x] Story playtested in co-op, both levels. After it: more enemies in the rooms (79 in the Lab, 97 in Quarantine) and lockdowns (from 14 and from 20 for one player, 40 alive at most), 8 instead of 16 shots in a found Shotblaster and no ammo box next to it
 - [x] Co-op HUD: every player with health and slow motion below the objective, and how to switch players while spectating
-- [x] Fifth upgrade, Ammo Reserve: 20% more ammo for every weapon. The menu shows four at random. Only offered with a weapon that can run out
+- [x] Fifth upgrade, Ammo Reserve: 20% more ammo for every weapon. The menu shows three at random. Only offered with a weapon that can run out
 - [ ] Playtest Story solo
 
 ## v0.4: Campaign structure and interactables
