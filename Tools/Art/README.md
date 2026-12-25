@@ -10,6 +10,7 @@ One SVG drawing per object, in a folder per level, one for the weapons and one f
 - **Floors, Wall and Threshold** repeat, so their edges have to line up. Floors are dark on purpose: enemies have to stand out.
 - **RoomEdge** is the dark line around each room, stretched to its size.
 - **A level with its own look** has a folder with the name of the level, like `Quarantine`. The level builder takes a picture from there when it has one, and from `Lab` otherwise. `Swaps` in the level definition change a picture in one room only, like the barriers that are benches in the waiting room. New walls also need their own `Wall.asset`.
+- **Streets**: `Generator` is the petrol pump there, `Pillar` a tree and `MedicalCabinet` a locker. Cars are drawn driving to the right.
 - **ScreenFrame** and **NoteFrame** are stretched around the text of a log. Keep the details in their corners.
 
 ## Weapons

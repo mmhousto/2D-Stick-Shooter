@@ -27,6 +27,7 @@ public static class LevelBuilder
     private const int NotWalkable = 1;
     private const int BreakableHealth = 75;
     private const int BarrelHealth = 25;
+    private const int CarHealth = 150;
     // Floor around the walls, so the edge of the level never shows the empty background
     private const float FloorMargin = 15f;
 
@@ -47,7 +48,14 @@ public static class LevelBuilder
     private static readonly Color HealthStationColor = new Color(0.2f, 0.9f, 0.4f);
     private static readonly Color TerminalColor = new Color(0.2f, 0.7f, 1f);
     private static readonly Color ValveColor = new Color(0.8f, 0.9f, 0.3f);
+    private static readonly Color LampColor = new Color(1f, 0.85f, 0.6f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
+
+    [MenuItem("ZombSquare/Build Streets Level")]
+    private static void BuildStreets()
+    {
+        Build(StreetsLevel.Create());
+    }
 
     [MenuItem("ZombSquare/Build Quarantine Level")]
     private static void BuildQuarantine()
@@ -65,6 +73,7 @@ public static class LevelBuilder
     {
         List<string> problems = level.Validate();
         if (!Mathf.Approximately(Explosion.RADIUS, LevelLayout.BlastRadius)) problems.Add("Explosion.RADIUS and LevelLayout.BlastRadius differ");
+        if (Dumpster.ROLL != LevelLayout.DumpsterRoll) problems.Add("Dumpster.ROLL and LevelLayout.DumpsterRoll differ");
         if (problems.Count > 0)
         {
             Debug.LogError($"{level.Name} was not built:\n{string.Join("\n", problems)}");
@@ -117,6 +126,7 @@ public static class LevelBuilder
             EnemyAI fast = Load<GameObject>("Assets/Prefabs/FastSquare.prefab").GetComponent<EnemyAI>();
             EnemyAI dupe = Load<GameObject>("Assets/Prefabs/DupeSquare.prefab").GetComponent<EnemyAI>();
             EnemyAI armor = Load<GameObject>("Assets/Prefabs/ArmorSquare.prefab").GetComponent<EnemyAI>();
+            EnemyAI shielded = Load<GameObject>("Assets/Prefabs/ShieldedSquare.prefab").GetComponent<EnemyAI>();
 
             CopyTemplate();
             RemoveTemplateProps(cratePrefab, breakablePrefab, buttonPrefab,
@@ -135,7 +145,7 @@ public static class LevelBuilder
             PaintFloors();
             PlaceDecorations();
             PlacePlayers();
-            PlaceEncounters(fast, dupe, armor);
+            PlaceEncounters(fast, dupe, armor, shielded);
 
             PlaceLowObstacles();
             PlaceDesks();
@@ -146,11 +156,15 @@ public static class LevelBuilder
                 BuildBarrier("Cracked Wall", group, Picture("CrackedWall"), Color.white).AddComponent<CrackedWall>();
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Window)) PlaceWindow(group);
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.GasValve)) PlaceGasValve(cell);
+            PlaceCars();
+            PlaceFuel();
+            PlaceDumpsters();
+            PlaceStreetLamps();
 
             PlaceButton(buttonPrefab);
             PlaceKeycard();
             PlacePower();
-            PlaceLockdown(armor);
+            PlaceLockdown(armor, shielded);
             PlaceRewardsAndTexts();
             PlaceWeapons(weaponPrefab, newWeapon, ammoPrefab);
             PlaceExit();
@@ -328,7 +342,7 @@ public static class LevelBuilder
             }
         }
 
-        private void PlaceEncounters(EnemyAI fast, EnemyAI dupe, EnemyAI armor)
+        private void PlaceEncounters(EnemyAI fast, EnemyAI dupe, EnemyAI armor, EnemyAI shielded)
         {
             Transform parent = Child("Encounters").transform;
             foreach (LevelLayout.Room room in layout.Rooms)
@@ -343,6 +357,7 @@ public static class LevelBuilder
                 Add(LevelLayout.FastEnemy, fast);
                 Add(LevelLayout.DupeEnemy, dupe);
                 Add(LevelLayout.ArmorEnemy, armor);
+                Add(LevelLayout.ShieldedEnemy, shielded);
 
                 Encounter encounter = new GameObject(room.Name).AddComponent<Encounter>();
                 encounter.transform.SetParent(parent, false);
@@ -508,6 +523,81 @@ public static class LevelBuilder
             barrel.AddComponent<CircleCollider2D>().radius = 0.5f;
         }
 
+        private void PlaceCars()
+        {
+            string[] looks = { "CarBlue", "CarTaxi", "CarWhite", "CarPolice" };
+            int next = 0;
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Car))
+            {
+                string look = level.PictureAt(cells[0], "Car");
+                if (look == "Car") look = looks[next++ % looks.Length];
+                GameObject car = PlaceBreakable("Car", cells[0], CarHealth, look);
+                car.transform.position = Center(cells) + Offset(level.PlacementOf(cells[0]));
+
+                // Drawn driving to the right
+                BoxCollider2D box = car.GetComponent<BoxCollider2D>();
+                box.size = new Vector2(4f, 2f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(box);
+                Vector2 size = Size(cells);
+                if (size.y > size.x) car.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+                Transform bar = car.GetComponentInChildren<Canvas>(true).transform;
+                bar.SetPositionAndRotation(car.transform.position + Vector3.up * (size.y / 2f + 0.1f), Quaternion.identity);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(bar);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(car.transform);
+
+                Car logic = car.AddComponent<Car>();
+                logic.wreck = Picture("CarWreck");
+                logic.flame = Picture("Fire");
+            }
+        }
+
+        private void PlaceFuel()
+        {
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Fuel))
+            {
+                FuelTrail trail = Child("Fuel Trail").AddComponent<FuelTrail>();
+                trail.transform.position = Center(cells);
+                trail.flame = Picture("Fire");
+                trail.burnt = Picture("FuelBurnt");
+                foreach (LevelLayout.Cell cell in cells)
+                    Picture("Puddle", WorldOf(cell), Picture("Fuel"), -2).transform.SetParent(trail.transform, true);
+            }
+        }
+
+        private void PlaceDumpsters()
+        {
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Dumpster))
+            {
+                Vector2 size = Size(cells);
+                Dumpster logic = Child("Dumpster").AddComponent<Dumpster>();
+                logic.transform.position = Center(cells);
+                // Can only be shoved from the left
+                BoxCollider2D reach = logic.gameObject.AddComponent<BoxCollider2D>();
+                reach.isTrigger = true;
+                reach.offset = new Vector2(-size.x / 2f - 0.5f, 0f);
+                reach.size = new Vector2(1.4f, size.y);
+
+                // Apart from the logic, which has to stay where it is: coop finds interactables by their position
+                GameObject body = Picture("Body", logic.transform.position, Picture("Dumpster"), 0);
+                body.transform.SetParent(logic.transform, true);
+                body.AddComponent<BoxCollider2D>().size = size;
+                BlockEnemies(body);
+                logic.body = body.AddComponent<Rigidbody2D>();
+                logic.body.bodyType = RigidbodyType2D.Kinematic;
+            }
+        }
+
+        private void PlaceStreetLamps()
+        {
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.StreetLamp))
+            {
+                GameObject lamp = Picture("Street Lamp", PlaceOf(cell), Picture("StreetLamp"), 0);
+                lamp.AddComponent<BoxCollider2D>().size = Vector2.one * 0.6f;
+                BlockEnemies(lamp);
+                Glow(lamp, LampColor, 8f);
+            }
+        }
+
         // Doors and cracked walls. Not made from the crate prefab: players can jump over that one,
         // enemies climb it and bullets pass it.
         private GameObject BuildBarrier(string name, List<LevelLayout.Cell> cells, Sprite picture, Color color, bool castsShadow = true)
@@ -631,7 +721,7 @@ public static class LevelBuilder
             }
         }
 
-        private void PlaceLockdown(EnemyAI armor)
+        private void PlaceLockdown(EnemyAI armor, EnemyAI shielded)
         {
             GameObject door = BuildDoor("Lockdown Door", LevelLayout.LockdownDoor, LockdownDoorColor);
             if (door == null) return;
@@ -664,8 +754,9 @@ public static class LevelBuilder
             terminal.room = new Rect(topLeft.x - 0.5f, topLeft.y + 0.5f - room.Height, room.Width, room.Height);
             terminal.spawnPoints = spawnPoints.ToArray();
             terminal.waves = level.LockdownWaves;
-            // Only where players already met it
-            if (layout.Find(LevelLayout.ArmorEnemy).Count > 0) terminal.specialEnemy = armor;
+            // The newest one, and only where players already met it
+            if (layout.Find(LevelLayout.ShieldedEnemy).Count > 0) terminal.specialEnemy = shielded;
+            else if (layout.Find(LevelLayout.ArmorEnemy).Count > 0) terminal.specialEnemy = armor;
             terminal.objectiveAfter = level.DuringLockdown;
         }
 

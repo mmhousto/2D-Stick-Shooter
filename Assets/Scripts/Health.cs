@@ -195,6 +195,11 @@ public class Health : NetworkBehaviour
             NetworkGameManager.Instance.CountDeath(IsCoop ? OwnerClientId : 0);
             NetworkGameManager.Instance.CheckGameOver();
         }
+        else if (TryGetComponent(out Car car))
+        {
+            // Burns first, and the wreck stays
+            car.CatchFire(by);
+        }
         else
         {
             if (TryGetComponent(out ExplosiveBarrel barrel)) barrel.Explode(by);

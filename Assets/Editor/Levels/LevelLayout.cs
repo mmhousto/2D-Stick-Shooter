@@ -24,17 +24,22 @@ public class LevelLayout
     public const char LockdownTerminal = 'Z', LockdownDoor = 'R', LockdownSpawn = 'V';
     public const char HealthStation = 'H', StoryTerminal = 'T', Hint = '?', Cache = '$';
     public const char WeaponPickup = 'w', AmmoBox = 'A';
-    public const char Enemy = 'E', FastEnemy = 'F', DupeEnemy = 'U', ArmorEnemy = '@';
+    public const char Enemy = 'E', FastEnemy = 'F', DupeEnemy = 'U', ArmorEnemy = '@', ShieldedEnemy = '&';
+    // A car burns and explodes when shot, its wreck stays. Explosions light fuel. A dumpster rolls to the right when shoved from the left.
+    public const char Car = 'c', Fuel = 'f', Dumpster = 'q', StreetLamp = 'l';
 
     // How far a barrel reaches, in tiles. The barrel in the game uses the same number.
     public const float BlastRadius = 3f;
 
+    // How far a dumpster rolls, in tiles. The dumpster in the game uses the same number.
+    public const int DumpsterRoll = 5;
+
     // The player is one tile wide, anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONMYIJ=";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@=vz";
-    private const string Enemies = "EFU@";
+    private const string Solid = "#XWDLQRONMYIJ=cql";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfql";
+    private const string Enemies = "EFU@&";
 
     public readonly struct Cell : IEquatable<Cell>
     {
@@ -180,6 +185,11 @@ public class LevelLayout
             foreach (char letter in new[] { BreakableCrate, Barrel, Window })
                 if (!ignore.Contains(letter)) next.UnionWith(Find(letter).Where(c => Neighbours(c).Any(reached.Contains)));
 
+            // Only from the left. All of it moves, so nothing is left in the gap.
+            if (!ignore.Contains(Dumpster))
+                foreach (List<Cell> dumpster in Groups(Dumpster))
+                    if (dumpster.Any(c => reached.Contains(new Cell(c.X - 1, c.Y)))) next.UnionWith(dumpster);
+
             foreach (Cell barrel in Find(Barrel).Where(next.Contains))
                 foreach (List<Cell> wall in Groups(CrackedWall))
                     if (wall.Any(c => Distance(c, barrel) <= BlastRadius)) next.UnionWith(wall);
@@ -231,6 +241,16 @@ public class LevelLayout
         CheckShape(Pillar, 2, 2);
         CheckShape(MedicalCabinet, 1, 3);
         CheckShape(FuseCabinet, 1, 3);
+        CheckShape(Dumpster, 2, 3);
+        foreach (List<Cell> car in Groups(Car))
+            Check(car.Count == 8 && (car.All(new Rect(car[0].X, car[0].Y, 4, 2).Contains) || car.All(new Rect(car[0].X, car[0].Y, 2, 4).Contains)),
+                $"The car at {car[0]} must be 4x2 or 2x4 tiles");
+        foreach (List<Cell> dumpster in Groups(Dumpster))
+            Check(dumpster.All(c => Enumerable.Range(1, DumpsterRoll).Select(i => new Cell(c.X + i, c.Y)).All(next => At(next) == Floor || At(next) == Dumpster)),
+                $"The dumpster at {dumpster[0]} needs {DumpsterRoll} free tiles to roll to the right");
+        foreach (List<Cell> fuel in Groups(Fuel))
+            Check(Find(Barrel).Any(b => fuel.Any(c => Distance(c, b) <= BlastRadius))
+                || Groups(Car).Any(car => fuel.Any(c => DistanceToMiddle(c, car) <= BlastRadius)), $"No barrel or car can light the fuel at {fuel[0]}");
         void CheckShape(char letter, int width, int height)
         {
             foreach (List<Cell> group in Groups(letter))
@@ -278,6 +298,13 @@ public class LevelLayout
         yield return new Cell(c.X - 1, c.Y);
         yield return new Cell(c.X, c.Y + 1);
         yield return new Cell(c.X, c.Y - 1);
+    }
+
+    // A car explodes in its middle
+    private static double DistanceToMiddle(Cell a, List<Cell> cells)
+    {
+        double x = a.X - cells.Average(c => c.X), y = a.Y - cells.Average(c => c.Y);
+        return Math.Sqrt(x * x + y * y);
     }
 
     private static double Distance(Cell a, Cell b)

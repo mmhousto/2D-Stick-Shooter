@@ -58,7 +58,7 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
     protected abstract void OnActivated();
 
     // Server in coop, local in solo: the machine that decides about enemies and health
-    protected static bool HasControl => MainManager.players == MainManager.Players.Solo
+    public static bool HasControl => MainManager.players == MainManager.Players.Solo
         || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer);
 
     private void ShowUsed()

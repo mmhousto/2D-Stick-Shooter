@@ -10,6 +10,7 @@ public class LevelTests
     {
         yield return new TestCaseData(LabLevel.Create()).SetName("Lab");
         yield return new TestCaseData(QuarantineLevel.Create()).SetName("Quarantine");
+        yield return new TestCaseData(StreetsLevel.Create()).SetName("Streets");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -35,6 +36,64 @@ public class LevelTests
         HashSet<LevelLayout.Cell> start = level.Layout.Reachable("B");
         Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
         Assert.That(level.Layout.FindAny("EFU@").Any(start.Contains), Is.False);
+    }
+
+    [Test]
+    public void SubmachineBlasterIsFoundBeforeTheFirstFight()
+    {
+        LevelDefinition level = StreetsLevel.Create();
+        HashSet<LevelLayout.Cell> start = level.Layout.Reachable("q");
+        Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
+        Assert.That(level.Layout.FindAny("EFU@&").Any(start.Contains), Is.False);
+    }
+
+    [Test]
+    public void ADumpsterIsShovedFromTheLeftOnly()
+    {
+        string[] map =
+        {
+            "##############",
+            "#PP.qq......G#",
+            "#PP.qq......G#",
+            "#...qq......G#",
+            "##############"
+        };
+        LevelLayout layout = new LevelLayout(map);
+        Assert.That(layout.Validate(), Is.Empty);
+        Assert.That(layout.Reachable("q").Contains(layout.Find(LevelLayout.Exit)[0]), Is.False);
+
+        LevelLayout other = new LevelLayout(map.Select(row => row.Replace("PP", "GG").Replace("..G#", ".PP#")).ToArray());
+        Assert.That(other.Reachable().Contains(other.Find(LevelLayout.Exit)[0]), Is.False);
+    }
+
+    [Test]
+    public void FindsADumpsterWithoutRoomToRoll()
+    {
+        AssertProblem("free tiles to roll",
+            "############",
+            "#PP.qq..C.G#",
+            "#PP.qq....G#",
+            "#...qq....G#",
+            "############");
+    }
+
+    [Test]
+    public void FindsFuelThatNothingCanLight()
+    {
+        AssertProblem("can light the fuel",
+            "##############",
+            "#PPPPG.cccc..#",
+            "#f.....cccc..#",
+            "##############");
+    }
+
+    [Test]
+    public void FindsACarThatIsNotACar()
+    {
+        AssertProblem("must be 4x2 or 2x4",
+            "############",
+            "#PPPPG.ccc.#",
+            "############");
     }
 
     [TestCaseSource(nameof(Levels))]

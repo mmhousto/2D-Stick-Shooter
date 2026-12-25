@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -14,6 +15,11 @@ public class Encounter : MonoBehaviour
     }
 
     private const float CHECK_INTERVAL = 0.25f;
+    // With this many around, noise brings no further rooms. Coming close to one always does.
+    private const int ENOUGH = 50;
+
+    // Those whose enemies have not appeared yet
+    private static readonly List<Encounter> waiting = new List<Encounter>();
 
     public Rect room;
     [Tooltip("How close a player has to come, in tiles")]
@@ -21,6 +27,30 @@ public class Encounter : MonoBehaviour
     public Spawn[] spawns = new Spawn[0];
 
     private float nextCheck;
+
+    private void OnEnable()
+    {
+        waiting.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        waiting.Remove(this);
+    }
+
+    // Server in coop, local in solo. Everything that hears it comes, also from rooms nobody has been to.
+    public static void DrawOut(Vector2 noise, float radius)
+    {
+        // Backwards, those that appear leave the list
+        for (int i = waiting.Count - 1; i >= 0 && EnemyPool.instance.CountActive < ENOUGH; i--)
+        {
+            Rect room = waiting[i].room;
+            Vector2 closest = new Vector2(Mathf.Clamp(noise.x, room.xMin, room.xMax), Mathf.Clamp(noise.y, room.yMin, room.yMax));
+            if ((closest - noise).sqrMagnitude <= radius * radius) waiting[i].Appear();
+        }
+        foreach (EnemyAI enemy in EnemyPool.instance.Active)
+            if (((Vector2)enemy.transform.position - noise).sqrMagnitude <= radius * radius) enemy.Chase();
+    }
 
     // Extra enemies per player after the first
     public static int ForTeam(int enemies)
@@ -38,10 +68,15 @@ public class Encounter : MonoBehaviour
         foreach (Health player in Health.Players)
         {
             if (player.IsDead || !IsNear(player.transform.position)) continue;
-            SpawnAll();
-            enabled = false;
+            Appear();
             return;
         }
+    }
+
+    private void Appear()
+    {
+        SpawnAll();
+        enabled = false;
     }
 
     private bool IsNear(Vector2 position)

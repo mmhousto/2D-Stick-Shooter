@@ -33,6 +33,7 @@ public class Explosion : MonoBehaviour
     {
         for (int i = CrackedWall.All.Count - 1; i >= 0; i--)
             if (CrackedWall.All[i].IsWithin(position, RADIUS)) CrackedWall.All[i].Break();
+        FuelTrail.LightNear(position, RADIUS);
 
         GameObject flash = new GameObject("Explosion");
         flash.transform.position = position;

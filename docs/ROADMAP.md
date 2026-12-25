@@ -59,7 +59,7 @@ The first level, made complete and polished, as the reference for every later le
 - [x] Options in the main menu and the pause menu: controls for keyboard and controller, audio, quality, accessibility
 - [x] FastSquare and DupeSquare, the first two new enemies (created by `ZombSquare > Build Enemy Prefabs`)
 
-## v0.3: Enemy roster
+## v0.3: Enemy roster and Story level 3
 
 Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and explode on contact; ZombSquare enemies have health, so each type gets a top-down twist.
 
@@ -79,14 +79,29 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 - [ ] Arena layouts and art that change per run, once the levels have all their art
 - [x] Endless waves introduce types gradually (Fast in wave 2 or 3, Dupe in 4 or 5, Armor from 6 to 8, Shielded from 9 to 11), each with a tip
 - [x] All new behaviour stays server-authoritative, with visuals synced to clients
-- [ ] BossSquare, together with level 5
+- [ ] BossSquare, together with level 5 in v0.5
 - [ ] Playtest Endless solo and with 4 players, then tune the numbers
 - [x] Story playtested in co-op, both levels. After it: more enemies in the rooms (79 in the Lab, 97 in Quarantine) and lockdowns (from 14 and from 20 for one player, 40 alive at most), 8 instead of 16 shots in a found Shotblaster and no ammo box next to it
 - [x] Co-op HUD: every player with health and slow motion below the objective, and how to switch players while spectating
 - [x] Fifth upgrade, Ammo Reserve: 20% more ammo for every weapon. The menu shows three at random. Only offered with a weapon that can run out
 - [ ] Playtest Story solo
 
-## v0.4: Campaign structure and interactables
+Level 3, the City Streets:
+
+- [x] First playable map with 15 areas on 160x44 tiles (`StreetsLevel.cs`), 133 enemies for one player, lockdown waves of 26, 31 and 36
+- [ ] Build its scene once in Unity with `ZombSquare > Build Streets Level`. Quarantine leads into it as soon as the scene exists
+- [x] Cars (`c` on a map): shot until they burn, the alarm draws the zombies around them, then they explode. The wreck stays as cover
+- [x] Fuel (`f`): any explosion close by lights it. The fire runs along it, hurts everybody in it, burns down crates and sets off barrels and cars
+- [x] Dumpsters (`q`): shove one from the left and it rolls out of the way, over every zombie behind it
+- [x] ShieldedSquare in the rooms (`&`), and every fourth enemy of the lockdown
+- [x] Submachine Blaster at the start, before the first fight
+- [x] Its own look: streets, brick walls, shops, a park, cars, street lamps, the subway stairs (`Tools/Art/Streets`)
+- [ ] Sounds for a car alarm, fire and a rolling dumpster
+- [ ] Playtest solo and with 4 players, tune enemies and ammo together
+
+## v0.4: Campaign structure, interactables and Story level 4
+
+- [ ] Level 4, the Subway: map, art, trains, fuse box, steam pipe, Sniper Blaster
 
 - [x] Story level list, and loading the next level for all players
 - [ ] Chapter select
@@ -102,9 +117,9 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 | Glass window | See and get seen, breaks when shot and lets enemies in | 2 Quarantine |
 | Gas valve | Fills a room, hurts everyone in it until closed | 2 Quarantine |
 | Sleeping zombies in beds | Wake up from gunfire close by | 2 Quarantine |
-| Car | Shoot it: burns, then explodes. A car alarm draws the horde | 3 Streets |
-| Fuel trail | Shoot it to light a wall of fire | 3 Streets |
-| Pushable dumpster | Moving cover, or a step over a wall | 3 Streets |
+| Car | Shoot it: burns, then explodes. Its alarm draws the horde | 3 Streets |
+| Fuel trail | An explosion close by lights a wall of fire | 3 Streets |
+| Dumpster | Shove it once: rolls over zombies, opens a gap, stays as cover | 3 Streets |
 | Fuse box, flashlight-only sections | Lights on: you see them. Lights off: they lose you | 4 Subway |
 | Train on a timer | Kills everything on the tracks, also you | 4 Subway |
 | Steam pipe | Shoot it to block a tunnel for a while | 4 Subway |
@@ -114,7 +129,9 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
-## v0.5: Story levels 2 and 3
+## v0.5: Story level 5, and the whole story
+
+- [ ] Level 5, the Cure Facility: map, art, turrets, laser grid, pressure plates, Assault Blaster, and the BossSquare
 
 Suggested route out of the outbreak (titles are placeholders):
 
@@ -191,7 +208,6 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 
 ## v0.8: Content complete
 
-- [ ] Levels 4 and 5 and the boss
 - [ ] Endless maps (more arenas)
 - [ ] Optional cosmetics (ZombCube has skins and blasters) and a decision on monetisation (ZombCube is free to play with in-app purchases)
 
