@@ -2,7 +2,8 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ArmorSquare: plates that take every hit until they come off. The health below only starts to go down after that.
+// Plates that take every hit until they come off. The health below only starts to go down after that.
+// Any enemy can wear them: add this to its prefab and set the armor in its data.
 // Like Health, the server owns the value in coop, and solo uses a local one.
 [RequireComponent(typeof(Health))]
 public class Armor : NetworkBehaviour
@@ -10,13 +11,20 @@ public class Armor : NetworkBehaviour
     private const float BAR_ABOVE_HEALTH = 0.15f;
     private static readonly Color BAR_COLOR = new Color(0.2f, 0.6f, 1f);
 
-    public SpriteRenderer[] plates = new SpriteRenderer[0];
+    // Of the middle of a plate, as far out as possible without hiding the face
+    private const float PLATE_DISTANCE = 0.46f;
+
+    [Tooltip("The top one, the bottom one is the same upside down")]
+    public Sprite plate;
+    [Tooltip("Lit by the lights of the level")]
+    public Material plateMaterial;
 
     private readonly NetworkVariable<int> armorAmount = new NetworkVariable<int>();
     private int soloArmor;
     private int shown;
     private Slider bar;
     private EnemyAI enemy;
+    private SpriteRenderer[] plates;
 
     private int Full => EnemyPool.Toughen(enemy.data.armor);
     private int Current => IsSpawned ? armorAmount.Value : soloArmor;
@@ -24,6 +32,7 @@ public class Armor : NetworkBehaviour
     private void Awake()
     {
         enemy = GetComponent<EnemyAI>();
+        plates = new[] { AddPlate("Top Plate", PLATE_DISTANCE, false), AddPlate("Bottom Plate", -PLATE_DISTANCE, true) };
 
         // A second bar just like the one for health, in blue. Added after it, so Health still finds its own first.
         Slider healthBar = GetComponentInChildren<Slider>(true);
@@ -31,6 +40,21 @@ public class Armor : NetworkBehaviour
         bar.name = "Armor Bar";
         ((RectTransform)bar.transform).anchoredPosition += Vector2.up * BAR_ABOVE_HEALTH;
         bar.fillRect.GetComponent<Image>().color = BAR_COLOR;
+    }
+
+    private SpriteRenderer AddPlate(string label, float height, bool isUpsideDown)
+    {
+        SpriteRenderer body = GetComponent<SpriteRenderer>();
+        SpriteRenderer added = new GameObject(label).AddComponent<SpriteRenderer>();
+        added.transform.SetParent(transform, false);
+        added.transform.localPosition = new Vector3(0f, height, 0f);
+        added.sprite = plate;
+        added.flipY = isUpsideDown;
+        // The enemy itself may glow
+        added.sharedMaterial = plateMaterial;
+        added.sortingLayerID = body.sortingLayerID;
+        added.sortingOrder = body.sortingOrder + 1;
+        return added;
     }
 
     // Enemies are reused, each life starts with new plates
@@ -86,10 +110,10 @@ public class Armor : NetworkBehaviour
         bool breaks = amount <= 0 && shown > 0;
         shown = amount;
 
-        foreach (SpriteRenderer plate in plates)
+        foreach (SpriteRenderer worn in plates)
         {
-            if (breaks) FallingPlate.Drop(plate, transform.position);
-            plate.enabled = amount > 0;
+            if (breaks) FallingPlate.Drop(worn, transform.position);
+            worn.enabled = amount > 0;
         }
 
         bar.value = amount;

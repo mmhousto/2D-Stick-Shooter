@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="152" height="56" viewBox="0 0 152 56">
-<!-- The top plate of the ArmorSquare. The bottom one is the same, turned upside down. -->
-<path d="M4 4H148V52H4Z" fill="#262d36" stroke="#0e1218" stroke-width="7" />
-<rect x="8" y="8" width="136" height="16" rx="0" fill="#465260" />
-<path d="M10 11H98" fill="none" stroke="#8a98a4" stroke-width="4" />
-<path d="M52 26V48M100 26V48" fill="none" stroke="#0e1218" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="22" cy="37" r="5" fill="#8a98a4" stroke="#0e1218" stroke-width="4" />
-<circle cx="130" cy="37" r="5" fill="#8a98a4" stroke="#0e1218" stroke-width="4" />
-<path d="M66 40l12-8M74 43l8-5" fill="none" stroke="#5d6a75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M108 34l10 7" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="40" viewBox="0 0 152 40">
+<!-- The top plate of every enemy with armor. The bottom one is the same, turned upside down. -->
+<path d="M3 3H149V37H3Z" fill="#262d36" stroke="#0e1218" stroke-width="6" />
+<rect x="6" y="6" width="140" height="12" rx="0" fill="#465260" />
+<path d="M8 9H96" fill="none" stroke="#8a98a4" stroke-width="4" />
+<path d="M50 18V35M102 18V35" fill="none" stroke="#0e1218" stroke-width="4" />
+<circle cx="21" cy="26" r="4.5" fill="#8a98a4" stroke="#0e1218" stroke-width="3" />
+<circle cx="131" cy="26" r="4.5" fill="#8a98a4" stroke="#0e1218" stroke-width="3" />
+<path d="M66 31l12-8M75 33l8-5" fill="none" stroke="#5d6a75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M109 24l10 7" fill="none" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

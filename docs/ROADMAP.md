@@ -70,6 +70,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 | DupeSquare | DupeCube: splits into 2 DupedCubes (5 damage) | Splits into 2 small, fast DupedSquares when killed |
 | ArmorSquare | ZombCube plus an Armor attachment | Done. Plates on the top and bottom with a blue bar of their own (100) soak every hit and come off before the body (100) takes damage. 0.9× speed |
 | ShieldedSquare | ZombCube plus a ShieldCube child | Done. A normal enemy with a small ZombSquare (50) on top. Shots at the big one do nothing until the small one is gone, and from below it hides behind the big one: go around. Explosions and gas take the small one first |
+| FastArmorSquare, DupeArmorSquare, ShieldedArmorSquare | The same three with an Armor attachment | Done. Any enemy can wear plates: add `Armor` to its prefab and set the armor in its data. They come off after 100 damage and slow it by a tenth. The halves of a DupeArmorSquare have none, and the small one on a ShieldedArmorSquare has to go before the plates |
 | BossSquare | BossCube: 500 + 500 HP per player, projectile every 3 s | Boss of level 5, and again as the final boss of level 10: health scales with players, ranged attack, phases |
 
 - [x] Enemy data (health, speed, damage, XP, armor, shield) in `Assets/Enemies`, change the numbers there
@@ -77,7 +78,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 - [x] Endless waves: a wave counter, more and tougher enemies each wave, a short breather between them
 - [x] Every Endless run is different (`EndlessRun.cs`), within the rules in `Assets/Endless/EndlessRules.asset`: when types join, how common each is, and which kind of wave comes next (Horde, Swarm, Stampede, Outbreak, Pincer, Siege). Every fifth wave is a big one. Set Same Run there to play one again, its number is in the console
 - [ ] Arena layouts and art that change per run, once the levels have all their art
-- [x] Endless waves introduce types gradually (Fast in wave 2 or 3, Dupe in 4 or 5, Armor from 6 to 8, Shielded from 9 to 11), each with a tip
+- [x] Endless waves introduce types gradually (Fast in wave 2 or 3, Dupe in 4 or 5, Armor from 6 to 8, Shielded from 9 to 11, then the armored Fast, Dupe and Shielded from 12, 15 and 18), each with a tip
 - [x] All new behaviour stays server-authoritative, with visuals synced to clients
 - [x] BossSquare, together with level 5 in v0.5
 - [x] Every enemy drawn in the style of the levels (`Tools/Art/Enemies`)

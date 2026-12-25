@@ -37,7 +37,7 @@ public class LevelTests
         LevelDefinition level = QuarantineLevel.Create();
         HashSet<LevelLayout.Cell> start = level.Layout.Reachable("B");
         Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
-        Assert.That(level.Layout.FindAny("EFU@").Any(start.Contains), Is.False);
+        Assert.That(level.Layout.FindAny(LevelLayout.Enemies).Any(start.Contains), Is.False);
     }
 
     [Test]
@@ -46,7 +46,7 @@ public class LevelTests
         LevelDefinition level = StreetsLevel.Create();
         HashSet<LevelLayout.Cell> start = level.Layout.Reachable("q");
         Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
-        Assert.That(level.Layout.FindAny("EFU@&").Any(start.Contains), Is.False);
+        Assert.That(level.Layout.FindAny(LevelLayout.Enemies).Any(start.Contains), Is.False);
     }
 
     [Test]
@@ -55,7 +55,7 @@ public class LevelTests
         LevelDefinition level = SubwayLevel.Create();
         HashSet<LevelLayout.Cell> start = level.Layout.Reachable("X");
         Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
-        Assert.That(level.Layout.FindAny("EFU@&").Any(start.Contains), Is.False);
+        Assert.That(level.Layout.FindAny(LevelLayout.Enemies).Any(start.Contains), Is.False);
     }
 
     [Test]
@@ -64,7 +64,7 @@ public class LevelTests
         LevelDefinition level = CureFacilityLevel.Create();
         HashSet<LevelLayout.Cell> start = level.Layout.Reachable("X");
         Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
-        Assert.That(level.Layout.FindAny("EFU@&").Any(start.Contains), Is.False);
+        Assert.That(level.Layout.FindAny(LevelLayout.Enemies).Any(start.Contains), Is.False);
     }
 
     [Test]

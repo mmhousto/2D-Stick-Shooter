@@ -371,6 +371,8 @@ public static class LevelBuilder
             }
         }
 
+        private static EnemyAI EnemyPrefab(string name) => Load<GameObject>($"Assets/Prefabs/{name}.prefab").GetComponent<EnemyAI>();
+
         private void PlaceEncounters(EnemyAI fast, EnemyAI dupe, EnemyAI armor, EnemyAI shielded)
         {
             Transform parent = Child("Encounters").transform;
@@ -387,6 +389,9 @@ public static class LevelBuilder
                 Add(LevelLayout.DupeEnemy, dupe);
                 Add(LevelLayout.ArmorEnemy, armor);
                 Add(LevelLayout.ShieldedEnemy, shielded);
+                Add(LevelLayout.FastArmorEnemy, EnemyPrefab("FastArmorSquare"));
+                Add(LevelLayout.DupeArmorEnemy, EnemyPrefab("DupeArmorSquare"));
+                Add(LevelLayout.ShieldedArmorEnemy, EnemyPrefab("ShieldedArmorSquare"));
 
                 Encounter encounter = new GameObject(room.Name).AddComponent<Encounter>();
                 encounter.transform.SetParent(parent, false);

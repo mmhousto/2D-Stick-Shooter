@@ -54,6 +54,30 @@ MonoBehaviour:
       firstWaveEarliest: 9
       firstWaveLatest: 11
       tip: "New: ShieldedSquare.\nShoot the small one on top first. Nothing hurts the big one before that."
+  - prefab: {fileID: 7907625937770206615, guid: 8e341a48373846e5bb3af7794fe829bc, type: 3}
+    wave:
+      name: FastArmorSquare
+      cost: 2.75
+      weight: 1
+      firstWaveEarliest: 12
+      firstWaveLatest: 14
+      tip: "New: FastArmorSquare, the green ones with plates.\nThe plates hardly slow them down."
+  - prefab: {fileID: 5011020991016038702, guid: 1a5bd18d2a4c4200818aabe9bd29d9ad, type: 3}
+    wave:
+      name: DupeArmorSquare
+      cost: 3.25
+      weight: 0.9
+      firstWaveEarliest: 15
+      firstWaveLatest: 17
+      tip: "New: DupeArmorSquare, glowing red behind plates.\nThe two small ones come without armor."
+  - prefab: {fileID: 8879286515642798702, guid: c534cbd937914c3e8c41ab11c3a5e4c0, type: 3}
+    wave:
+      name: ShieldedArmorSquare
+      cost: 4
+      weight: 0.8
+      firstWaveEarliest: 18
+      firstWaveLatest: 20
+      tip: "New: ShieldedArmorSquare.\nFirst the small one on top, then the plates, then the zombie."
   waves:
     firstWavePoints: 6
     pointsPerWave: 2.5
@@ -84,6 +108,7 @@ MonoBehaviour:
     - name: Stampede
       mostly:
       - FastSquare
+      - FastArmorSquare
       weight: 1.5
       size: 1
       secondsBetweenEnemies: 0.3
@@ -105,6 +130,9 @@ MonoBehaviour:
       mostly:
       - ArmorSquare
       - ShieldedSquare
+      - FastArmorSquare
+      - DupeArmorSquare
+      - ShieldedArmorSquare
       weight: 1.5
       size: 1
       secondsBetweenEnemies: 0.8

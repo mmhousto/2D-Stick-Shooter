@@ -18,6 +18,7 @@ public class FallingPlate : MonoBehaviour
         copy.transform.localScale = plate.transform.lossyScale;
         copy.sprite = plate.sprite;
         copy.color = plate.color;
+        copy.flipY = plate.flipY;
         copy.sharedMaterial = plate.sharedMaterial;
         copy.sortingLayerID = plate.sortingLayerID;
         copy.sortingOrder = plate.sortingOrder;

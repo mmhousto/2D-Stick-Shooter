@@ -15,7 +15,7 @@ public class LockdownTerminal : InteractableObject
     private const int MOST_ALIVE = 40;
     private const float ALARM_SPEED = 2.5f;
     private const float SECONDS_AFTER_BOSS = 3f;
-    // To take down everybody else: armor or a small one on top, the body, and what it splits into
+    // To take down everybody else: a small one on top, armor, the body, and what it splits into
     private const int LAYERS = 4;
     private const int ENOUGH = 100000;
 
