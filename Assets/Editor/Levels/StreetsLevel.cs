@@ -1,7 +1,7 @@
 // Story Level 3: the City Streets above the hospital. Edit the map, then run
 // ZombSquare > Build Streets Level to rebuild the scene. See LabLevel for how changes made by hand get in here.
 //
-// It has its own pictures in Assets/Sprites/Streets. New here are cars, fuel, dumpsters and the ShieldedSquare.
+// A city of the future after three weeks of zombies. Its pictures are in Assets/Sprites/Streets. New here are cars, fuel, dumpsters and the ShieldedSquare.
 //
 // The way through, and what each part is for:
 //  1. Crash site            quiet start: the Submachine Blaster, and a dumpster to shove out of the way
@@ -94,7 +94,50 @@ public static class StreetsLevel
             new LevelDefinition.Decoration("Manhole", 74f, 25f),
             new LevelDefinition.Decoration("Manhole", 88f, 22f),
             new LevelDefinition.Decoration("Manhole", 22f, 28f),
-            new LevelDefinition.Decoration("Manhole", 10f, 20f)
+            new LevelDefinition.Decoration("Manhole", 10f, 20f),
+            // Ruins, and the signs that point to the subway
+            new LevelDefinition.Decoration("HoloSign", 25f, 16f),
+            new LevelDefinition.Decoration("HoloSign", 72f, 20f),
+            new LevelDefinition.Decoration("HoloSign", 112f, 21f),
+            new LevelDefinition.Decoration("HoloSign", 138f, 21f),
+            new LevelDefinition.Decoration("Crater", 55f, 24f),
+            new LevelDefinition.Decoration("Crater", 125f, 20f),
+            new LevelDefinition.Decoration("Crater", 101f, 22f),
+            new LevelDefinition.Decoration("Crater", 126f, 33f),
+            new LevelDefinition.Decoration("Crater", 17f, 17f),
+            new LevelDefinition.Decoration("Crater", 138f, 32f),
+            new LevelDefinition.Decoration("Crater", 139f, 13f),
+            new LevelDefinition.Decoration("Cables", 67f, 42f),
+            new LevelDefinition.Decoration("Cables", 57f, 13f),
+            new LevelDefinition.Decoration("Cables", 119f, 34f),
+            new LevelDefinition.Decoration("Cables", 146f, 15f),
+            new LevelDefinition.Decoration("Cables", 17f, 30f),
+            new LevelDefinition.Decoration("Cables", 56f, 42f),
+            new LevelDefinition.Decoration("Cables", 17f, 13f),
+            new LevelDefinition.Decoration("Cables", 57f, 1f),
+            new LevelDefinition.Decoration("Cables", 89f, 32f),
+            new LevelDefinition.Decoration("Rubble", 30.5f, 26.5f),
+            new LevelDefinition.Decoration("Rubble", 114.5f, 14.5f),
+            new LevelDefinition.Decoration("Rubble", 24.5f, 13.5f),
+            new LevelDefinition.Decoration("Rubble", 63.5f, 34.5f),
+            new LevelDefinition.Decoration("Rubble", 22.5f, 29.5f),
+            new LevelDefinition.Decoration("Rubble", 53.5f, 15.5f),
+            new LevelDefinition.Decoration("Rubble", 157.5f, 24.5f),
+            new LevelDefinition.Decoration("Rubble", 84.5f, 29.5f),
+            new LevelDefinition.Decoration("Rubble", 157.5f, 17.5f),
+            new LevelDefinition.Decoration("Rubble", 118.5f, 28.5f),
+            new LevelDefinition.Decoration("Rubble", 68.5f, 15.5f),
+            new LevelDefinition.Decoration("Rubble", 79.5f, 13.5f),
+            new LevelDefinition.Decoration("Rubble", 132.5f, 8.5f),
+            new LevelDefinition.Decoration("Rubble", 34.5f, 40.5f),
+            new LevelDefinition.Decoration("Rubble", 92.5f, 9.5f),
+            new LevelDefinition.Decoration("Rubble", 16.5f, 27.5f),
+            new LevelDefinition.Decoration("Rubble", 62.5f, 1.5f),
+            new LevelDefinition.Decoration("Rubble", 49.5f, 27.5f),
+            new LevelDefinition.Decoration("Rubble", 57.5f, 30.5f),
+            new LevelDefinition.Decoration("Rubble", 99.5f, 41.5f),
+            new LevelDefinition.Decoration("Rubble", 123.5f, 33.5f),
+            new LevelDefinition.Decoration("Rubble", 92.5f, 41.5f)
         },
 
         Intro = "The ambulance is done for.\nThe subway is on the other side of town.",

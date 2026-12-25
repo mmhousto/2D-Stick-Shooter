@@ -8,15 +8,15 @@ The first prototype is **v0.1**, kept on the `v0.1` branch. Each milestone below
 
 | | Story | Endless |
 |---|---|---|
-| Goal | Break out of the Lab and find the cure, level by level | Survive as long as possible |
-| Place | 5 hand-made levels | One open, empty arena. No crates, no doors, nowhere to hide |
+| Goal | Break out of the Lab, find the cure, and bring it to the government | Survive as long as possible |
+| Place | 10 hand-made levels | One open, empty arena. No crates, no doors, nowhere to hide |
 | Enemies | A set number per room, plus lockdowns and the boss | Waves that never stop, with new types over time |
 | Ends | At the level exit, or when everyone is down | Only when everyone is down |
 | Progress | Unlocks the next level, saves the best time | Highest wave, leaderboard |
 
 Both modes work solo and in online co-op for up to 4 players. Everything is built for both from the start: a level has to be finishable alone, and gets more enemies per extra player.
 
-**v1.0 is done when** all 5 levels and Endless can be finished solo and with 4 players, progress is saved, the game runs at 60 FPS on Steam Deck, and no known bug loses progress or stops a run.
+**v1.0 is done when** all 10 levels and Endless can be finished solo and with 4 players, progress is saved, the game runs at 60 FPS on Steam Deck, and no known bug loses progress or stops a run.
 
 ## Rules for every level
 
@@ -70,7 +70,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 | DupeSquare | DupeCube: splits into 2 DupedCubes (5 damage) | Splits into 2 small, fast DupedSquares when killed |
 | ArmorSquare | ZombCube plus an Armor attachment | Done. Plates on the top and bottom with a blue bar of their own (100) soak every hit and come off before the body (100) takes damage. 0.9× speed |
 | ShieldedSquare | ZombCube plus a ShieldCube child | Done. A normal enemy with a small ZombSquare (50) on top. Shots at the big one do nothing until the small one is gone, and from below it hides behind the big one: go around. Explosions and gas take the small one first |
-| BossSquare | BossCube: 500 + 500 HP per player, projectile every 3 s | Final story boss: health scales with players, ranged attack, phases |
+| BossSquare | BossCube: 500 + 500 HP per player, projectile every 3 s | Boss of level 5, and again as the final boss of level 10: health scales with players, ranged attack, phases |
 
 - [x] Enemy data (health, speed, damage, XP, armor, shield) in `Assets/Enemies`, change the numbers there
 - [x] Enemy health scales with player count in co-op: 20% more for each extra player, also in Story. Together with 50% more enemies that is 4 times as much for 4 players
@@ -89,13 +89,13 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 Level 3, the City Streets:
 
 - [x] First playable map with 15 areas on 160x44 tiles (`StreetsLevel.cs`), 133 enemies for one player, lockdown waves of 26, 31 and 36
-- [ ] Build its scene once in Unity with `ZombSquare > Build Streets Level`. Quarantine leads into it as soon as the scene exists
+- [x] Its scene is built, and Quarantine leads into it
 - [x] Cars (`c` on a map): shot until they burn, the alarm draws the zombies around them, then they explode. The wreck stays as cover
 - [x] Fuel (`f`): any explosion close by lights it. The fire runs along it, hurts everybody in it, burns down crates and sets off barrels and cars
 - [x] Dumpsters (`q`): shove one from the left and it rolls out of the way, over every zombie behind it
 - [x] ShieldedSquare in the rooms (`&`), and every fourth enemy of the lockdown
 - [x] Submachine Blaster at the start, before the first fight
-- [x] Its own look: streets, brick walls, shops, a park, cars, street lamps, the subway stairs (`Tools/Art/Streets`)
+- [x] Its own look: a city of the future in ruins, with armored towers, hover cars, holograms, craters and torn cables (`Tools/Art/Streets`)
 - [ ] Sounds for a car alarm, fire and a rolling dumpster
 - [ ] Playtest solo and with 4 players, tune enemies and ammo together
 
@@ -105,7 +105,7 @@ Level 3, the City Streets:
 
 - [x] Story level list, and loading the next level for all players
 - [ ] Chapter select
-- [ ] Save progress (levels unlocked, best times); Steam Cloud in v0.6
+- [ ] Save progress (levels unlocked, best times); Steam Cloud in v0.11
 - [x] First set, used in the Lab: explosive barrels, cracked walls, power switches, health stations, story terminals, lockdown terminal, hidden research data
 - [ ] The rest, one new idea per level:
 
@@ -129,11 +129,12 @@ Level 3, the City Streets:
 
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
-## v0.5: Story level 5, and the whole story
+## v0.5: Story level 5, the first boss
 
 - [ ] Level 5, the Cure Facility: map, art, turrets, laser grid, pressure plates, Assault Blaster, and the BossSquare
+- [ ] The boss only looks dead: a complete fight, a body that stays, and no kill for it on the results screen
 
-Suggested route out of the outbreak (titles are placeholders):
+Part one of the story, out of the outbreak (part two follows in v0.6 to v0.10):
 
 | # | Level | Story | Plays like | New enemy |
 |---|---|---|---|---|
@@ -141,7 +142,7 @@ Suggested route out of the outbreak (titles are placeholders):
 | 2 | Quarantine Wing | The hospital locked its patients in | Tight rooms, being quiet pays off | Armor |
 | 3 | City Streets | It has spread. Get across town | Wide open, big hordes, things that explode | Shielded |
 | 4 | Subway | The only way under the blockade | Dark, trains, holding a platform | Mixed squads |
-| 5 | Cure Facility | Find the cure | Everything learned so far, then the boss | BossSquare |
+| 5 | Cure Facility | Get the cure from its first test subject | Everything learned so far, then the boss | BossSquare |
 
 Each level uses the same builder as the Lab: map, rooms, objectives, exit.
 
@@ -180,7 +181,31 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [x] Keep weapons, ammo, XP and upgrades when the next level loads (`RunProgress`). A new run starts from nothing, and everybody starts a level with full health.
 - [ ] Sounds per weapon
 
-## v0.6: Steam integration
+## v0.6 to v0.10: the way to the government lab
+
+The boss of level 5 only looks dead. The team has the cure and has to bring it to a government lab, five more levels away. The whole story, with the cards for each level and the ending that leads to ZombCube, is in [STORY.md](STORY.md).
+
+The story is decided. How the levels play, their objects and their weapons are suggestions until each one is started:
+
+| Version | # | Level | Plays like | New object |
+|---|---|---|---|---|
+| v0.6 | 6 | Flooded Harbor | Narrow walkways over water, long sight lines | Crane that drops a container where it is called. Water slows everybody and carries current from a torn cable |
+| v0.7 | 7 | Maglev | One long line of train cars, no way around anything | Couplings: shoot one to leave a full car behind. Doors that open to the outside pull everything out |
+| v0.8 | 8 | Exclusion Zone | Open and poisoned, from shelter to shelter | Ash storms on a timer, mines that do not care who steps on them |
+| v0.9 | 9 | The Blockade | Taking ground from machines, gun by gun | Searchlights: what they see gets shot, zombies too. Guns that can be taken over |
+| v0.10 | 10 | Government Lab | Everything learned so far, then the final battle | None. Everything comes back |
+
+- [ ] v0.6: Flooded Harbor
+- [ ] v0.7: Maglev
+- [ ] v0.8: Exclusion Zone
+- [ ] v0.9: The Blockade
+- [ ] v0.10: Government Lab, the final battle and the ending
+- [ ] A sign of the boss in each of levels 6 to 9
+- [ ] Final BossSquare: more phases than in level 5, starts where that fight ended
+- [ ] The ending: a row of story cards after the last results screen, then the credits and the outline of a ZombCube
+- [ ] New weapons end with level 5. Levels 6 to 9 each have a second one of an earlier weapon, one for each hand, so every pair is complete before the final battle
+
+## v0.11: Steam integration
 
 - [ ] Steamworks.NET (ZombCube already uses it) with the new App ID
 - [ ] Achievements: level completion, no-death runs, Endless wave milestones (ZombCube's "Stayin' Alive" at wave 50 is a good model), enemy-type kills
@@ -193,7 +218,7 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 
   A common setup is Steam on Steam builds and Relay elsewhere, behind one session interface.
 
-## v0.7: Polish and options
+## v0.12: Polish and options
 
 - [ ] Art: final tilesets, enemy and player sprites and animations, VFX (muzzle flash, hits, deaths, dupe splits)
 - [ ] Audio: music per level, SFX for every action (volume settings are done). New sound sources need `SoundVolume.Follow` to listen to them
@@ -206,12 +231,12 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [x] Accessibility: enemy markings, text size, message time, fewer flashes, tap instead of hold, game speed (solo)
 - [ ] Screen shake toggle, once there is screen shake
 
-## v0.8: Content complete
+## v0.13: Content complete
 
 - [ ] Endless maps (more arenas)
 - [ ] Optional cosmetics (ZombCube has skins and blasters) and a decision on monetisation (ZombCube is free to play with in-app purchases)
 
-## v0.9: Beta
+## v0.14: Beta
 
 - [ ] Playtesting with Steam Playtest, plus a demo for Steam Next Fest if the dates fit
 - [ ] Performance pass (pooling everywhere, profiling with many enemies and 4 players)

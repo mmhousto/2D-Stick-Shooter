@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<path d="M196 18Q262 14 300 60 366 92 358 176 376 250 312 296 270 366 192 354 108 372 72 304 14 262 28 188 16 104 82 74 122 18 196 18Z" fill="#14171b" stroke="#14171b" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill-opacity=".55"/>
+<path d="M192 74Q250 66 276 116 316 160 292 216 278 282 206 290 134 302 104 242 66 190 98 132 128 76 192 74Z" fill="#111418" stroke="#2f353d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M192 122Q232 118 246 160 262 214 208 234 152 244 140 194 136 136 192 122Z" fill="#0a0c0e" stroke="#0a0c0e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M96 100L48 48" fill="none" stroke="#14171b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M292 118l56-40" fill="none" stroke="#14171b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M280 262l54 58" fill="none" stroke="#14171b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M110 268l-52 46" fill="none" stroke="#14171b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M196 72l8-58" fill="none" stroke="#14171b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M300 196l66 10" fill="none" stroke="#14171b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M120 180l26-10 14 14" fill="none" stroke="#ff8a2e" stroke-width="10.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/><path d="M120 180l26-10 14 14" fill="none" stroke="#ff8a2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M236 250l18-20" fill="none" stroke="#ff8a2e" stroke-width="10.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25"/><path d="M236 250l18-20" fill="none" stroke="#ff8a2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M84 132l28-14 10 24-26 10Z" fill="#4b5561" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M264 94l24 8-6 22-24-8Z" fill="#3e4751" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M250 280l30-4-2 22-22 4Z" fill="#4b5561" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M140 292l18 4-6 18-18-6Z" fill="#3e4751" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
