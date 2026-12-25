@@ -24,6 +24,7 @@
   <Project Path="Unity.RenderPipelines.Core.Editor.csproj" />
   <Project Path="Unity.Networking.Transport.csproj" />
   <Project Path="Unity.Timeline.Editor.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Unity.VisualStudio.Editor.csproj" />
   <Project Path="Unity.Entities.csproj" />
   <Project Path="Unity.Services.QoS.csproj" />
@@ -90,7 +91,6 @@
   <Project Path="Unity.Multiplayer.Tools.NetworkProfiler.Editor.csproj" />
   <Project Path="Unity.Services.Core.Editor.csproj" />
   <Project Path="Unity.Timeline.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="UnityEditor.UI.csproj" />
   <Project Path="Unity.UnifiedRayTracing.Runtime.csproj" />
   <Project Path="Unity.GraphAuthoring.Editor.csproj" />
@@ -132,6 +132,7 @@
   <Project Path="Unity.VisualScripting.Shared.Editor.csproj" />
   <Project Path="Unity.AI.Navigation.Editor.ConversionSystem.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="ZombSquare.Levels.Tests.csproj" />
   <Project Path="com.unity.multiplayer.tools.window.csproj" />
   <Project Path="Unity.Profiling.Core.csproj" />
   <Project Path="Unity.2D.Aseprite.Common.csproj" />
@@ -152,7 +153,6 @@
   <Project Path="ZombSquare.Weapons.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Editor.csproj" />
   <Project Path="Unity.Services.DeploymentApi.csproj" />
-  <Project Path="ZombSquare.Levels.Tests.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Vivox.csproj" />
   <Project Path="Unity.2D.Common.Runtime.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Core.csproj" />
@@ -226,6 +226,7 @@
   <Project Path="Unity.RenderPipelines.Universal.Runtime.Player.csproj" />
   <Project Path="Unity.NetCode.Player.csproj" />
   <Project Path="Unity.Networking.Transport.Player.csproj" />
+  <Project Path="Assembly-CSharp.Player.csproj" />
   <Project Path="Unity.Entities.Player.csproj" />
   <Project Path="Unity.Services.QoS.Player.csproj" />
   <Project Path="UnityEngine.UI.Player.csproj" />
@@ -235,6 +236,7 @@
   <Project Path="Unity.2D.SpriteShape.Runtime.Player.csproj" />
   <Project Path="Unity.VisualScripting.Core.Player.csproj" />
   <Project Path="Unity.Cinemachine.Player.csproj" />
+  <Project Path="unity-websocket-sharp.Player.csproj" />
   <Project Path="Unity.Services.Multiplayer.Player.csproj" />
   <Project Path="Unity.Services.Authentication.Player.csproj" />
   <Project Path="Unity.VisualScripting.Flow.Player.csproj" />
@@ -253,7 +255,7 @@
   <Project Path="Unity.Multiplayer.Tools.NetworkSimulator.Runtime.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.MetricTestData.Player.csproj" />
   <Project Path="Unity.Timeline.Player.csproj" />
-  <Project Path="Assembly-CSharp.Player.csproj" />
+  <Project Path="Unity.UnifiedRayTracing.Runtime.Player.csproj" />
   <Project Path="Unity.NetCode.Authoring.Hybrid.Player.csproj" />
   <Project Path="Unity.2D.Tilemap.Extras.Player.csproj" />
   <Project Path="Unity.2D.Animation.Runtime.Player.csproj" />
@@ -264,6 +266,7 @@
   <Project Path="Unity.2D.IK.Runtime.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.NetworkSolutionInterface.Player.csproj" />
   <Project Path="Unity.Services.Core.Configuration.Player.csproj" />
+  <Project Path="Unity.PathTracing.Runtime.Player.csproj" />
   <Project Path="Unity.Services.Core.Telemetry.Player.csproj" />
   <Project Path="Unity.Transforms.Player.csproj" />
   <Project Path="Unity.Scenes.Player.csproj" />
@@ -273,6 +276,7 @@
   <Project Path="Unity.Profiling.Core.Player.csproj" />
   <Project Path="Unity.Services.Core.Analytics.Player.csproj" />
   <Project Path="Unity.InternalAPIEngineBridge.002.Player.csproj" />
+  <Project Path="Unity.SurfaceCache.Runtime.Player.csproj" />
   <Project Path="Unity.Splines.Player.csproj" />
   <Project Path="Unity.AI.Navigation.Player.csproj" />
   <Project Path="Unity.Services.Core.Releases.Internal.Player.csproj" />
