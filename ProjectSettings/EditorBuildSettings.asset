@@ -23,4 +23,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Streets.unity
     guid: ea8c2878c72a6d0438d6b8eb1d3e2d10
+  - enabled: 1
+    path: Assets/Scenes/Subway.unity
+    guid: 121139816dc73da40b7cd1d35d329c19
   m_configObjects: {}
