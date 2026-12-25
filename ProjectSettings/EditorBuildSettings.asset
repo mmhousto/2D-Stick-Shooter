@@ -26,4 +26,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Subway.unity
     guid: 121139816dc73da40b7cd1d35d329c19
+  - enabled: 1
+    path: Assets/Scenes/CureFacility.unity
+    guid: 7914014377ea1d24c91c8a4f5cf0a989
   m_configObjects: {}
