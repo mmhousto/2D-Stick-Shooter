@@ -39,6 +39,7 @@ public class SleepingZombie : InteractableObject
     public static void Hear(Vector2 noise, float radius)
     {
         if (!HasControl) return;
+        FuseBox.Hear(noise);
         // Backwards, waking up takes them off the list
         for (int i = asleep.Count - 1; i >= 0; i--)
             if (asleep[i].IsWithin(noise, radius)) asleep[i].ActivateForEveryone();

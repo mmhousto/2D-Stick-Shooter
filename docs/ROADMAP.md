@@ -101,7 +101,20 @@ Level 3, the City Streets:
 
 ## v0.4: Campaign structure, interactables and Story level 4
 
-- [ ] Level 4, the Subway: map, art, trains, fuse box, steam pipe, Sniper Blaster
+Level 4, the Subway:
+
+- [x] First playable map with 18 areas on 208x44 tiles (`SubwayLevel.cs`), 155 enemies for one player, lockdown waves of 30, 36 and 42
+- [ ] Build its scene once in Unity with `ZombSquare > Build Subway Level`. The Streets lead into it as soon as the scene exists
+- [x] Trains (`t` on a map, 4 rows from wall to wall): every 15 seconds. The edges of the track turn red 3 seconds before, then it kills everything on the track
+- [x] Dark rooms with a fuse box (`u`): only flashlights, zombies notice who is closer than 4.5 tiles or shoots, and lose who gets 8 tiles away. The fuse box turns the lights on for good, and everybody in there comes
+- [x] Steam pipes (`p`, on a wall): one shot fills the way across for 14 seconds, works once
+- [x] The lockdown is held on the platform between two tracks, everything has to come over them
+- [x] Sniper Blaster at the start, before the first fight
+- [x] Its own look: enamel tiles, platforms, benches, magnetic rails, the trains, the Lab's own station (`Tools/Art/Subway`)
+- [ ] Sounds for a train, steam and a fuse box
+- [ ] Playtest solo and with 4 players: time to cross a track, how dark the dark is, enemies and ammo
+
+The rest of v0.4:
 
 - [x] Story level list, and loading the next level for all players
 - [ ] Chapter select
@@ -120,7 +133,7 @@ Level 3, the City Streets:
 | Car | Shoot it: burns, then explodes. Its alarm draws the horde | 3 Streets |
 | Fuel trail | An explosion close by lights a wall of fire | 3 Streets |
 | Dumpster | Shove it once: rolls over zombies, opens a gap, stays as cover | 3 Streets |
-| Fuse box, flashlight-only sections | Lights on: you see them. Lights off: they lose you | 4 Subway |
+| Fuse box, dark rooms | Lights on: you see them, they see you. Lights off: they lose you | 4 Subway |
 | Train on a timer | Kills everything on the tracks, also you | 4 Subway |
 | Steam pipe | Shoot it to block a tunnel for a while | 4 Subway |
 | Turret terminal | Turns a hostile turret to your side | 5 Cure Facility |
@@ -177,7 +190,7 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [x] Shots start in front of a wall or an enemy that the barrel reaches into
 - [x] Shotblaster pickup (`Assets/Prefabs/Weapon Pickup.prefab`). Two lie in GameScene to try it, with two ammo boxes. The level builder leaves them out. On a map it is `w`.
 - [x] Shotblaster in level 2, in a safe room before the first fight. A second one, for both hands, comes later.
-- [ ] Sniper shots that go through a row of enemies
+- [x] Sniper shots go through a row, up to five enemies (`Pierces` in its asset)
 - [x] Keep weapons, ammo, XP and upgrades when the next level loads (`RunProgress`). A new run starts from nothing, and everybody starts a level with full health.
 - [ ] Sounds per weapon
 

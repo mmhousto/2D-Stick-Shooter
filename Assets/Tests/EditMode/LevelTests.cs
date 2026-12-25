@@ -11,6 +11,7 @@ public class LevelTests
         yield return new TestCaseData(LabLevel.Create()).SetName("Lab");
         yield return new TestCaseData(QuarantineLevel.Create()).SetName("Quarantine");
         yield return new TestCaseData(StreetsLevel.Create()).SetName("Streets");
+        yield return new TestCaseData(SubwayLevel.Create()).SetName("Subway");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -45,6 +46,77 @@ public class LevelTests
         HashSet<LevelLayout.Cell> start = level.Layout.Reachable("q");
         Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
         Assert.That(level.Layout.FindAny("EFU@&").Any(start.Contains), Is.False);
+    }
+
+    [Test]
+    public void SniperBlasterIsFoundBeforeTheFirstFight()
+    {
+        LevelDefinition level = SubwayLevel.Create();
+        HashSet<LevelLayout.Cell> start = level.Layout.Reachable("X");
+        Assert.That(level.Layout.Find(LevelLayout.WeaponPickup).Any(start.Contains), Is.True);
+        Assert.That(level.Layout.FindAny("EFU@&").Any(start.Contains), Is.False);
+    }
+
+    // Standing where the terminal is has to be safe
+    [Test]
+    public void TheLockdownIsHeldBetweenTwoTracks()
+    {
+        LevelDefinition level = SubwayLevel.Create();
+        LevelLayout.Rect room = level.LockdownRoom().Area;
+        int terminal = level.Layout.Find(LevelLayout.LockdownTerminal)[0].Y;
+        List<int> tracks = level.Layout.Groups(LevelLayout.Track).Where(t => room.Contains(t[0])).Select(t => t[0].Y).ToList();
+        Assert.That(tracks.Count, Is.EqualTo(2));
+        Assert.That(tracks.Min() < terminal && tracks.Max() > terminal, Is.True);
+        foreach (LevelLayout.Cell spawn in level.Layout.Find(LevelLayout.LockdownSpawn))
+            Assert.That(spawn.Y < tracks.Min() || spawn.Y > tracks.Max(), Is.True, $"{spawn} is on the middle platform");
+    }
+
+    [Test]
+    public void FindsATrackThatEndsInTheRoom()
+    {
+        AssertProblem("from wall to wall",
+            "########",
+            "#PPPPG.#",
+            "#ttttt.#",
+            "#ttttt.#",
+            "#ttttt.#",
+            "#ttttt.#",
+            "########");
+        AssertProblem("straight strip",
+            "########",
+            "#PPPPG.#",
+            "#tttttt#",
+            "########");
+    }
+
+    [Test]
+    public void SteamFillsTheWayAcross()
+    {
+        LevelLayout layout = new LevelLayout(new[]
+        {
+            "#########",
+            "#PP.p...#",
+            "#PP.....#",
+            "#......G#",
+            "#########"
+        });
+        Assert.That(layout.Validate(), Is.Empty);
+        LevelLayout.Rect steam = layout.SteamFrom(layout.Find(LevelLayout.SteamPipe)[0]).Value;
+        Assert.That((steam.X, steam.Y, steam.Width, steam.Height), Is.EqualTo((3, 2, 3, 2)));
+        AssertProblem("must hang on",
+            "########",
+            "#PPPPG.#",
+            "#...p..#",
+            "#......#",
+            "########");
+    }
+
+    [Test]
+    public void FindsADarkRoomWithoutAFuseBox()
+    {
+        LevelDefinition level = SubwayLevel.Create();
+        level.DarkRooms = level.DarkRooms.Append(new LevelLayout.Cell(1, 15)).ToArray();
+        Assert.That(level.Validate().Any(p => p.Contains("exactly one fuse box")), Is.True);
     }
 
     [Test]

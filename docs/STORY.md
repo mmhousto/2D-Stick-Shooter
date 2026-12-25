@@ -28,9 +28,6 @@ Level 5 has to feel like the end of the game, and level 10 has to feel fair. So:
 
 ## Cards for the levels to come
 
-**4, Subway.** Opening: "The old subway.\n\nThe trains still run. Nobody is driving them.\n\nOne line is not on the map. The Lab built it for itself, and it goes to the only place they were still working when everything else stopped.\n\nFollow the line."
-Ending: "The doors open on a station without a name.\nThe lights are on. Somebody has been paying the bill."
-
 **5, Cure Facility.** Opening: "They had a cure.\n\nThey had it before the first patient came in, and they kept it here.\n\nThey also kept the first test subject. It has had a lot of time to grow.\n\nTake the cure."
 Ending: "It falls, and it stays down.\nOne vial. It is still cold.\n\nYou have the cure."
 

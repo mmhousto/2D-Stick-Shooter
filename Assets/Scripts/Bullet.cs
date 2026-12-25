@@ -11,6 +11,12 @@ public class Bullet : MonoBehaviour
     // Only the shooter's own bullet deals damage, copies on other peers are visual
     [System.NonSerialized] public bool dealsDamage;
     [System.NonSerialized] public int damage;
+    // How many enemies it still goes through, and how fast it flies on after one
+    [System.NonSerialized] public int pierces;
+    [System.NonSerialized] public Vector2 velocity;
+
+    private readonly List<Collider2D> passed = new List<Collider2D>();
+    private Collider2D ownCollider;
 
     private AudioSource hitSource;
     private ParticleSystem bulletHitEffect;
@@ -18,6 +24,7 @@ public class Bullet : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        ownCollider = GetComponent<Collider2D>();
         bulletHitEffect = GameObject.FindWithTag("BulletHitEffect").GetComponent<ParticleSystem>();
         hitSource = bulletHitEffect.GetComponent<AudioSource>();
         SoundVolume.Follow(hitSource, GameSettings.Sfx);
@@ -31,14 +38,22 @@ public class Bullet : MonoBehaviour
     private void OnDisable()
     {
         CancelInvoke(nameof(DisableObject));
+        // Bullets are reused, the next shot has to hit them again
+        foreach (Collider2D other in passed)
+            if (other != null) Physics2D.IgnoreCollision(ownCollider, other, false);
+        passed.Clear();
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
         // Already released by another contact in the same physics step
         if (!gameObject.activeSelf) return;
+        // Two parts of the same enemy count as one
+        if (passed.Contains(collision.collider)) return;
 
         PlayHitEffect(collision.GetContact(0).point);
+        // Before the damage: a dead enemy is gone at once
+        bool fliesOn = PassThrough(collision.collider);
 
         if (dealsDamage && collision.gameObject.TryGetComponent(out Health health))
         {
@@ -54,6 +69,7 @@ public class Bullet : MonoBehaviour
         {
             GlassWindow window = collision.gameObject.GetComponentInParent<GlassWindow>();
             if (window != null) window.Shatter();
+            if (collision.gameObject.TryGetComponent(out SteamPipe pipe)) pipe.Burst();
         }
 
         if (collision.transform.CompareTag("Enemy"))
@@ -65,7 +81,24 @@ public class Bullet : MonoBehaviour
             hitSource.PlayOneShot(hitSound);
         }
 
-        DisableObject();
+        if (!fliesOn) DisableObject();
+    }
+
+    // Through an enemy, with everything on it, and on in a straight line
+    private bool PassThrough(Collider2D hit)
+    {
+        EnemyAI enemy = hit.GetComponentInParent<EnemyAI>();
+        if (enemy == null || pierces <= 0) return false;
+
+        pierces--;
+        foreach (Collider2D part in enemy.GetComponentsInChildren<Collider2D>())
+        {
+            Physics2D.IgnoreCollision(ownCollider, part);
+            passed.Add(part);
+        }
+        rb.linearVelocity = velocity;
+        rb.angularVelocity = 0f;
+        return true;
     }
 
     private void DisableObject()

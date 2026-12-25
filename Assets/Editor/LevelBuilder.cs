@@ -24,6 +24,7 @@ public static class LevelBuilder
     // Drawn in Tools/Art, see the readme there. A level can have a folder with its own look, what is not in it comes from the Lab.
     private const string Art = "Assets/Sprites/";
     private const string SharedArt = "Lab";
+    private const string LampName = "Street Lamp";
     private const int NotWalkable = 1;
     private const int BreakableHealth = 75;
     private const int BarrelHealth = 25;
@@ -49,7 +50,15 @@ public static class LevelBuilder
     private static readonly Color TerminalColor = new Color(0.2f, 0.7f, 1f);
     private static readonly Color ValveColor = new Color(0.8f, 0.9f, 0.3f);
     private static readonly Color LampColor = new Color(1f, 0.85f, 0.6f);
+    private static readonly Color TrainColor = new Color(0.45f, 0.85f, 1f);
+    private static readonly Color SteamColor = new Color(0.9f, 0.95f, 1f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
+
+    [MenuItem("ZombSquare/Build Subway Level")]
+    private static void BuildSubway()
+    {
+        Build(SubwayLevel.Create());
+    }
 
     [MenuItem("ZombSquare/Build Streets Level")]
     private static void BuildStreets()
@@ -160,6 +169,9 @@ public static class LevelBuilder
             PlaceFuel();
             PlaceDumpsters();
             PlaceStreetLamps();
+            PlaceTracks();
+            PlaceSteamPipes();
+            PlaceFuseBoxes();
 
             PlaceButton(buttonPrefab);
             PlaceKeycard();
@@ -591,10 +603,117 @@ public static class LevelBuilder
         {
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.StreetLamp))
             {
-                GameObject lamp = Picture("Street Lamp", PlaceOf(cell), Picture("StreetLamp"), 0);
+                GameObject lamp = Picture(LampName, PlaceOf(cell), Picture("StreetLamp"), 0);
                 lamp.AddComponent<BoxCollider2D>().size = Vector2.one * 0.6f;
                 BlockEnemies(lamp);
                 Glow(lamp, LampColor, 8f);
+            }
+        }
+
+        // Every second one runs to the left, and they take turns
+        private void PlaceTracks()
+        {
+            int next = 0;
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Track))
+            {
+                int number = next++;
+                Vector2 size = Size(cells);
+                Train train = Child("Track").AddComponent<Train>();
+                Vector3 center = Center(cells);
+                train.transform.position = center;
+                train.track = new Rect((Vector2)center - size / 2f, size);
+                train.toLeft = number % 2 == 1;
+                train.firstAfter = 8f + 5f * number;
+
+                Stretched("Rails", center, "Track", SpriteDrawMode.Tiled, size, -3).transform.SetParent(train.transform, true);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    GameObject tunnel = Picture("Tunnel", center + Vector3.right * side * (size.x / 2f - 1f), Picture("TrackTunnel"), -2);
+                    tunnel.GetComponent<SpriteRenderer>().flipX = side > 0;
+                    tunnel.transform.SetParent(train.transform, true);
+                }
+                train.edges = new[] { -1, 1 }.Select(side =>
+                {
+                    GameObject edge = Stretched("Edge", center + Vector3.up * side * (size.y / 2f - 0.125f), "TrackEdge", SpriteDrawMode.Tiled, new Vector2(size.x, 0.25f), -1);
+                    edge.transform.SetParent(train.transform, true);
+                    SpriteRenderer look = edge.GetComponent<SpriteRenderer>();
+                    look.sharedMaterial = unlit;
+                    return look;
+                }).ToArray();
+
+                // Only shows on its track, so it comes out of one wall and disappears into the other
+                SpriteMask mask = Child("Mask").AddComponent<SpriteMask>();
+                mask.sprite = Load<Sprite>("Assets/Sprites/Square.png");
+                mask.transform.position = center;
+                Vector2 maskSize = mask.sprite.bounds.size;
+                mask.transform.localScale = new Vector3(size.x / maskSize.x, size.y / maskSize.y, 1f);
+                mask.transform.SetParent(train.transform, true);
+
+                PlaceTrain(train);
+            }
+        }
+
+        // Three cars, with the front of the first one at the origin
+        private void PlaceTrain(Train train)
+        {
+            const int cars = 3;
+            float behind = train.toLeft ? 1f : -1f;
+            train.body = Child("Train").transform;
+            train.body.position = train.transform.position;
+            train.body.SetParent(train.transform, true);
+            for (int i = 0; i < cars; i++)
+            {
+                Sprite picture = Picture(i == 0 ? "TrainFront" : "TrainCar");
+                float width = picture.bounds.size.x;
+                train.length = cars * width;
+                GameObject car = Picture("Car", train.body.position + Vector3.right * behind * width * (i + 0.5f), picture, 4);
+                SpriteRenderer look = car.GetComponent<SpriteRenderer>();
+                look.flipX = train.toLeft;
+                look.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                Glow(car, TrainColor, 5f);
+                car.transform.SetParent(train.body, true);
+            }
+            GameObject headlight = Child("Headlight");
+            headlight.transform.position = train.body.position;
+            Glow(headlight, LampColor, 12f);
+            headlight.transform.SetParent(train.body, true);
+        }
+
+        private void PlaceSteamPipes()
+        {
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.SteamPipe))
+            {
+                GameObject pipe = Picture("Steam Pipe", WorldOf(cell), Picture("SteamPipe"), 0);
+                pipe.AddComponent<BoxCollider2D>().size = Vector2.one;
+                BlockEnemies(pipe);
+                Glow(pipe, SteamColor);
+
+                LevelLayout.Rect area = layout.SteamFrom(cell).Value;
+                Vector3 first = WorldOf(new LevelLayout.Cell(area.X, area.Y));
+                Vector3 last = WorldOf(new LevelLayout.Cell(area.X + area.Width - 1, area.Y + area.Height - 1));
+                Vector3 middle = (first + last) / 2f;
+                // Drawn blowing down
+                Vector3 direction = middle - pipe.transform.position;
+                pipe.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Round(Vector2.SignedAngle(Vector2.down, direction) / 90f) * 90f);
+
+                // Above everybody, so they are in the steam and not on it
+                GameObject steam = Stretched("Steam", middle, "Steam", SpriteDrawMode.Tiled, new Vector2(area.Width, area.Height), 5);
+                SteamPipe logic = pipe.AddComponent<SteamPipe>();
+                logic.usedSprite = Picture("SteamPipeBurst");
+                logic.steam = steam.GetComponent<SpriteRenderer>();
+            }
+        }
+
+        private void PlaceFuseBoxes()
+        {
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.FuseBox))
+            {
+                FuseBox logic = Usable<FuseBox>("Fuse Box", PlaceOf(cell), "FuseBoxOff", SwitchColor, "FuseBoxOn", UsedColor);
+                LevelLayout.Rect room = level.FloorAt(cell).Area;
+                Vector3 bottomLeft = WorldOf(new LevelLayout.Cell(room.X, room.Y + room.Height - 1));
+                logic.room = new Rect(bottomLeft.x - 0.5f, bottomLeft.y - 0.5f, room.Width, room.Height);
+                logic.lamps = root.GetComponentsInChildren<Light2D>(true)
+                    .Where(l => l.name == LampName && logic.room.Contains((Vector2)l.transform.position)).ToArray();
             }
         }
 

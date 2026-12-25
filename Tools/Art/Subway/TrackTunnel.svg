@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="512" viewBox="0 0 256 512">
+<defs><linearGradient id="g"><stop offset="0" stop-color="#050607"/><stop offset=".35" stop-color="#050607" stop-opacity=".9"/><stop offset="1" stop-color="#050607" stop-opacity="0"/></linearGradient></defs><rect width="256" height="512" fill="url(#g)"/>
+<rect x="-10" y="-10" width="34" height="532" rx="4" fill="#3a5157" stroke="#0e1218" stroke-width="6" />
+<path d="M4 8l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 56l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 104l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 152l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 200l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 248l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 296l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 344l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 392l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 440l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4 488l16 24" fill="none" stroke="#e8b93a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -293,6 +293,25 @@ public class NetworkGameManager : NetworkBehaviour
     }
 
     // Server in coop, local in solo
+    public void SendTrain(Vector3 position)
+    {
+        if (IsCoop) SendTrainRpc(position);
+        else SendTrainFrom(position);
+    }
+
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+    private void SendTrainRpc(Vector3 position)
+    {
+        SendTrainFrom(position);
+    }
+
+    private static void SendTrainFrom(Vector3 position)
+    {
+        foreach (Train train in FindObjectsByType<Train>(FindObjectsSortMode.None))
+            if ((train.transform.position - position).sqrMagnitude < 0.01f) train.Come();
+    }
+
+    // Server in coop, local in solo
     public void Explode(Vector3 position, ulong by)
     {
         if (IsCoop) ExplodeRpc(position);

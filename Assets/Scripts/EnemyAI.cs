@@ -7,6 +7,10 @@ using UnityEngine.AI;
 public class EnemyAI : MonoBehaviour
 {
     private const float RETARGET_INTERVAL = 0.5f;
+    // How long a noise in the dark keeps it interested
+    private const float ALERT_SECONDS = 4f;
+    // The size of its trigger
+    private const float SEES = 10f;
 
     public Transform player;
     public NavMeshAgent agent;
@@ -31,6 +35,9 @@ public class EnemyAI : MonoBehaviour
     protected SpriteRenderer spriteRenderer;
     protected Color originalColor;
     private float nextRetarget;
+    private float alertUntil;
+    private bool hasLostPlayer;
+    private int lifeInTheDark = -1;
     private Coroutine flash;
     private SpriteRenderer markingRenderer;
 
@@ -75,6 +82,7 @@ public class EnemyAI : MonoBehaviour
     private void OnDisable()
     {
         Lives++;
+        hasLostPlayer = false;
         flash = null;
         if (spriteRenderer != null)
             spriteRenderer.color = originalColor;
@@ -85,7 +93,8 @@ public class EnemyAI : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
+        // In a dark room it takes more than that, see LookInTheDark
+        if (other.CompareTag("Player") && !FuseBox.IsDark(transform.position) && !FuseBox.IsDark(other.transform.position))
         {
             canFollow = true;
         }
@@ -99,10 +108,44 @@ public class EnemyAI : MonoBehaviour
         {
             nextRetarget = Time.time + RETARGET_INTERVAL;
             player = FindNearestPlayer();
+            if (player != null) LookInTheDark();
         }
 
         if (player != null && canFollow && agent.isOnNavMesh)
             agent.SetDestination(player.position);
+    }
+
+    // Somebody in a dark room is only noticed from close by or when shooting, and can get away again
+    private void LookInTheDark()
+    {
+        bool isInTheDark = FuseBox.IsDark(transform.position);
+        if (isInTheDark && lifeInTheDark != Lives)
+        {
+            // Enemies are reused, this one may still remember its last life
+            lifeInTheDark = Lives;
+            canFollow = false;
+            alertUntil = 0f;
+        }
+
+        float distance = Vector2.Distance(player.position, transform.position);
+        if (FuseBox.IsDark(player.position))
+        {
+            bool notices = Time.time < alertUntil || distance < (canFollow ? FuseBox.LOST_BEYOND : FuseBox.NOTICED_WITHIN);
+            if (canFollow && !notices)
+            {
+                hasLostPlayer = true;
+                if (agent.isOnNavMesh) agent.ResetPath();
+            }
+            canFollow = notices;
+        }
+        // Back in the light, its trigger only counts who comes into it anew
+        else if (!canFollow && hasLostPlayer && !isInTheDark && distance < SEES) canFollow = true;
+    }
+
+    // Heard or felt something
+    public void Alert()
+    {
+        alertUntil = Time.time + ALERT_SECONDS;
     }
 
     private Transform FindNearestPlayer()
@@ -136,6 +179,7 @@ public class EnemyAI : MonoBehaviour
     // Server in coop, local in solo
     public void Knockback()
     {
+        Alert();
         if (gameObject.activeInHierarchy && agent.isOnNavMesh)
             StartCoroutine(KnockbackCoroutine());
     }

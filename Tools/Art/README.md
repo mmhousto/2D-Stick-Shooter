@@ -11,6 +11,7 @@ One SVG drawing per object, in a folder per level, one for the weapons and one f
 - **RoomEdge** is the dark line around each room, stretched to its size.
 - **A level with its own look** has a folder with the name of the level, like `Quarantine`. The level builder takes a picture from there when it has one, and from `Lab` otherwise. `Swaps` in the level definition change a picture in one room only, like the barriers that are benches in the waiting room. New walls also need their own `Wall.asset`.
 - **Streets**: `Generator` is the charging pump there, `Pillar` a hologram of a tree and `MedicalCabinet` a locker. Cars are drawn driving to the right.
+- **Subway**: `Bed` is a bench there, `Barrier` a ticket gate, `Generator` a water pump, `MedicalCabinet` a signal cabinet and `StreetLamp` a platform light. Trains are drawn driving to the right, `SteamPipe` hangs on the wall above it. `TrackEdge` is white, the game colors it.
 - **ScreenFrame** and **NoteFrame** are stretched around the text of a log. Keep the details in their corners.
 
 ## Weapons

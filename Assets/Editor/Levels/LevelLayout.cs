@@ -28,6 +28,12 @@ public class LevelLayout
     // A car burns and explodes when shot, its wreck stays. Explosions light fuel. A dumpster rolls to the right when shoved from the left.
     public const char Car = 'c', Fuel = 'f', Dumpster = 'q', StreetLamp = 'l';
 
+    // A track runs from wall to wall, trains kill everybody on it. A pipe on a wall fills the way across from it with steam once shot.
+    // A fuse box switches the lights on in its dark room, see LevelDefinition.DarkRooms.
+    public const char Track = 't', SteamPipe = 'p', FuseBox = 'u';
+    public const int TrackHeight = 4;
+    public const int SteamWidth = 3;
+
     // How far a barrel reaches, in tiles. The barrel in the game uses the same number.
     public const float BlastRadius = 3f;
 
@@ -37,8 +43,8 @@ public class LevelLayout
     // The player is one tile wide, anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONMYIJ=cql";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfql";
+    private const string Solid = "#XWDLQRONMYIJ=cqlp";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpu";
     private const string Enemies = "EFU@&";
 
     public readonly struct Cell : IEquatable<Cell>
@@ -199,6 +205,25 @@ public class LevelLayout
         }
     }
 
+    // What a pipe fills: from its wall across to the next one. Null when it does not hang on a wall like it should.
+    public Rect? SteamFrom(Cell pipe)
+    {
+        List<Cell> walls = Neighbours(pipe).Where(c => At(c) == Wall).ToList();
+        if (walls.Count != 1) return null;
+
+        int stepX = pipe.X - walls[0].X, stepY = pipe.Y - walls[0].Y;
+        int length = 0;
+        while (At(pipe.X + stepX * (length + 1), pipe.Y + stepY * (length + 1)) != Wall)
+            if (++length > Width + Height) return null;
+        if (length == 0) return null;
+
+        int side = SteamWidth / 2;
+        Rect steam = stepX == 0
+            ? new Rect(pipe.X - side, stepY > 0 ? pipe.Y + 1 : pipe.Y - length, SteamWidth, length)
+            : new Rect(stepX > 0 ? pipe.X + 1 : pipe.X - length, pipe.Y - side, length, SteamWidth);
+        return Find(Wall).Any(steam.Contains) ? (Rect?)null : steam;
+    }
+
     // Every problem found, empty when the level is fine
     public List<string> Validate()
     {
@@ -251,6 +276,18 @@ public class LevelLayout
         foreach (List<Cell> fuel in Groups(Fuel))
             Check(Find(Barrel).Any(b => fuel.Any(c => Distance(c, b) <= BlastRadius))
                 || Groups(Car).Any(car => fuel.Any(c => DistanceToMiddle(c, car) <= BlastRadius)), $"No barrel or car can light the fuel at {fuel[0]}");
+        foreach (List<Cell> track in Groups(Track))
+        {
+            Rect area = new Rect(track[0].X, track[0].Y, track.Max(c => c.X) - track[0].X + 1, TrackHeight);
+            Check(track.Count == area.Width * area.Height && track.All(area.Contains), $"The track at {track[0]} must be a straight strip of {TrackHeight} rows");
+            Check(Enumerable.Range(area.Y, TrackHeight).All(y => At(area.X - 1, y) == Wall && At(area.X + area.Width, y) == Wall),
+                $"The track at {track[0]} must run from wall to wall");
+        }
+        foreach (Cell pipe in Find(SteamPipe))
+        {
+            Rect? steam = SteamFrom(pipe);
+            Check(steam != null, $"The steam pipe at {pipe} must hang on exactly one wall, with a way {SteamWidth} tiles wide across from it");
+        }
         void CheckShape(char letter, int width, int height)
         {
             foreach (List<Cell> group in Groups(letter))

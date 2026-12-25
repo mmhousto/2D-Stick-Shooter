@@ -21,6 +21,7 @@ public class Explosion : MonoBehaviour
         {
             GlassWindow window = found.GetComponentInParent<GlassWindow>();
             if (window != null) window.Shatter();
+            if (found.TryGetComponent(out SteamPipe pipe)) pipe.Burst();
 
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !found.TryGetComponent(out Health health) || !hit.Add(health)) continue;

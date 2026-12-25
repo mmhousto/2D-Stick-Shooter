@@ -272,9 +272,11 @@ public class PlayerShoot : NetworkBehaviour
             Bullet clone = bulletPool.bulletPool.Get();
             clone.dealsDamage = dealsDamage;
             clone.damage = weapon.damage;
+            clone.pierces = weapon.pierces;
             clone.transform.position = position;
             clone.transform.rotation = Quaternion.Euler(0, 0, angle + offset);
             clone.rb.AddForce(clone.transform.right * SHOT_STRENGTH, ForceMode2D.Impulse);
+            clone.velocity = clone.transform.right * (SHOT_STRENGTH / clone.rb.mass);
         }
     }
 

@@ -34,6 +34,9 @@ public class LevelDefinition
     // Other pictures for the same objects in one part of the map, barriers that are benches in a waiting room
     public Swap[] Swaps = new Swap[0];
 
+    // Rooms where only flashlights help until their fuse box (u) is used. Each is one of the floors, by a tile in it.
+    public LevelLayout.Cell[] DarkRooms = new LevelLayout.Cell[0];
+
     // Only to look at, players walk over it
     public Decoration[] Decorations = new Decoration[0];
 
@@ -194,6 +197,11 @@ public class LevelDefinition
 
         foreach (LevelLayout.Cell valve in Layout.Find(LevelLayout.GasValve))
             if (FloorAt(valve) == null) problems.Add($"The gas valve at {valve} needs a room to fill");
+        List<Floor> dark = DarkRooms.Select(FloorAt).ToList();
+        if (dark.Contains(null) || dark.Distinct().Count() != dark.Count) problems.Add("Every dark room needs a floor of its own");
+        foreach (Floor room in dark.Where(f => f != null))
+            if (Layout.Find(LevelLayout.FuseBox).Count(room.Area.Contains) != 1) problems.Add($"The dark room at ({room.Area.X}, {room.Area.Y}) needs exactly one fuse box");
+        if (Layout.Find(LevelLayout.FuseBox).Count != dark.Count) problems.Add("Every fuse box (u) needs a dark room");
         foreach (Swap swap in Swaps)
             if (Cells().Where(swap.Area.Contains).All(c => Layout.At(c) == LevelLayout.Floor || !IsOpen(c)))
                 problems.Add($"There is nothing to swap for {swap.To}");

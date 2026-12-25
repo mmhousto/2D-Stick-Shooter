@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="384" viewBox="0 0 128 384">
+<rect x="8" y="8" width="112" height="368" rx="10" fill="#46566a" stroke="#0e1218" stroke-width="8" />
+<path d="M20 362V20H106" fill="none" stroke="#8194ab" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="24" y="30" width="80" height="96" rx="6" fill="#1a2026" stroke="#0e1218" stroke-width="5" />
+<circle cx="38" cy="48" r="5" fill="#3fd66a" />
+<circle cx="54" cy="48" r="5" fill="#e2452f" />
+<circle cx="70" cy="48" r="5" fill="#3fd66a" />
+<circle cx="86" cy="48" r="5" fill="#3fd66a" />
+<circle cx="38" cy="66" r="5" fill="#3fd66a" />
+<circle cx="54" cy="66" r="5" fill="#3fd66a" />
+<circle cx="70" cy="66" r="5" fill="#ffb52e" />
+<circle cx="86" cy="66" r="5" fill="#3fd66a" />
+<circle cx="38" cy="84" r="5" fill="#e2452f" />
+<circle cx="54" cy="84" r="5" fill="#ffb52e" />
+<circle cx="70" cy="84" r="5" fill="#3fd66a" />
+<circle cx="86" cy="84" r="5" fill="#3fd66a" />
+<path d="M36 106h56" fill="none" stroke="#4fd8e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="24" y="146" width="80" height="96" rx="6" fill="#1a2026" stroke="#0e1218" stroke-width="5" />
+<circle cx="38" cy="164" r="5" fill="#3fd66a" />
+<circle cx="54" cy="164" r="5" fill="#e2452f" />
+<circle cx="70" cy="164" r="5" fill="#3fd66a" />
+<circle cx="86" cy="164" r="5" fill="#3fd66a" />
+<circle cx="38" cy="182" r="5" fill="#3fd66a" />
+<circle cx="54" cy="182" r="5" fill="#3fd66a" />
+<circle cx="70" cy="182" r="5" fill="#ffb52e" />
+<circle cx="86" cy="182" r="5" fill="#3fd66a" />
+<circle cx="38" cy="200" r="5" fill="#e2452f" />
+<circle cx="54" cy="200" r="5" fill="#ffb52e" />
+<circle cx="70" cy="200" r="5" fill="#3fd66a" />
+<circle cx="86" cy="200" r="5" fill="#3fd66a" />
+<path d="M36 222h56" fill="none" stroke="#4fd8e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="24" y="262" width="80" height="96" rx="6" fill="#1a2026" stroke="#0e1218" stroke-width="5" />
+<circle cx="38" cy="280" r="5" fill="#3fd66a" />
+<circle cx="54" cy="280" r="5" fill="#e2452f" />
+<circle cx="70" cy="280" r="5" fill="#3fd66a" />
+<circle cx="86" cy="280" r="5" fill="#3fd66a" />
+<circle cx="38" cy="298" r="5" fill="#3fd66a" />
+<circle cx="54" cy="298" r="5" fill="#3fd66a" />
+<circle cx="70" cy="298" r="5" fill="#ffb52e" />
+<circle cx="86" cy="298" r="5" fill="#3fd66a" />
+<circle cx="38" cy="316" r="5" fill="#e2452f" />
+<circle cx="54" cy="316" r="5" fill="#ffb52e" />
+<circle cx="70" cy="316" r="5" fill="#3fd66a" />
+<circle cx="86" cy="316" r="5" fill="#3fd66a" />
+<path d="M36 338h56" fill="none" stroke="#4fd8e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

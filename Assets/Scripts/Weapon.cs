@@ -19,6 +19,9 @@ public class Weapon : ScriptableObject
     [Tooltip("Where the barrel ends, on the picture of the weapon")]
     public float muzzle = 0.48f;
 
+    [Tooltip("How many enemies a shot goes through before it stops in the next one")]
+    public int pierces;
+
     [Header("Ammo")]
     [Tooltip("The most one weapon can hold, in shots. Two of a kind share their ammo and hold twice as much. 0: never runs out.")]
     public int maxAmmo;

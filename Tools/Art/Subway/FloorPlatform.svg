@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<rect x="0" y="0" width="256" height="256" rx="0" fill="#20262b" />
+<rect x="2" y="2" width="60" height="60" rx="4" fill="#39434a" />
+<rect x="2" y="66" width="60" height="60" rx="4" fill="#343d44" />
+<rect x="2" y="130" width="60" height="60" rx="4" fill="#39434a" />
+<rect x="2" y="194" width="60" height="60" rx="4" fill="#343d44" />
+<rect x="66" y="2" width="60" height="60" rx="4" fill="#343d44" />
+<rect x="66" y="66" width="60" height="60" rx="4" fill="#39434a" />
+<rect x="66" y="130" width="60" height="60" rx="4" fill="#343d44" />
+<rect x="66" y="194" width="60" height="60" rx="4" fill="#39434a" />
+<rect x="130" y="2" width="60" height="60" rx="4" fill="#39434a" />
+<rect x="130" y="66" width="60" height="60" rx="4" fill="#343d44" />
+<rect x="130" y="130" width="60" height="60" rx="4" fill="#39434a" />
+<rect x="130" y="194" width="60" height="60" rx="4" fill="#343d44" />
+<rect x="194" y="2" width="60" height="60" rx="4" fill="#343d44" />
+<rect x="194" y="66" width="60" height="60" rx="4" fill="#39434a" />
+<rect x="194" y="130" width="60" height="60" rx="4" fill="#343d44" />
+<rect x="194" y="194" width="60" height="60" rx="4" fill="#39434a" />
+<path d="M70 10l20 20-8 22M200 150l-18 20 10 16" fill="none" stroke="#252c32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="68" cy="159" r="3" fill="#46525a" />
+<circle cx="102" cy="242" r="3" fill="#2b3339" />
+<circle cx="168" cy="156" r="2" fill="#46525a" />
+<circle cx="240" cy="222" r="2.5" fill="#2b3339" />
+<circle cx="149" cy="67" r="2" fill="#2b3339" />
+<circle cx="146" cy="222" r="3" fill="#2b3339" />
+<circle cx="109" cy="171" r="2" fill="#46525a" />
+<circle cx="170" cy="46" r="3" fill="#2b3339" />
+<circle cx="197" cy="11" r="3" fill="#46525a" />
+<circle cx="48" cy="202" r="3" fill="#46525a" />
+<circle cx="85" cy="207" r="2" fill="#2b3339" />
+<circle cx="129" cy="160" r="3" fill="#2b3339" />
+<circle cx="190" cy="209" r="2.5" fill="#2b3339" />
+<circle cx="194" cy="213" r="3" fill="#2b3339" />
+<circle cx="247" cy="42" r="2.5" fill="#46525a" />
+<circle cx="17" cy="42" r="2.5" fill="#46525a" />
+</svg>
