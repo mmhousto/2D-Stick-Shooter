@@ -108,7 +108,18 @@ public static class LevelBuilder
         Build(LabLevel.Create());
     }
 
-    private static void Build(LevelDefinition level)
+    // After a change that every level needs
+    [MenuItem("ZombSquare/Build All Story Levels")]
+    private static void BuildAll()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        if (!EditorUtility.DisplayDialog("Rebuild all story levels?", "This replaces the scenes of all story levels with fresh copies made from their maps. Changes made to them by hand will be lost.", "Rebuild all", "Cancel")) return;
+
+        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), StreetsLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create() })
+            Build(level, false);
+    }
+
+    private static void Build(LevelDefinition level, bool asks = true)
     {
         List<string> problems = level.Validate();
         if (!Mathf.Approximately(Explosion.RADIUS, LevelLayout.BlastRadius)) problems.Add("Explosion.RADIUS and LevelLayout.BlastRadius differ");
@@ -120,8 +131,8 @@ public static class LevelBuilder
             return;
         }
 
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        if (File.Exists(level.ScenePath) && !EditorUtility.DisplayDialog($"Rebuild {level.Name}?",
+        if (asks && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        if (asks && File.Exists(level.ScenePath) && !EditorUtility.DisplayDialog($"Rebuild {level.Name}?",
                 $"This replaces {level.ScenePath} with a fresh copy of the template and the map of {level.Name}. Changes made to the scene by hand will be lost.",
                 "Rebuild", "Cancel"))
             return;
@@ -226,6 +237,7 @@ public static class LevelBuilder
             PlaceExit();
             PlaceStory();
             PlaceLandscape();
+            PlaceSecretRooms();
             // Last, it takes everything that stands behind it
             PlaceCouplings();
 
@@ -1223,6 +1235,30 @@ public static class LevelBuilder
                     return piece.GetComponent<SpriteRenderer>();
                 }).ToArray();
                 CastShadow(passage.gameObject, Size(cells));
+            }
+        }
+
+        // After everything that shines
+        private void PlaceSecretRooms()
+        {
+            foreach (LevelLayout.Rect area in level.SecretRooms)
+            {
+                SecretRoom room = Child("Secret Room").AddComponent<SecretRoom>();
+                room.area = InWorld(area);
+                room.transform.position = room.area.center;
+
+                // One tile big
+                GameObject cover = Picture("Darkness", room.area.center, Load<Sprite>("Assets/Sprites/Square.png"), 7);
+                cover.transform.localScale = new Vector3(area.Width, area.Height, 1f);
+                cover.transform.SetParent(room.transform, true);
+                room.cover = cover.GetComponent<SpriteRenderer>();
+                room.cover.sharedMaterial = unlit;
+                room.cover.color = Color.black;
+
+                List<Light2D> lights = root.GetComponentsInChildren<Light2D>(true).Where(l => room.area.Contains((Vector2)l.transform.position)).ToList();
+                // Its lamps are broken
+                foreach (Light2D lamp in lights.Where(l => l.name == LampName)) lamp.enabled = false;
+                room.glows = lights.Where(l => l.name != LampName).ToArray();
             }
         }
 

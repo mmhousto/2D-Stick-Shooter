@@ -113,6 +113,8 @@ public static class CureFacilityLevel
             new LevelDefinition.Placement(25, 15, 0f, -0.07f)
         },
 
+        SecretRooms = new[] { new LevelLayout.Rect(103, 32, 8, 8) },
+
         Intro = "The Lab's own station.\nEverything here still works.",
         FirstObjective = "Get past the security hall and restore the power, both switches",
         AfterPlates = "Use the switch behind the loading hall",

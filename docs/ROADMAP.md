@@ -25,7 +25,9 @@ Both modes work solo and in online co-op for up to 4 players. Everything is buil
 3. **Only what is as high as a wall blocks light**: walls, doors, pillars and cabinets. Crates, barrels and machines cast no shadows. Doors are bright and striped, so they never look like a wall. Every opening is at least 3 tiles wide. The player is one tile wide, so things stand against each other or leave 2 tiles free, never 1.
 4. **Color means something.** Red explodes, green heals, blue is a story terminal, yellow is power or the keycard, purple is a secret, orange is weapons and ammo. Enemies: green is fast, glowing red splits in two.
 5. **No dead ends.** The level tests play through each map by its rules and fail when something cannot be reached, a door can be walked around, or crates and barrels can be ignored.
-6. **One secret or more per level**, always hinted at by something visible.
+6. **One secret or more per level**, always hinted at by something visible. The secret itself is not: its room (`SecretRooms` in the level file) is pitch black until a player steps in, then what is in there glows. The room stays dark, only flashlights help.
+
+After a change that every level needs, `ZombSquare > Build All Story Levels` rebuilds all of their scenes.
 
 To add a level: copy `Assets/Editor/Levels/LabLevel.cs`, draw the map, add it to `LevelTests` and `StoryLevels`, and give it a menu item in `LevelBuilder`.
 
@@ -244,7 +246,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Playtest solo and with 4 players: speed in water, damage of the current, the canal, the three hidden rooms
 - [ ] v0.7: Maglev
   - [x] First playable map with 15 cars on 466x14 tiles (`MaglevLevel.cs`), 185 enemies for one player. Waves of 38, 46 and 54
-  - [ ] Build its scene with `ZombSquare > Build Maglev Level`. The Harbor leads into it once it is there
+  - [x] Its scene is built, and the Harbor leads into it
   - [x] Side doors (`9`, opened with the lever `8`): red stripes for a second, then five seconds of pull. Zombies at the edge are gone, plates and all. Players hang in a net, lose 6 health every 0.4 seconds and can always walk away
   - [x] Couplings (`6`): only work for who is in front of them. A shutter closes, stragglers are brought along, the cars behind fall back with everybody in them (no kills, no XP), then the coupling door ahead (`7`) opens. The level tests make sure that nothing needed stays behind
   - [x] Wind on the flat car (`Winds` in its level file), with containers for shelter

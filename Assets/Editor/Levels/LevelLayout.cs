@@ -49,6 +49,8 @@ public class LevelLayout
     public const char HiddenPassage = 'h';
     // Weapons and other things for those who look behind the furniture, see LevelDefinition.HiddenWeapons and Relics
     public const char HiddenWeapon = '!', Relic = '*';
+    // All of them belong into LevelDefinition.SecretRooms
+    public const string Secrets = "$!*";
     // Zombies keep coming out of it until it is destroyed. Never in the way, nobody has to destroy it.
     public const char Nest = '5';
     // Shot from the front, a coupling leaves everything to its left behind and opens the next coupling door to its right.

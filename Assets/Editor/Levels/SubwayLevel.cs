@@ -121,6 +121,8 @@ public static class SubwayLevel
             new LevelDefinition.Decoration("Rubble", 61.5f, 10.5f)
         },
 
+        SecretRooms = new[] { new LevelLayout.Rect(16, 32, 8, 6) },
+
         Intro = "The old subway, under the blockade.\nThe trains still run. Nobody is driving them.",
         FirstObjective = "Get to the Green Line and restore the power, both switches",
         AfterPower = "The gate in the east of the Green Line has power. Go through the dark tunnel",

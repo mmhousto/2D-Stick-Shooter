@@ -140,6 +140,8 @@ public static class StreetsLevel
             new LevelDefinition.Decoration("Rubble", 92.5f, 41.5f)
         },
 
+        SecretRooms = new[] { new LevelLayout.Rect(55, 30, 10, 13) },
+
         Intro = "The ambulance is done for.\nThe subway is on the other side of town.",
         FirstObjective = "Get to Main Street and restore the power, both switches",
         AfterPower = "The army gate in the east has power. Get to the Avenue and find a keycard",

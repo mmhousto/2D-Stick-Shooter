@@ -50,6 +50,9 @@ public class LevelDefinition
     // Rooms where only flashlights help until their fuse box (u) is used. Each is one of the floors, by a tile in it.
     public LevelLayout.Cell[] DarkRooms = new LevelLayout.Cell[0];
 
+    // Pitch black until a player steps in. Every secret has to lie in one.
+    public LevelLayout.Rect[] SecretRooms = new LevelLayout.Rect[0];
+
     // Only to look at, players walk over it
     public Decoration[] Decorations = new Decoration[0];
 
@@ -338,6 +341,18 @@ public class LevelDefinition
             if (LockdownRoom()?.Area.Contains(boss) != true) problems.Add("The boss (m) has to be in the room of the lockdown");
             if (LockdownWaves.Length != BossPhases) problems.Add($"A boss needs {BossPhases} waves, one for each phase");
         }
+        foreach (LevelLayout.Rect room in SecretRooms)
+        {
+            List<LevelLayout.Cell> inside = Cells().Where(room.Contains).ToList();
+            if (inside.Count != room.Width * room.Height || inside.Any(c => !IsOpen(c) || FloorAt(c) == null || FloorAt(c) != FloorAt(inside[0])))
+                problems.Add($"The secret room at ({room.X}, {room.Y}) must be all floor, of one room");
+            if (!inside.Any(c => LevelLayout.Secrets.IndexOf(Layout.At(c)) >= 0)) problems.Add($"There is no secret in the secret room at ({room.X}, {room.Y})");
+            // Nobody should be hurt by something nobody can see
+            if (inside.Any(c => (LevelLayout.Enemies + LevelLayout.Sleeper + LevelLayout.Barrel + LevelLayout.PlayerSpawn + LevelLayout.Nest).IndexOf(Layout.At(c)) >= 0))
+                problems.Add($"Something dangerous hides in the secret room at ({room.X}, {room.Y})");
+        }
+        foreach (LevelLayout.Cell secret in Layout.FindAny(LevelLayout.Secrets))
+            if (!SecretRooms.Any(r => r.Contains(secret))) problems.Add($"The '{Layout.At(secret)}' at {secret} is not in a secret room, everybody sees it");
         List<Floor> dark = DarkRooms.Select(FloorAt).ToList();
         if (dark.Contains(null) || dark.Distinct().Count() != dark.Count) problems.Add("Every dark room needs a floor of its own");
         foreach (Floor room in dark.Where(f => f != null))

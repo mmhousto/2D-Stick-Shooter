@@ -72,6 +72,8 @@ public static class LabLevel
             new LevelDefinition.Placement(31, 47, 0f, -0.5f, width: 4)
         },
 
+        SecretRooms = new[] { new LevelLayout.Rect(55, 16, 5, 5), new LevelLayout.Rect(45, 47, 5, 5) },
+
         Intro = "The experiment went wrong.\nThe Zombie Virus is loose in the Lab.\nBreak out.",
         FirstObjective = "Escape the containment cell",
         AfterButton = "Get past security and restore the power",

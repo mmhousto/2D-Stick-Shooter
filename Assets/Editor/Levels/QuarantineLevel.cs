@@ -94,6 +94,8 @@ public static class QuarantineLevel
             new LevelDefinition.Placement(90, 21, 0.04f, 0f, width: 4)
         },
 
+        SecretRooms = new[] { new LevelLayout.Rect(56, 25, 9, 8) },
+
         Intro = "The hospital above the Lab.\nThey locked the wing with everyone still inside.",
         FirstObjective = "Find a weapon in the security locker and open the wing",
         AfterButton = "Restore the power, both switches",

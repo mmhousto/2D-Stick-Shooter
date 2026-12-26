@@ -123,6 +123,8 @@ public static class MaglevLevel
             new LevelDefinition.Decoration("Cables", 69f, 1f)
         },
 
+        SecretRooms = new[] { new LevelLayout.Rect(32, 1, 8, 3), new LevelLayout.Rect(303, 1, 8, 3) },
+
         Intro = "The maglev. Four hundred kilometers an hour, and nobody at the front.",
         FirstObjective = "Work your way to the front of the train",
         AfterKeycard = "Use the keycard at the front of the dining car",

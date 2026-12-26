@@ -86,6 +86,23 @@ public class LevelTests
         Assert.That(layout.Reachable().Contains(exit), Is.True);
     }
 
+    [Test]
+    public void FindsASecretEverybodySees()
+    {
+        LevelDefinition level = HarborLevel.Create();
+        level.SecretRooms = level.SecretRooms.Skip(1).ToArray();
+        Assert.That(level.Validate().Any(p => p.Contains("not in a secret room")), Is.True);
+    }
+
+    [Test]
+    public void FindsAnEnemyInASecretRoom()
+    {
+        LevelDefinition level = MaglevLevel.Create();
+        LevelLayout.Cell enemy = level.Layout.Find(LevelLayout.Enemy)[0];
+        level.SecretRooms = level.SecretRooms.Append(new LevelLayout.Rect(enemy.X, enemy.Y, 1, 1)).ToArray();
+        Assert.That(level.Validate().Any(p => p.Contains("Something dangerous")), Is.True);
+    }
+
     // Everything a coupling leaves behind can be ignored from then on, and nobody gets on without it
     [Test]
     public void BothCouplingsAreNeeded()

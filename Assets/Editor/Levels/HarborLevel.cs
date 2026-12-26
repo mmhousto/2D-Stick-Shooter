@@ -114,6 +114,8 @@ public static class HarborLevel
             new LevelDefinition.Decoration("Rope", 28.5f, 32f)
         },
 
+        SecretRooms = new[] { new LevelLayout.Rect(1, 1, 14, 10), new LevelLayout.Rect(132, 1, 12, 11), new LevelLayout.Rect(145, 1, 12, 11) },
+
         Intro = "The harbor, or what the water left of it.\nThe freight line on the other side still has power.",
         FirstObjective = "Get across the canal, then restore the power, both switches",
         AfterPower = "The gate in the east of the container yard has power. Cross the long pier",

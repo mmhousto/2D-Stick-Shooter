@@ -32,7 +32,7 @@ public class FuseBox : InteractableObject
     {
         foreach (FuseBox box in dark)
             if (box.room.Contains(position)) return true;
-        return false;
+        return SecretRoom.IsIn(position);
     }
 
     // Server in coop, local in solo. Shots in the dark give away where they came from.

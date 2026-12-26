@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// The light all around a player shrinks in a dark room (see FuseBox), so only the flashlights on the guns reach far.
+// The light all around a player shrinks in a dark room (see FuseBox and SecretRoom), so only the flashlights on the guns reach far.
 // Those are the lights below LeftSpawn and RightSpawn in the player prefab. Runs for every player, on every peer.
 public class SurroundingLight : MonoBehaviour
 {
