@@ -48,7 +48,8 @@ public class LevelLayout
     // How far a dumpster rolls, in tiles. The dumpster in the game uses the same number.
     public const int DumpsterRoll = 5;
 
-    // The player is one tile wide, anything narrower than this is a squeeze
+    // The player looks one tile wide, and collides as 0.8 of one to walk through gaps of a single tile.
+    // Between rooms anything narrower than this is still a squeeze.
     public const int MinimumOpening = 3;
 
     private const string Solid = "#XWDLQRONMYIJ=cqlpigea";
