@@ -29,4 +29,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/CureFacility.unity
     guid: 7914014377ea1d24c91c8a4f5cf0a989
+  - enabled: 1
+    path: Assets/Scenes/Harbor.unity
+    guid: e0bcc1af2d7c2824eacaf1e715bf34e1
   m_configObjects: {}
