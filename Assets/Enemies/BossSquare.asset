@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossSquare
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   health: 6000
-  healthPerExtraPlayer: 0.5
+  healthPerExtraPlayer: 0.75
   speed: 1
   contactDamage: 15
   xp: 200
