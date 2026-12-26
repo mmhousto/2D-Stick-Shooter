@@ -2,7 +2,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// What each hand holds and how many shots it has left, in the bottom right corner
+// What each hand holds and how many shots it has left, in the bottom right corner.
+// For a weapon that never runs out the bar shows how hot it is.
 public class AmmoGauge : MonoBehaviour
 {
     private const float WIDTH = 230f;
@@ -13,6 +14,8 @@ public class AmmoGauge : MonoBehaviour
     private const float LOW = 0.25f;
     private static readonly Color FULL_COLOR = new Color(1f, 0.6f, 0.18f);
     private static readonly Color LOW_COLOR = new Color(1f, 0.3f, 0.25f);
+    // Fills up instead of running out, so it does not look like ammo
+    private static readonly Color COLD_COLOR = new Color(0.85f, 0.88f, 0.92f);
     private static readonly Color BAR_BACKGROUND = new Color(0f, 0f, 0f, 0.5f);
 
     private class Side
@@ -23,6 +26,8 @@ public class AmmoGauge : MonoBehaviour
         public TextMeshProUGUI count;
         public int shownAmmo = -1;
         public int shownMax = -1;
+        public float shownHeat = -1f;
+        public bool shownOverheated;
     }
 
     // In the order of Hand
@@ -82,7 +87,7 @@ public class AmmoGauge : MonoBehaviour
         return text;
     }
 
-    // Max 0 means unlimited. Cheap to call every frame, it only does something when a number changed.
+    // Cheap to call every frame, it only does something when a number changed.
     public void Show(Hand hand, Weapon weapon, int ammo, int max)
     {
         Side side = sides[(int)hand];
@@ -90,7 +95,9 @@ public class AmmoGauge : MonoBehaviour
         if (side.shownAmmo == ammo && side.shownMax == max) return;
         side.shownAmmo = ammo;
         side.shownMax = max;
+        side.shownHeat = -1f;
 
+        // Max 0 means unlimited
         bool isUnlimited = max == 0;
         side.unlimited.enabled = isUnlimited;
         side.count.enabled = !isUnlimited;
@@ -99,7 +106,29 @@ public class AmmoGauge : MonoBehaviour
         Color color = left <= LOW ? LOW_COLOR : FULL_COLOR;
         side.count.text = $"{ammo}<size=50%> / {max}</size>";
         side.count.color = left <= LOW ? LOW_COLOR : Color.white;
+        ShowBar(side, left, color);
+    }
+
+    // From 0 to 1. An overheated weapon does not fire until the bar is empty.
+    public void ShowHeat(Hand hand, Weapon weapon, float heat, bool isOverheated)
+    {
+        Side side = sides[(int)hand];
+        side.icon.sprite = weapon.icon;
+        if (side.shownHeat == heat && side.shownOverheated == isOverheated) return;
+        side.shownHeat = heat;
+        side.shownOverheated = isOverheated;
+        side.shownAmmo = side.shownMax = -1;
+
+        side.unlimited.enabled = !isOverheated;
+        side.count.enabled = isOverheated;
+        side.count.text = "<size=60%>COOLING</size>";
+        side.count.color = LOW_COLOR;
+        ShowBar(side, heat, isOverheated ? LOW_COLOR : Color.Lerp(COLD_COLOR, LOW_COLOR, heat));
+    }
+
+    private static void ShowBar(Side side, float part, Color color)
+    {
         side.bar.color = color;
-        side.bar.rectTransform.sizeDelta = new Vector2(BAR_WIDTH * left, 10f);
+        side.bar.rectTransform.sizeDelta = new Vector2(BAR_WIDTH * part, 10f);
     }
 }

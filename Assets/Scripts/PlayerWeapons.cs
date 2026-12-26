@@ -11,6 +11,8 @@ public class PlayerWeapons : NetworkBehaviour
     private const float HOLD_SECONDS = 0.25f;
     private const float STICK_DEADZONE = 0.5f;
     private const float MOUSE_DEADZONE = 15f;
+    // From overheated to cold in two seconds, before upgrades
+    private const float COOLING_PER_SECOND = 0.5f;
 
     // The weapons of the player controlled on this machine
     public static PlayerWeapons Local { get; private set; }
@@ -29,6 +31,9 @@ public class PlayerWeapons : NetworkBehaviour
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     private WeaponLoadout loadout;
+    // One for each hand, in the order of Hand. It keeps cooling down while the hand holds something else.
+    private readonly WeaponHeat[] heat = { new WeaponHeat(), new WeaponHeat() };
+    private static bool explainedHeat;
     private AmmoGauge gauge;
     private readonly float[] heldFor = new float[2];
     private GetPlayerInput input;
@@ -120,6 +125,19 @@ public class PlayerWeapons : NetworkBehaviour
     public bool HasAmmo(Hand hand) => loadout.HasAmmo(loadout.Equipped(hand));
     public bool SpendAmmo(Hand hand) => loadout.Spend(loadout.Equipped(hand));
 
+    // Only on the machine that controls the player as well
+    public bool IsOverheated(Hand hand) => Holding(hand).heatPerShot > 0f && heat[(int)hand].IsOverheated;
+
+    private Weapon Holding(Hand hand) => catalog[loadout.Equipped(hand)];
+
+    public void HeatUp(Hand hand)
+    {
+        Weapon weapon = Holding(hand);
+        if (!heat[(int)hand].Add(weapon.heatPerShot * RunProgress.HeatPerShot) || explainedHeat) return;
+        explainedHeat = true;
+        ObjectiveDisplay.ShowMessage($"Your {weapon.displayName} overheated and has to cool down.\nTake short breaks, or fire with the other hand.", 5f);
+    }
+
     // Back to the weapon that never runs out
     public void PutAwayEmpty(Hand hand)
     {
@@ -129,6 +147,7 @@ public class PlayerWeapons : NetworkBehaviour
     private void Update()
     {
         if (!IsLocal) return;
+        foreach (WeaponHeat hand in heat) hand.Cool(Time.deltaTime, COOLING_PER_SECOND * RunProgress.Cooling);
         ShowAmmo();
         if (PauseManager.isPaused || GameTime.IsFrozen)
         {
@@ -157,7 +176,11 @@ public class PlayerWeapons : NetworkBehaviour
     private void ShowAmmo(Hand hand)
     {
         int weapon = loadout.Equipped(hand);
-        gauge.Show(hand, catalog[weapon], loadout.Ammo(weapon), loadout.MaxAmmo(weapon));
+        WeaponHeat warmth = heat[(int)hand];
+        bool getsHot = catalog[weapon].heatPerShot > 0f;
+        if (getsHot) gauge.ShowHeat(hand, catalog[weapon], warmth.Heat, warmth.IsOverheated);
+        else gauge.Show(hand, catalog[weapon], loadout.Ammo(weapon), loadout.MaxAmmo(weapon));
+        shooting.Glow(hand, getsHot ? warmth.Heat : 0f);
     }
 
     private void CheckButton(Hand hand, bool isPressed)

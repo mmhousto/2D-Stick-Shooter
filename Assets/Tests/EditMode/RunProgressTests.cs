@@ -45,12 +45,14 @@ public class RunProgressTests
         RunProgress.ImproveFireRate();
         RunProgress.ImproveMoveSpeed();
         RunProgress.ImproveSlowMo();
+        RunProgress.ImproveHeatCapacity();
+        RunProgress.ImproveCooling();
         RunProgress.SetMaxHealth(0, 110);
         RunProgress.Loadout(Create()).Take(1);
 
         RunProgress.Reset();
         Assert.That(RunProgress.Level, Is.EqualTo(1));
-        Assert.That(new[] { RunProgress.FireInterval, RunProgress.MoveSpeed, RunProgress.SlowMo }, Is.All.EqualTo(1f));
+        Assert.That(new[] { RunProgress.FireInterval, RunProgress.MoveSpeed, RunProgress.SlowMo, RunProgress.HeatPerShot, RunProgress.Cooling }, Is.All.EqualTo(1f));
         Assert.That(RunProgress.MaxHealthOf(0, 100), Is.EqualTo(100));
         Assert.That(RunProgress.Loadout(Create()).Owned.Count, Is.EqualTo(1));
     }
@@ -68,6 +70,8 @@ public class RunProgressTests
         {
             RunProgress.AddXP(60);
             RunProgress.ImproveFireRate();
+            RunProgress.ImproveHeatCapacity();
+            RunProgress.ImproveCooling();
             RunProgress.SetMaxHealth(3, 121);
             RunProgress.SetMaxHealth(4, 121);
             RunProgress.Loadout(Create()).Spend(1);
@@ -76,6 +80,8 @@ public class RunProgressTests
             Assert.That(RunProgress.Level, Is.EqualTo(1));
             Assert.That(RunProgress.Xp, Is.EqualTo(50));
             Assert.That(RunProgress.FireInterval, Is.EqualTo(1f));
+            Assert.That(RunProgress.HeatPerShot, Is.EqualTo(1f));
+            Assert.That(RunProgress.Cooling, Is.EqualTo(1f));
             Assert.That(RunProgress.MaxHealthOf(3, 100), Is.EqualTo(110));
             Assert.That(RunProgress.MaxHealthOf(4, 100), Is.EqualTo(100));
             Assert.That(RunProgress.Loadout(Create()).Ammo(1), Is.EqualTo(16));

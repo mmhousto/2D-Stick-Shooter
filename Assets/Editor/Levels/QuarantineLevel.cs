@@ -122,7 +122,7 @@ public static class QuarantineLevel
         Hints = new[]
         {
             "The wall to the records is cracked. The barrel should do it.",
-            "The Blaster never runs out, everything else does. Ammo boxes fill all your weapons.",
+            "The Blaster never runs out, it only gets hot. Everything else needs ammo, one box fills all your weapons.",
             "Some patients are asleep. Gunfire close by wakes them, and so does walking right up to a bed.",
             "The staff blocked the corridor with crates. Shoot them.",
             "Shoot the glass to get into the pharmacy. The theatre is full of gas: it hurts you and the zombies until the valve inside is closed."

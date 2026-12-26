@@ -217,7 +217,10 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [x] Shotblaster in level 2, in a safe room before the first fight. A second one, for both hands, comes later.
 - [x] Sniper shots go through a row, up to five enemies (`Pierces` in its asset)
 - [x] Keep weapons, ammo, XP and upgrades when the next level loads (`RunProgress`). A new run starts from nothing, and everybody starts a level with full health.
-- [ ] Sounds per weapon
+- [x] The Blaster overheats instead of running out: 16 shots in a row, then 2.6 seconds without it. Each hand has its own heat, and cools down after 0.6 seconds without a shot. The bar of its gauge shows it, and the weapon turns red (`heatPerShot` in its asset, `WeaponHeat`)
+- [x] Two upgrades for it: Blaster Capacity (25% more shots until it overheats) and Blaster Cooling (25% faster). Seven upgrades now, the menu still shows three at random
+- [ ] Playtest the heat, above all in the Lab and the first waves of Endless, where there is nothing else to fire
+- [ ] Sounds per weapon, and one for overheating
 
 ## v0.6 to v0.10: the way to the government lab
 

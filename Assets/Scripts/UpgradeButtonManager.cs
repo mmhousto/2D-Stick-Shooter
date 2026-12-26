@@ -41,7 +41,19 @@ public class UpgradeButtonManager : MonoBehaviour
         EventSystem.current.SetSelectedGameObject(First);
     }
 
-    // Hooked to its button
+    // Each hooked to its button
+    public void IncreaseHeatCapacity()
+    {
+        RunProgress.ImproveHeatCapacity();
+        UpgradeManager.UpgradeChosen();
+    }
+
+    public void IncreaseCooling()
+    {
+        RunProgress.ImproveCooling();
+        UpgradeManager.UpgradeChosen();
+    }
+
     public void IncreaseAmmoReserve()
     {
         if (PlayerWeapons.Local != null) PlayerWeapons.Local.ImproveAmmoReserve();

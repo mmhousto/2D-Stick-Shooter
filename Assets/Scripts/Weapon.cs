@@ -29,4 +29,8 @@ public class Weapon : ScriptableObject
     public int foundAmmo;
     [Tooltip("What an ammo box adds")]
     public int boxAmmo;
+
+    [Header("Heat")]
+    [Tooltip("How much closer a shot brings it to overheating, which is at 1. 0: never gets hot.")]
+    public float heatPerShot;
 }

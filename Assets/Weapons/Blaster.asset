@@ -24,3 +24,4 @@ MonoBehaviour:
   maxAmmo: 0
   foundAmmo: 0
   boxAmmo: 0
+  heatPerShot: 0.0625

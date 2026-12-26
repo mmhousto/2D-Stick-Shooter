@@ -9432,7 +9432,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e209f0ee4cd44d5a0afd81245f78c3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HintArea
-  hint: The Blaster never runs out, everything else does. Ammo boxes fill all your weapons.
+  hint: The Blaster never runs out, it only gets hot. Everything else needs ammo, one box fills all your weapons.
 --- !u!61 &340085613
 BoxCollider2D:
   m_ObjectHideFlags: 0

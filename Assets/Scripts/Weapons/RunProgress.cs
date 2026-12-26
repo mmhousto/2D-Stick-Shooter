@@ -14,6 +14,9 @@ public static class RunProgress
     public static float FireInterval { get; private set; }
     public static float MoveSpeed { get; private set; }
     public static float SlowMo { get; private set; }
+    // Only for weapons that overheat
+    public static float HeatPerShot { get; private set; }
+    public static float Cooling { get; private set; }
 
     private static readonly Dictionary<ulong, int> maxHealth = new Dictionary<ulong, int>();
     private static WeaponLoadout loadout;
@@ -25,7 +28,7 @@ public static class RunProgress
     {
         public string levelName;
         public int level, xp;
-        public float fireInterval, moveSpeed, slowMo;
+        public float fireInterval, moveSpeed, slowMo, heatPerShot, cooling;
         public Dictionary<ulong, int> maxHealth;
         public WeaponLoadout loadout;
     }
@@ -39,7 +42,7 @@ public static class RunProgress
     {
         Level = 1;
         Xp = 0;
-        FireInterval = MoveSpeed = SlowMo = 1f;
+        FireInterval = MoveSpeed = SlowMo = HeatPerShot = Cooling = 1f;
         maxHealth.Clear();
         loadout = null;
         checkpoint = null;
@@ -55,6 +58,7 @@ public static class RunProgress
             {
                 levelName = levelName, level = Level, xp = Xp,
                 fireInterval = FireInterval, moveSpeed = MoveSpeed, slowMo = SlowMo,
+                heatPerShot = HeatPerShot, cooling = Cooling,
                 maxHealth = new Dictionary<ulong, int>(maxHealth), loadout = loadout?.Copy()
             };
             return false;
@@ -65,6 +69,8 @@ public static class RunProgress
         FireInterval = checkpoint.fireInterval;
         MoveSpeed = checkpoint.moveSpeed;
         SlowMo = checkpoint.slowMo;
+        HeatPerShot = checkpoint.heatPerShot;
+        Cooling = checkpoint.cooling;
         maxHealth.Clear();
         foreach (KeyValuePair<ulong, int> player in checkpoint.maxHealth) maxHealth[player.Key] = player.Value;
         loadout = checkpoint.loadout?.Copy();
@@ -92,6 +98,9 @@ public static class RunProgress
     public static void ImproveFireRate() => FireInterval *= 0.9f;
     public static void ImproveMoveSpeed() => MoveSpeed *= 1.1f;
     public static void ImproveSlowMo() => SlowMo *= 1.1f;
+    // A quarter more shots until it overheats
+    public static void ImproveHeatCapacity() => HeatPerShot *= 0.8f;
+    public static void ImproveCooling() => Cooling *= 1.25f;
 
     // Solo there is only player 0
     public static int MaxHealthOf(ulong player, int atStart)

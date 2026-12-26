@@ -25,6 +25,7 @@ public class PlayerShoot : NetworkBehaviour
     private const float SWITCH_SECONDS = 0.2f;
     // About as far as the screen shows
     private const float ASSIST_RANGE = 14f;
+    private static readonly Color HOT = new Color(1f, 0.4f, 0.25f);
 
     private class Gun
     {
@@ -108,6 +109,12 @@ public class PlayerShoot : NetworkBehaviour
         gun.weapon = weapon;
         gun.sprite.GetComponent<Animator>().runtimeAnimatorController = weapon.animations;
         PlaceMuzzle(gun);
+    }
+
+    // From 0 to 1, hardly visible until it is almost too hot
+    public void Glow(Hand hand, float heat)
+    {
+        guns[(int)hand].sprite.color = Color.Lerp(Color.white, HOT, heat * heat);
     }
 
     void RotateWeapons()
@@ -205,6 +212,7 @@ public class PlayerShoot : NetworkBehaviour
             weapons.PutAwayEmpty(gun.hand);
             return;
         }
+        if (weapons.IsOverheated(gun.hand)) return;
 
         PlayFireAnimation(gun.sprite);
         gun.shot = StartCoroutine(FireAfterDelay(gun));
@@ -231,6 +239,7 @@ public class PlayerShoot : NetworkBehaviour
     {
         // Two of a kind share their ammo, the other hand may have taken the last shot
         if (!weapons.SpendAmmo(gun.hand)) return;
+        weapons.HeatUp(gun.hand);
 
         Vector3 position = ClearStart(gun.muzzle.position);
         float angle = gun.muzzle.eulerAngles.z;
