@@ -107,6 +107,12 @@ public static class CureFacilityLevel
             new LevelDefinition.Decoration("Rubble", 191.5f, 27.5f)
         },
 
+        // Moved by hand in the scene
+        Placements = new[]
+        {
+            new LevelDefinition.Placement(25, 15, 0f, -0.07f)
+        },
+
         Intro = "The Lab's own station.\nEverything here still works.",
         FirstObjective = "Get past the security hall and restore the power, both switches",
         AfterPlates = "Use the switch behind the loading hall",
@@ -124,13 +130,13 @@ public static class CureFacilityLevel
         {
             LevelDefinition.Log.Note("DIRECTOR: The cure works. It has worked since March.\nIt also works too well on Subject Zero, so we keep the last vial behind it. Nobody will go in there twice."),
             LevelDefinition.Log.Screen("ARCHIVE: Subject Zero. First to receive the treatment. First to stand up again.\nARCHIVE: Mass on day 1: 80 kg. Day 9: 410 kg. Day 30: scale broken."),
+            LevelDefinition.Log.Note("TECHNICIAN: Lasers stop people. They do not stop a bullet.\nShoot the emitter and the whole grid is gone, that is why it sits on the other side."),
             LevelDefinition.Log.Screen("LIFT LOG: Vial requested by: Government Laboratory, office of production.\nLIFT LOG: Request 1 of 1. Quantity needed: one."),
             LevelDefinition.Log.Note("GUARD: The turrets shoot at whatever the terminal tells them to. It is on the east wall, between two of them.\nWhoever put it there never had to run to it."),
             LevelDefinition.Log.Screen("RESEARCH: It learns. It walks at first. When it is hurt it runs, straight, and stops when it hits something.\nRESEARCH: That is when you want to be somewhere else."),
             LevelDefinition.Log.Note("PORTER: Last train in, and nobody came to meet it. The doors shut by themselves behind the trolley.\nI left the good blaster on the platform. I am not going in there with it."),
             LevelDefinition.Log.Note("SURGEON: The pillars in there are concrete. They held it for a while, each time.\nThere used to be more of them."),
-            LevelDefinition.Log.Note("FOREMAN: Door 2 needs weight on both plates. It was built for two people, but the crate on rails does it, too.\nShove it from the left."),
-            LevelDefinition.Log.Note("TECHNICIAN: Lasers stop people. They do not stop a bullet.\nShoot the emitter and the whole grid is gone, that is why it sits on the other side.")
+            LevelDefinition.Log.Note("FOREMAN: Door 2 needs weight on both plates. It was built for two people, but the crate on rails does it, too.\nShove it from the left.")
         },
 
         // The same order
@@ -175,7 +181,7 @@ public static class CureFacilityLevel
         "                                #.......ii.............ii.............&.@...........##..............l...##.A..............A.#                                 #.A.......YY........O.....YY.....A.#",
         "                                #.A.....ii.............ii..###########################WWW#################..................#                                 #.........YY..............YY.......#",
         "               ##################...................E...l..#............p....l.........O..########################=====########                               #..................................#",
-        "               #....I......I....#..............&...........#.A............................#.A.............l#..ii..........ii..#                      ##########..................................##################",
+        "               #....I....dTI....#..............&...........#.A............................#.A.............l#..ii..........ii..#                      ##########..................................##################",
         "################....I......I....#....YY................F...#.......................E......#................#..ii..........ii..########################....l...#......O.........YY................#........l...dT..#",
         "#..ss...l......#l...I...E.EI..Fl#....YY......YY............#........NN.....F...NN.........#.....U..ii....j.#...........2......#....NN..p..NN..NN..l..#.H....H.#................YY................#................#",
         "#..............#................#............YYE...YY....j.#.&......NN.F.......NN.....?...#........ii......#..........YY......#.A..NN.F.x.NN&.NN.....#........#.H................................#I...............#",
@@ -203,7 +209,7 @@ public static class CureFacilityLevel
         "                                #A.........&..?.........U.........Eqq...oo&.....oo....E.a............############.............#                               ####################################",
         "                                #.......................................................a....E.....F.#          #.............#",
         "                                #..zb..bb.........zb..bb...#............................#..MM........#          #...........H.#",
-        "                                #................F..E......#.A......F...................#..MM........#          #dT....ssss...#",
+        "                                #................F..E......#.A......F...................#..MM........#          #......ssss...#",
         "                                #..........l...........E.H.#..........ssss...@.....l....#..MM.....A..#          ###############",
         "                                ######################################################################",
     };
