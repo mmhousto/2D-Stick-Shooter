@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<!-- Room for the ends of the roots: whatever crosses the edge is cut off -->
+<g transform="translate(128 128) scale(.9) translate(-128 -128)">
 <path d="M40 60Q16 40 8 14" fill="none" stroke="#0e1218" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M214 54Q236 34 250 12" fill="none" stroke="#0e1218" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M228 190Q246 214 250 246" fill="none" stroke="#0e1218" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
@@ -38,4 +40,5 @@
 <circle cx="222" cy="112" r="7" fill="#d0453a" stroke="#0e1218" stroke-width="4" />
 <circle cx="116" cy="214" r="8" fill="#d0453a" stroke="#0e1218" stroke-width="4" />
 <circle cx="168" cy="212" r="6" fill="#d0453a" stroke="#0e1218" stroke-width="4" />
+</g>
 </svg>
