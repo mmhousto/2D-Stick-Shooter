@@ -1,6 +1,7 @@
 using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Rendering.Universal;
 
 // Walks up like the others. Once it sees a player close by its fuse is lit: it charges, flashes and beeps faster and faster.
@@ -15,15 +16,15 @@ public class BlastSquare : NetworkBehaviour
     public const int PLAYER_DAMAGE = 35;
     private const float LIGHTS_WITHIN = 6f;
     private const float SECONDS_BETWEEN_LOOKS = 0.15f;
-    // In tiles per second, a little slower than a player
-    private const float CHARGE_SPEED = 4.5f;
-    private const float CHARGE_ACCELERATION = 30f;
+    // In tiles per second, a player runs 5
+    private const float CHARGE_SPEED = 3f;
+    private const float CHARGE_ACCELERATION = 12f;
     // How much of the fuse is left when it leaps. What remains after that is the time to get away.
-    private const float LEAPS_BEFORE_END = 0.8f;
-    private const float LEAP_SECONDS = 0.3f;
-    // In tiles. Lands right in front of the player.
-    private const float LEAP_REACH = 4.5f;
-    private const float LANDS_BEFORE = 0.9f;
+    private const float LEAPS_BEFORE_END = 1f;
+    private const float LEAP_SECONDS = 0.45f;
+    // In tiles. Lands a step in front of the player.
+    private const float LEAP_REACH = 3f;
+    private const float LANDS_BEFORE = 1.6f;
 
     private const float FIRST_BEEP_SECONDS = 0.45f;
     private const float LAST_BEEP_SECONDS = 0.07f;
@@ -74,6 +75,7 @@ public class BlastSquare : NetworkBehaviour
     {
         if (isLit && enemy.agent != null)
         {
+            enemy.agent.updatePosition = true;
             enemy.agent.speed = walkSpeed;
             enemy.agent.acceleration = walkAcceleration;
         }
@@ -148,26 +150,30 @@ public class BlastSquare : NetworkBehaviour
         BlowUp(position, LevelStats.NOBODY);
     }
 
-    // Server in coop, local in solo, the others see it move
+    // Server in coop, local in solo, the others see it move. Runs until it blows up, so nothing else moves it anymore:
+    // the agent would keep the speed of the leap and slide on.
     private IEnumerator Leap()
     {
-        // It still knows the way to the player, but does not walk it anymore
-        enemy.agent.speed = 0f;
-        enemy.agent.velocity = Vector3.zero;
-        if (enemy.player == null) yield break;
+        NavMeshAgent agent = enemy.agent;
+        agent.updatePosition = false;
+        agent.speed = 0f;
+        agent.velocity = Vector3.zero;
 
-        Vector2 way = enemy.player.position - transform.position;
-        Vector2 leap = way.normalized * Mathf.Clamp(way.magnitude - LANDS_BEFORE, 0f, LEAP_REACH);
-        float done = 0f;
-        for (float time = 0f; done < 1f;)
+        Vector3 from = transform.position, to = from;
+        if (enemy.player != null && agent.isOnNavMesh)
         {
-            time += Time.deltaTime;
+            Vector2 way = enemy.player.position - from;
+            to += (Vector3)(way.normalized * Mathf.Clamp(way.magnitude - LANDS_BEFORE, 0f, LEAP_REACH));
+            // Walls stop it
+            if (agent.Raycast(to, out NavMeshHit wall)) to = new Vector3(wall.position.x, wall.position.y, from.z);
+        }
+
+        for (float time = 0f; ; time += Time.deltaTime)
+        {
             // Fast at first, then it lands
             float left = 1f - Mathf.Clamp01(time / LEAP_SECONDS);
-            float now = 1f - left * left;
-            // Walls and crates stop it
-            if (enemy.agent.isOnNavMesh) enemy.agent.Move(leap * (now - done));
-            done = now;
+            transform.position = Vector3.Lerp(from, to, 1f - left * left);
+            if (agent.isOnNavMesh) agent.nextPosition = transform.position;
             yield return null;
         }
     }
