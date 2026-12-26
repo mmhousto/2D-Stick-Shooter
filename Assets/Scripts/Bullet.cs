@@ -70,6 +70,7 @@ public class Bullet : MonoBehaviour
             GlassWindow window = collision.gameObject.GetComponentInParent<GlassWindow>();
             if (window != null) window.Shatter();
             if (collision.gameObject.TryGetComponent(out SteamPipe pipe)) pipe.Burst();
+            if (collision.gameObject.TryGetComponent(out TornCable cable)) cable.Strike();
         }
 
         if (collision.transform.CompareTag("Enemy"))

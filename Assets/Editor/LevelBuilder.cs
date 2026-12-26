@@ -57,7 +57,16 @@ public static class LevelBuilder
     private static readonly Color LaserColor = new Color(1f, 0.15f, 0.15f);
     private static readonly Color HostileColor = new Color(1f, 0.25f, 0.15f);
     private static readonly Color FriendlyColor = new Color(0.2f, 0.9f, 0.4f);
+    private static readonly Color CableColor = new Color(1f, 0.85f, 0.3f);
+    private static readonly Color CraneColor = new Color(1f, 0.7f, 0.15f);
+    private static readonly Color RelicColor = new Color(0.9f, 0.35f, 1f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
+
+    [MenuItem("ZombSquare/Build Harbor Level")]
+    private static void BuildHarbor()
+    {
+        Build(HarborLevel.Create());
+    }
 
     [MenuItem("ZombSquare/Build Cure Facility Level")]
     private static void BuildCureFacility()
@@ -144,6 +153,7 @@ public static class LevelBuilder
             GameObject weaponPrefab = Load<GameObject>(WeaponPickupPath);
             GameObject ammoPrefab = Load<GameObject>(AmmoPickupPath);
             Weapon newWeapon = string.IsNullOrEmpty(level.NewWeapon) ? null : Load<Weapon>($"Assets/Weapons/{level.NewWeapon}.asset");
+            Weapon[] hiddenWeapons = level.HiddenWeapons.Select(name => Load<Weapon>($"Assets/Weapons/{name}.asset")).ToArray();
             EnemyAI fast = Load<GameObject>("Assets/Prefabs/FastSquare.prefab").GetComponent<EnemyAI>();
             EnemyAI dupe = Load<GameObject>("Assets/Prefabs/DupeSquare.prefab").GetComponent<EnemyAI>();
             EnemyAI armor = Load<GameObject>("Assets/Prefabs/ArmorSquare.prefab").GetComponent<EnemyAI>();
@@ -189,13 +199,17 @@ public static class LevelBuilder
             PlaceTurrets();
             PlaceLasers();
             PlacePlates();
+            PlaceWater();
+            PlaceCranes();
+            PlaceContainers();
+            PlaceHiddenPassages();
 
             PlaceButton(buttonPrefab);
             PlaceKeycard();
             PlacePower();
             PlaceLockdown(armor, shielded, boss);
             PlaceRewardsAndTexts();
-            PlaceWeapons(weaponPrefab, newWeapon, ammoPrefab);
+            PlaceWeapons(weaponPrefab, newWeapon, hiddenWeapons, ammoPrefab);
             PlaceExit();
             PlaceStory();
 
@@ -999,6 +1013,163 @@ public static class LevelBuilder
             }).ToArray();
         }
 
+        private void PlaceWater()
+        {
+            foreach (List<LevelLayout.Cell> cells in layout.Pools()) PlacePool("Shallow Water", cells, "WaterShallow", false);
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.DeepWater)) KeepOut(PlacePool("Deep Water", cells, "WaterDeep", true).gameObject, cells);
+
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.TornCable))
+            {
+                GameObject post = Picture("Torn Cable", PlaceOf(cell), Picture("TornCable"), 1);
+                post.AddComponent<BoxCollider2D>().size = Vector2.one * 0.9f;
+                BlockEnemies(post);
+                Glow(post, CableColor, 2.5f);
+                TornCable cable = post.AddComponent<TornCable>();
+                cable.usedGlow = CableColor;
+                List<LevelLayout.Cell> pool = layout.PoolsNextTo(cell)[0];
+                Vector2 middle = WorldOf(pool[0]);
+                cable.pool = root.GetComponentsInChildren<Water>().First(w => !w.isDeep && w.Contains(middle));
+                // Above everybody, so they are in it
+                cable.sparks = LevelLayout.Cover(pool).Select(area =>
+                {
+                    GameObject spark = Stretched("Sparks", InWorld(area).center, "Sparks", SpriteDrawMode.Tiled, new Vector2(area.Width, area.Height), 5);
+                    spark.transform.SetParent(cable.pool.transform, true);
+                    SpriteRenderer look = spark.GetComponent<SpriteRenderer>();
+                    look.sharedMaterial = unlit;
+                    look.enabled = false;
+                    return look;
+                }).ToArray();
+            }
+        }
+
+        private Water PlacePool(string name, List<LevelLayout.Cell> cells, string picture, bool isDeep)
+        {
+            Water water = Child(name).AddComponent<Water>();
+            water.transform.position = Center(cells);
+            water.isDeep = isDeep;
+            water.ripple = Picture("Ripple");
+            water.material = lit;
+            water.rippleOrder = order - 2;
+            List<LevelLayout.Rect> parts = LevelLayout.Cover(cells);
+            water.areas = parts.Select(InWorld).ToArray();
+            foreach (LevelLayout.Rect part in parts)
+                Stretched("Surface", InWorld(part).center, picture, SpriteDrawMode.Tiled, new Vector2(part.Width, part.Height), -4).transform.SetParent(water.transform, true);
+
+            // Foam wherever it ends. Drawn along the top of its tile.
+            HashSet<LevelLayout.Cell> wet = new HashSet<LevelLayout.Cell>(cells);
+            foreach ((int x, int y, float angle) in new[] { (0, -1, 0f), (-1, 0, 90f), (0, 1, 180f), (1, 0, -90f) })
+            {
+                List<LevelLayout.Cell> shore = cells.Where(c => !wet.Contains(new LevelLayout.Cell(c.X + x, c.Y + y)) && !IsWater(layout.At(c.X + x, c.Y + y))).ToList();
+                foreach (LevelLayout.Rect strip in LevelLayout.Cover(shore))
+                    // One row or one column each, a shore two tiles deep does not exist
+                    foreach (LevelLayout.Rect line in Lines(strip, y != 0))
+                    {
+                        GameObject foam = Stretched("Shore", InWorld(line).center, "WaterEdge", SpriteDrawMode.Tiled, new Vector2(Mathf.Max(line.Width, line.Height), 1f), -3);
+                        foam.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                        foam.transform.SetParent(water.transform, true);
+                    }
+            }
+            return water;
+        }
+
+        private static bool IsWater(char letter) => letter == LevelLayout.ShallowWater || letter == LevelLayout.DeepWater || letter == LevelLayout.Bridge;
+
+        private static IEnumerable<LevelLayout.Rect> Lines(LevelLayout.Rect area, bool alongRows)
+        {
+            if (alongRows)
+                for (int y = 0; y < area.Height; y++) yield return new LevelLayout.Rect(area.X, area.Y + y, area.Width, 1);
+            else
+                for (int x = 0; x < area.Width; x++) yield return new LevelLayout.Rect(area.X + x, area.Y, 1, area.Height);
+        }
+
+        // Solid for people only, see DeepWater. One object for each part, enemies are kept out by the same shape.
+        private void KeepOut(GameObject water, List<LevelLayout.Cell> cells)
+        {
+            foreach (LevelLayout.Rect part in LevelLayout.Cover(cells))
+            {
+                GameObject edge = Child("Too Deep");
+                edge.transform.position = InWorld(part).center;
+                edge.AddComponent<BoxCollider2D>().size = new Vector2(part.Width, part.Height);
+                edge.AddComponent<DeepWater>();
+                BlockEnemies(edge);
+                edge.transform.SetParent(water.transform, true);
+            }
+        }
+
+        private void PlaceCranes()
+        {
+            foreach (List<LevelLayout.Cell> cells in layout.DropZones())
+            {
+                Vector2 size = Size(cells);
+                Quaternion turn = Quaternion.Euler(0f, 0f, size.y > size.x ? 90f : 0f);
+                Vector3 center = Center(cells);
+                bool isBridge = layout.At(cells[0]) == LevelLayout.Bridge;
+
+                Crane crane = Usable<Crane>("Crane Console", PlaceOf(layout.CranesOf(cells)[0]), "CraneConsole", CraneColor, "CraneConsoleUsed", AlarmColor);
+                // The part to bump into, the bigger trigger around it is for using it
+                GameObject body = Child("Body");
+                body.transform.position = crane.transform.position;
+                body.transform.SetParent(crane.transform, true);
+                body.AddComponent<BoxCollider2D>().size = Vector2.one * 0.9f;
+                BlockEnemies(body);
+
+                GameObject mark = Picture("Drop Zone", center, Picture("DropZone"), -2);
+                mark.transform.rotation = turn;
+                GameObject container = Picture("Crane Container", center, Picture("CraneContainer"), 6);
+                container.transform.rotation = turn;
+                BoxCollider2D box = container.AddComponent<BoxCollider2D>();
+                box.size = new Vector2(LevelLayout.DropLength, LevelLayout.DropWidth);
+                // Not part of where enemies can walk
+                box.enabled = false;
+
+                crane.area = new Rect((Vector2)center - size / 2f, size);
+                crane.mark = mark.GetComponent<SpriteRenderer>();
+                crane.mark.sharedMaterial = unlit;
+                crane.container = container.GetComponent<SpriteRenderer>();
+                crane.containerCollider = box;
+                crane.bridgeOrder = order - 1;
+                if (!isBridge) continue;
+
+                // Its own water, which is gone once the container lies in it
+                GameObject water = PlacePool("Deep Water", cells, "WaterDeep", true).gameObject;
+                KeepOut(water, cells);
+                crane.water = water;
+            }
+        }
+
+        // They block light like a wall
+        private void PlaceContainers()
+        {
+            string[] looks = { "ContainerBlue", "ContainerOrange", "ContainerGray" };
+            int next = 0;
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Container))
+            {
+                GameObject container = PlaceMachine("Container", cells, looks[next++ % looks.Length]);
+                Vector2 size = Size(cells);
+                container.GetComponent<BoxCollider2D>().size = new Vector2(4f, 2f);
+                CastShadow(container, new Vector2(4f, 2f));
+                if (size.y > size.x) container.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+            }
+        }
+
+        private void PlaceHiddenPassages()
+        {
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.HiddenPassage))
+            {
+                HiddenPassage passage = Child("Hidden Passage").AddComponent<HiddenPassage>();
+                passage.transform.position = Center(cells);
+                passage.area = new Rect((Vector2)Center(cells) - Size(cells) / 2f, Size(cells));
+                // Above everybody. Off once a player is close enough to be seen in there.
+                passage.cover = cells.Select(cell =>
+                {
+                    GameObject piece = Picture("Cover", WorldOf(cell), Picture("BrokenWall"), 6);
+                    piece.transform.SetParent(passage.transform, true);
+                    return piece.GetComponent<SpriteRenderer>();
+                }).ToArray();
+                CastShadow(passage.gameObject, Size(cells));
+            }
+        }
+
         private Rect InWorld(LevelLayout.Rect area)
         {
             Vector3 bottomLeft = WorldOf(new LevelLayout.Cell(area.X, area.Y + area.Height - 1));
@@ -1012,6 +1183,15 @@ public static class LevelBuilder
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Cache))
                 Usable<ResearchCache>("Research Cache", PlaceOf(cell), "ResearchCache", CacheColor, "ResearchCacheOpen");
 
+            List<LevelLayout.Cell> relics = layout.Find(LevelLayout.Relic);
+            for (int i = 0; i < relics.Count; i++)
+            {
+                Relic relic = Usable<Relic>("Relic", PlaceOf(relics[i]), "Relic", RelicColor, "RelicFound", RelicColor);
+                relic.text = level.Relics[i];
+                relic.frame = Picture("ScreenFrame");
+                relic.textColor = ScreenTextColor;
+            }
+
             List<LevelLayout.Cell> hints = layout.Find(LevelLayout.Hint);
             for (int i = 0; i < hints.Count; i++)
             {
@@ -1024,19 +1204,23 @@ public static class LevelBuilder
             }
         }
 
-        private void PlaceWeapons(GameObject weaponPrefab, Weapon weapon, GameObject ammoPrefab)
+        private void PlaceWeapons(GameObject weaponPrefab, Weapon newWeapon, Weapon[] hiddenWeapons, GameObject ammoPrefab)
         {
-            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.WeaponPickup))
-            {
-                GameObject pickup = Place(weaponPrefab, weapon.displayName, cell);
-                WeaponPickup logic = pickup.GetComponent<WeaponPickup>();
-                logic.weapon = weapon;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(logic);
-                SpriteRenderer sprite = pickup.GetComponent<SpriteRenderer>();
-                sprite.sprite = weapon.icon;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
-            }
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.WeaponPickup)) PlaceWeapon(weaponPrefab, newWeapon, cell);
+            List<LevelLayout.Cell> hidden = layout.Find(LevelLayout.HiddenWeapon);
+            for (int i = 0; i < hidden.Count; i++) PlaceWeapon(weaponPrefab, hiddenWeapons[i], hidden[i]);
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.AmmoBox)) Place(ammoPrefab, "Ammo", cell);
+        }
+
+        private void PlaceWeapon(GameObject prefab, Weapon weapon, LevelLayout.Cell cell)
+        {
+            GameObject pickup = Place(prefab, weapon.displayName, cell);
+            WeaponPickup logic = pickup.GetComponent<WeaponPickup>();
+            logic.weapon = weapon;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(logic);
+            SpriteRenderer sprite = pickup.GetComponent<SpriteRenderer>();
+            sprite.sprite = weapon.icon;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
         }
 
         private void PlaceExit()

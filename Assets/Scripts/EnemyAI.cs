@@ -119,6 +119,10 @@ public class EnemyAI : MonoBehaviour
 
         if (player != null && canFollow && agent.isOnNavMesh)
             agent.SetDestination(player.position);
+
+        // Not by its speed, that one belongs to whoever set it
+        float wading = Water.SpeedAt(transform.position);
+        if (wading < 1f && agent.isOnNavMesh) agent.velocity = Vector3.ClampMagnitude(agent.velocity, agent.speed * wading);
     }
 
     // Somebody in a dark room is only noticed from close by or when shooting, and can get away again

@@ -362,6 +362,7 @@ public class NetworkGameManager : NetworkBehaviour
         AddFound<StoryTerminal>(found, "Notes", log => log.isNote);
         AddFound<StoryTerminal>(found, "Terminals", log => !log.isNote);
         AddFound<ResearchCache>(found, "Hidden research data", cache => true);
+        AddFound<Relic>(found, "Relics", relic => true);
 
         string next = StoryLevels.After(LevelName);
         bool hasNext = next != null && Application.CanStreamedLevelBeLoaded(next);

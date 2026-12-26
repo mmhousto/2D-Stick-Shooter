@@ -66,7 +66,8 @@ public class PlayerMovement : NetworkBehaviour
     {
         if (_playerInput.isAutoMoving == false)
         {
-            _rb.linearVelocity = _playerInput.move * moveSpeed;
+            // Nobody runs through water
+            _rb.linearVelocity = _playerInput.move * moveSpeed * Water.SpeedAt(transform.position);
 
             if (_rb.linearVelocity.x > MAX_VELOCITY) _rb.linearVelocity = new Vector2(MAX_VELOCITY, _rb.linearVelocity.y);
             if (_rb.linearVelocity.x < -MAX_VELOCITY) _rb.linearVelocity = new Vector2(-MAX_VELOCITY, _rb.linearVelocity.y);

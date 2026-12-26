@@ -39,6 +39,17 @@ public class LevelLayout
     public const char Turret = 'i', TurretTerminal = 'j', Laser = 'g', Emitter = 'e', Plate = 'o', PlateDoor = 'a';
     // The boss wakes up at the lockdown terminal of its room. The exit only works once somebody took the cure.
     public const char Boss = 'm', Cure = 'k';
+    // Shallow water slows everybody down. Nobody gets through deep water, but shots fly over it. A torn cable next to shallow water
+    // puts its whole pool under current now and then, or when it is shot.
+    public const char ShallowWater = '~', DeepWater = ',', TornCable = 'n';
+    // A crane drops a container on the zone closest to it. In deep water it stays as a bridge, on land it only crushes what is below it.
+    public const char Crane = 'y', DropZone = '%', Bridge = '+';
+    public const char Container = '4';
+    // A way through a wall that looks like a damaged wall. Something low has to stand in front of it.
+    public const char HiddenPassage = 'h';
+    // Weapons and other things for those who look behind the furniture, see LevelDefinition.HiddenWeapons and Relics
+    public const char HiddenWeapon = '!', Relic = '*';
+    public const int DropLength = 6, DropWidth = 3;
     public const int TrackHeight = 4;
     public const int SteamWidth = 3;
 
@@ -51,8 +62,10 @@ public class LevelLayout
     // Between rooms anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONMYIJ=cqlpigea";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x";
+    private const string Solid = "#XWDLQRONMYIJ=cqlpigea,+ny4";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*";
+    // These do not stop a bullet
+    private const string ShotOver = "g,+";
     public const string Enemies = "EFU@&123x";
 
     public readonly struct Cell : IEquatable<Cell>
@@ -149,11 +162,13 @@ public class LevelLayout
     }
 
     // Covers every wall with as few rectangles as is simple to find. Each one becomes a shadow caster.
-    public List<Rect> WallRects()
+    public List<Rect> WallRects() => Cover(Find(Wall));
+
+    public static List<Rect> Cover(List<Cell> cells)
     {
         List<Rect> rects = new List<Rect>();
-        HashSet<Cell> open = new HashSet<Cell>(Find(Wall));
-        foreach (Cell start in Find(Wall))
+        HashSet<Cell> open = new HashSet<Cell>(cells);
+        foreach (Cell start in cells)
         {
             if (!open.Contains(start)) continue;
 
@@ -205,6 +220,10 @@ public class LevelLayout
             foreach (char letter in new[] { BreakableCrate, Barrel, Window })
                 if (!ignore.Contains(letter)) next.UnionWith(Find(letter).Where(c => Neighbours(c).Any(reached.Contains)));
 
+            if (!ignore.Contains(Crane))
+                foreach (List<Cell> bridge in Groups(Bridge))
+                    if (CranesOf(bridge).Any(c => Neighbours(c).Any(reached.Contains))) next.UnionWith(bridge);
+
             // Only from the left. All of it moves, so nothing is left in the gap.
             if (!ignore.Contains(Dumpster))
                 foreach (List<Cell> dumpster in Groups(Dumpster))
@@ -223,14 +242,53 @@ public class LevelLayout
     public List<Cell> EmittersOf(List<Cell> laser)
     {
         List<List<Cell>> all = Groups(Laser);
-        return Find(Emitter).Where(e => all.OrderBy(l => l.Min(c => Distance(c, e))).First()[0].Equals(laser[0])).ToList();
+        return Find(Emitter).Where(e => Closest(e, all)[0].Equals(laser[0])).ToList();
+    }
+
+    private static List<Cell> Closest(Cell cell, List<List<Cell>> groups) => groups.OrderBy(g => g.Min(c => Distance(c, cell))).First();
+
+    // The console for each place a container can fall on
+    public List<Cell> CranesOf(List<Cell> zone)
+    {
+        List<List<Cell>> all = DropZones();
+        return Find(Crane).Where(c => Closest(c, all)[0].Equals(zone[0])).ToList();
+    }
+
+    public List<List<Cell>> DropZones() => Groups(DropZone).Concat(Groups(Bridge)).ToList();
+
+    // Shallow water, with everybody who stands in it. An enemy or a hint does not dry its tile.
+    public List<List<Cell>> Pools()
+    {
+        List<List<Cell>> pools = Groups(ShallowWater);
+        foreach (Cell cell in FindAny(Enemies + LockdownSpawn + Hint))
+        {
+            if (Neighbours(cell).Count(c => At(c) == ShallowWater) < 3) continue;
+            // Sometimes the only thing between two parts of it
+            List<List<Cell>> touching = pools.Where(p => p.Any(Neighbours(cell).Contains)).ToList();
+            foreach (List<Cell> other in touching.Skip(1))
+            {
+                touching[0].AddRange(other);
+                pools.Remove(other);
+            }
+            touching[0].Add(cell);
+        }
+        return pools;
+    }
+
+    public List<List<Cell>> PoolsNextTo(Cell cable) => Pools().Where(p => p.Any(Neighbours(cable).Contains)).ToList();
+
+    // The way in that a hidden passage leads through, and what stands in front of it
+    public bool IsCovered(List<Cell> passage)
+    {
+        return new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(side =>
+            passage.All(c => LowObstacles.IndexOf(At(c.X + side.Item1, c.Y + side.Item2)) >= 0));
     }
 
     // In a straight line from where somebody can stand. Lasers do not stop bullets.
     private bool CanBeShot(Cell target, HashSet<Cell> reached)
     {
         foreach ((int x, int y) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-            for (Cell c = new Cell(target.X + x, target.Y + y); At(c) == Laser || At(c) != Nothing && Solid.IndexOf(At(c)) < 0; c = new Cell(c.X + x, c.Y + y))
+            for (Cell c = new Cell(target.X + x, target.Y + y); ShotOver.IndexOf(At(c)) >= 0 || At(c) != Nothing && Solid.IndexOf(At(c)) < 0; c = new Cell(c.X + x, c.Y + y))
                 if (reached.Contains(c)) return true;
         return false;
     }
@@ -340,6 +398,27 @@ public class LevelLayout
                 Check(group.Count == width * height && group.All(new Rect(group[0].X, group[0].Y, width, height).Contains),
                     $"The '{letter}' at {group[0]} must be {width}x{height} tiles");
         }
+        foreach (List<Cell> container in Groups(Container))
+            Check(container.Count == 8 && (container.All(new Rect(container[0].X, container[0].Y, 4, 2).Contains) || container.All(new Rect(container[0].X, container[0].Y, 2, 4).Contains)),
+                $"The container at {container[0]} must be 4x2 or 2x4 tiles");
+        foreach (List<Cell> zone in DropZones())
+        {
+            Check(zone.Count == DropLength * DropWidth && (zone.All(new Rect(zone[0].X, zone[0].Y, DropLength, DropWidth).Contains) || zone.All(new Rect(zone[0].X, zone[0].Y, DropWidth, DropLength).Contains)),
+                $"The drop zone at {zone[0]} must be {DropLength}x{DropWidth} or {DropWidth}x{DropLength} tiles");
+            Check(CranesOf(zone).Count == 1, $"The drop zone at {zone[0]} needs exactly one crane (y)");
+        }
+        Check(Find(Crane).Count == 0 || DropZones().Count > 0, "A crane (y) needs a place to drop its container on (% or +)");
+        foreach (Cell crane in Find(Crane))
+            Check(Neighbours(crane).Any(reached.Contains), $"The crane at {crane} cannot be reached");
+        foreach (Cell cable in Find(TornCable))
+            Check(PoolsNextTo(cable).Count == 1, $"The torn cable at {cable} must hang into exactly one pool of shallow water");
+        foreach (List<Cell> pool in Pools())
+            Check(Find(TornCable).Count(c => pool.Any(Neighbours(c).Contains)) <= 1, $"The pool at {pool[0]} has more than one torn cable");
+        foreach (List<Cell> passage in Groups(HiddenPassage))
+        {
+            Check(passage.All(c => c.X == passage[0].X) || passage.All(c => c.Y == passage[0].Y), $"The hidden passage at {passage[0]} must be a straight line");
+            Check(IsCovered(passage), $"Something to jump over has to stand in front of all of the hidden passage at {passage[0]}");
+        }
         foreach (string letter in new[] { DeskParts, Shelf.ToString(), BedParts })
             foreach (List<Cell> group in GroupsOfAny(letter))
                 Check(group.Count % 2 == 0 && (group.All(c => c.X == group[0].X) || group.All(c => c.Y == group[0].Y)),
@@ -349,7 +428,7 @@ public class LevelLayout
         foreach (List<Cell> bed in Pieces(BedParts, 2))
             Check(bed.Count(c => At(c) == Sleeper) <= 1, $"Only one can sleep in the bed at {bed[0]}");
 
-        foreach (char letter in new[] { BreakableCrate, CrackedWall, Window, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor, PlateDoor, Laser })
+        foreach (char letter in new[] { BreakableCrate, CrackedWall, Window, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor, PlateDoor, Laser, HiddenPassage })
             foreach (List<Cell> opening in Groups(letter))
                 Check(opening.Count >= MinimumOpening, $"The opening '{letter}' at {opening[0]} is narrower than {MinimumOpening} tiles");
 

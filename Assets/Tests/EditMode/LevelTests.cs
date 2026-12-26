@@ -13,12 +13,13 @@ public class LevelTests
         yield return new TestCaseData(StreetsLevel.Create()).SetName("Streets");
         yield return new TestCaseData(SubwayLevel.Create()).SetName("Subway");
         yield return new TestCaseData(CureFacilityLevel.Create()).SetName("CureFacility");
+        yield return new TestCaseData(HarborLevel.Create()).SetName("Harbor");
     }
 
     [TestCaseSource(nameof(Levels))]
     public void FollowsAllLevelRules(LevelDefinition level)
     {
-        Assert.That(level.Validate(), Is.Empty);
+        Assert.That(string.Join("\n", level.Validate().Select(p => "\"" + p + "\"")), Is.Empty);
     }
 
     // Both would otherwise be decoration
@@ -73,6 +74,85 @@ public class LevelTests
         LevelLayout layout = CureFacilityLevel.Create().Layout;
         Assert.That(layout.Find(LevelLayout.Boss).Count, Is.EqualTo(1));
         Assert.That(layout.Reachable("Z").Overlaps(layout.Find(LevelLayout.Cure)), Is.False);
+    }
+
+    [Test]
+    public void TheCraneMakesTheOnlyBridge()
+    {
+        LevelLayout layout = HarborLevel.Create().Layout;
+        LevelLayout.Cell exit = layout.Find(LevelLayout.Exit)[0];
+        Assert.That(layout.Reachable("y").Contains(exit), Is.False);
+        Assert.That(layout.Reachable().Contains(exit), Is.True);
+    }
+
+    [Test]
+    public void FindsACraneThatCannotBeReached()
+    {
+        AssertProblem("cannot be reached",
+            "################",
+            "#PP.++++++.....#",
+            "#PP.++++++..y..#",
+            "#...++++++...G.#",
+            "################");
+    }
+
+    [Test]
+    public void FindsACableOutsideTheWater()
+    {
+        AssertProblem("must hang into",
+            "##########",
+            "#PPPP...G#",
+            "#~~~~..n.#",
+            "##########");
+    }
+
+    // Who stands in the water does not split the pool
+    [Test]
+    public void AnEnemyIsPartOfThePool()
+    {
+        LevelLayout layout = new LevelLayout(new[]
+        {
+            "#########",
+            "#PPPP..G#",
+            "#.~~~~~.#",
+            "#.~~E~~.#",
+            "#.~~~~~.#",
+            "#########"
+        }, new LevelLayout.Room("Room", 1, 1, 7, 4));
+        Assert.That(layout.Validate(), Is.Empty);
+        Assert.That(layout.Pools().Single().Count, Is.EqualTo(15));
+    }
+
+    // Otherwise it is only a hole in the wall
+    [Test]
+    public void AHiddenPassageNeedsSomethingInFrontOfIt()
+    {
+        string[] map =
+        {
+            "###########",
+            "#PPPPG....#",
+            "#..CCC....#",
+            "###hhh#####",
+            "#.........#",
+            "###########"
+        };
+        Assert.That(new LevelLayout(map).Validate(), Is.Empty);
+        AssertProblem("Something to jump over", map.Select(row => row.Replace("CCC", "CC.")).ToArray());
+    }
+
+    // Every way that is hidden leads to something, and nobody has to find it to finish
+    [TestCaseSource(nameof(Levels))]
+    public void SecretsAreWorthFindingButNotNeeded(LevelDefinition level)
+    {
+        LevelLayout layout = level.Layout;
+        foreach (List<LevelLayout.Cell> passage in layout.Groups(LevelLayout.HiddenPassage))
+        {
+            LevelLayout closed = new LevelLayout(layout.Map.Select((row, y) =>
+                new string(row.Select((c, x) => passage.Contains(new LevelLayout.Cell(x, y)) ? LevelLayout.Wall : c).ToArray())).ToArray(), layout.Rooms);
+            HashSet<LevelLayout.Cell> without = closed.Reachable();
+            Assert.That(without.Contains(layout.Find(LevelLayout.Exit)[0]), Is.True, $"{passage[0]} is needed to finish");
+            Assert.That(layout.FindAny("!*$").Any(c => !without.Contains(c)), Is.True, $"there is nothing behind {passage[0]}");
+        }
     }
 
     [Test]

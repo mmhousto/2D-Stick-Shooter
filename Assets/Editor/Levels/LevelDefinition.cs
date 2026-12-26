@@ -27,6 +27,12 @@ public class LevelDefinition
     // What lies at every w: the name of an asset in Assets/Weapons
     public string NewWeapon;
 
+    // What lies at every !, in the order the letters appear on the map
+    public string[] HiddenWeapons = new string[0];
+
+    // The texts of the relics (*), in the same order
+    public string[] Relics = new string[0];
+
     // Lockdown enemies per wave, for one player. With a boss (m) one wave comes with each of its phases.
     public int[] LockdownWaves = new int[0];
 
@@ -192,12 +198,13 @@ public class LevelDefinition
     {
         List<Block> blocks = new List<Block>();
         // These are put down piece by piece, everything else as one
-        foreach ((string letters, int length) in new[] { ("C", 1), ("r", 1), ("X", 1), ("O", 1), ("l", 1), ("e", 1), ("p", 1),
+        foreach ((string letters, int length) in new[] { ("C", 1), ("r", 1), ("X", 1), ("O", 1), ("l", 1), ("e", 1), ("p", 1), ("n", 1), ("y", 1),
             ("s", 2), (LevelLayout.BedParts, 2), (LevelLayout.DeskParts, 2) })
             foreach (List<LevelLayout.Cell> piece in Layout.Pieces(letters, length)) Add(piece);
-        foreach (char letter in "NMYIJcqiW=DLQRa")
+        foreach (char letter in "NMYIJcqiW=DLQRa4")
             foreach (List<LevelLayout.Cell> group in Layout.Groups(letter)) Add(group);
-        foreach (LevelLayout.Cell wall in Layout.Find(LevelLayout.Wall)) Add(new List<LevelLayout.Cell> { wall });
+        // Nobody walks into deep water either
+        foreach (LevelLayout.Cell wall in Layout.FindAny("#,")) Add(new List<LevelLayout.Cell> { wall });
         return blocks;
 
         void Add(List<LevelLayout.Cell> cells)
@@ -212,7 +219,7 @@ public class LevelDefinition
                 Right = cells.Max(c => c.X) + half + placement.Right,
                 Top = cells.Min(c => c.Y) - half - placement.Up,
                 Bottom = cells.Max(c => c.Y) + half - placement.Up,
-                Wall = Layout.At(cells[0]) == LevelLayout.Wall
+                Wall = Layout.At(cells[0]) == LevelLayout.Wall || Layout.At(cells[0]) == LevelLayout.DeepWater
             });
         }
     }
@@ -256,6 +263,8 @@ public class LevelDefinition
         List<string> problems = Layout.Validate();
         CheckTexts(LevelLayout.StoryTerminal, Logs.Length);
         CheckTexts(LevelLayout.Hint, Hints.Length);
+        CheckTexts(LevelLayout.HiddenWeapon, HiddenWeapons.Length);
+        CheckTexts(LevelLayout.Relic, Relics.Length);
         if (Layout.Find(LevelLayout.WeaponPickup).Count > 0 != !string.IsNullOrEmpty(NewWeapon))
             problems.Add("'w' and NewWeapon only work together");
         if (Layout.Find(LevelLayout.WeaponPickup).Count > 2)

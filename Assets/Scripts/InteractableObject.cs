@@ -14,6 +14,8 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
 
     private bool requested;
     private bool activated;
+    private Sprite freshSprite;
+    private Color freshGlow;
 
     // Cleared as soon as it is used, so a held interact key only asks once
     public bool Interactable
@@ -63,8 +65,27 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
 
     private void ShowUsed()
     {
-        if (usedSprite != null) GetComponent<SpriteRenderer>().sprite = usedSprite;
-        if (TryGetComponent(out Light2D glow)) glow.color = usedGlow;
+        if (usedSprite != null)
+        {
+            SpriteRenderer picture = GetComponent<SpriteRenderer>();
+            freshSprite = picture.sprite;
+            picture.sprite = usedSprite;
+        }
+        if (TryGetComponent(out Light2D glow))
+        {
+            freshGlow = glow.color;
+            glow.color = usedGlow;
+        }
+    }
+
+    // For things that work again and again. Call it on every peer, after the same time.
+    protected void MakeUsableAgain()
+    {
+        if (!activated) return;
+        requested = false;
+        activated = false;
+        if (usedSprite != null) GetComponent<SpriteRenderer>().sprite = freshSprite;
+        if (TryGetComponent(out Light2D glow)) glow.color = freshGlow;
     }
 
     protected static void OpenDoor(GameObject door)

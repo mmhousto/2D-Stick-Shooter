@@ -136,6 +136,7 @@ public class Shot : MonoBehaviour
         return Physics2D.CircleCast(from, radius, direction, filter, hits, distance);
     }
 
-    // Lasers stop people, not shots
-    private static bool Blocks(Collider2D found) => !found.CompareTag("Player") && !found.TryGetComponent(out LaserGrid _);
+    // Lasers and water stop people, not shots
+    private static bool Blocks(Collider2D found) => !found.CompareTag("Player") && !found.TryGetComponent(out LaserGrid _)
+        && !found.TryGetComponent(out DeepWater _);
 }

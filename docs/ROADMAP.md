@@ -142,6 +142,10 @@ The rest of v0.4:
 | Turret terminal | Turns a hostile turret to your side | 5 Cure Facility |
 | Laser grid | Stops players, not bullets. Off by destroying its emitters | 5 Cure Facility |
 | Pressure plates | Two at once in co-op, a pushable crate does it alone | 5 Cure Facility |
+| Shallow and deep water | Slows everybody. Deep water stops people, not shots | 6 Flooded Harbor |
+| Torn cable | Puts its pool under current, now and then or when shot | 6 Flooded Harbor |
+| Crane | Drops a container: a bridge in deep water, a weapon on land | 6 Flooded Harbor |
+| Hidden passage | A way through a broken wall, behind something to jump over | 6 Flooded Harbor |
 
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
@@ -224,14 +228,24 @@ The story is decided. How the levels play, their objects and their weapons are s
 | v0.10 | 10 | Government Lab | Everything learned so far, then the final battle | None. Everything comes back |
 
 - [ ] v0.6: Flooded Harbor
+  - [x] First playable map with 17 areas on 217x46 tiles (`HarborLevel.cs`), 165 enemies for one player. Waves of 34, 42 and 50
+  - [ ] Its scene: run ZombSquare > Build Harbor Level and commit it
+  - [x] Shallow water (`~`) slows players and zombies to 55%. Deep water (`,`) keeps them out, shots fly over
+  - [x] Torn cable (`n`): warns for 1.3 seconds, then its whole pool is under current. Goes off by itself while somebody is near, and at once when shot
+  - [x] Cranes (`y`): a container on dry land (`%`) crushes everything below it and is lifted again, in deep water (`+`) it stays as a bridge
+  - [x] Hidden passages (`h`) behind shelves and crates. Three of them: the second Shotblaster, the second Submachine Blaster, and a relic
+  - [x] Relics (`*`): references to other games, counted on the results screen. The first one is a ZombCube arcade cabinet
+  - [x] Its own look (`Tools/Art/Harbor`)
+  - [ ] Sounds for water, cable, crane and hidden passages
+  - [ ] Playtest solo and with 4 players: speed in water, damage of the current, the canal, the three hidden rooms
 - [ ] v0.7: Maglev
 - [ ] v0.8: Exclusion Zone
 - [ ] v0.9: The Blockade
 - [ ] v0.10: Government Lab, the final battle and the ending
-- [ ] A sign of the boss in each of levels 6 to 9
+- [ ] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside
 - [ ] Final BossSquare: more phases than in level 5, starts where that fight ended
 - [ ] The ending: a row of story cards after the last results screen, then the credits and the outline of a ZombCube
-- [ ] New weapons end with level 5. Levels 6 to 9 each have a second one of an earlier weapon, one for each hand, so every pair is complete before the final battle
+- [ ] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6
 
 ## v0.11: Steam integration
 
