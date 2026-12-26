@@ -32,4 +32,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Harbor.unity
     guid: e0bcc1af2d7c2824eacaf1e715bf34e1
+  - enabled: 1
+    path: Assets/Scenes/Maglev.unity
+    guid: 4843239d11a01e44f80753eae6dee075
   m_configObjects: {}
