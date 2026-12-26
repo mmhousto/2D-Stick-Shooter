@@ -138,6 +138,7 @@ The rest of v0.4:
 | Dumpster | Shove it once: rolls over zombies, opens a gap, stays as cover | 3 Streets |
 | Fuse box, dark rooms | Lights on: you see them, they see you. Lights off: they lose you | 4 Subway |
 | Train on a timer | Kills everything on the tracks, also you | 4 Subway |
+| Nest | Zombies keep coming out of it while somebody is near, at most 4 at a time (more for a team). Shoot it to pieces, or let something explode next to it. Three or four in every level, `5` on a map | 1 Lab |
 | Steam pipe | Shoot it to block a tunnel for a while | 4 Subway |
 | Turret terminal | Turns a hostile turret to your side | 5 Cure Facility |
 | Laser grid | Stops players, not bullets. Off by destroying its emitters | 5 Cure Facility |
@@ -159,7 +160,7 @@ Level 5, the Cure Facility:
 - [x] Laser grids (`g`): stop and hurt players, bullets go through. Off once every emitter (`e`) close to it is shot
 - [x] Pressure plates (`o`) and their door (`a`): opens once both are down, with two players, or one and a crate on rails (`q`)
 - [x] BossSquare (`m`): 6000 health and 75% of that more for each extra player. Fans, rings and spirals of shots, and a charge along a red path. Breaks the pillars of the arena
-- [x] The boss only looks dead: a complete fight, a body that stays, and no kill for it on the results screen
+- [x] The boss only looks dead: a complete fight, a body that stays, and no kill for it on the results screen. No more enemies come then, but those that are there fight on
 - [x] The cure (`k`), and an exit that only opens for a team that has it
 - [x] Assault Blaster at the start, before the first fight
 - [x] Its own look (`Tools/Art/CureFacility`)

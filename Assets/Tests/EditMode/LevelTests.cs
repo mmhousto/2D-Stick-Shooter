@@ -140,6 +140,32 @@ public class LevelTests
         AssertProblem("Something to jump over", map.Select(row => row.Replace("CCC", "CC.")).ToArray());
     }
 
+    [TestCaseSource(nameof(Levels))]
+    public void ZombiesKeepComingInAFewPlaces(LevelDefinition level)
+    {
+        Assert.That(level.Layout.Groups(LevelLayout.Nest).Count, Is.InRange(3, 4));
+    }
+
+    [Test]
+    public void FindsANestThatIsWalledIn()
+    {
+        LevelLayout.Room room = new LevelLayout.Room("Room", 1, 1, 6, 4);
+        string[] map =
+        {
+            "########",
+            "#PPPP.G#",
+            "#......#",
+            "#55....#",
+            "#55....#",
+            "########"
+        };
+        Assert.That(new LevelLayout(map, room).Validate(), Is.Empty);
+        map[2] = "#rr....#";
+        map[3] = "#55r...#";
+        map[4] = "#55r...#";
+        Assert.That(new LevelLayout(map, room).Validate().Any(p => p.Contains("needs free floor")), Is.True);
+    }
+
     // Every way that is hidden leads to something, and nobody has to find it to finish
     [TestCaseSource(nameof(Levels))]
     public void SecretsAreWorthFindingButNotNeeded(LevelDefinition level)

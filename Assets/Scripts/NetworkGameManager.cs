@@ -13,7 +13,6 @@ public class NetworkGameManager : NetworkBehaviour
     public GameObject playerPrefab;
     public Transform[] spawnPoints;
     [Header("Explosions")]
-    public Sprite blast;
     public AudioClip boom;
     private int spawnedPlayerCount = 0;
     private bool isGameOver;
@@ -318,14 +317,14 @@ public class NetworkGameManager : NetworkBehaviour
     public void Explode(Vector3 position, ulong by, int playerDamage = Explosion.PLAYER_DAMAGE)
     {
         if (IsCoop) ExplodeRpc(position);
-        else Explosion.Show(position, blast, boom);
+        else Explosion.Show(position, boom);
         Explosion.Damage(position, by, playerDamage);
     }
 
     [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
     private void ExplodeRpc(Vector3 position)
     {
-        Explosion.Show(position, blast, boom);
+        Explosion.Show(position, boom);
     }
 
     // Server in coop, local in solo

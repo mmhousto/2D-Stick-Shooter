@@ -16,9 +16,6 @@ public class SteamPipe : InteractableObject
     private const float SLOWEST = 4f, FASTEST = 7.5f;
     private const float SMALLEST = 0.7f, LARGEST = 2.1f;
     private const float THICKNESS = 0.5f;
-    private const int PUFF_PIXELS = 64;
-
-    private static Sprite puffPicture;
 
     [Tooltip("Never shown. Where it lies is where the steam goes and hurts everybody, the clouds take its material.")]
     public SpriteRenderer steam;
@@ -90,7 +87,7 @@ public class SteamPipe : InteractableObject
         {
             SpriteRenderer look = new GameObject("Puff").AddComponent<SpriteRenderer>();
             look.transform.SetParent(transform, false);
-            look.sprite = PuffPicture();
+            look.sprite = Smoke.Picture;
             // Lit like the rest of the steam, so it does not glow in dark rooms
             look.sharedMaterial = steam.sharedMaterial;
             look.sortingLayerID = steam.sortingLayerID;
@@ -138,26 +135,6 @@ public class SteamPipe : InteractableObject
         place.localScale = Vector3.one * size;
         float alpha = Mathf.Clamp01(along * 10f) * Mathf.Clamp01((1f - along) * 6f) * THICKNESS * density;
         puff.Look.color = new Color(0.93f, 0.96f, 1f, alpha);
-    }
-
-    // A soft cloud with an uneven edge, the same one for every pipe
-    private static Sprite PuffPicture()
-    {
-        if (puffPicture != null) return puffPicture;
-        Texture2D texture = new Texture2D(PUFF_PIXELS, PUFF_PIXELS, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-        Color[] pixels = new Color[PUFF_PIXELS * PUFF_PIXELS];
-        for (int y = 0; y < PUFF_PIXELS; y++)
-            for (int x = 0; x < PUFF_PIXELS; x++)
-            {
-                Vector2 point = new Vector2(x + 0.5f, y + 0.5f) / PUFF_PIXELS * 2f - Vector2.one;
-                float noise = Mathf.PerlinNoise(x * 0.09f + 3f, y * 0.09f + 7f) - 0.5f;
-                float edge = Mathf.Clamp01(1f - point.magnitude * (1.1f + noise * 0.6f));
-                pixels[y * PUFF_PIXELS + x] = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, edge * 1.8f));
-            }
-        texture.SetPixels(pixels);
-        texture.Apply();
-        puffPicture = Sprite.Create(texture, new Rect(0f, 0f, PUFF_PIXELS, PUFF_PIXELS), Vector2.one * 0.5f, PUFF_PIXELS);
-        return puffPicture;
     }
 
     private static void HurtEverybody(Vector2 center, Vector2 size)

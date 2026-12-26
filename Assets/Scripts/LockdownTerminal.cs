@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -15,9 +14,6 @@ public class LockdownTerminal : InteractableObject
     private const int MOST_ALIVE = 40;
     private const float ALARM_SPEED = 2.5f;
     private const float SECONDS_AFTER_BOSS = 3f;
-    // To take down everybody else: a small one on top, armor, the body, and what it splits into
-    private const int LAYERS = 4;
-    private const int ENOUGH = 100000;
 
     public RemoteDoor exit;
     [Tooltip("The door that shuts behind the team. Inactive until the lockdown starts, the exit opens it again.")]
@@ -131,13 +127,8 @@ public class LockdownTerminal : InteractableObject
             yield return null;
         }
 
-        // The rest goes down with it
+        // No more of them, but those that are here go on
         foreach (Coroutine wave in sending) StopCoroutine(wave);
-        foreach (EnemyAI enemy in EnemyPool.instance.Active)
-            if (room.Contains((Vector2)enemy.transform.position) && enemy.TryGetComponent(out BlastSquare blast)) blast.Defuse();
-        for (int i = 0; i < LAYERS; i++)
-            foreach (EnemyAI enemy in EnemyPool.instance.Active.ToArray())
-                if (room.Contains((Vector2)enemy.transform.position)) enemy.GetComponent<Health>().TakeDamage(ENOUGH, LevelStats.NOBODY);
         yield return new WaitForSeconds(SECONDS_AFTER_BOSS);
         exit.ActivateForEveryone();
     }

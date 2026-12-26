@@ -190,11 +190,13 @@ public class Health : NetworkBehaviour
         else if (enemy != null)
         {
             Vector3 position = transform.position;
-            bool blowsUp = TryGetComponent(out BlastSquare blast) && !blast.IsDefused;
+            bool blowsUp = TryGetComponent(out BlastSquare _);
             NetworkGameManager.Instance.CountKill(by);
-            NetworkGameManager.Instance.AwardXP(enemy.data.xp);
+            // Read before it goes back to its pool, that resets it
+            bool givesXP = enemy.GivesXP;
+            if (givesXP) NetworkGameManager.Instance.AwardXP(enemy.data.xp);
             EnemyPool.instance.Release(enemy);
-            if (TryGetComponent(out SplitOnDeath split)) split.Split(position);
+            if (TryGetComponent(out SplitOnDeath split)) split.Split(position, givesXP);
             if (blowsUp) BlastSquare.BlowUp(position, by);
         }
         else if (IsPlayer)
@@ -211,6 +213,7 @@ public class Health : NetworkBehaviour
         else
         {
             if (TryGetComponent(out ExplosiveBarrel barrel)) barrel.Explode(by);
+            if (TryGetComponent(out Nest _)) NetworkGameManager.Instance.AwardXP(Nest.XP);
 
             if (IsSpawned) NetworkObject.Despawn(true);
             else Destroy(gameObject);

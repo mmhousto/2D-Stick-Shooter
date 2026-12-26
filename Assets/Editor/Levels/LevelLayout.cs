@@ -49,6 +49,8 @@ public class LevelLayout
     public const char HiddenPassage = 'h';
     // Weapons and other things for those who look behind the furniture, see LevelDefinition.HiddenWeapons and Relics
     public const char HiddenWeapon = '!', Relic = '*';
+    // Zombies keep coming out of it until it is destroyed. Never in the way, nobody has to destroy it.
+    public const char Nest = '5';
     public const int DropLength = 6, DropWidth = 3;
     public const int TrackHeight = 4;
     public const int SteamWidth = 3;
@@ -62,8 +64,8 @@ public class LevelLayout
     // Between rooms anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONMYIJ=cqlpigea,+ny4";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*";
+    private const string Solid = "#XWDLQRONMYIJ=cqlpigea,+ny45";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*5";
     // These do not stop a bullet
     private const string ShotOver = "g,+";
     public const string Enemies = "EFU@&123x";
@@ -256,6 +258,9 @@ public class LevelLayout
 
     public List<List<Cell>> DropZones() => Groups(DropZone).Concat(Groups(Bridge)).ToList();
 
+    // Where its zombies come out: the free tiles next to it
+    public List<Cell> NestExits(List<Cell> nest) => nest.SelectMany(Neighbours).Distinct().Where(c => At(c) == Floor).ToList();
+
     // Shallow water, with everybody who stands in it. An enemy or a hint does not dry its tile.
     public List<List<Cell>> Pools()
     {
@@ -371,6 +376,12 @@ public class LevelLayout
             Check(Find(Barrel).Any(b => fuel.Any(c => Distance(c, b) <= BlastRadius))
                 || Groups(Car).Any(car => fuel.Any(c => DistanceToMiddle(c, car) <= BlastRadius)), $"No barrel or car can light the fuel at {fuel[0]}");
         CheckShape(Turret, 2, 2);
+        CheckShape(Nest, 2, 2);
+        foreach (List<Cell> nest in Groups(Nest))
+        {
+            Check(Rooms.Count(r => nest.All(r.Area.Contains)) == 1, $"The nest at {nest[0]} must be in exactly one room");
+            Check(NestExits(nest).Count(reached.Contains) >= 2, $"The nest at {nest[0]} needs free floor around it that can be reached");
+        }
         CheckShape(Plate, 2, 2);
         Check(Groups(Plate).Count != 1, "One plate (o) alone is just a button, use two");
         Check(Find(Plate).Count == 0 || Groups(Dumpster).Any(d => Groups(Plate).Any(p => p.Any(c => DistanceToMiddle(c, AfterRolling(d)) < 0.8))),

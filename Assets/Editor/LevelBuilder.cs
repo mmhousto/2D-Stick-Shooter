@@ -29,6 +29,7 @@ public static class LevelBuilder
     private const int BreakableHealth = 75;
     private const int BarrelHealth = 25;
     private const int CarHealth = 150;
+    private const int NestHealth = 400;
     private const int EmitterHealth = 50;
     // Floor around the walls, so the edge of the level never shows the empty background
     private const float FloorMargin = 15f;
@@ -60,6 +61,7 @@ public static class LevelBuilder
     private static readonly Color CableColor = new Color(1f, 0.85f, 0.3f);
     private static readonly Color CraneColor = new Color(1f, 0.7f, 0.15f);
     private static readonly Color RelicColor = new Color(0.9f, 0.35f, 1f);
+    private static readonly Color NestColor = new Color(1f, 0.2f, 0.25f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
 
     [MenuItem("ZombSquare/Build Harbor Level")]
@@ -190,6 +192,7 @@ public static class LevelBuilder
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Window)) PlaceWindow(group);
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.GasValve)) PlaceGasValve(cell);
             PlaceCars();
+            PlaceNests();
             PlaceFuel();
             PlaceDumpsters();
             PlaceStreetLamps();
@@ -597,6 +600,37 @@ public static class LevelBuilder
                 Car logic = car.AddComponent<Car>();
                 logic.wreck = Picture("CarWreck");
                 logic.flame = Picture("Fire");
+            }
+        }
+
+        private void PlaceNests()
+        {
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Nest))
+            {
+                Vector3 center = Center(cells);
+                // Below it, so it is there once the nest is gone
+                Picture("Nest Remains", center, Picture("NestDead"), -2);
+
+                GameObject nest = PlaceBreakable("Nest", cells[0], NestHealth, "Nest");
+                nest.transform.position = center;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(nest.transform);
+                BoxCollider2D box = nest.GetComponent<BoxCollider2D>();
+                box.size = Size(cells);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(box);
+                Transform bar = nest.GetComponentInChildren<Canvas>(true).transform;
+                bar.position = center + Vector3.up * 1.2f;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(bar);
+                Glow(nest, NestColor, 4f);
+
+                // The part that moves is apart from the collider
+                HidePictures(nest);
+                GameObject body = Picture("Body", center, Picture("Nest"), 1);
+                body.transform.SetParent(nest.transform, true);
+
+                Nest logic = nest.AddComponent<Nest>();
+                logic.body = body.transform;
+                logic.room = InWorld(layout.Rooms.First(r => r.Area.Contains(cells[0])).Area);
+                logic.exits = layout.NestExits(cells).Select(WorldOf).ToArray();
             }
         }
 

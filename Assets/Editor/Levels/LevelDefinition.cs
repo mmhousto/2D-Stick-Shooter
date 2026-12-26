@@ -201,7 +201,7 @@ public class LevelDefinition
         foreach ((string letters, int length) in new[] { ("C", 1), ("r", 1), ("X", 1), ("O", 1), ("l", 1), ("e", 1), ("p", 1), ("n", 1), ("y", 1),
             ("s", 2), (LevelLayout.BedParts, 2), (LevelLayout.DeskParts, 2) })
             foreach (List<LevelLayout.Cell> piece in Layout.Pieces(letters, length)) Add(piece);
-        foreach (char letter in "NMYIJcqiW=DLQRa4")
+        foreach (char letter in "NMYIJcqiW=DLQRa45")
             foreach (List<LevelLayout.Cell> group in Layout.Groups(letter)) Add(group);
         // Nobody walks into deep water either
         foreach (LevelLayout.Cell wall in Layout.FindAny("#,")) Add(new List<LevelLayout.Cell> { wall });
@@ -302,6 +302,9 @@ public class LevelDefinition
         foreach (LevelLayout.Cell terminal in Layout.Find(LevelLayout.TurretTerminal))
             if (FloorAt(terminal) == null || !Layout.Find(LevelLayout.Turret).Any(FloorAt(terminal).Area.Contains))
                 problems.Add($"The turret terminal at {terminal} has no turret in its room");
+        // Its zombies would come on top of the waves
+        foreach (LevelLayout.Cell nest in Layout.Find(LevelLayout.Nest))
+            if (LockdownRoom()?.Area.Contains(nest) == true) problems.Add($"The nest at {nest} is in the room of the lockdown");
         foreach (LevelLayout.Cell boss in Layout.Find(LevelLayout.Boss))
         {
             if (LockdownRoom()?.Area.Contains(boss) != true) problems.Add("The boss (m) has to be in the room of the lockdown");

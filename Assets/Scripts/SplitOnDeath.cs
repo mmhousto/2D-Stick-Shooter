@@ -8,8 +8,8 @@ public class SplitOnDeath : MonoBehaviour
     public int count = 2;
     public float spread = 0.5f;
 
-    // Server in coop, local in solo
-    public void Split(Vector3 position)
+    // Server in coop, local in solo. What is worth nothing breaks into parts that are worth nothing.
+    public void Split(Vector3 position, bool givesXP)
     {
         for (int i = 0; i < count; i++)
         {
@@ -20,7 +20,9 @@ public class SplitOnDeath : MonoBehaviour
             if (!NavMesh.SamplePosition(target, out NavMeshHit hit, 0.25f, NavMesh.AllAreas)) target = position;
             else target = new Vector3(hit.position.x, hit.position.y, position.z);
 
-            EnemyPool.instance.Spawn(splitInto, target).Chase();
+            EnemyAI part = EnemyPool.instance.Spawn(splitInto, target);
+            part.GivesXP = givesXP;
+            part.Chase();
         }
     }
 }

@@ -29,6 +29,9 @@ public class EnemyAI : MonoBehaviour
     // The prefab whose pool this belongs to
     [System.NonSerialized] public EnemyAI sourcePrefab;
 
+    // Off for those that never stop coming, see Nest. Back on in its next life.
+    public bool GivesXP { get; set; } = true;
+
     // Goes up each time it is killed or removed. Enemies are reused, so "is it still active" cannot tell that.
     public int Lives { get; private set; }
 
@@ -88,6 +91,7 @@ public class EnemyAI : MonoBehaviour
     private void OnDisable()
     {
         Lives++;
+        GivesXP = true;
         hasLostPlayer = false;
         flash = null;
         if (spriteRenderer != null)

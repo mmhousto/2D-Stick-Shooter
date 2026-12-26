@@ -80,7 +80,6 @@ public class BlastSquare : NetworkBehaviour
             enemy.agent.acceleration = walkAcceleration;
         }
         isLit = false;
-        IsDefused = false;
         Flash(0f, false);
     }
 
@@ -184,11 +183,6 @@ public class BlastSquare : NetworkBehaviour
         glow.intensity = brightness;
         look.sprite = isBright ? lit : unlit;
     }
-
-    // Server in coop, local in solo. It can still go down after this, but quietly.
-    public void Defuse() => IsDefused = true;
-
-    public bool IsDefused { get; private set; }
 
     // Server in coop, local in solo. Once it is out of the way, so it does not hit itself.
     public static void BlowUp(Vector3 position, ulong by)
