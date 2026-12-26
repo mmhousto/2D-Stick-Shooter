@@ -86,6 +86,25 @@ public class LevelTests
         Assert.That(layout.Reachable().Contains(exit), Is.True);
     }
 
+    // Two rooms with nothing in between are a hole in a wall. Only the streets have open borders, road and sidewalk.
+    [Test]
+    public void NoRoomLeaksIntoTheNext()
+    {
+        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create() })
+        {
+            foreach (LevelDefinition.Floor a in level.Floors)
+            foreach (LevelDefinition.Floor b in level.Floors)
+            {
+                if (a == b) continue;
+                for (int x = a.Area.X; x < a.Area.X + a.Area.Width; x++)
+                for (int y = a.Area.Y; y < a.Area.Y + a.Area.Height; y++)
+                foreach (LevelLayout.Cell next in new[] { new LevelLayout.Cell(x + 1, y), new LevelLayout.Cell(x, y + 1) })
+                    if (b.Area.Contains(next) && level.Layout.At(new LevelLayout.Cell(x, y)) != LevelLayout.Wall && level.Layout.At(next) != LevelLayout.Wall)
+                        Assert.Fail($"{level.Name}: nothing between two rooms at {next}");
+            }
+        }
+    }
+
     [Test]
     public void FindsASecretEverybodySees()
     {
