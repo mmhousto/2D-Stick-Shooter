@@ -62,7 +62,15 @@ public static class LevelBuilder
     private static readonly Color CraneColor = new Color(1f, 0.7f, 0.15f);
     private static readonly Color RelicColor = new Color(0.9f, 0.35f, 1f);
     private static readonly Color NestColor = new Color(1f, 0.2f, 0.25f);
+    private static readonly Color SideDoorColor = new Color(0.45f, 0.9f, 1f);
+    private static readonly Color CouplingColor = new Color(1f, 0.6f, 0.2f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
+
+    [MenuItem("ZombSquare/Build Maglev Level")]
+    private static void BuildMaglev()
+    {
+        Build(MaglevLevel.Create());
+    }
 
     [MenuItem("ZombSquare/Build Harbor Level")]
     private static void BuildHarbor()
@@ -206,6 +214,8 @@ public static class LevelBuilder
             PlaceCranes();
             PlaceContainers();
             PlaceHiddenPassages();
+            PlaceSideDoors();
+            PlaceWinds();
 
             PlaceButton(buttonPrefab);
             PlaceKeycard();
@@ -215,6 +225,9 @@ public static class LevelBuilder
             PlaceWeapons(weaponPrefab, newWeapon, hiddenWeapons, ammoPrefab);
             PlaceExit();
             PlaceStory();
+            PlaceLandscape();
+            // Last, it takes everything that stands behind it
+            PlaceCouplings();
 
             NavMeshSurface surface = FindAll<NavMeshSurface>().First();
             if (surface.GetComponent<LevelNavMesh>() == null) surface.gameObject.AddComponent<LevelNavMesh>();
@@ -257,9 +270,8 @@ public static class LevelBuilder
 
         private void PaintWalls()
         {
-            TileBase wallTile = Load<TileBase>(ArtPath("Wall.asset"));
             walls.ClearAllTiles();
-            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Wall)) walls.SetTile(TileOf(cell), wallTile);
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Wall)) walls.SetTile(TileOf(cell), Load<TileBase>(ArtPath(level.PictureAt(cell, "Wall") + ".asset")));
             walls.CompressBounds();
             PrefabUtility.RecordPrefabInstancePropertyModifications(walls);
         }
@@ -275,7 +287,7 @@ public static class LevelBuilder
             }
 
             Transform parent = Child("Wall Shadows").transform;
-            foreach (LevelLayout.Rect rect in layout.WallRects())
+            foreach (LevelLayout.Rect rect in ShadowRects())
             {
                 Vector3 first = WorldOf(new LevelLayout.Cell(rect.X, rect.Y));
                 Vector3 last = WorldOf(new LevelLayout.Cell(rect.X + rect.Width - 1, rect.Y + rect.Height - 1));
@@ -285,6 +297,14 @@ public static class LevelBuilder
                 wall.transform.position = (first + last) / 2f;
                 CastShadow(wall, new Vector2(rect.Width, rect.Height));
             }
+        }
+
+        // Low walls let light pass. What a coupling leaves behind has to have shadows of its own.
+        private IEnumerable<LevelLayout.Rect> ShadowRects()
+        {
+            List<LevelLayout.Cell> cuts = layout.Find(LevelLayout.Coupling);
+            return layout.Find(LevelLayout.Wall).Where(c => level.PictureAt(c, "Wall") == "Wall")
+                .GroupBy(c => cuts.Count(cut => c.X >= cut.X)).SelectMany(part => LevelLayout.Cover(part.ToList()));
         }
 
         // Walls, doors, pillars and cabinets block light. Crates, barrels and machines never do, so they do not hide
@@ -417,6 +437,8 @@ public static class LevelBuilder
 
                 Vector2 bottomLeft = WorldOf(new LevelLayout.Cell(room.Area.X, room.Area.Y + room.Area.Height - 1));
                 encounter.room = new Rect(bottomLeft - Vector2.one * 0.5f, new Vector2(room.Area.Width, room.Area.Height));
+                // Only to know where it belongs, see PlaceCouplings
+                encounter.transform.position = encounter.room.center;
             }
         }
 
@@ -1201,6 +1223,118 @@ public static class LevelBuilder
                     return piece.GetComponent<SpriteRenderer>();
                 }).ToArray();
                 CastShadow(passage.gameObject, Size(cells));
+            }
+        }
+
+        private void PlaceSideDoors()
+        {
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.SideDoor))
+            {
+                LevelLayout.Cell place = layout.LeversOf(cells)[0];
+                SideDoor lever = Usable<SideDoor>("Side Door Lever", PlaceOf(place), "SideLever", SideDoorColor, "SideLeverUsed", AlarmColor);
+                Vector2 size = Size(cells);
+                Vector3 center = Center(cells);
+                bool isAbove = layout.At(cells[0].X, cells[0].Y - 1) == LevelLayout.Nothing;
+                float inside = isAbove ? -1f : 1f;
+
+                // Seen once the door is open. Below it, and it stays where it is.
+                GameObject net = Stretched("Safety Net", center, "SafetyNet", SpriteDrawMode.Tiled, size, -1);
+                net.transform.SetParent(lever.transform, true);
+                lever.door = BuildDoor("Side Door", cells, SideDoorColor);
+
+                Vector2 middle = (Vector2)center + Vector2.up * (inside * (0.5f + SideDoor.EdgeDepth / 2f));
+                Vector2 edgeSize = new Vector2(size.x, SideDoor.EdgeDepth);
+                lever.edge = new Rect(middle - edgeSize / 2f, edgeSize);
+                GameObject warning = Stretched("Edge", middle, "SideDoorEdge", SpriteDrawMode.Tiled, edgeSize, -2);
+                warning.transform.SetParent(lever.transform, true);
+                lever.warning = warning.GetComponent<SpriteRenderer>();
+                lever.warning.sharedMaterial = unlit;
+
+                lever.draft = CreateDraft("Draft");
+                lever.draft.transform.position = center;
+                lever.draft.transform.SetParent(lever.transform, true);
+                lever.draft.area = InWorld(level.FloorAt(place).Area);
+                lever.draft.opening = new Rect((Vector2)center - size / 2f, size);
+                // It would blow until the first frame
+                lever.draft.enabled = false;
+            }
+        }
+
+        private Draft CreateDraft(string name)
+        {
+            Draft draft = Child(name).AddComponent<Draft>();
+            draft.streak = Load<Sprite>("Assets/Sprites/Square.png");
+            draft.material = unlit;
+            draft.streakOrder = order + 5;
+            return draft;
+        }
+
+        private void PlaceWinds()
+        {
+            foreach (LevelDefinition.Wind wind in level.Winds)
+            {
+                Draft draft = CreateDraft("Wind");
+                draft.area = InWorld(wind.Area);
+                draft.transform.position = draft.area.center;
+                draft.wind = new Vector2(wind.Right, wind.Up);
+            }
+        }
+
+        // Around the whole level, below its floors
+        private void PlaceLandscape()
+        {
+            if (level.Landscape == null) return;
+
+            Landscape landscape = Child("Landscape").AddComponent<Landscape>();
+            Sprite picture = Picture(level.Landscape);
+            Vector2 size = picture.bounds.size;
+            // Wide enough for a wide screen on both sides, however far the picture has moved
+            GameObject look = Stretched("Outside", Vector3.up * Center(new List<LevelLayout.Cell> { new LevelLayout.Cell(0, 0), new LevelLayout.Cell(0, layout.Height - 1) }).y,
+                level.Landscape, SpriteDrawMode.Tiled, new Vector2(size.x * 10f, size.y * 5f), -9);
+            look.transform.SetParent(landscape.transform, true);
+            landscape.picture = look.GetComponent<SpriteRenderer>();
+            landscape.picture.sharedMaterial = unlit;
+            landscape.period = size.x;
+            landscape.brakes = root.GetComponentInChildren<LockdownTerminal>();
+        }
+
+        private void PlaceCouplings()
+        {
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Coupling).OrderBy(c => c.X))
+            {
+                float cut = WorldOf(cell).x - 0.5f;
+                Transform behind = Child("Left Behind").transform;
+                TakeBehind(root, behind, cut);
+
+                GameObject body = Picture("Coupling", WorldOf(cell), Picture("Coupling"), 0);
+                body.AddComponent<BoxCollider2D>().size = Vector2.one;
+                BlockEnemies(body);
+                Glow(body, CouplingColor, 2.5f);
+
+                Coupling logic = body.AddComponent<Coupling>();
+                logic.usedSprite = Picture("CouplingBroken");
+                logic.cut = cut;
+                logic.behind = behind;
+                logic.walls = walls;
+                logic.objectiveAfter = level.AfterCoupling;
+                List<LevelLayout.Cell> shutter = layout.ShutterOf(cell);
+                logic.shutter = BuildDoor("Shutter", shutter, CouplingColor);
+                logic.shutter.SetActive(false);
+                logic.door = BuildDoor("Coupling Door", layout.DoorOf(cell), CouplingColor);
+                logic.ahead = InWorld(level.FloorAt(new LevelLayout.Cell(cell.X + 1, shutter[0].Y)).Area);
+            }
+        }
+
+        private static void TakeBehind(Transform parent, Transform behind, float cut)
+        {
+            foreach (Transform child in parent.Cast<Transform>().ToList())
+            {
+                if (child == behind || child.name == behind.name || child.GetComponent<Landscape>() != null) continue;
+                // Those that only hold others together were never moved
+                if (child.position == Vector3.zero)
+                    TakeBehind(child, behind, cut);
+                else if (child.position.x < cut)
+                    child.SetParent(behind, true);
             }
         }
 

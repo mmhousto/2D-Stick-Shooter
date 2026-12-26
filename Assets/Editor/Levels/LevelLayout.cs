@@ -51,6 +51,11 @@ public class LevelLayout
     public const char HiddenWeapon = '!', Relic = '*';
     // Zombies keep coming out of it until it is destroyed. Never in the way, nobody has to destroy it.
     public const char Nest = '5';
+    // Shot from the front, a coupling leaves everything to its left behind and opens the next coupling door to its right.
+    // It sits in the wall next to the way through, which shuts. Nothing that is still needed may stay behind.
+    public const char Coupling = '6', CouplingDoor = '7';
+    // The lever opens the door in the outer wall that is closest to it. It pulls everything in its car towards it.
+    public const char SideLever = '8', SideDoor = '9';
     public const int DropLength = 6, DropWidth = 3;
     public const int TrackHeight = 4;
     public const int SteamWidth = 3;
@@ -64,8 +69,8 @@ public class LevelLayout
     // Between rooms anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONMYIJ=cqlpigea,+ny45";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*5";
+    private const string Solid = "#XWDLQRONMYIJ=cqlpigea,+ny45679";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*56789";
     // These do not stop a bullet
     private const string ShotOver = "g,+";
     public const string Enemies = "EFU@&123x";
@@ -222,6 +227,10 @@ public class LevelLayout
             foreach (char letter in new[] { BreakableCrate, Barrel, Window })
                 if (!ignore.Contains(letter)) next.UnionWith(Find(letter).Where(c => Neighbours(c).Any(reached.Contains)));
 
+            if (!ignore.Contains(Coupling))
+                foreach (Cell coupling in Find(Coupling))
+                    if (CanBeShot(coupling, reached, true)) next.UnionWith(DoorOf(coupling));
+
             if (!ignore.Contains(Crane))
                 foreach (List<Cell> bridge in Groups(Bridge))
                     if (CranesOf(bridge).Any(c => Neighbours(c).Any(reached.Contains))) next.UnionWith(bridge);
@@ -261,6 +270,25 @@ public class LevelLayout
     // Where its zombies come out: the free tiles next to it
     public List<Cell> NestExits(List<Cell> nest) => nest.SelectMany(Neighbours).Distinct().Where(c => At(c) == Floor).ToList();
 
+    // The one it opens: the next to its right
+    public List<Cell> DoorOf(Cell coupling) => Groups(CouplingDoor).Where(d => d[0].X > coupling.X).OrderBy(d => d[0].X).FirstOrDefault() ?? new List<Cell>();
+
+    // The way through next to a coupling, from one wall to the other
+    public List<Cell> ShutterOf(Cell coupling)
+    {
+        List<Cell> shutter = new List<Cell>();
+        foreach (int step in new[] { -1, 1 })
+            for (Cell c = new Cell(coupling.X, coupling.Y + step); At(c) != Wall && At(c) != Nothing; c = new Cell(c.X, c.Y + step)) shutter.Add(c);
+        return shutter;
+    }
+
+    // The levers of a door in the side
+    public List<Cell> LeversOf(List<Cell> door)
+    {
+        List<List<Cell>> all = Groups(SideDoor);
+        return Find(SideLever).Where(c => Closest(c, all)[0].Equals(door[0])).ToList();
+    }
+
     // Shallow water, with everybody who stands in it. An enemy or a hint does not dry its tile.
     public List<List<Cell>> Pools()
     {
@@ -290,9 +318,9 @@ public class LevelLayout
     }
 
     // In a straight line from where somebody can stand. Lasers do not stop bullets.
-    private bool CanBeShot(Cell target, HashSet<Cell> reached)
+    private bool CanBeShot(Cell target, HashSet<Cell> reached, bool onlyFromTheRight = false)
     {
-        foreach ((int x, int y) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+        foreach ((int x, int y) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Take(onlyFromTheRight ? 1 : 4))
             for (Cell c = new Cell(target.X + x, target.Y + y); ShotOver.IndexOf(At(c)) >= 0 || At(c) != Nothing && Solid.IndexOf(At(c)) < 0; c = new Cell(c.X + x, c.Y + y))
                 if (reached.Contains(c)) return true;
         return false;
@@ -340,6 +368,8 @@ public class LevelLayout
         CheckPair(Plate, PlateDoor);
         CheckPair(Emitter, Laser);
         CheckPair(Turret, TurretTerminal);
+        CheckPair(Coupling, CouplingDoor);
+        CheckPair(SideLever, SideDoor);
         void CheckPair(char key, char door) => Check(Find(key).Count > 0 == Find(door).Count > 0, $"'{key}' and '{door}' only work together");
 
         foreach (char single in new[] { Button, ButtonDoor, Keycard, KeycardDoor, PowerDoor, LockdownTerminal, LockdownDoor, PlateDoor, Boss, Cure })
@@ -348,7 +378,7 @@ public class LevelLayout
         // Open floor next to nothing is a hole in the outer wall
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Map[y].Length; x++)
-                if (Map[y][x] != Wall && Map[y][x] != Nothing)
+                if (Map[y][x] != Wall && Map[y][x] != Nothing && Map[y][x] != SideDoor)
                     Check(Neighbours(new Cell(x, y)).All(c => At(c) != Nothing), $"The outer wall is open at ({x}, {y})");
 
         HashSet<Cell> reached = Reachable();
@@ -430,6 +460,28 @@ public class LevelLayout
             Check(passage.All(c => c.X == passage[0].X) || passage.All(c => c.Y == passage[0].Y), $"The hidden passage at {passage[0]} must be a straight line");
             Check(IsCovered(passage), $"Something to jump over has to stand in front of all of the hidden passage at {passage[0]}");
         }
+        foreach (Cell coupling in Find(Coupling))
+        {
+            List<Cell> shutter = ShutterOf(coupling);
+            Check(shutter.Count >= MinimumOpening, $"The coupling at {coupling} must sit in the wall next to a way through");
+            for (int y = 0; y < Height; y++)
+            {
+                Cell cell = new Cell(coupling.X, y);
+                Check(At(cell) == Wall || At(cell) == Nothing || cell.Equals(coupling) || shutter.Contains(cell), $"There is a second way past the coupling at {coupling}");
+            }
+            Check(DoorOf(coupling).Count > 0 && !Find(Coupling).Any(c => !c.Equals(coupling) && DoorOf(c).SequenceEqual(DoorOf(coupling))),
+                $"The coupling at {coupling} needs a door (7) of its own to its right");
+            // Who still needs it cannot go back
+            foreach ((char key, char door) in new[] { (Button, ButtonDoor), (Keycard, KeycardDoor), (PowerSwitch, PowerDoor), (LockdownTerminal, LockdownDoor), (Plate, PlateDoor), (Cure, Exit) })
+                Check(!Find(key).Any(c => c.X < coupling.X) || !Find(door).Any(c => c.X >= coupling.X), $"'{key}' stays behind at the coupling at {coupling}, but '{door}' does not");
+        }
+        foreach (List<Cell> door in Groups(SideDoor))
+        {
+            Check(door.All(c => c.Y == door[0].Y), $"The side door at {door[0]} must be a straight line along the train");
+            Check(door.All(c => At(c.X, c.Y - 1) == Nothing) || door.All(c => At(c.X, c.Y + 1) == Nothing), $"The side door at {door[0]} must lead outside");
+            Check(LeversOf(door).Count == 1, $"The side door at {door[0]} needs exactly one lever (8)");
+            Check(LeversOf(door).All(l => door.All(c => Distance(l, c) >= 4)), $"The lever of the side door at {door[0]} is too close to it");
+        }
         foreach (string letter in new[] { DeskParts, Shelf.ToString(), BedParts })
             foreach (List<Cell> group in GroupsOfAny(letter))
                 Check(group.Count % 2 == 0 && (group.All(c => c.X == group[0].X) || group.All(c => c.Y == group[0].Y)),
@@ -439,7 +491,7 @@ public class LevelLayout
         foreach (List<Cell> bed in Pieces(BedParts, 2))
             Check(bed.Count(c => At(c) == Sleeper) <= 1, $"Only one can sleep in the bed at {bed[0]}");
 
-        foreach (char letter in new[] { BreakableCrate, CrackedWall, Window, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor, PlateDoor, Laser, HiddenPassage })
+        foreach (char letter in new[] { BreakableCrate, CrackedWall, Window, ButtonDoor, KeycardDoor, PowerDoor, LockdownDoor, PlateDoor, Laser, HiddenPassage, CouplingDoor, SideDoor })
             foreach (List<Cell> opening in Groups(letter))
                 Check(opening.Count >= MinimumOpening, $"The opening '{letter}' at {opening[0]} is narrower than {MinimumOpening} tiles");
 
@@ -447,7 +499,7 @@ public class LevelLayout
             Check(Rooms.Count(r => r.Area.Contains(enemy)) == 1, $"The enemy at {enemy} must be in exactly one room");
 
         // A door that can be walked around has no purpose
-        foreach ((char key, char door) in new[] { (Button, ButtonDoor), (Keycard, KeycardDoor), (PowerSwitch, PowerDoor), (LockdownTerminal, LockdownDoor), (Plate, PlateDoor), (Emitter, Laser) })
+        foreach ((char key, char door) in new[] { (Button, ButtonDoor), (Keycard, KeycardDoor), (PowerSwitch, PowerDoor), (LockdownTerminal, LockdownDoor), (Plate, PlateDoor), (Emitter, Laser), (Coupling, CouplingDoor) })
             if (Find(key).Count > 0)
                 Check(!Find(Exit).Any(Reachable(key.ToString()).Contains), $"The exit can be reached without using '{key}'");
 

@@ -14,6 +14,7 @@ public class LevelTests
         yield return new TestCaseData(SubwayLevel.Create()).SetName("Subway");
         yield return new TestCaseData(CureFacilityLevel.Create()).SetName("CureFacility");
         yield return new TestCaseData(HarborLevel.Create()).SetName("Harbor");
+        yield return new TestCaseData(MaglevLevel.Create()).SetName("Maglev");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -83,6 +84,74 @@ public class LevelTests
         LevelLayout.Cell exit = layout.Find(LevelLayout.Exit)[0];
         Assert.That(layout.Reachable("y").Contains(exit), Is.False);
         Assert.That(layout.Reachable().Contains(exit), Is.True);
+    }
+
+    // Everything a coupling leaves behind can be ignored from then on, and nobody gets on without it
+    [Test]
+    public void BothCouplingsAreNeeded()
+    {
+        LevelLayout layout = MaglevLevel.Create().Layout;
+        List<LevelLayout.Cell> couplings = layout.Find(LevelLayout.Coupling);
+        Assert.That(couplings.Count, Is.EqualTo(2));
+        HashSet<LevelLayout.Cell> reached = layout.Reachable("6");
+        foreach (LevelLayout.Cell coupling in couplings) Assert.That(layout.DoorOf(coupling).Any(reached.Contains), Is.False);
+        Assert.That(layout.Reachable().Contains(layout.Find(LevelLayout.Exit)[0]), Is.True);
+    }
+
+    [Test]
+    public void ACouplingOpensTheDoorAhead()
+    {
+        Assert.That(new LevelLayout(Train("....", "....")).Validate(), Is.Empty);
+    }
+
+    [Test]
+    public void FindsWhatACouplingWouldLeaveBehind()
+    {
+        AssertProblem("stays behind", Train("..K.", "L...", "L...", "L..."));
+    }
+
+    [Test]
+    public void FindsAWayPastACoupling()
+    {
+        string[] train = Train("....", "....");
+        // Along the bottom, on the other side of the wall
+        AssertProblem("second way past", train.Take(5).Append("#.##########.####").Append("#...............#").Append(train[5]).ToArray());
+    }
+
+    [Test]
+    public void FindsASideDoorThatLeadsNowhere()
+    {
+        AssertProblem("must lead outside",
+            "##########",
+            "#PPPP....#",
+            "####999###",
+            "#........#",
+            "#8.....G.#",
+            "##########");
+    }
+
+    [Test]
+    public void FindsASideDoorWithoutALever()
+    {
+        AssertProblem("only work together",
+            "####999####",
+            "#PPPP...G.#",
+            "###########");
+    }
+
+    // One car, a coupling, the place to shoot it from, and the nose
+    private static string[] Train(string behind, params string[] nose)
+    {
+        string Nose(int row) => row < nose.Length ? nose[row] : "....";
+        return new[]
+        {
+            "#################",
+            "#" + behind + "6....#......#",
+            "#PPPP.....7" + Nose(0) + "..#",
+            "#.........7" + Nose(1) + ".G#",
+            "#.........7" + Nose(2) + "..#",
+            "#################"
+        };
     }
 
     [Test]

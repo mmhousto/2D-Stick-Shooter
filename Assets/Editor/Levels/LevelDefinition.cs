@@ -18,6 +18,8 @@ public class LevelDefinition
     public string AfterLockdown;
     public string AfterPlates;
     public string AfterCure;
+    // Shown by every coupling
+    public string AfterCoupling;
 
     // Texts for the story terminals (T) and hints (?), in the order the letters appear on the map:
     // top row first, then left to right
@@ -51,6 +53,12 @@ public class LevelDefinition
     // Only to look at, players walk over it
     public Decoration[] Decorations = new Decoration[0];
 
+    // Where the wind blows, on a train without a roof for example. What stops a bullet gives shelter from it.
+    public Wind[] Winds = new Wind[0];
+
+    // What rushes by outside, for a level that drives. Null when it stands still.
+    public string Landscape;
+
     // Objects that do not stand exactly on their tile
     public Placement[] Placements = new Placement[0];
 
@@ -58,9 +66,12 @@ public class LevelDefinition
     {
         public readonly string Picture;
         public readonly LevelLayout.Rect Area;
+        // Thin walls divide it, it goes on below them
+        public readonly bool HasWalls;
 
-        public Floor(string picture, int x, int y, int width, int height)
+        public Floor(string picture, int x, int y, int width, int height, bool hasWalls = false)
         {
+            HasWalls = hasWalls;
             Picture = picture;
             Area = new LevelLayout.Rect(x, y, width, height);
         }
@@ -95,6 +106,23 @@ public class LevelDefinition
         }
     }
 
+    // In tiles per second. Right and up are positive, like in Unity.
+    public class Wind
+    {
+        // Players walk 5 tiles per second
+        public const float Strongest = 3.5f;
+
+        public readonly LevelLayout.Rect Area;
+        public readonly float Right, Up;
+
+        public Wind(int x, int y, int width, int height, float right, float up)
+        {
+            Area = new LevelLayout.Rect(x, y, width, height);
+            Right = right;
+            Up = up;
+        }
+    }
+
     public string PictureAt(LevelLayout.Cell cell, string picture)
     {
         return Swaps.FirstOrDefault(s => s.From == picture && s.Area.Contains(cell))?.To ?? picture;
@@ -125,7 +153,7 @@ public class LevelDefinition
     // The open tiles between rooms: doorways, doors and everything that blocks one
     public List<LevelLayout.Cell> Thresholds()
     {
-        return Cells().Where(c => IsOpen(c) && !Floors.Any(f => f.Area.Contains(c))).ToList();
+        return Cells().Where(c => IsOpen(c) && Layout.At(c) != LevelLayout.SideDoor && Layout.At(c) != LevelLayout.Coupling && !Floors.Any(f => f.Area.Contains(c))).ToList();
     }
 
     // The room something is in, null between rooms
@@ -198,10 +226,10 @@ public class LevelDefinition
     {
         List<Block> blocks = new List<Block>();
         // These are put down piece by piece, everything else as one
-        foreach ((string letters, int length) in new[] { ("C", 1), ("r", 1), ("X", 1), ("O", 1), ("l", 1), ("e", 1), ("p", 1), ("n", 1), ("y", 1),
+        foreach ((string letters, int length) in new[] { ("C", 1), ("r", 1), ("X", 1), ("O", 1), ("l", 1), ("e", 1), ("p", 1), ("n", 1), ("y", 1), ("6", 1),
             ("s", 2), (LevelLayout.BedParts, 2), (LevelLayout.DeskParts, 2) })
             foreach (List<LevelLayout.Cell> piece in Layout.Pieces(letters, length)) Add(piece);
-        foreach (char letter in "NMYIJcqiW=DLQRa45")
+        foreach (char letter in "NMYIJcqiW=DLQRa4579")
             foreach (List<LevelLayout.Cell> group in Layout.Groups(letter)) Add(group);
         // Nobody walks into deep water either
         foreach (LevelLayout.Cell wall in Layout.FindAny("#,")) Add(new List<LevelLayout.Cell> { wall });
@@ -283,7 +311,7 @@ public class LevelDefinition
         {
             int floors = Floors.Count(f => f.Area.Contains(cell));
             if (floors > 1) problems.Add($"Two floors overlap at {cell}");
-            if (floors > 0 && !IsOpen(cell)) problems.Add($"A floor covers the wall at {cell}");
+            if (floors > 0 && !IsOpen(cell) && !FloorAt(cell).HasWalls) problems.Add($"A floor covers the wall at {cell}");
         }
         // A doorway has a room on both sides, anything else is a hole in a floor
         bool HasFloor(int x, int y) => Floors.Any(f => f.Area.Contains(new LevelLayout.Cell(x, y)));
@@ -315,6 +343,19 @@ public class LevelDefinition
         foreach (Floor room in dark.Where(f => f != null))
             if (Layout.Find(LevelLayout.FuseBox).Count(room.Area.Contains) != 1) problems.Add($"The dark room at ({room.Area.X}, {room.Area.Y}) needs exactly one fuse box");
         if (Layout.Find(LevelLayout.FuseBox).Count != dark.Count) problems.Add("Every fuse box (u) needs a dark room");
+        foreach (List<LevelLayout.Cell> door in Layout.Groups(LevelLayout.SideDoor))
+        {
+            // The inside of it
+            Floor car = Floors.FirstOrDefault(f => door.All(c => f.Area.Contains(new LevelLayout.Cell(c.X, c.Y - 1)) || f.Area.Contains(new LevelLayout.Cell(c.X, c.Y + 1))));
+            if (car == null || !Layout.LeversOf(door).All(car.Area.Contains)) problems.Add($"The side door at {door[0]} and its lever must be in the same room");
+        }
+        foreach (LevelLayout.Cell coupling in Layout.Find(LevelLayout.Coupling))
+        {
+            bool Crosses(LevelLayout.Rect area) => area.X < coupling.X && area.X + area.Width > coupling.X;
+            if (Floors.Any(f => Crosses(f.Area)) || Layout.Rooms.Any(r => Crosses(r.Area))) problems.Add($"A room is on both sides of the coupling at {coupling}");
+        }
+        foreach (Wind wind in Winds)
+            if (System.Math.Abs(wind.Right) > Wind.Strongest || System.Math.Abs(wind.Up) > Wind.Strongest) problems.Add($"Nobody can walk against the wind at ({wind.Area.X}, {wind.Area.Y})");
         foreach (Swap swap in Swaps)
             if (Cells().Where(swap.Area.Contains).All(c => Layout.At(c) == LevelLayout.Floor || !IsOpen(c)))
                 problems.Add($"There is nothing to swap for {swap.To}");

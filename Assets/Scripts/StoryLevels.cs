@@ -3,7 +3,7 @@ using System;
 // The story, in order. New levels go here once their scene exists.
 public static class StoryLevels
 {
-    private static readonly string[] SCENES = { "Lab", "Quarantine", "Streets", "Subway", "CureFacility", "Harbor" };
+    private static readonly string[] SCENES = { "Lab", "Quarantine", "Streets", "Subway", "CureFacility", "Harbor", "Maglev" };
     private static readonly string[] ENDINGS =
     {
         "The blast door shuts behind you. The Lab is quiet again.\nThe tunnel out comes up under the city hospital.",
@@ -11,7 +11,8 @@ public static class StoryLevels
         "The gate drops shut behind you.\nBelow the city it is darker still, and something on the tracks is moving.",
         "The doors open on a station without a name.\nThe lights are on. Somebody has been paying the bill.",
         "It falls, and it stays down.\nOne vial. It is still cold.\n\nYou have the cure.",
-        "The maglev pulls out of the dock.\nBehind you, something breaks the surface of the water."
+        "The maglev pulls out of the dock.\nBehind you, something breaks the surface of the water.",
+        "The line ends at a crater. The train finds out first.\nYou walk from here."
     };
     private static readonly string[] OPENINGS =
     {
@@ -20,7 +21,8 @@ public static class StoryLevels
         "The city.\n\nThe ambulance made it eleven blocks.\n\nThe army has closed every bridge and is not letting anyone through. The only way under the blockade is the old subway, on the other side of town.\n\nThe streets are full of them. They are also full of cars with fuel in the tank.\n\nGet across.",
         "The old subway.\n\nThe trains still run. Nobody is driving them.\n\nOne line is not on the map. The Lab built it for itself, and it goes to the only place they were still working when everything else stopped.\n\nFollow the line.",
         "They had a cure.\n\nThey had it before the first patient came in, and they kept it here.\n\nThey also kept the first test subject. It has had a lot of time to grow.\n\nTake the cure.",
-        "One vial saves one person.\n\nThe radio says the government has a lab outside the blockade, and that it can make enough for everybody. It asks anyone with a sample to come.\n\nThe roads are gone. The harbor is under water, but the freight line behind it still has power.\n\nBring them the cure."
+        "One vial saves one person.\n\nThe radio says the government has a lab outside the blockade, and that it can make enough for everybody. It asks anyone with a sample to come.\n\nThe roads are gone. The harbor is under water, but the freight line behind it still has power.\n\nBring them the cure.",
+        "Four hundred kilometers an hour, straight through the dead land.\n\nThe train was loaded before the city fell. Nobody checked what was in the cars.\n\nThe brakes are at the front. You are at the back."
     };
 
     public static string First => SCENES[0];

@@ -147,6 +147,9 @@ The rest of v0.4:
 | Torn cable | Puts its pool under current, now and then or when shot | 6 Flooded Harbor |
 | Crane | Drops a container: a bridge in deep water, a weapon on land | 6 Flooded Harbor |
 | Hidden passage | A way through a broken wall, behind something to jump over | 6 Flooded Harbor |
+| Side door | A lever opens it for 5 seconds, everything in the car is pulled out | 7 Maglev |
+| Coupling | Shot from the front, everything behind it stays behind | 7 Maglev |
+| Wind | Pushes everybody back, shelter behind what stops a bullet | 7 Maglev |
 
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
@@ -240,13 +243,23 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Sounds for water, cable, crane and hidden passages
   - [ ] Playtest solo and with 4 players: speed in water, damage of the current, the canal, the three hidden rooms
 - [ ] v0.7: Maglev
+  - [x] First playable map with 15 cars on 466x14 tiles (`MaglevLevel.cs`), 185 enemies for one player. Waves of 38, 46 and 54
+  - [ ] Build its scene with `ZombSquare > Build Maglev Level`. The Harbor leads into it once it is there
+  - [x] Side doors (`9`, opened with the lever `8`): red stripes for a second, then five seconds of pull. Zombies at the edge are gone, plates and all. Players hang in a net, lose 6 health every 0.4 seconds and can always walk away
+  - [x] Couplings (`6`): only work for who is in front of them. A shutter closes, stragglers are brought along, the cars behind fall back with everybody in them (no kills, no XP), then the coupling door ahead (`7`) opens. The level tests make sure that nothing needed stays behind
+  - [x] Wind on the flat car (`Winds` in its level file), with containers for shelter
+  - [x] The land outside rushes by, slows down during the lockdown and stops when the brakes hold (`Landscape`). Slower with Reduce Flashes on
+  - [x] A second Sniper Blaster behind the shelves of the baggage car, a relic in the cage car
+  - [x] Its own look (`Tools/Art/Maglev`)
+  - [ ] Sounds for side doors, couplings and wind
+  - [ ] Playtest solo and with 4 players: how hard the doors pull, how full the sleeping car is, whether the wind annoys
 - [ ] v0.8: Exclusion Zone
 - [ ] v0.9: The Blockade
 - [ ] v0.10: Government Lab, the final battle and the ending
-- [ ] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside
+- [ ] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside, and 7: a dent in the roof of the train
 - [ ] Final BossSquare: more phases than in level 5, starts where that fight ended
 - [ ] The ending: a row of story cards after the last results screen, then the credits and the outline of a ZombCube
-- [ ] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6
+- [ ] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6, Sniper Blaster in level 7. Open: Assault Blaster
 
 ## v0.11: Steam integration
 

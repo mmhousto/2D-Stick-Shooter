@@ -45,6 +45,7 @@ public class EnemyAI : MonoBehaviour
     private bool hasLostPlayer;
     private int lifeInTheDark = -1;
     private Coroutine flash;
+    private Collider2D body;
     private SpriteRenderer markingRenderer;
 
     // Knows where a player is and goes there
@@ -60,6 +61,7 @@ public class EnemyAI : MonoBehaviour
         agent.updateUpAxis = false;
         if (!HasControl) agent.enabled = false;
 
+        body = GetComponent<Collider2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null)
             originalColor = spriteRenderer.color;
@@ -127,6 +129,10 @@ public class EnemyAI : MonoBehaviour
         // Not by its speed, that one belongs to whoever set it
         float wading = Water.SpeedAt(transform.position);
         if (wading < 1f && agent.isOnNavMesh) agent.velocity = Vector3.ClampMagnitude(agent.velocity, agent.speed * wading);
+
+        // On top of where it wants to go
+        Vector2 draft = Draft.At(transform.position, body, true);
+        if (draft != Vector2.zero && agent.isOnNavMesh) agent.Move(draft * Time.deltaTime);
     }
 
     // Somebody in a dark room is only noticed from close by or when shooting, and can get away again

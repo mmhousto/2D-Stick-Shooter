@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<rect x="0" y="0" width="256" height="256" rx="0" fill="#332a3b" />
+<rect x="10" y="0" width="6" height="256" rx="0" fill="#3d3247" />
+<rect x="42" y="0" width="6" height="256" rx="0" fill="#3d3247" />
+<rect x="74" y="0" width="6" height="256" rx="0" fill="#3d3247" />
+<rect x="106" y="0" width="6" height="256" rx="0" fill="#3d3247" />
+<rect x="138" y="0" width="6" height="256" rx="0" fill="#3d3247" />
+<rect x="170" y="0" width="6" height="256" rx="0" fill="#3d3247" />
+<rect x="202" y="0" width="6" height="256" rx="0" fill="#3d3247" />
+<rect x="234" y="0" width="6" height="256" rx="0" fill="#3d3247" />
+<path d="M64 40l10 10-10 10-10-10Z" fill="none" stroke="#4a3d56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M192 40l10 10-10 10-10-10Z" fill="none" stroke="#4a3d56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 168l10 10-10 10-10-10Z" fill="none" stroke="#4a3d56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M256 168l10 10-10 10-10-10Z" fill="none" stroke="#4a3d56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M128 168l10 10-10 10-10-10Z" fill="none" stroke="#4a3d56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

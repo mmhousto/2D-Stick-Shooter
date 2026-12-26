@@ -13,6 +13,7 @@ public class PlayerMovement : NetworkBehaviour
     private float initialZPosition;
     private GetPlayerInput _playerInput;
     private Rigidbody2D _rb;
+    private Collider2D _body;
     [SerializeField]
     private float moveSpeed = 5f;
     private float MAX_VELOCITY = 15f;
@@ -33,6 +34,7 @@ public class PlayerMovement : NetworkBehaviour
         if (!IsLocal) return;
         _playerInput = GetComponent<GetPlayerInput>();
         _rb = GetComponent<Rigidbody2D>();
+        _body = GetComponent<Collider2D>();
         _rb.sleepMode = RigidbodySleepMode2D.NeverSleep; // keeps contact damage ticking while standing still
         initialZPosition = transform.position.z;
         startSpeed = moveSpeed;
@@ -77,6 +79,8 @@ public class PlayerMovement : NetworkBehaviour
             if (_playerInput.move == Vector2.zero) _rb.linearVelocity = Vector2.zero;
             if (_playerInput.move.x == 0) _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y);
             if (_playerInput.move.y == 0) _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, 0);
+            // Also who stands still is carried along
+            _rb.linearVelocity += Draft.At(transform.position, _body, false);
         }
     }
 

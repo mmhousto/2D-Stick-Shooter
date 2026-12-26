@@ -71,6 +71,7 @@ public class Bullet : MonoBehaviour
             if (window != null) window.Shatter();
             if (collision.gameObject.TryGetComponent(out SteamPipe pipe)) pipe.Burst();
             if (collision.gameObject.TryGetComponent(out TornCable cable)) cable.Strike();
+            if (collision.gameObject.TryGetComponent(out Coupling coupling)) coupling.Strike();
         }
 
         if (collision.transform.CompareTag("Enemy"))
