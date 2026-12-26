@@ -33,7 +33,7 @@
 <rect x="83" y="77" width="10" height="8" rx="1" fill="#f0e6cf" stroke="#0e1218" stroke-width="2" />
 <rect x="83" y="86" width="10" height="8" rx="1" fill="#f0e6cf" stroke="#0e1218" stroke-width="2" />
 <rect x="50" y="-4" width="28" height="12" rx="0" fill="#59656f" stroke="#0e1218" stroke-width="5" />
-<path d="M54 -4V-10Q54 -20 64 -20T74 -10V-4Z" fill="#e02a1c" stroke="#0e1218" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M60 -8V-11" fill="none" stroke="#ff9a8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M54 -4V-10Q54 -20 64 -20T74 -10V-4Z" fill="#7c140f" stroke="#0e1218" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M60 -8V-11" fill="none" stroke="#d8483a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
 </g>
 </svg>

@@ -3,7 +3,8 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// Walks up like the others. Once it sees a player close by its fuse is lit: it charges, flashes and beeps faster and faster, and blows up.
+// Walks up like the others. Once it sees a player close by its fuse is lit: it charges, flashes and beeps faster and faster.
+// At the end it leaps to where the player is right then, follows no more, and blows up.
 // The fuse never goes out. Shot down, it blows up right there, also among its own.
 // The server lights the fuse and decides when it is over, every peer shows it.
 [RequireComponent(typeof(EnemyAI))]
@@ -17,6 +18,12 @@ public class BlastSquare : NetworkBehaviour
     // In tiles per second, a little slower than a player
     private const float CHARGE_SPEED = 4.5f;
     private const float CHARGE_ACCELERATION = 30f;
+    // How much of the fuse is left when it leaps. What remains after that is the time to get away.
+    private const float LEAPS_BEFORE_END = 0.8f;
+    private const float LEAP_SECONDS = 0.3f;
+    // In tiles. Lands right in front of the player.
+    private const float LEAP_REACH = 4.5f;
+    private const float LANDS_BEFORE = 0.9f;
 
     private const float FIRST_BEEP_SECONDS = 0.45f;
     private const float LAST_BEEP_SECONDS = 0.07f;
@@ -57,7 +64,7 @@ public class BlastSquare : NetworkBehaviour
 
         glow = gameObject.AddComponent<Light2D>();
         glow.lightType = Light2D.LightType.Point;
-        glow.color = new Color(1f, 0.3f, 0.1f);
+        glow.color = new Color(1f, 0.16f, 0.11f);
         glow.pointLightOuterRadius = Explosion.RADIUS;
         glow.enabled = false;
     }
@@ -110,6 +117,7 @@ public class BlastSquare : NetworkBehaviour
     private IEnumerator BurnDown()
     {
         float nextBeep = 0f, lightsOut = 0f;
+        bool hasLeapt = false;
         for (float time = 0f; time < FUSE_SECONDS; time += Time.deltaTime)
         {
             float progress = time / FUSE_SECONDS;
@@ -120,6 +128,11 @@ public class BlastSquare : NetworkBehaviour
                 lightsOut = time + pause / 2f;
                 sound.pitch = Mathf.Lerp(FIRST_PITCH, LAST_PITCH, progress);
                 sound.PlayOneShot(beep, SoundVolume.At(transform.position));
+            }
+            if (HasControl && !hasLeapt && time >= FUSE_SECONDS - LEAPS_BEFORE_END)
+            {
+                hasLeapt = true;
+                StartCoroutine(Leap());
             }
             // Heats up evenly for people who react to flashing lights
             if (GameSettings.ReduceFlashes.IsOn) Flash(progress * 0.7f, progress > 0.5f);
@@ -133,6 +146,30 @@ public class BlastSquare : NetworkBehaviour
         Vector3 position = transform.position;
         EnemyPool.instance.Release(enemy);
         BlowUp(position, LevelStats.NOBODY);
+    }
+
+    // Server in coop, local in solo, the others see it move
+    private IEnumerator Leap()
+    {
+        // It still knows the way to the player, but does not walk it anymore
+        enemy.agent.speed = 0f;
+        enemy.agent.velocity = Vector3.zero;
+        if (enemy.player == null) yield break;
+
+        Vector2 way = enemy.player.position - transform.position;
+        Vector2 leap = way.normalized * Mathf.Clamp(way.magnitude - LANDS_BEFORE, 0f, LEAP_REACH);
+        float done = 0f;
+        for (float time = 0f; done < 1f;)
+        {
+            time += Time.deltaTime;
+            // Fast at first, then it lands
+            float left = 1f - Mathf.Clamp01(time / LEAP_SECONDS);
+            float now = 1f - left * left;
+            // Walls and crates stop it
+            if (enemy.agent.isOnNavMesh) enemy.agent.Move(leap * (now - done));
+            done = now;
+            yield return null;
+        }
     }
 
     private void Flash(float brightness, bool isBright)

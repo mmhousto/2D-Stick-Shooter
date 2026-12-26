@@ -70,7 +70,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 | DupeSquare | DupeCube: splits into 2 DupedCubes (5 damage) | Splits into 2 small, fast DupedSquares when killed |
 | ArmorSquare | ZombCube plus an Armor attachment | Done. Plates on the top and bottom with a blue bar of their own (100) soak every hit and come off before the body (100) takes damage. 0.9× speed |
 | ShieldedSquare | ZombCube plus a ShieldCube child | Done. A normal enemy with a small ZombSquare (50) on top. Shots at the big one do nothing until the small one is gone, and from below it hides behind the big one: go around. Explosions and gas take the small one first |
-| BlastSquare | New in ZombSquare | Done. Within 6 tiles of a player its fuse is lit for good: it charges, flashes and beeps faster and faster, and blows up after 2.4 seconds. Shot down it blows up at once, also among its own |
+| BlastSquare | New in ZombSquare | Done. Within 6 tiles of a player its fuse is lit for good: it charges, flashes and beeps faster and faster, leaps at the player, stays where it lands and blows up, 2.4 seconds after it started. Shot down it blows up at once, also among its own |
 | FastArmorSquare, DupeArmorSquare, ShieldedArmorSquare | The same three with an Armor attachment | Done. Any enemy can wear plates: add `Armor` to its prefab and set the armor in its data. They come off after 100 damage and slow it by a tenth. The halves of a DupeArmorSquare have none, and the small one on a ShieldedArmorSquare has to go before the plates |
 | BossSquare | BossCube: 500 + 500 HP per player, projectile every 3 s | Boss of level 5, and again as the final boss of level 10: health scales with players, ranged attack, phases |
 
@@ -154,7 +154,7 @@ Level 5, the Cure Facility:
 - [x] Turrets (`i` on a map, 2x2): light up for 0.6 seconds, then fire three shots where they aimed. Their terminal (`j`), one per room, turns them against the zombies
 - [x] Laser grids (`g`): stop and hurt players, bullets go through. Off once every emitter (`e`) close to it is shot
 - [x] Pressure plates (`o`) and their door (`a`): opens once both are down, with two players, or one and a crate on rails (`q`)
-- [x] BossSquare (`m`): 6000 health and half of that more for each extra player. Fans, rings and spirals of shots, and a charge along a red path. Breaks the pillars of the arena
+- [x] BossSquare (`m`): 6000 health and 75% of that more for each extra player. Fans, rings and spirals of shots, and a charge along a red path. Breaks the pillars of the arena
 - [x] The boss only looks dead: a complete fight, a body that stays, and no kill for it on the results screen
 - [x] The cure (`k`), and an exit that only opens for a team that has it
 - [x] Assault Blaster at the start, before the first fight
