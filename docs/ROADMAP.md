@@ -229,7 +229,7 @@ The story is decided. How the levels play, their objects and their weapons are s
 
 - [ ] v0.6: Flooded Harbor
   - [x] First playable map with 17 areas on 217x46 tiles (`HarborLevel.cs`), 165 enemies for one player. Waves of 34, 42 and 50
-  - [ ] Its scene: run ZombSquare > Build Harbor Level and commit it
+  - [x] Its scene is built, and the Cure Facility leads into it
   - [x] Shallow water (`~`) slows players and zombies to 55%. Deep water (`,`) keeps them out, shots fly over
   - [x] Torn cable (`n`): warns for 1.3 seconds, then its whole pool is under current. Goes off by itself while somebody is near, and at once when shot
   - [x] Cranes (`y`): a container on dry land (`%`) crushes everything below it and is lifted again, in deep water (`+`) it stays as a bridge

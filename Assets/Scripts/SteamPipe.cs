@@ -15,13 +15,12 @@ public class SteamPipe : InteractableObject
     private const float PUFFS_PER_TILE = 1.6f;
     private const float SLOWEST = 4f, FASTEST = 7.5f;
     private const float SMALLEST = 0.7f, LARGEST = 2.1f;
-    // The still picture behind the puffs only shows where the steam is
-    private const float HAZE = 0.3f;
+    private const float THICKNESS = 0.5f;
     private const int PUFF_PIXELS = 64;
 
     private static Sprite puffPicture;
 
-    [Tooltip("The picture of the steam, hidden until the pipe bursts. It hurts everybody inside of it.")]
+    [Tooltip("Never shown. Where it lies is where the steam goes and hurts everybody, the clouds take its material.")]
     public SpriteRenderer steam;
 
     private bool wasHit;
@@ -56,7 +55,6 @@ public class SteamPipe : InteractableObject
 
     private IEnumerator Blow()
     {
-        Color color = steam.color;
         Vector2 full = steam.size;
         Vector3 middle = steam.transform.position;
         // Out of the wall, straight across. Always along one axis.
@@ -66,28 +64,22 @@ public class SteamPipe : InteractableObject
         Vector2 start = (Vector2)middle - flow * length / 2f;
         Puff[] puffs = CreatePuffs(length, width);
 
-        steam.enabled = true;
         float nextHit = 0f;
         for (float time = 0f; time < SECONDS + SECONDS_TO_CLEAR; time += Time.deltaTime)
         {
             float density = Mathf.Clamp01((SECONDS + SECONDS_TO_CLEAR - time) / SECONDS_TO_CLEAR);
             // Shoots out of the pipe first. It only hurts as far as it has come, see HurtEverybody.
             float reach = length * Mathf.Clamp01(time / SECONDS_TO_FILL);
-            steam.size = flow.x != 0f ? new Vector2(reach, width) : new Vector2(width, reach);
-            steam.transform.position = new Vector3(start.x + flow.x * reach / 2f, start.y + flow.y * reach / 2f, middle.z);
-            float drift = 0.9f + 0.1f * Mathf.Sin(time * 7f);
-            steam.color = new Color(color.r, color.g, color.b, color.a * HAZE * density * drift);
             foreach (Puff puff in puffs) Move(puff, start, flow, length, width, reach, density);
 
             // What is left while it clears is harmless
             if (HasControl && time < SECONDS && time >= nextHit)
             {
                 nextHit = time + SECONDS_BETWEEN_HITS;
-                HurtEverybody();
+                HurtEverybody(start + flow * reach / 2f, flow.x != 0f ? new Vector2(reach, width) : new Vector2(width, reach));
             }
             yield return null;
         }
-        steam.enabled = false;
         foreach (Puff puff in puffs) Destroy(puff.Look.gameObject);
     }
 
@@ -144,7 +136,7 @@ public class SteamPipe : InteractableObject
         place.Rotate(0f, 0f, puff.Spin * Time.deltaTime);
         // One tile big at size 1, whatever the pipe is scaled to
         place.localScale = Vector3.one * size;
-        float alpha = Mathf.Clamp01(along * 10f) * Mathf.Clamp01((1f - along) * 4f) * 0.4f * density;
+        float alpha = Mathf.Clamp01(along * 10f) * Mathf.Clamp01((1f - along) * 6f) * THICKNESS * density;
         puff.Look.color = new Color(0.93f, 0.96f, 1f, alpha);
     }
 
@@ -168,16 +160,15 @@ public class SteamPipe : InteractableObject
         return puffPicture;
     }
 
-    private void HurtEverybody()
+    private static void HurtEverybody(Vector2 center, Vector2 size)
     {
-        Bounds area = steam.bounds;
-        foreach (Collider2D found in Physics2D.OverlapBoxAll(area.center, area.size, 0f))
+        Rect area = new Rect(center - size / 2f, size);
+        foreach (Collider2D found in Physics2D.OverlapBoxAll(center, size, 0f))
         {
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !(found.CompareTag("Player") || found.CompareTag("Enemy"))) continue;
             // Not somebody next to it who only touches it
-            Vector2 position = found.transform.position;
-            if (position.x < area.min.x || position.x > area.max.x || position.y < area.min.y || position.y > area.max.y) continue;
+            if (!area.Contains((Vector2)found.transform.position)) continue;
             if (found.TryGetComponent(out Health health))
                 health.TakeDamage(found.CompareTag("Player") ? PLAYER_DAMAGE : ENEMY_DAMAGE, LevelStats.NOBODY);
         }
