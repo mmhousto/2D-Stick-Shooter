@@ -15,6 +15,7 @@ One SVG drawing per object, in a folder per level, one for the weapons and one f
 - **CureFacility**: `Bed` is a hospital bed as in Quarantine, `Generator` a tank and `Dumpster` a crate on rails. `TurretBarrel` points to the right and turns around the middle of its picture. `PillarBroken` is what the boss leaves of a pillar.
 - **Harbor**: `BrokenWall` covers a hidden passage, the dark gaps between its bricks are what gives it away. Water repeats like a floor, `WaterEdge` runs along the top of its tile and is turned for the other sides. `DropZone` and `CraneContainer` are 6x3 tiles. `Exit` is the train, 3x6 tiles.
 - **Enemies**: true squares with sharp corners, one picture each, face included, 128x128 for one tile. `DupeSquare`, `DupedSquare` and `SmallSquare` (on top of the ShieldedSquare) are 176x176 to leave room for their glow. `ArmorPlate` goes over the top and bottom of every enemy with armor, so keep faces in the middle. `BlastSquareLit` is what `BlastSquare` flashes with, so both have to line up. The game shows `DupedSquare` and `SmallSquare` smaller, so their lines are thicker. `Shot` is white, whoever fires it gives it a color. The boss is 384x384, three tiles.
+- **Effects**: the puffs of steam and explosions. They end up in `Assets/Resources/Effects` instead, because the game loads them by name. Light gray, the game gives them a color. One tile is 200 pixels here, and the light comes from the top left.
 - **ScreenFrame** and **NoteFrame** are stretched around the text of a log. Keep the details in their corners.
 
 ## Weapons

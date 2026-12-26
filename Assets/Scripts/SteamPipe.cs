@@ -12,10 +12,13 @@ public class SteamPipe : InteractableObject
 
     // How it moves, in tiles and seconds
     private const float SECONDS_TO_FILL = 0.6f;
-    private const float PUFFS_PER_TILE = 1.6f;
+    private const float PUFFS_PER_TILE = 0.9f;
     private const float SLOWEST = 4f, FASTEST = 7.5f;
-    private const float SMALLEST = 0.7f, LARGEST = 2.1f;
-    private const float THICKNESS = 0.5f;
+    private const float SMALLEST = 0.6f, LARGEST = 1.7f;
+    private const int IN_FRONT_EVERY = 3;
+    // On the floor, below players and enemies
+    private const int BEHIND = 0;
+    private static readonly Color COLOR = new Color(0.95f, 0.98f, 1f);
 
     [Tooltip("Never shown. Where it lies is where the steam goes and hurts everybody, the clouds take its material.")]
     public SpriteRenderer steam;
@@ -26,7 +29,7 @@ public class SteamPipe : InteractableObject
     private class Puff
     {
         public SpriteRenderer Look;
-        public float Progress, Speed, Side, Size, Spin;
+        public float Progress, Speed, Side, Size;
     }
 
     private void Start()
@@ -85,14 +88,13 @@ public class SteamPipe : InteractableObject
         Puff[] puffs = new Puff[Mathf.CeilToInt(length * width * PUFFS_PER_TILE)];
         for (int i = 0; i < puffs.Length; i++)
         {
-            SpriteRenderer look = new GameObject("Puff").AddComponent<SpriteRenderer>();
-            look.transform.SetParent(transform, false);
-            look.sprite = Smoke.Picture;
+            SpriteRenderer look = Smoke.CreatePuff("Puff", transform, i);
             // Lit like the rest of the steam, so it does not glow in dark rooms
             look.sharedMaterial = steam.sharedMaterial;
             look.sortingLayerID = steam.sortingLayerID;
-            look.sortingOrder = steam.sortingOrder + 1;
-            look.color = Color.clear;
+            // Behind everybody and in front of them, so they stand in it and can still be seen
+            look.sortingOrder = i % IN_FRONT_EVERY == 0 ? steam.sortingOrder + 1 : BEHIND;
+            look.color = COLOR;
             puffs[i] = new Puff { Look = look };
             Restart(puffs[i]);
             // Spread out, so they do not all come at once
@@ -107,11 +109,9 @@ public class SteamPipe : InteractableObject
         puff.Speed = Random.Range(SLOWEST, FASTEST);
         puff.Side = Random.Range(-1f, 1f);
         puff.Size = Random.Range(0.8f, 1.2f);
-        puff.Spin = Random.Range(-60f, 60f);
-        puff.Look.transform.rotation = Quaternion.Euler(0f, 0f, Random.value * 360f);
     }
 
-    // Narrow and fast where it leaves the pipe, then it slows down, grows and fades
+    // Narrow and fast where it leaves the pipe, then it slows down and grows, and shrinks to nothing at the other side
     private static void Move(Puff puff, Vector2 start, Vector2 flow, float length, float width, float reach, float density)
     {
         float along = Mathf.Clamp01(puff.Progress / length);
@@ -119,7 +119,7 @@ public class SteamPipe : InteractableObject
         if (puff.Progress >= length) Restart(puff);
         if (puff.Progress <= 0f || puff.Progress > reach)
         {
-            puff.Look.color = Color.clear;
+            puff.Look.transform.localScale = Vector3.zero;
             return;
         }
 
@@ -130,11 +130,8 @@ public class SteamPipe : InteractableObject
         Vector2 position = start + flow * puff.Progress + new Vector2(-flow.y, flow.x) * side;
         Transform place = puff.Look.transform;
         place.position = new Vector3(position.x, position.y, place.position.z);
-        place.Rotate(0f, 0f, puff.Spin * Time.deltaTime);
-        // One tile big at size 1, whatever the pipe is scaled to
-        place.localScale = Vector3.one * size;
-        float alpha = Mathf.Clamp01(along * 10f) * Mathf.Clamp01((1f - along) * 6f) * THICKNESS * density;
-        puff.Look.color = new Color(0.93f, 0.96f, 1f, alpha);
+        // Never see-through, that would show the outlines of those behind it
+        place.localScale = Vector3.one * (size * Mathf.Clamp01(along * 12f) * Mathf.Clamp01((1f - along) * 5f) * density);
     }
 
     private static void HurtEverybody(Vector2 center, Vector2 size)

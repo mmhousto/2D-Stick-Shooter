@@ -9,7 +9,8 @@ const { chromium } = require('playwright');
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   for (const level of fs.readdirSync(__dirname, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
     const source = path.join(__dirname, level.name);
-    const target = path.join(__dirname, '../../Assets/Sprites', level.name);
+    // Effects are loaded by name while the game runs, see Smoke.cs
+    const target = path.join(__dirname, level.name === 'Effects' ? '../../Assets/Resources' : '../../Assets/Sprites', level.name);
     fs.mkdirSync(target, { recursive: true });
     for (const file of fs.readdirSync(source).filter(name => name.endsWith('.svg'))) {
       const svg = fs.readFileSync(path.join(source, file), 'utf8');

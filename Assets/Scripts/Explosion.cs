@@ -12,11 +12,13 @@ public class Explosion : MonoBehaviour
     public const int PLAYER_DAMAGE = 20;
     private const float SECONDS = 1.9f;
     private const float SECONDS_OF_LIGHT = 0.4f;
-    private const int SMOKE = 22, FIRE = 12;
+    private const int SMOKE = 11, FIRE = 6;
     // Puts one after the other into the largest gap that is left
     private const float GOLDEN_ANGLE = 2.4f;
     // How far the smoke drifts up, in tiles
-    private const float RISE = 0.7f;
+    private const float RISE = 0.9f;
+    // For a moment the fire shines on it
+    private static readonly Color LIT_SMOKE = new Color(0.68f, 0.33f, 0.13f);
     private const float VOLUME = 0.8f;
 
     private class Cloud
@@ -24,7 +26,8 @@ public class Explosion : MonoBehaviour
         public SpriteRenderer Look;
         public bool IsFire;
         public Vector2 To;
-        public float Size, Spin, Seconds, Shade;
+        public float Size, Seconds;
+        public Color Color;
     }
 
     // Server in coop, local in solo. By is the player who set it off, also through other barrels.
@@ -88,52 +91,43 @@ public class Explosion : MonoBehaviour
 
     private Cloud CreateCloud(int index, bool isFire)
     {
-        SpriteRenderer look = new GameObject(isFire ? "Fire" : "Smoke").AddComponent<SpriteRenderer>();
-        look.transform.SetParent(transform, false);
-        look.transform.rotation = Quaternion.Euler(0f, 0f, Random.value * 360f);
-        look.sprite = Smoke.Picture;
+        SpriteRenderer look = Smoke.CreatePuff(isFire ? "Fire" : "Smoke", transform, index);
         look.sortingOrder = isFire ? 11 : 10;
-        look.color = Color.clear;
 
         // Even over the whole circle, also its edge: this is what shows how far it hurts
         float angle = index * GOLDEN_ANGLE + Random.Range(-0.3f, 0.3f);
-        float distance = Mathf.Sqrt((isFire ? index - SMOKE + 0.5f : index + 0.5f) / (isFire ? FIRE : SMOKE)) * RADIUS * (isFire ? 0.7f : 0.85f);
+        float distance = Mathf.Sqrt((isFire ? index - SMOKE + 0.5f : index + 0.5f) / (isFire ? FIRE : SMOKE)) * RADIUS * (isFire ? 0.55f : 0.78f);
+        float shade = Random.Range(0.45f, 0.7f);
         return new Cloud
         {
             Look = look,
             IsFire = isFire,
             To = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance,
-            Size = isFire ? Random.Range(1.4f, 2.4f) : Random.Range(1.8f, 3.2f),
-            Spin = Random.Range(-50f, 50f),
-            Seconds = isFire ? Random.Range(0.3f, 0.55f) : Random.Range(1.1f, SECONDS),
-            Shade = Random.Range(0.36f, 0.66f)
+            Size = isFire ? Random.Range(1.15f, 1.85f) : Random.Range(1.5f, 2.4f),
+            Seconds = isFire ? Random.Range(0.35f, 0.55f) : Random.Range(1.1f, SECONDS),
+            Color = new Color(shade, shade * 0.97f, shade * 0.95f)
         };
     }
 
-    // Bursts out, then hangs there, rises a little and thins out
+    // Bursts out, then hangs there, rises a little and shrinks to nothing.
+    // Never see-through, that would show the outlines of those behind it.
     private static void Move(Cloud cloud, float time, bool isCalm)
     {
         float progress = Mathf.Clamp01(time / cloud.Seconds);
-        float slowing = 1f - progress;
-        float spread = 1f - slowing * slowing * slowing * slowing;
+        float left = 1f - progress;
+        float spread = 1f - left * left * left * left;
         Transform place = cloud.Look.transform;
-        place.localPosition = cloud.To * spread + Vector2.up * (cloud.IsFire ? 0f : RISE * progress);
-        place.localScale = Vector3.one * (cloud.Size * Mathf.Lerp(0.35f, 1f, spread));
-        place.Rotate(0f, 0f, cloud.Spin * slowing * Time.deltaTime);
+        float rise = cloud.IsFire ? 0f : RISE * progress;
+        place.localPosition = new Vector3(cloud.To.x * spread, cloud.To.y * spread + rise, place.localPosition.z);
+        place.localScale = Vector3.one * (cloud.Size * Mathf.Lerp(0.35f, 1f, spread) * Mathf.Clamp01(left * 2f));
+        cloud.Look.color = cloud.IsFire ? FireColor(progress, isCalm) : progress < 0.1f ? LIT_SMOKE : cloud.Color;
+    }
 
-        Color color;
-        if (cloud.IsFire)
-        {
-            color = Color.Lerp(new Color(1f, 0.85f, 0.45f), new Color(0.75f, 0.2f, 0.05f), progress);
-            color.a = (isCalm ? 0.4f : 0.85f) * slowing;
-        }
-        else
-        {
-            // Lit by the fire at first
-            Color smoke = new Color(cloud.Shade, cloud.Shade * 0.96f, cloud.Shade * 0.92f);
-            color = Color.Lerp(new Color(0.55f, 0.27f, 0.1f), smoke, Mathf.Clamp01(progress * 4f));
-            color.a = 0.75f * Mathf.Clamp01(slowing * 1.5f);
-        }
-        cloud.Look.color = color;
+    // In steps, like drawn by hand
+    private static Color FireColor(float progress, bool isCalm)
+    {
+        if (progress < 0.35f && !isCalm) return new Color(1f, 0.88f, 0.32f);
+        if (progress < 0.7f) return new Color(1f, 0.58f, 0.13f);
+        return new Color(0.9f, 0.27f, 0.09f);
     }
 }
