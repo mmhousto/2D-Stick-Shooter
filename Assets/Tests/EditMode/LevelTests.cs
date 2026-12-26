@@ -387,6 +387,18 @@ public class LevelTests
         Assert.That(level.LockdownEntrance(), Is.EquivalentTo(level.Layout.Find(LevelLayout.KeycardDoor)));
     }
 
+    [TestCase("#.C..#", true, TestName = "GapOfOneTileIsASqueeze")]
+    [TestCase("#..C.C..#", true, TestName = "GapBetweenTwoObjectsIsASqueeze")]
+    [TestCase("#..C..#", false, TestName = "GapOfTwoTilesIsWideEnough")]
+    [TestCase("#C..#", false, TestName = "AgainstTheWallIsNoGap")]
+    [TestCase("#.l..#", true, TestName = "LampOneTileFromTheWallIsASqueeze")]
+    public void FindsSqueezes(string row, bool expected)
+    {
+        string wall = new string('#', row.Length), open = "#" + new string('.', row.Length - 2) + "#";
+        LevelDefinition level = new LevelDefinition { Layout = new LevelLayout(new[] { wall, open, open, row, open, open, wall }) };
+        Assert.That(level.Validate().Any(p => p.Contains("gets stuck")), Is.EqualTo(expected));
+    }
+
     private static void AssertProblem(string expected, params string[] map)
     {
         List<string> problems = new LevelLayout(map).Validate();

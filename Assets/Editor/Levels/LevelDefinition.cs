@@ -169,6 +169,88 @@ public class LevelDefinition
         public static Log Note(string text) => new Log(text, true);
     }
 
+    // The player is exactly one tile wide and gets caught in a gap of the same size, so a gap is either wide enough
+    // to walk through or closed. Anything smaller than half a tile counts as closed.
+    private const float ClosedGap = 0.5f, WalkableGap = 1.4f;
+
+    // Where something solid takes up its place, in tiles. Wall is for what cannot be moved.
+    private class Block
+    {
+        public LevelLayout.Cell Cell;
+        public float Left, Right, Top, Bottom;
+        public bool Wall;
+
+        public float DistanceTo(float x, float y)
+        {
+            float right = System.Math.Max(0f, System.Math.Max(Left - x, x - Right));
+            float down = System.Math.Max(0f, System.Math.Max(Top - y, y - Bottom));
+            return (float)System.Math.Sqrt(right * right + down * down);
+        }
+    }
+
+    private List<Block> Blocks()
+    {
+        List<Block> blocks = new List<Block>();
+        // These are put down piece by piece, everything else as one
+        foreach ((string letters, int length) in new[] { ("C", 1), ("r", 1), ("X", 1), ("O", 1), ("l", 1), ("e", 1), ("p", 1),
+            ("s", 2), (LevelLayout.BedParts, 2), (LevelLayout.DeskParts, 2) })
+            foreach (List<LevelLayout.Cell> piece in Layout.Pieces(letters, length)) Add(piece);
+        foreach (char letter in "NMYIJcqiW=DLQRa")
+            foreach (List<LevelLayout.Cell> group in Layout.Groups(letter)) Add(group);
+        foreach (LevelLayout.Cell wall in Layout.Find(LevelLayout.Wall)) Add(new List<LevelLayout.Cell> { wall });
+        return blocks;
+
+        void Add(List<LevelLayout.Cell> cells)
+        {
+            Placement placement = PlacementOf(cells[0]);
+            // A lamp post is thinner than its tile
+            float half = Layout.At(cells[0]) == LevelLayout.StreetLamp ? 0.3f : 0.5f;
+            blocks.Add(new Block
+            {
+                Cell = cells[0],
+                Left = cells.Min(c => c.X) - half + placement.Right,
+                Right = cells.Max(c => c.X) + half + placement.Right,
+                Top = cells.Min(c => c.Y) - half - placement.Up,
+                Bottom = cells.Max(c => c.Y) + half - placement.Up,
+                Wall = Layout.At(cells[0]) == LevelLayout.Wall
+            });
+        }
+    }
+
+    // Gaps a player would have to squeeze or jump through
+    private List<string> Squeezes()
+    {
+        List<string> found = new List<string>();
+        List<Block> blocks = Blocks();
+        foreach (Block a in blocks.Where(b => !b.Wall))
+        {
+            List<Block> near = blocks.Where(b => b != a && b.Left < a.Right + 2f && b.Right > a.Left - 2f && b.Top < a.Bottom + 2f && b.Bottom > a.Top - 2f).ToList();
+            foreach (Block b in near)
+            {
+                float right = System.Math.Max(0f, System.Math.Max(b.Left - a.Right, a.Left - b.Right));
+                float down = System.Math.Max(0f, System.Math.Max(b.Top - a.Bottom, a.Top - b.Bottom));
+                float gap = (float)System.Math.Sqrt(right * right + down * down);
+                if (gap <= ClosedGap || gap >= WalkableGap) continue;
+
+                // Only a gap if nothing else already stands in it
+                if (Between(a.Left, a.Right, b.Left, b.Right).Any(x => Between(a.Top, a.Bottom, b.Top, b.Bottom).Any(y =>
+                    IsOpen(new LevelLayout.Cell((int)System.Math.Floor(x + 0.5f), (int)System.Math.Floor(y + 0.5f)))
+                    && near.All(c => c == b || c.DistanceTo(x, y) > gap / 2f - 0.03f))))
+                    found.Add($"The player gets stuck next to the '{Layout.At(a.Cell)}' at {a.Cell}, the gap to the '{Layout.At(b.Cell)}' at {b.Cell} is {gap:0.0} tiles wide");
+            }
+        }
+        return found;
+    }
+
+    // Halfway between two things that are apart, or a few places along the side they share
+    private static float[] Between(float startA, float endA, float startB, float endB)
+    {
+        if (startB >= endA) return new[] { (endA + startB) / 2f };
+        if (startA >= endB) return new[] { (endB + startA) / 2f };
+        float start = System.Math.Max(startA, startB), length = System.Math.Min(endA, endB) - start;
+        return new[] { start + length * 0.1f, start + length * 0.5f, start + length * 0.9f };
+    }
+
     public List<string> Validate()
     {
         List<string> problems = Layout.Validate();
@@ -235,6 +317,7 @@ public class LevelDefinition
             if (Cells().Where(placement.Area.Contains).All(c => Layout.At(c) == LevelLayout.Floor || !IsOpen(c)))
                 problems.Add($"There is nothing to place at ({placement.Area.X}, {placement.Area.Y})");
         }
+        problems.AddRange(Squeezes());
         return problems;
 
         void CheckTexts(char letter, int texts)
