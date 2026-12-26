@@ -44,6 +44,9 @@ public class EnemyAI : MonoBehaviour
     private Coroutine flash;
     private SpriteRenderer markingRenderer;
 
+    // Knows where a player is and goes there
+    public bool IsFollowing => canFollow && player != null;
+
     private static bool HasControl => MainManager.players == MainManager.Players.Solo
         || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer);
 

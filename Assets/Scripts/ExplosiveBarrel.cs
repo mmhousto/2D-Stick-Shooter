@@ -5,16 +5,6 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class ExplosiveBarrel : MonoBehaviour
 {
-    // The picture of the explosion
-    public static Sprite Blast { get; private set; }
-
-    public Sprite blast;
-
-    private void Awake()
-    {
-        Blast = blast;
-    }
-
     // Server in coop, local in solo
     public void Explode(ulong by)
     {

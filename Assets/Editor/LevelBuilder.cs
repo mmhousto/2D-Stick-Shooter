@@ -389,6 +389,7 @@ public static class LevelBuilder
                 Add(LevelLayout.DupeEnemy, dupe);
                 Add(LevelLayout.ArmorEnemy, armor);
                 Add(LevelLayout.ShieldedEnemy, shielded);
+                Add(LevelLayout.BlastEnemy, EnemyPrefab("BlastSquare"));
                 Add(LevelLayout.FastArmorEnemy, EnemyPrefab("FastArmorSquare"));
                 Add(LevelLayout.DupeArmorEnemy, EnemyPrefab("DupeArmorSquare"));
                 Add(LevelLayout.ShieldedArmorEnemy, EnemyPrefab("ShieldedArmorSquare"));
@@ -549,7 +550,7 @@ public static class LevelBuilder
         private void PlaceBarrel(LevelLayout.Cell cell)
         {
             GameObject barrel = PlaceBreakable("Explosive Barrel", cell, BarrelHealth, "Barrel");
-            barrel.AddComponent<ExplosiveBarrel>().blast = Load<Sprite>("Assets/Sprites/Circle.png");
+            barrel.AddComponent<ExplosiveBarrel>();
 
             BoxCollider2D box = barrel.GetComponent<BoxCollider2D>();
             box.enabled = false;

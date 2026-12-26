@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5230417786120934517
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: data
+      value: 
+      objectReference: {fileID: 11400000, guid: a7e3fd9a4b8e44b2b25c24e0648499ef, type: 2}
+    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: marking
+      value: 
+      objectReference: {fileID: 21300000, guid: cf1ef507e5874a3d97d7f2b2448226b1, type: 3}
+    - target: {fileID: 5369390592186810154, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: markingMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: b2573aeed4827e34fa762d78d56b0652, type: 2}
+    - target: {fileID: -5719012391648365881, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 4159450783
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1304384912570462571, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7339821866432265436, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_Name
+      value: BlastSquare
+      objectReference: {fileID: 0}
+    - target: {fileID: 4843406408261540049, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: a812d4e5f5b74df094418340141469e1, type: 3}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7339821866432265436, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4410582209371645031}
+  m_SourcePrefab: {fileID: 100100000, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+--- !u!1 &3263531221179263145 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7339821866432265436, guid: a68d854685fdf7c4bbaabdd521595437, type: 3}
+  m_PrefabInstance: {fileID: 5230417786120934517}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4410582209371645031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263531221179263145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1550b9c503241208b3de1014e377059, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlastSquare
+  ShowTopMostFoldoutHeaderGroup: 1
+  lit: {fileID: 21300000, guid: 6e06ea78a1be47e4914c0a583a2e15e3, type: 3}
+  beep: {fileID: 8300000, guid: 056633488f8141af8f3e918e0a2e1dbf, type: 3}

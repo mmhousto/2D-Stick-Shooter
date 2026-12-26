@@ -3,17 +3,20 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// What an explosive barrel does. Started by NetworkGameManager.Explode.
+// What barrels, cars and the BlastSquare do. Started by NetworkGameManager.Explode.
 public class Explosion : MonoBehaviour
 {
     // In tiles. The level rules use the same reach, see LevelLayout.BlastRadius.
     public const float RADIUS = 3f;
     private const int ENEMY_DAMAGE = 150;
-    private const int PLAYER_DAMAGE = 20;
+    public const int PLAYER_DAMAGE = 20;
     private const float SECONDS = 0.4f;
+    private const float VOLUME = 0.8f;
+
+    private Sprite picture;
 
     // Server in coop, local in solo. By is the player who set it off, also through other barrels.
-    public static void Damage(Vector3 position, ulong by)
+    public static void Damage(Vector3 position, ulong by, int playerDamage)
     {
         SleepingZombie.Hear(position, SleepingZombie.EXPLOSION);
         HashSet<Health> hit = new HashSet<Health>();
@@ -25,12 +28,12 @@ public class Explosion : MonoBehaviour
 
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !found.TryGetComponent(out Health health) || !hit.Add(health)) continue;
-            health.TakeDamage(found.CompareTag("Player") ? PLAYER_DAMAGE : ENEMY_DAMAGE, by);
+            health.TakeDamage(found.CompareTag("Player") ? playerDamage : ENEMY_DAMAGE, by);
         }
     }
 
     // Runs on every peer
-    public static void Show(Vector3 position)
+    public static void Show(Vector3 position, Sprite picture, AudioClip sound)
     {
         for (int i = CrackedWall.All.Count - 1; i >= 0; i--)
             if (CrackedWall.All[i].IsWithin(position, RADIUS)) CrackedWall.All[i].Break();
@@ -38,7 +41,16 @@ public class Explosion : MonoBehaviour
 
         GameObject flash = new GameObject("Explosion");
         flash.transform.position = position;
-        flash.AddComponent<Explosion>();
+        flash.AddComponent<Explosion>().picture = picture;
+        // Ends on its own, long after the light
+        if (sound == null) return;
+        AudioSource boom = new GameObject("Boom").AddComponent<AudioSource>();
+        boom.volume = VOLUME;
+        SoundVolume.Follow(boom, GameSettings.Sfx);
+        // Never quite the same, several go off together
+        boom.pitch = Random.Range(0.9f, 1.1f);
+        boom.PlayOneShot(sound, SoundVolume.At(position));
+        Destroy(boom.gameObject, sound.length * 1.2f);
     }
 
     private IEnumerator Start()
@@ -52,7 +64,7 @@ public class Explosion : MonoBehaviour
         // A child, so growing it leaves the light alone
         SpriteRenderer blast = new GameObject("Blast").AddComponent<SpriteRenderer>();
         blast.transform.SetParent(transform, false);
-        blast.sprite = ExplosiveBarrel.Blast;
+        blast.sprite = picture;
         blast.sortingOrder = 10;
 
         for (float time = 0f; time < SECONDS; time += Time.deltaTime)

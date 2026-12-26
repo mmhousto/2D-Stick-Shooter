@@ -27,6 +27,7 @@ public class LevelLayout
     public const char Enemy = 'E', FastEnemy = 'F', DupeEnemy = 'U', ArmorEnemy = '@', ShieldedEnemy = '&';
     // The same three with armor on
     public const char FastArmorEnemy = '1', DupeArmorEnemy = '2', ShieldedArmorEnemy = '3';
+    public const char BlastEnemy = 'x';
     // A car burns and explodes when shot, its wreck stays. Explosions light fuel. A dumpster rolls to the right when shoved from the left.
     public const char Car = 'c', Fuel = 'f', Dumpster = 'q', StreetLamp = 'l';
 
@@ -51,8 +52,8 @@ public class LevelLayout
     public const int MinimumOpening = 3;
 
     private const string Solid = "#XWDLQRONMYIJ=cqlpigea";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123";
-    public const string Enemies = "EFU@&123";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x";
+    public const string Enemies = "EFU@&123x";
 
     public readonly struct Cell : IEquatable<Cell>
     {

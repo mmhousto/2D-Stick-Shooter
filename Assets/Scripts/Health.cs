@@ -190,10 +190,12 @@ public class Health : NetworkBehaviour
         else if (enemy != null)
         {
             Vector3 position = transform.position;
+            bool blowsUp = TryGetComponent(out BlastSquare blast) && !blast.IsDefused;
             NetworkGameManager.Instance.CountKill(by);
             NetworkGameManager.Instance.AwardXP(enemy.data.xp);
             EnemyPool.instance.Release(enemy);
             if (TryGetComponent(out SplitOnDeath split)) split.Split(position);
+            if (blowsUp) BlastSquare.BlowUp(position, by);
         }
         else if (IsPlayer)
         {

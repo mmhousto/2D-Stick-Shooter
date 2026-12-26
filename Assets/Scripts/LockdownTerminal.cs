@@ -133,6 +133,8 @@ public class LockdownTerminal : InteractableObject
 
         // The rest goes down with it
         foreach (Coroutine wave in sending) StopCoroutine(wave);
+        foreach (EnemyAI enemy in EnemyPool.instance.Active)
+            if (room.Contains((Vector2)enemy.transform.position) && enemy.TryGetComponent(out BlastSquare blast)) blast.Defuse();
         for (int i = 0; i < LAYERS; i++)
             foreach (EnemyAI enemy in EnemyPool.instance.Active.ToArray())
                 if (room.Contains((Vector2)enemy.transform.position)) enemy.GetComponent<Health>().TakeDamage(ENOUGH, LevelStats.NOBODY);

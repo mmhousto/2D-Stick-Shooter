@@ -78,6 +78,8 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  blast: {fileID: 21300000, guid: fba1ddc17c4048e4853ba80b4342cd34, type: 3}
+  boom: {fileID: 8300000, guid: c5ef8d933ed24c5eb2c17520efff7db8, type: 3}
 --- !u!114 &5204172953494023588
 MonoBehaviour:
   m_ObjectHideFlags: 0
