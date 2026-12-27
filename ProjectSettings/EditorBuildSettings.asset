@@ -41,4 +41,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Blockade.unity
     guid: 757038c2824b1874687768a67eb022cc
+  - enabled: 1
+    path: Assets/Scenes/GovernmentLab.unity
+    guid: 28ac632b835a266458ffe75058319efd
   m_configObjects: {}
