@@ -6,8 +6,8 @@ What the game has, what it still needs, and where each file is from. Fill in the
 
 | File | Plays | Source | Artist |
 |---|---|---|---|
-| `robot-laser-carnage-113855.mp3` (2:04) | Music of the main menu | Most likely Pixabay, 113855 is its number there | Not known yet |
-| `laser-104024.mp3` (0.4 s) | Every shot | Most likely Pixabay, 104024 is its number there | Not known yet |
+| `robot-laser-carnage-113855.mp3` (2:04) | Music of the main menu | Pixabay, "Robot Laser Carnage", 2022-06-27 | [DSTechnician](https://pixabay.com/users/dstechnician-26430546/) |
+| `laser-104024.mp3` (0.4 s) | Every shot | Pixabay, 104024 is its number there. Other games credit the same file | Not known yet |
 | `bullet-hit.mp3`, `bullet-hit-zombie.mp3` (1.9 s) | A bullet hits a wall, or a zombie | Not known, the names were changed | Not known |
 | `explosion.wav`, `blast-beep.wav` | Explosions; BlastSquare and mines | Made for this game | - |
 
