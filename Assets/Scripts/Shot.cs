@@ -15,6 +15,8 @@ public class Shot : MonoBehaviour
         public float speed = 9f;
         public float radius = 0.2f;
         public int damage = 10;
+        [Tooltip("For shots that are not ours: what they do to enemies. 0 flies past them.")]
+        public int enemyDamage;
         [Tooltip("Draws it above the floor and below whoever fires it")]
         public int order = 1;
     }
@@ -34,7 +36,7 @@ public class Shot : MonoBehaviour
     private Collider2D shooter;
     private float left;
 
-    // Ours hits enemies, the others hit players. Goes through the collider it is fired from.
+    // Ours hits enemies, the others hit players, and enemies when their look says so. Goes through the collider it is fired from.
     public static void Fire(Look look, Vector2 from, Vector2 direction, bool isOurs, Collider2D shooter = null)
     {
         Shot shot = null;
@@ -101,12 +103,13 @@ public class Shot : MonoBehaviour
             if (found == shooter) continue;
             if (found.CompareTag("Enemy"))
             {
-                if (!isOurs) continue;
+                int damage = isOurs ? look.damage : look.enemyDamage;
+                if (damage == 0) continue;
                 // Also the small one on top of an enemy
                 if (InteractableObject.HasControl)
                 {
                     Health enemy = found.GetComponentInParent<Health>();
-                    if (enemy != null) enemy.TakeDamage(look.damage, LevelStats.NOBODY);
+                    if (enemy != null) enemy.TakeDamage(damage, LevelStats.NOBODY);
                 }
                 return true;
             }

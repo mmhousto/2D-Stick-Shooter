@@ -155,6 +155,7 @@ The rest of v0.4:
 | Ash storm | Hurts every player without a roof and hides what is far away. Zombies do not mind | 8 Exclusion Zone |
 | Shelter | A roof. Its white lights get brighter before a storm | 8 Exclusion Zone |
 | Mine | Clicks, then explodes below whoever steps on it, also zombies. Can be shot or jumped over | 8 Exclusion Zone |
+| Searchlight | Goes its way over a field. The guns shoot at everything it shows, also zombies. Changes sides with the guns | 9 The Blockade |
 
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
@@ -271,8 +272,17 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Sounds for the storm
   - [ ] Playtest solo and with 4 players: time between storms, how well mines are seen, the lockdown between four shelters
 - [ ] v0.9: The Blockade
+  - [x] First playable map with 17 areas on 284x60 tiles (`BlockadeLevel.cs`), 244 enemies for one player. Waves of 46, 54 and 62
+  - [ ] Its scene is built, and the Exclusion Zone leads into it
+  - [x] Searchlights (`0`, their ways are in `Searchlights` in the level file): 11 circles of light that always go the same way around, slower than a player. The guns of that field only see what they show, and shoot at zombies, too
+  - [x] The terminal of a field takes over its guns and its lights. The guns of the yard can be taken before the lockdown
+  - [x] The level tests make sure that no light shines right behind a door, on a terminal or on the start
+  - [x] A relic and research data in three hidden rooms
+  - [x] Its own look (`Tools/Art/Blockade`)
+  - [ ] Sounds for searchlights
+  - [ ] Playtest solo and with 4 players: speed and size of the lights, damage of the guns to players and zombies, how strong the guns of the yard are in the lockdown
 - [ ] v0.10: Government Lab, the final battle and the ending
-- [ ] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside, 7: a dent in the roof of the train, and 8: tracks in the ash
+- [x] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside, 7: a dent in the roof of the train, 8: tracks in the ash, and 9: a gun that was bent
 - [ ] Final BossSquare: more phases than in level 5, starts where that fight ended
 - [ ] The ending: a row of story cards after the last results screen, then the credits and the outline of a ZombCube
 - [ ] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6, Sniper Blaster in level 7, Assault Blaster in level 8

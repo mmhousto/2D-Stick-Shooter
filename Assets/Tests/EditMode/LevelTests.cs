@@ -16,6 +16,7 @@ public class LevelTests
         yield return new TestCaseData(HarborLevel.Create()).SetName("Harbor");
         yield return new TestCaseData(MaglevLevel.Create()).SetName("Maglev");
         yield return new TestCaseData(ExclusionZoneLevel.Create()).SetName("ExclusionZone");
+        yield return new TestCaseData(BlockadeLevel.Create()).SetName("Blockade");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -91,7 +92,7 @@ public class LevelTests
     [Test]
     public void NoRoomLeaksIntoTheNext()
     {
-        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create() })
+        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create(), BlockadeLevel.Create() })
         {
             foreach (LevelDefinition.Floor a in level.Floors)
             foreach (LevelDefinition.Floor b in level.Floors)
@@ -231,6 +232,30 @@ public class LevelTests
             "#........#",
             "#.......G#",
             "##########");
+    }
+
+    // Players have to be able to walk through its light, and to find cover
+    [Test]
+    public void EveryLightOfTheBlockadeHasGuns()
+    {
+        LevelDefinition level = BlockadeLevel.Create();
+        Assert.That(level.Searchlights.Length, Is.GreaterThanOrEqualTo(level.Layout.Groups(LevelLayout.TurretTerminal).Count));
+        foreach (LevelDefinition.Searchlight light in level.Searchlights)
+            Assert.That(light.DistanceTo(light.Way[0]), Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void FindsASearchlightThatIsUnfair()
+    {
+        LevelDefinition level = BlockadeLevel.Create();
+        LevelLayout.Cell lamp = level.Searchlights[0].Lamp;
+        // Right behind the first door, then into the wall
+        level.Searchlights[0] = new LevelDefinition.Searchlight(lamp.X, lamp.Y, 17, 29, 40, 29);
+        Assert.That(level.Validate().Any(p => p.Contains("right behind the door")), Is.True);
+        level.Searchlights[0] = new LevelDefinition.Searchlight(lamp.X, lamp.Y, 40, 13, 40, 29);
+        Assert.That(level.Validate().Any(p => p.Contains("out of its room")), Is.True);
+        level.Searchlights = level.Searchlights.Skip(1).ToArray();
+        Assert.That(level.Validate().Any(p => p.Contains("needs exactly one searchlight")), Is.True);
     }
 
     [Test]

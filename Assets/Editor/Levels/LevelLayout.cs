@@ -60,6 +60,8 @@ public class LevelLayout
     public const char SideLever = '8', SideDoor = '9';
     // Goes off below whoever steps on it, or when it is shot
     public const char Mine = ':';
+    // The lamp of a searchlight, see LevelDefinition.Searchlights
+    public const char SearchLamp = '0';
     public const int DropLength = 6, DropWidth = 3;
     public const int TrackHeight = 4;
     public const int SteamWidth = 3;
@@ -73,8 +75,8 @@ public class LevelLayout
     // Between rooms anything narrower than this is a squeeze
     public const int MinimumOpening = 3;
 
-    private const string Solid = "#XWDLQRONMYIJ=cqlpigea,+ny45679";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*56789:";
+    private const string Solid = "#XWDLQRONMYIJ=cqlpigea,+ny456790";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*56789:0";
     // These do not stop a bullet
     private const string ShotOver = "g,+";
     public const string Enemies = "EFU@&123x";

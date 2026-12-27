@@ -64,9 +64,19 @@ public static class LevelBuilder
     private static readonly Color NestColor = new Color(1f, 0.2f, 0.25f);
     private static readonly Color SideDoorColor = new Color(0.45f, 0.9f, 1f);
     private static readonly Color CouplingColor = new Color(1f, 0.6f, 0.2f);
+    // More than what they do to players: zombies are what they are there for
+    private const int GunDamageToEnemies = 45;
+    // They shoot across the whole field
+    private const float GunSpeedOnAField = 26f;
     private static readonly Color ShelterColor = new Color(0.9f, 0.95f, 1f);
     private static readonly Color MineColor = new Color(1f, 0.15f, 0.1f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
+
+    [MenuItem("ZombSquare/Build Blockade Level")]
+    private static void BuildBlockade()
+    {
+        Build(BlockadeLevel.Create());
+    }
 
     [MenuItem("ZombSquare/Build Exclusion Zone Level")]
     private static void BuildExclusionZone()
@@ -123,7 +133,7 @@ public static class LevelBuilder
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!EditorUtility.DisplayDialog("Rebuild all story levels?", "This replaces the scenes of all story levels with fresh copies made from their maps. Changes made to them by hand will be lost.", "Rebuild all", "Cancel")) return;
 
-        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), StreetsLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create() })
+        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), StreetsLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create(), BlockadeLevel.Create() })
             Build(level, false);
     }
 
@@ -1031,12 +1041,50 @@ public static class LevelBuilder
                 logic.ownShot = new Shot.Look { picture = picture, material = unlit, color = FriendlyColor, damage = 25, speed = 16f, order = order + 3 };
                 turrets.Add(logic);
             }
+            Searchlight[] lights = level.Searchlights.Select(PlaceSearchlight).ToArray();
+            foreach (Turret turret in turrets)
+            {
+                Rect field = level.Floors.Select(f => InWorld(f.Area)).First(area => area.Contains((Vector2)turret.transform.position));
+                turret.lights = lights.Where(l => field.Contains((Vector2)l.transform.position)).ToArray();
+                if (turret.lights.Length == 0) continue;
+                turret.shot.enemyDamage = turret.ownShot.damage = GunDamageToEnemies;
+                turret.shot.speed = turret.ownShot.speed = GunSpeedOnAField;
+            }
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.TurretTerminal))
             {
                 TurretTerminal terminal = Usable<TurretTerminal>("Turret Terminal", PlaceOf(cell), "TurretTerminal", HostileColor, "TurretTerminalOurs", FriendlyColor);
                 Rect room = InWorld(level.FloorAt(cell).Area);
                 terminal.turrets = turrets.Where(t => room.Contains((Vector2)t.transform.position)).ToArray();
+                terminal.lights = lights.Where(l => room.Contains((Vector2)l.transform.position)).ToArray();
             }
+        }
+
+        private Searchlight PlaceSearchlight(LevelDefinition.Searchlight light)
+        {
+            GameObject lamp = Picture("Searchlight", PlaceOf(light.Lamp), Picture("SearchLamp"), 0);
+            lamp.AddComponent<BoxCollider2D>().size = Vector2.one;
+            BlockEnemies(lamp);
+
+            // Over the floor and what stands on it, below nobody
+            GameObject spot = Picture("Spot", WorldOf(light.Way[0]), Picture("SearchSpot"), 1);
+            spot.transform.SetParent(lamp.transform, true);
+            Glow(spot, Color.white, Searchlight.RADIUS * 1.4f);
+            GameObject beam = Picture("Beam", lamp.transform.position, Picture("SearchBeam"), 5);
+            beam.transform.SetParent(lamp.transform, true);
+
+            Searchlight logic = lamp.AddComponent<Searchlight>();
+            logic.way = light.Way.Select(cell => (Vector2)WorldOf(cell)).ToArray();
+            logic.spot = spot.GetComponent<SpriteRenderer>();
+            logic.glow = spot.GetComponent<Light2D>();
+            logic.glow.intensity = 1.2f;
+            logic.beam = beam.GetComponent<SpriteRenderer>();
+            logic.spot.sharedMaterial = unlit;
+            logic.beam.sharedMaterial = unlit;
+            // Until the first frame
+            logic.spot.color = Color.clear;
+            logic.beam.color = Color.clear;
+            logic.ownColor = FriendlyColor;
+            return logic;
         }
 
         private void PlaceLasers()

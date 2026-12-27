@@ -66,6 +66,9 @@ public class LevelDefinition
     // As big as the picture of one
     public const int ShelterWidth = 9, ShelterHeight = 6;
 
+    // One for every lamp (0). The guns in the room of a lamp only see what the lights show them.
+    public Searchlight[] Searchlights = new Searchlight[0];
+
     // What rushes by outside, for a level that drives. Null when it stands still.
     public string Landscape;
 
@@ -130,6 +133,35 @@ public class LevelDefinition
             Area = new LevelLayout.Rect(x, y, width, height);
             Right = right;
             Up = up;
+        }
+    }
+
+    // From one place to the next, and from the last one back to the first
+    public class Searchlight
+    {
+        // Half as wide as what it shows, in tiles. The one in the game uses the same number.
+        public const int Radius = 3;
+
+        public readonly LevelLayout.Cell Lamp;
+        public readonly LevelLayout.Cell[] Way;
+
+        public Searchlight(int lampX, int lampY, params int[] way)
+        {
+            Lamp = new LevelLayout.Cell(lampX, lampY);
+            Way = Enumerable.Range(0, way.Length / 2).Select(i => new LevelLayout.Cell(way[2 * i], way[2 * i + 1])).ToArray();
+        }
+
+        // In tiles, from the closest point of its way
+        public float DistanceTo(LevelLayout.Cell cell)
+        {
+            return Enumerable.Range(0, Way.Length).Min(i =>
+            {
+                LevelLayout.Cell a = Way[i], b = Way[(i + 1) % Way.Length];
+                float x = b.X - a.X, y = b.Y - a.Y, length = x * x + y * y;
+                float part = length == 0f ? 0f : System.Math.Max(0f, System.Math.Min(1f, ((cell.X - a.X) * x + (cell.Y - a.Y) * y) / length));
+                float right = a.X + part * x - cell.X, down = a.Y + part * y - cell.Y;
+                return (float)System.Math.Sqrt(right * right + down * down);
+            });
         }
     }
 
@@ -255,7 +287,7 @@ public class LevelDefinition
     {
         List<Block> blocks = new List<Block>();
         // These are put down piece by piece, everything else as one
-        foreach ((string letters, int length) in new[] { ("C", 1), ("r", 1), ("X", 1), ("O", 1), ("l", 1), ("e", 1), ("p", 1), ("n", 1), ("y", 1), ("6", 1),
+        foreach ((string letters, int length) in new[] { ("C", 1), ("r", 1), ("X", 1), ("O", 1), ("l", 1), ("e", 1), ("p", 1), ("n", 1), ("y", 1), ("6", 1), ("0", 1),
             ("s", 2), (LevelLayout.BedParts, 2), (LevelLayout.DeskParts, 2) })
             foreach (List<LevelLayout.Cell> piece in Layout.Pieces(letters, length)) Add(piece);
         foreach (char letter in "NMYIJcqiW=DLQRa4579")
@@ -359,6 +391,24 @@ public class LevelDefinition
         foreach (LevelLayout.Cell terminal in Layout.Find(LevelLayout.TurretTerminal))
             if (FloorAt(terminal) == null || !Layout.Find(LevelLayout.Turret).Any(FloorAt(terminal).Area.Contains))
                 problems.Add($"The turret terminal at {terminal} has no turret in its room");
+        foreach (LevelLayout.Cell lamp in Layout.Find(LevelLayout.SearchLamp))
+            if (Searchlights.Count(s => s.Lamp.Equals(lamp)) != 1) problems.Add($"The lamp at {lamp} needs exactly one searchlight");
+        foreach (Searchlight light in Searchlights)
+        {
+            Floor room = FloorAt(light.Lamp);
+            if (Layout.At(light.Lamp) != LevelLayout.SearchLamp || room == null || light.Way.Length < 2)
+            {
+                problems.Add($"The searchlight at {light.Lamp} needs a lamp (0) and a way");
+                continue;
+            }
+            if (!Layout.Find(LevelLayout.Turret).Any(room.Area.Contains)) problems.Add($"The searchlight at {light.Lamp} has nobody to shoot at what it shows");
+            // Its circle never runs up a wall, and nobody steps through a door right into it
+            LevelLayout.Rect inside = new LevelLayout.Rect(room.Area.X + Searchlight.Radius, room.Area.Y + Searchlight.Radius, room.Area.Width - 2 * Searchlight.Radius, room.Area.Height - 2 * Searchlight.Radius);
+            foreach (LevelLayout.Cell place in light.Way.Where(p => !inside.Contains(p))) problems.Add($"The searchlight at {light.Lamp} shines out of its room at {place}");
+            foreach (LevelLayout.Cell door in Cells().Where(c => IsOpen(c) && FloorAt(c) == null).Where(c => light.DistanceTo(c) < Searchlight.Radius + 2f).Take(1))
+                problems.Add($"The searchlight at {light.Lamp} shines right behind the door at {door}");
+            if (Layout.FindAny(LevelLayout.PlayerSpawn.ToString() + LevelLayout.TurretTerminal).Any(c => light.DistanceTo(c) <= Searchlight.Radius)) problems.Add($"The searchlight at {light.Lamp} shines on a terminal, or where the players start");
+        }
         // Its zombies would come on top of the waves
         foreach (LevelLayout.Cell nest in Layout.Find(LevelLayout.Nest))
             if (LockdownRoom()?.Area.Contains(nest) == true) problems.Add($"The nest at {nest} is in the room of the lockdown");

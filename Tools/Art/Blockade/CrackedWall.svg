@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<rect x="0" y="0" width="128" height="128" rx="0" fill="#171a15" />
+<rect x="4" y="4" width="120" height="120" rx="8" fill="#566052" />
+<path d="M12 112V14H112" fill="none" stroke="#87937f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M16 118H116V20" fill="none" stroke="#414a3e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="4" y="56" width="120" height="16" rx="0" fill="#1b1d18" />
+<path d="M6 72l12-16h14l-12 16Z" fill="#c9a23a" fill-opacity="1"/>
+<path d="M34 72l12-16h14l-12 16Z" fill="#c9a23a" fill-opacity="1"/>
+<path d="M62 72l12-16h14l-12 16Z" fill="#c9a23a" fill-opacity="1"/>
+<path d="M90 72l12-16h14l-12 16Z" fill="#c9a23a" fill-opacity="1"/>
+<circle cx="22" cy="28" r="5" fill="#414a3e" stroke="#0e1218" stroke-width="3" />
+<circle cx="22" cy="100" r="5" fill="#414a3e" stroke="#0e1218" stroke-width="3" />
+<circle cx="106" cy="28" r="5" fill="#414a3e" stroke="#0e1218" stroke-width="3" />
+<circle cx="106" cy="100" r="5" fill="#414a3e" stroke="#0e1218" stroke-width="3" />
+<path d="M44 34l26-6 20 18-2 30-22 16-24-12-6-24Z" fill="#141612" stroke="#0e1218" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M58 28L48 0M90 50l38-10M66 92l-8 36M36 62L0 72M88 76l22 26" fill="none" stroke="#0e1218" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M18 20l16 6-10 14zM98 84l16 4-8 16z" fill="#87937f" stroke="#0e1218" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
