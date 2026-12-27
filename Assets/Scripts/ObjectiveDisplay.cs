@@ -39,6 +39,8 @@ public class ObjectiveDisplay : MonoBehaviour
     public static void SetObjective(string objective)
     {
         if (instance == null || instance.objectivePanel == null) return;
+        // Not for the one a level starts with
+        if (!string.IsNullOrEmpty(objective) && Time.timeSinceLevelLoad > 1f) Sounds.PlayHere("objective", 0.45f);
         instance.objectivePanel.Show(string.IsNullOrEmpty(objective) ? "" : $"Objective: {objective}");
     }
 

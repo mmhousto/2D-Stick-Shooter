@@ -555,6 +555,8 @@ public class BossSquare : NetworkBehaviour
     // Runs on every peer
     private IEnumerator ShowRain(Vector2[] places)
     {
+        // Everywhere at once. Rises until they explode.
+        Sounds.PlayHere("boss-rain", 0.8f);
         SpriteRenderer[] circles = new SpriteRenderer[places.Length];
         for (int i = 0; i < places.Length; i++)
         {

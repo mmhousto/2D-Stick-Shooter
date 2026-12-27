@@ -21,12 +21,7 @@ Which piece plays when, and how loud, is set in `Assets/Resources/Music.asset`. 
 
 | | For | Until then | Listen to |
 |---|---|---|---|
-| 1 | Train passing (level 4) | only its horn | [Passing train on the tokyo metro](https://pixabay.com/sound-effects/city-passing-train-on-the-tokyo-metro-102035/) (macdaddyno1) |
-| 1 | Health station | `upgrade`, lower | [Health Pickup](https://pixabay.com/sound-effects/film-special-effects-health-pickup-6860/) (KeshaFilm) |
-| 1 | Ammo, weapon, keycard | `pickup`, the same as switching weapons, at three pitches | [Pick-Up SFX](https://pixabay.com/sound-effects/film-special-effects-pick-up-sfx-38516/)<br>Item Pick Up: [search](https://pixabay.com/sound-effects/search/item%20pick%20up/) |
 | 1 | Player goes down | `hurt`, lower | body falling to ground: [search](https://pixabay.com/sound-effects/search/body%20fall/) |
-| 2 | Upgrade panel, upgrade taken | `upgrade`, a notification; nothing when one is taken | Level Up (the one of 1 s): [search](https://pixabay.com/sound-effects/search/level%20up/)<br>[Power Charge](https://pixabay.com/sound-effects/film-special-effects-power-charge-6798/) |
-| 2 | Red circles of the final boss, before they explode | nothing | [search](https://pixabay.com/sound-effects/search/falling%20bomb%20whistle/) |
 | 3 | Choosing in a menu | `menu-choose`, the same as moving, but lower | [Game UI sounds](https://pixabay.com/sound-effects/film-special-effects-game-ui-sounds-14857/) (Bertsz) |
 | 3 | Results and Game Over, one short piece of music each | the music of the level goes on | [victory sting](https://pixabay.com/music/search/victory%20sting/), [game over dark](https://pixabay.com/music/search/game%20over%20dark/) |
 
@@ -46,6 +41,15 @@ All are from freesound_community, an account of uploads from Freesound. The last
 
 | Name in the game | Source | Made by |
 |---|---|---|
+| `train-passing` | train-passing-65882 (number 65882 on Pixabay) | look on its page |
+| `heal` | heal-up-39285 (number 39285 on Pixabay) | look on its page |
+| `pickup` | item-pickup-37089 (number 37089 on Pixabay) | look on its page |
+| `new-weapon` | powerup-84510 (number 84510 on Pixabay) | look on its page |
+| `keycard` | coin-pickup-98269 (number 98269 on Pixabay) | look on its page |
+| `upgrade` | beep-scale-upgrade-68617 (number 68617 on Pixabay) | look on its page |
+| `upgrade-taken` | powerup-41954 (number 41954 on Pixabay) | look on its page |
+| `objective` | effect_notify-84408 (number 84408 on Pixabay) | look on its page |
+| `boss-rain` | r_laser_p-95552 (number 95552 on Pixabay) | look on its page |
 | `cooled` | recharge-sound-99815 (number 99815 on Pixabay) | look on its page |
 | `land`, `step` | [Jumping onto a hard floor](https://pixabay.com/sound-effects/film-special-effects-jumping-onto-a-hard-floor-with-shoes-and-some-walking-sounds-32345/) | wibwob |
 | `step-metal` | [Metal Steps](https://pixabay.com/sound-effects/film-special-effects-metal-steps-75081/) | look on its page |
@@ -77,7 +81,7 @@ All are from freesound_community, an account of uploads from Freesound. The last
 | `growl-3` | [Zombie Attack](https://pixabay.com/sound-effects/horror-zombie-attack-6419/) | soykevin |
 | `growl-4`, `growl-5`, `growl-6`, `growl-7`, `growl-8` | zombie-packclean-record-70768 (number 70768 on Pixabay) | look on its page |
 | `hurt` | [Male Hurt Sound](https://pixabay.com/sound-effects/people-male-hurt-sound-95206/) | HighPixel |
-| `joined`, `upgrade` | [Notification](https://pixabay.com/sound-effects/film-special-effects-notification-6175/) | finn.appleton |
+| `joined` | [Notification](https://pixabay.com/sound-effects/film-special-effects-notification-6175/) | finn.appleton |
 | `jump` | [Light woosh](https://pixabay.com/sound-effects/film-special-effects-light-woosh-7119/) | sophiehall3535 |
 | `laser-grid` | [Power Buzz SFX loop](https://pixabay.com/sound-effects/technology-power-buzz-sfx-loop-86766/) | unfa |
 | `menu-move`, `menu-choose` | [Select menu](https://pixabay.com/sound-effects/film-special-effects-select-menu-47560/) | icyjim |
@@ -101,7 +105,7 @@ All are from freesound_community, an account of uploads from Freesound. The last
 | `stone-door` | tomb-door-open-stone-scrape-102748 (number 102748 on Pixabay) | look on its page |
 | `storm` | [Howling Wind](https://pixabay.com/sound-effects/nature-howling-wind-73982/) | Kodack |
 | `storm-siren` | [Siren Loop](https://pixabay.com/sound-effects/musical-siren-loop-107328/) | look on its page |
-| `switch-weapon`, `pickup` | [Item Equip](https://pixabay.com/sound-effects/film-special-effects-item-equip-6904/) | mrickey13 |
+| `switch-weapon` | [Item Equip](https://pixabay.com/sound-effects/film-special-effects-item-equip-6904/) | mrickey13 |
 | `train-horn` | [Train Horn (synthesized)](https://pixabay.com/sound-effects/city-train-horn-synthesized-39355/) | look on its page |
 | `turret-shot` | [Laser gun](https://pixabay.com/sound-effects/film-special-effects-laser-gun-72558/) | Navadaux |
 | `wade-1`, `wade-2`, `wade-3`, `wade-4` | [Wet Steps on Liquid and Dirt](https://pixabay.com/sound-effects/film-special-effects-wet-steps-on-liquid-and-dirt-59506/) | look on its page |

@@ -116,7 +116,7 @@ Level 4, the Subway:
 - [x] The lockdown is held on the platform between two tracks, everything has to come over them
 - [x] Sniper Blaster at the start, before the first fight
 - [x] Its own look: enamel tiles, platforms, benches, magnetic rails, the trains, the Lab's own station (`Tools/Art/Subway`)
-- [ ] Sounds for a train, steam and a fuse box (only the passing train is missing)
+- [x] Sounds for a train, steam and a fuse box
 - [ ] Playtest solo and with 4 players: time to cross a track, how dark the dark is, enemies and ammo
 
 The rest of v0.4:

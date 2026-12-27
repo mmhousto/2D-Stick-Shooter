@@ -70,6 +70,7 @@ public class UpgradeManager : MonoBehaviour
     public static void UpgradeChosen()
     {
         if (upgradesOwed == 0) return;
+        Sounds.PlayHere("upgrade-taken", 0.5f);
         upgradesOwed--;
         timeLeft = TIME_TO_CHOOSE;
         upgradeMenu.gameObject.SetActive(false);

@@ -58,7 +58,10 @@ SOUNDS = {
     # Things to use
     "button": cut("light-switch", 0.12, 0.4, fade=0.1),
     "lever": cut("metal-lever", 0.2, 0.68, fade=0.08),
-    "pickup": cut("item-equip", 0.08, 0.62, fade=0.1, speed=1.25),
+    "pickup": cut("item-pickup", 0.04, 0.44, fade=0.05),
+    "keycard": cut("coin-pickup", 0.07, 0.6, fade=0.15),
+    "new-weapon": cut("powerup-84510", 0.03, 0.53, fade=0.06),
+    "heal": cut("heal-up", 0.05, 0.6, fade=0.1),
     "door": cut("space-ship-door", 0.0, 1.15, fade=0.15),
     "alarm": cut("facility-alarm", 0.0, 2.978, loop=0.03),
     "beep": cut("short-beep", 0.06, 0.4, fade=0.1),
@@ -92,10 +95,14 @@ SOUNDS = {
     "boss-leap": cut("whooshboom", 0.3, 0.95, fade=0.04, rise=0.1),
     "boss-lands": cut("whooshboom", 0.94, 2.4, fade=0.7, drive=2),
     "boss-beams-charge": cut("weapon-charging", 6.2, 8.2, fade=0.1, speed=2),
+    # As long as the circles are there
+    "boss-rain": cut("r_laser_p", 0.24, 1.28, fade=0.04, speed=0.87, drive=3),
     "boss-beams": cut("laser-beam", 1.0, 7.5, loop=0.4),
     "pillar": cut("big-stone-door", 0.0, 0.9, fade=0.25, drive=2),
     # Levels
     "train-horn": cut("train-horn", 0.1, 3.3, fade=0.6),
+    # Full after three seconds, that is when the train comes
+    "train-passing": cut("train-passing", 2.2, 9.2, fade=2.4),
     "turret-shot": cut("laser-gun", 0.05, 0.42, fade=0.12),
     "storm-siren": cut("siren-loop", 0.0, 11.93, loop=0.05),
     "storm": cut("howling-wind", 1.5, 23.0, loop=2.0),
@@ -118,7 +125,9 @@ SOUNDS = {
     "menu-move": cut("select-menu", 0.03, 0.32, fade=0.08),
     "menu-choose": cut("select-menu", 0.03, 0.32, fade=0.08, speed=0.75),
     "joined": cut("notification", 1.36, 2.5, fade=0.3),
-    "upgrade": cut("notification", 3.54, 4.7, fade=0.3, speed=1.3),
+    "upgrade": cut("beep-scale", 0.0, 1.58, fade=0.15),
+    "upgrade-taken": cut("powerup-41954", 0.03, 0.53, fade=0.15),
+    "objective": cut("effect_notify", 0.15, 1.2, fade=0.3),
 }
 
 META = """fileFormatVersion: 2

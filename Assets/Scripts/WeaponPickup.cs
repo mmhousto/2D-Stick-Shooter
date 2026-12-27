@@ -9,7 +9,7 @@ public class WeaponPickup : InteractableObject
 
     protected override void OnActivated()
     {
-        Sounds.Play("pickup", transform.position, 0.8f, 0.8f);
+        Sounds.Play("new-weapon", transform.position, 0.6f);
         if (PlayerWeapons.Local != null) PlayerWeapons.Local.Take(weapon);
         gameObject.SetActive(false);
     }
