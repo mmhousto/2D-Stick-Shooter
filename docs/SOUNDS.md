@@ -43,7 +43,7 @@ python3 Tools/Audio/make_sounds.py
 
 How loud each one is stands in the code where it is played. For the weapons it is in `Assets/Weapons`.
 
-All but one are from freesound_community, an account of uploads from Freesound. The last column is who made it there.
+All are from freesound_community, an account of uploads from Freesound. The last column is who made it there.
 
 | Name in the game | Source | Made by |
 |---|---|---|
@@ -51,7 +51,7 @@ All but one are from freesound_community, an account of uploads from Freesound. 
 | `step-metal` | [Metal Steps](https://pixabay.com/sound-effects/film-special-effects-metal-steps-75081/) | look on its page |
 | `slow-motion` | eerie-slow-motion-effect-31536 (number 31536 on Pixabay) | look on its page |
 | `lever` | metal-lever-1-106665 (number 106665 on Pixabay) | look on its page |
-| `button` | light-switch-1-401152 (number 401152 on Pixabay) | freesounds-4u, an account of its own, not freesound_community |
+| `button` | light-switch-81967 (number 81967 on Pixabay) | look on its page |
 | `alarm` | [sci-fi facility alarm loop](https://pixabay.com/sound-effects/film-special-effects-sci-fi-facility-alarm-loop-96113/) | buzzsaw08 |
 | `armor-breaks` | [Hard metal impact](https://pixabay.com/sound-effects/film-special-effects-hard-metal-impact-43052/) | ronnyver |
 | `armor-hit` | [shield guard](https://pixabay.com/sound-effects/film-special-effects-shield-guard-6963/) | nekoninja |

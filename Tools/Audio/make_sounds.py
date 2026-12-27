@@ -54,7 +54,7 @@ SOUNDS = {
     "step-metal-6": cut("metal-steps", 15.7, 15.9, fade=0.08),
     "slow-motion": cut("slow-motion", 6.23, 11.05, loop=0.02, drive=2),
     # Things to use
-    "button": cut("light-switch", 0.12, 0.45, fade=0.1),
+    "button": cut("light-switch", 0.12, 0.4, fade=0.1),
     "lever": cut("metal-lever", 0.2, 0.68, fade=0.08),
     "pickup": cut("item-equip", 0.08, 0.62, fade=0.1, speed=1.25),
     "door": cut("space-ship-door", 0.0, 1.15, fade=0.15),
