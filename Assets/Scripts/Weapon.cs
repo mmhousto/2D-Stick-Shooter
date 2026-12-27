@@ -22,6 +22,11 @@ public class Weapon : ScriptableObject
     [Tooltip("How many enemies a shot goes through before it stops in the next one")]
     public int pierces;
 
+    [Header("Sound")]
+    [Tooltip("Empty: the one on the player")]
+    public AudioClip shotSound;
+    [Range(0f, 1f)] public float shotVolume = 0.4f;
+
     [Header("Ammo")]
     [Tooltip("The most one weapon can hold, in shots. Two of a kind share their ammo and hold twice as much. 0: never runs out.")]
     public int maxAmmo;

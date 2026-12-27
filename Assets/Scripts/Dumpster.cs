@@ -16,6 +16,7 @@ public class Dumpster : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("dumpster", body.position);
         StartCoroutine(Roll());
     }
 

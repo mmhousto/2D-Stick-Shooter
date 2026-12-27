@@ -24,3 +24,5 @@ MonoBehaviour:
   maxAmmo: 180
   foundAmmo: 90
   boxAmmo: 45
+  shotSound: {fileID: 8300000, guid: 84df2aaa86ed0b49d87131cf997f0108, type: 3}
+  shotVolume: 0.4

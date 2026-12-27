@@ -90,7 +90,11 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
 
     protected static void OpenDoor(GameObject door)
     {
-        if (door != null) Destroy(door);
+        if (door != null)
+        {
+            Sounds.Play("door", Sounds.MiddleOf(door), 0.7f);
+            Destroy(door);
+        }
         LevelNavMesh.Rebuild();
     }
 }

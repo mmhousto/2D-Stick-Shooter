@@ -21,6 +21,7 @@ public class SleepingZombie : InteractableObject
     public EnemyAI enemy;
 
     private float nextCheck;
+    private SoundLoop snoring;
 
     // It wakes up by itself, there is nothing to use
     protected override bool CanInteract() => false;
@@ -33,6 +34,11 @@ public class SleepingZombie : InteractableObject
     private void OnDisable()
     {
         asleep.Remove(this);
+    }
+
+    private void Start()
+    {
+        snoring = SoundLoop.On(this, "snore", 0.35f, 9f);
     }
 
     // Can be called on every peer, the server decides in coop
@@ -67,6 +73,8 @@ public class SleepingZombie : InteractableObject
     {
         asleep.Remove(this);
         StartCoroutine(GetUp());
+        if (snoring != null) snoring.IsOn = false;
+        Sounds.Play("sleeper-wakes", transform.position, 0.6f);
     }
 
     // A moment to react

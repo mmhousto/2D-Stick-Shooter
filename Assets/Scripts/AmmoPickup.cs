@@ -7,6 +7,7 @@ public class AmmoPickup : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("pickup", transform.position, 0.6f);
         if (PlayerWeapons.Local != null) PlayerWeapons.Local.TakeAmmoBox();
         gameObject.SetActive(false);
     }

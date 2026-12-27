@@ -59,6 +59,7 @@ public class Train : MonoBehaviour
         // Its headlight shines out of the tunnel first
         MoveTo(0f);
         body.gameObject.SetActive(true);
+        if (Camera.main != null) Sounds.Play("train-horn", Sounds.Closest(track, Camera.main.transform.position), 0.7f);
         for (float time = 0f; time < SECONDS_OF_WARNING; time += Time.deltaTime)
         {
             float swell = GameSettings.ReduceFlashes.IsOn ? 1f : 0.5f - 0.5f * Mathf.Cos(time * BLINKS_PER_SECOND * 2f * Mathf.PI);

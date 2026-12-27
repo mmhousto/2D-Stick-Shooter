@@ -133,7 +133,9 @@ public class PlayerWeapons : NetworkBehaviour
     public void HeatUp(Hand hand)
     {
         Weapon weapon = Holding(hand);
-        if (!heat[(int)hand].Add(weapon.heatPerShot * RunProgress.HeatPerShot) || explainedHeat) return;
+        if (!heat[(int)hand].Add(weapon.heatPerShot * RunProgress.HeatPerShot)) return;
+        Sounds.PlayHere("overheat", 0.6f);
+        if (explainedHeat) return;
         explainedHeat = true;
         ObjectiveDisplay.ShowMessage($"Your {weapon.displayName} overheated and has to cool down.\nTake short breaks, or fire with the other hand.", 5f);
     }

@@ -25,6 +25,7 @@ public class GlassWindow : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("glass", Sounds.MiddleOf(gameObject), 0.8f);
         foreach (SpriteRenderer pane in GetComponentsInChildren<SpriteRenderer>())
         {
             pane.sprite = shards;

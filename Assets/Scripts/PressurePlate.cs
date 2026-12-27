@@ -16,7 +16,9 @@ public class PressurePlate : MonoBehaviour
     // Every peer looks for itself, only the server opens the door
     private void Update()
     {
+        bool wasDown = IsDown;
         IsDown = HasWeight();
+        if (IsDown != wasDown) Sounds.Play("plate", area.center, 0.6f, IsDown ? 1f : 1.2f);
         picture.sprite = IsDown ? down : up;
     }
 

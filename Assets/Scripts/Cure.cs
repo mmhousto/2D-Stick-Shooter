@@ -5,6 +5,7 @@ public class Cure : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("secret", transform.position, 0.8f);
         ObjectiveDisplay.ShowMessage(message, 6f);
     }
 }

@@ -51,6 +51,8 @@ public class Crane : InteractableObject
     private IEnumerator Drop()
     {
         container.enabled = true;
+        Sounds.Play("beep", transform.position, 0.5f);
+        Sounds.Play("crane", area.center, 0.7f);
         for (float time = 0f; time < SECONDS_TO_FALL; time += Time.deltaTime)
         {
             float progress = time / SECONDS_TO_FALL;
@@ -63,6 +65,7 @@ public class Crane : InteractableObject
         ShowAt(0f);
         mark.color = QUIET;
         Crush();
+        Sounds.Play("container", area.center);
 
         if (water != null)
         {
@@ -77,6 +80,7 @@ public class Crane : InteractableObject
         containerCollider.enabled = true;
         yield return new WaitForSeconds(SECONDS_ON_THE_GROUND);
         containerCollider.enabled = false;
+        Sounds.Play("crane", area.center, 0.6f, 1.15f);
         for (float time = 0f; time < SECONDS_TO_LIFT; time += Time.deltaTime)
         {
             ShowAt(time / SECONDS_TO_LIFT);

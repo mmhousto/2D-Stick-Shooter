@@ -18,6 +18,7 @@ public class Keycard : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("pickup", transform.position, 0.7f, 1.2f);
         Collected = true;
         gameObject.SetActive(false);
     }

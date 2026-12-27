@@ -101,7 +101,7 @@ Level 3, the City Streets:
 - [x] ShieldedSquare in the rooms (`&`), and every fourth enemy of the lockdown
 - [x] Submachine Blaster at the start, before the first fight
 - [x] Its own look: a city of the future in ruins, with armored towers, hover cars, holograms, craters and torn cables (`Tools/Art/Streets`)
-- [ ] Sounds for a car alarm, fire and a rolling dumpster
+- [x] Sounds for a car alarm, fire and a rolling dumpster
 - [ ] Playtest solo and with 4 players, tune enemies and ammo together
 
 ## v0.4: Campaign structure, interactables and Story level 4
@@ -116,7 +116,7 @@ Level 4, the Subway:
 - [x] The lockdown is held on the platform between two tracks, everything has to come over them
 - [x] Sniper Blaster at the start, before the first fight
 - [x] Its own look: enamel tiles, platforms, benches, magnetic rails, the trains, the Lab's own station (`Tools/Art/Subway`)
-- [ ] Sounds for a train, steam and a fuse box
+- [ ] Sounds for a train, steam and a fuse box (only the passing train is missing)
 - [ ] Playtest solo and with 4 players: time to cross a track, how dark the dark is, enemies and ammo
 
 The rest of v0.4:
@@ -173,7 +173,7 @@ Level 5, the Cure Facility:
 - [x] The cure (`k`), and an exit that only opens for a team that has it
 - [x] Assault Blaster at the start, before the first fight
 - [x] Its own look (`Tools/Art/CureFacility`)
-- [ ] Sounds for turrets, lasers, plates and the boss, and music for the fight
+- [x] Sounds for turrets, lasers, plates and the boss, and music for the fight
 - [ ] Playtest solo and with 4 players: health of the boss, its attacks, turrets, ammo
 
 Part one of the story, out of the outbreak (part two follows in v0.6 to v0.10):
@@ -194,7 +194,7 @@ Level 2, the Quarantine Wing:
 - [x] The Lab leads into it, see `StoryLevels.cs`
 - [x] ArmorSquare in the rooms, and every fourth enemy of the lockdown
 - [x] Glass windows (`=` on a map), gas valves (`v`, fills the room it is in) and zombies asleep in the beds (`z`)
-- [ ] Sounds for breaking glass, leaking gas and a zombie waking up
+- [x] Sounds for breaking glass, leaking gas and a zombie waking up
 - [x] Its own look: hospital floors, walls, beds, benches, curtains, an ambulance in the bay (`Tools/Art/Quarantine`)
 - [ ] Playtest solo and with 4 players, tune enemies and ammo together
 
@@ -224,7 +224,7 @@ One new weapon per level. Level 2 introduces the Shotblaster, that is decided; t
 - [x] The Blaster overheats instead of running out: 16 shots in a row, then 2.6 seconds without it. Each hand has its own heat, and cools down after 0.6 seconds without a shot. The bar of its gauge shows it, and the weapon turns red (`heatPerShot` in its asset, `WeaponHeat`)
 - [x] Two upgrades for it: Blaster Capacity (25% more shots until it overheats) and Blaster Cooling (25% faster). Seven upgrades now, the menu still shows three at random
 - [ ] Playtest the heat, above all in the Lab and the first waves of Endless, where there is nothing else to fire
-- [ ] Sounds per weapon, and one for overheating
+- [x] Sounds per weapon, and one for overheating
 
 ## v0.6 to v0.10: the way to the government lab
 
@@ -249,7 +249,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [x] Hidden passages (`h`) behind shelves and crates. Three of them: the second Shotblaster, the second Submachine Blaster, and a relic
   - [x] Relics (`*`): references to other games, counted on the results screen. The first one is a ZombCube arcade cabinet
   - [x] Its own look (`Tools/Art/Harbor`)
-  - [ ] Sounds for water, cable, crane and hidden passages
+  - [x] Sounds for water, cable, crane and hidden passages
   - [ ] Playtest solo and with 4 players: speed in water, damage of the current, the canal, the three hidden rooms
 - [ ] v0.7: Maglev
   - [x] First playable map with 15 cars on 466x14 tiles (`MaglevLevel.cs`), 185 enemies for one player. Waves of 38, 46 and 54
@@ -260,7 +260,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [x] The land outside rushes by, slows down during the lockdown and stops when the brakes hold (`Landscape`). Slower with Reduce Flashes on
   - [x] A second Sniper Blaster behind the shelves of the baggage car, a relic in the cage car
   - [x] Its own look (`Tools/Art/Maglev`)
-  - [ ] Sounds for side doors, couplings and wind
+  - [x] Sounds for side doors, couplings and wind
   - [ ] Playtest solo and with 4 players: how hard the doors pull, how full the sleeping car is, whether the wind annoys
 - [ ] v0.8: Exclusion Zone
   - [x] First playable map with 17 areas on 262x59 tiles (`ExclusionZoneLevel.cs`), 220 enemies for one player. Waves of 42, 50 and 58
@@ -269,7 +269,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [x] Mines (`:`): 72 of them, always with a way around
   - [x] The second Assault Blaster behind a shelf of the gas station, a relic at the radar station, research data in three hidden rooms
   - [x] Its own look (`Tools/Art/ExclusionZone`)
-  - [ ] Sounds for the storm
+  - [x] Sounds for the storm
   - [ ] Playtest solo and with 4 players: time between storms, how well mines are seen, the lockdown between four shelters
 - [ ] v0.9: The Blockade
   - [x] First playable map with 17 areas on 284x60 tiles (`BlockadeLevel.cs`), 244 enemies for one player. Waves of 46, 54 and 62
@@ -279,7 +279,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [x] The level tests make sure that no light shines right behind a door, on a terminal or on the start
   - [x] A relic and research data in three hidden rooms
   - [x] Its own look (`Tools/Art/Blockade`)
-  - [ ] Sounds for searchlights
+  - [x] Sounds for searchlights
   - [ ] Playtest solo and with 4 players: speed and size of the lights, damage of the guns to players and zombies, how strong the guns of the yard are in the lockdown
 - [ ] v0.10: Government Lab, the final battle and the ending
   - [x] First playable map with 18 areas on 281x61 tiles (`GovernmentLabLevel.cs`), 255 enemies for one player. Everything from the levels before comes back once: turrets, steam, a barrel for the wall, darkness, a flooded room, sleepers and gas, lasers, searchlights, mines
@@ -289,7 +289,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [x] With each phase, more zombies: waves of 10, 12, 14, 16 and 18
   - [x] Three notes that give the government away, a relic and research data in three hidden rooms
   - [x] Its own look (`Tools/Art/GovernmentLab`)
-  - [ ] Sounds for the leap, the beams and the end of the boss, and music for the fight
+  - [x] Sounds for the leap, the beams and the end of the boss, and music for the fight
   - [ ] Playtest solo and with 4 players: how long the final battle takes (4 to 5 minutes in the simulation), the leap and the beams, and whether health and ammo last
 - [x] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside, 7: a dent in the roof of the train, 8: tracks in the ash, and 9: a gun that was bent
 - [x] Final BossSquare: more phases than in level 5, starts where that fight ended
@@ -308,7 +308,7 @@ The story is decided. How the levels play, their objects and their weapons are s
 ## v0.12: Polish and options
 
 - [ ] Art: final tilesets, enemy and player sprites and animations, VFX (muzzle flash, hits, deaths, dupe splits)
-- [ ] Audio: music per level, SFX for every action, see `SOUNDS.md` (volume settings are done). Explosions and the BlastSquare have theirs. New sound sources need `SoundVolume.Follow` to listen to them
+- [ ] Audio: music and most effects are in, `SOUNDS.md` lists what is missing. New effects are played with `Sounds` and `SoundLoop`
 - [ ] Juice: screen shake, hit-stop, damage numbers (optional)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
 - [x] Aim assist and stick dead zones for controllers (`StickRules.cs`)

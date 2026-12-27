@@ -34,6 +34,11 @@ public class Nest : MonoBehaviour
     private static string toldIn;
     private float nextLook;
 
+    private void Start()
+    {
+        SoundLoop.On(this, "nest", 0.8f, 13f);
+    }
+
     private void Update()
     {
         // Breathes, so it is not taken for a piece of furniture. The collider stays as it is.

@@ -52,6 +52,7 @@ public class SecretRoom : MonoBehaviour
         {
             if (player.IsDead || !area.Contains((Vector2)player.transform.position)) continue;
             isRevealed = true;
+            Sounds.Play("secret", player.transform.position, 0.8f);
             StartCoroutine(Reveal());
             return;
         }

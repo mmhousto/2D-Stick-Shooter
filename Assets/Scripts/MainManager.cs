@@ -67,8 +67,32 @@ public class MainManager : NetworkBehaviour
         EventSystem.current.SetSelectedGameObject(lobbyBack);
     }
 
+    // Somebody else came into the room
+    private void OnConnectionEvent(NetworkManager manager, ConnectionEventData data)
+    {
+        bool isSomebodyElse = data.EventType == ConnectionEvent.PeerConnected
+            || (data.EventType == ConnectionEvent.ClientConnected && data.ClientId != manager.LocalClientId);
+        if (isSomebodyElse) Sounds.PlayHere("joined", 0.7f);
+    }
+
+    private void ListenForOthers(bool listens)
+    {
+        if (NetworkManager.Singleton == null) return;
+        // Never twice
+        NetworkManager.Singleton.OnConnectionEvent -= OnConnectionEvent;
+        if (listens) NetworkManager.Singleton.OnConnectionEvent += OnConnectionEvent;
+    }
+
+    public override void OnDestroy()
+    {
+        ListenForOthers(false);
+        base.OnDestroy();
+    }
+
     public void SessionJoined()
     {
+        Sounds.PlayHere("joined", 0.7f);
+        ListenForOthers(true);
         createJoin.SetActive(false);
         sessions.SetActive(false);
         playerList.SetActive(true);
@@ -93,6 +117,7 @@ public class MainManager : NetworkBehaviour
 
     public void LeaveLobby()
     {
+        ListenForOthers(false);
         playerList.SetActive(false);
         createJoin.SetActive(true);
         sessions.SetActive(false);

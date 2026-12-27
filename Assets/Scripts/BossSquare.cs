@@ -151,6 +151,7 @@ public class BossSquare : NetworkBehaviour
     private void Start()
     {
         BossBar.Create(this, health);
+        Sounds.PlayHere("boss-wakes");
     }
 
     // Server in coop, local in solo. The arena is where it can go.
@@ -174,6 +175,7 @@ public class BossSquare : NetworkBehaviour
     {
         shownPhase = Phase;
         Stage stage = Stages[shownPhase];
+        Sounds.PlayHere("boss-wakes", 1f, 0.9f);
         if (stage.Tip != null) ObjectiveDisplay.ShowMessage(stage.Tip, 5f);
         if (stage.HasNewCover) BossCover.RiseAll(transform.position, Half);
         if (shownPhase == Phases - 1 && changed != null) look.sprite = changed;
@@ -184,6 +186,7 @@ public class BossSquare : NetworkBehaviour
     {
         hasFallen = true;
         isFighting = false;
+        Sounds.PlayHere("boss-falls");
         StopAllCoroutines();
         foreach (GameObject mark in marks) Destroy(mark);
         marks.Clear();
@@ -329,6 +332,7 @@ public class BossSquare : NetworkBehaviour
 
     private void FireAt(float angle)
     {
+        Sounds.Play("boss-shot", transform.position, 0.6f);
         Vector2 direction = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
         Shot.Fire(shot, (Vector2)transform.position + direction * Half, direction, false);
     }
@@ -365,6 +369,7 @@ public class BossSquare : NetworkBehaviour
     // Runs on every peer: a red path first, then whoever is on it gets hit once
     private IEnumerator ShowCharge(Vector2 from, Vector2 to)
     {
+        Sounds.Play("boss-charge", from);
         SpriteRenderer path = new GameObject("Charge Warning").AddComponent<SpriteRenderer>();
         Vector2 way = to - from;
         path.sprite = warning;
@@ -427,6 +432,7 @@ public class BossSquare : NetworkBehaviour
     // Runs on every peer: the square it lands on, then the wave
     private IEnumerator ShowLeap(Vector2 from, Vector2 to)
     {
+        Sounds.Play("boss-leap", from, 0.8f);
         SpriteRenderer landing = Mark(warning, -1);
         landing.transform.position = to;
         landing.transform.localScale = new Vector3(2f * Half, 2f * Half, 1f);
@@ -446,6 +452,7 @@ public class BossSquare : NetworkBehaviour
         look.sortingOrder = order;
         body.enabled = true;
         Erase(landing);
+        Sounds.Play("boss-lands", to);
 
         Health player = Health.Local;
         bool isHit = player != null && !player.IsDead && SquareDistance(player, to) < Half + 0.4f;
@@ -488,10 +495,16 @@ public class BossSquare : NetworkBehaviour
     {
         SpriteRenderer[] beams = new SpriteRenderer[BEAMS];
         for (int i = 0; i < BEAMS; i++) beams[i] = Mark(warning, 1);
+        Sounds.Play("boss-beams-charge", transform.position, 0.8f);
+        SoundLoop humming = SoundLoop.On(this, "boss-beams", 0.6f, 28f);
+        humming.IsOn = false;
+        // Also gone when it falls while they are on
+        marks.Add(humming.gameObject);
         float nextHit = 0f;
         for (float time = -SECONDS_BEFORE_BEAMS; time < SECONDS_OF_BEAMS; time += Time.deltaTime)
         {
             bool isOn = time >= 0f;
+            humming.IsOn = isOn;
             Health player = Health.Local;
             Vector2 center = transform.position;
             for (int i = 0; i < BEAMS; i++)
@@ -515,6 +528,8 @@ public class BossSquare : NetworkBehaviour
             yield return null;
         }
         foreach (SpriteRenderer beam in beams) Erase(beam);
+        marks.Remove(humming.gameObject);
+        Destroy(humming.gameObject);
     }
 
     // Server in coop, local in solo

@@ -12,6 +12,7 @@ public class HealthStation : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("upgrade", transform.position, 0.6f, 0.8f);
         if (!HasControl) return;
         foreach (Health player in Health.Players) player.GetFullHP();
     }

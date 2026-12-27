@@ -35,6 +35,7 @@ public class StoryEnding : MonoBehaviour
     public static void Show()
     {
         if (instance != null) return;
+        AudioManager.Play(AudioManager.Moment.Ending);
         RectTransform root = MenuUI.Screen("Ending", ORDER, Color.black);
         instance = root.gameObject.AddComponent<StoryEnding>();
         instance.root = root;

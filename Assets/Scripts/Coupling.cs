@@ -80,6 +80,7 @@ public class Coupling : InteractableObject
     {
         ObjectiveDisplay.ShowMessage("The coupling is coming loose!", SECONDS_OF_WARNING + 1f);
         Vector3 place = transform.localPosition;
+        Sounds.Play("clang", transform.position);
         for (float time = 0f; time < SECONDS_OF_WARNING; time += Time.deltaTime)
         {
             transform.localPosition = place + new Vector3(Mathf.Sin(time * 50f) * 0.05f, 0f);
@@ -90,6 +91,7 @@ public class Coupling : InteractableObject
         isShut = true;
         BringAlong();
         shutter.SetActive(true);
+        Sounds.Play("container", transform.position);
         LevelNavMesh.Rebuild();
         Silence();
         List<(EnemyAI enemy, int lives)> passengers = HasControl ? TakePassengers() : new List<(EnemyAI, int)>();

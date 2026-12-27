@@ -14,6 +14,8 @@ public class LockdownTerminal : InteractableObject
     private const int MOST_ALIVE = 40;
     private const float ALARM_SPEED = 2.5f;
     private const float SECONDS_AFTER_BOSS = 3f;
+    // The light goes on until the end, nobody wants to hear a siren for that long
+    private const float SECONDS_OF_SIREN = 9f;
 
     public RemoteDoor exit;
     [Tooltip("The door that shuts behind the team. Inactive until the lockdown starts, the exit opens it again.")]
@@ -36,6 +38,7 @@ public class LockdownTerminal : InteractableObject
         {
             BringInside();
             entrance.SetActive(true);
+            Sounds.Play("door", Sounds.MiddleOf(entrance), 0.8f, 0.7f);
             LevelNavMesh.Rebuild();
         }
         StartCoroutine(FlashAlarm());
@@ -73,15 +76,20 @@ public class LockdownTerminal : InteractableObject
         alarm.lightType = Light2D.LightType.Point;
         alarm.color = new Color(1f, 0.1f, 0.05f);
         alarm.pointLightOuterRadius = room.size.magnitude * 0.6f;
+        SoundLoop siren = SoundLoop.On(alarm, "alarm", 0.4f, 20f, ear => Sounds.Closest(room, ear));
+        AudioManager.Play(boss == null ? AudioManager.Moment.Fight : boss.isFinal ? AudioManager.Moment.FinalBoss : AudioManager.Moment.Boss);
+        float quietFrom = Time.time + SECONDS_OF_SIREN;
 
         while (exit != null && !exit.WasUsed)
         {
             // Swells slowly, far from what is a risk for people who react to flashing lights
             float swell = GameSettings.ReduceFlashes.IsOn ? 0.5f : (1f - Mathf.Cos(Time.time * ALARM_SPEED)) / 2f;
             alarm.intensity = Mathf.Lerp(0.1f, 0.7f, swell);
+            siren.IsOn = Time.time < quietFrom;
             yield return null;
         }
         Destroy(alarm.gameObject);
+        AudioManager.Play(AudioManager.Moment.Usual);
     }
 
     private IEnumerator RunWaves()

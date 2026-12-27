@@ -99,6 +99,7 @@ public class Shield : NetworkBehaviour
         bool breaks = amount <= 0 && shown > 0;
         shown = amount;
 
+        if (breaks) Sounds.Play("armor-breaks", transform.position, 0.7f, 1.15f);
         if (breaks)
             foreach (SpriteRenderer picture in pictures) FallingPlate.Drop(picture, transform.position);
         small.gameObject.SetActive(amount > 0);
@@ -109,6 +110,7 @@ public class Shield : NetworkBehaviour
     public void Pulse()
     {
         if (!isActiveAndEnabled || !small.gameObject.activeSelf) return;
+        Sounds.Play("armor-hit", transform.position, 0.4f, 1.15f);
         if (pulse != null) StopCoroutine(pulse);
         pulse = StartCoroutine(PulseCoroutine());
     }

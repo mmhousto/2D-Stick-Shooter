@@ -11,6 +11,7 @@ public class EnemyAI : MonoBehaviour
     private const float ALERT_SECONDS = 4f;
     // The size of its trigger
     private const float SEES = 10f;
+    private const float SHORTEST_QUIET = 4f, LONGEST_QUIET = 14f;
 
     public Transform player;
     public NavMeshAgent agent;
@@ -42,6 +43,7 @@ public class EnemyAI : MonoBehaviour
     protected Color originalColor;
     private float nextRetarget;
     private float alertUntil;
+    private float nextGrowl;
     private bool hasLostPlayer;
     private int lifeInTheDark = -1;
     private Coroutine flash;
@@ -96,6 +98,9 @@ public class EnemyAI : MonoBehaviour
         GivesXP = true;
         hasLostPlayer = false;
         flash = null;
+        nextGrowl = 0f;
+        // On every peer. Not when the whole level goes.
+        if (gameObject.scene.isLoaded) PlayDeath();
         if (spriteRenderer != null)
             spriteRenderer.color = originalColor;
 
@@ -112,8 +117,25 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
+    // What blows up does not need one, and a boss never gets here
+    private void PlayDeath()
+    {
+        if (TryGetComponent(out BlastSquare _)) return;
+        Sounds.Play("zombie-dies", transform.position, 0.45f);
+        if (TryGetComponent(out SplitOnDeath _)) Sounds.Play("split", transform.position, 0.6f);
+    }
+
+    private void Growl()
+    {
+        if (Time.time < nextGrowl) return;
+        // Quiet at first, a group does not start all at once
+        if (nextGrowl > 0f && !TryGetComponent(out BossSquare _)) Sounds.Play("growl", transform.position, 0.45f);
+        nextGrowl = Time.time + Random.Range(SHORTEST_QUIET, LONGEST_QUIET);
+    }
+
     private void Update()
     {
+        Growl();
         if (!HasControl) return;
 
         if (player == null || Time.time >= nextRetarget)

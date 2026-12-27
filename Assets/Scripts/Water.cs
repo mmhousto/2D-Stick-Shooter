@@ -34,6 +34,8 @@ public class Water : MonoBehaviour
     private float tiles;
     private float nextStep;
     private int step;
+    // Where everybody was at the last ripple, standing still is quiet
+    private readonly Dictionary<Health, Vector2> waded = new Dictionary<Health, Vector2>();
 
     private void OnEnable()
     {
@@ -72,6 +74,7 @@ public class Water : MonoBehaviour
             ring.Age = Random.value * ring.Seconds;
             ripples.Add(ring);
         }
+        SoundLoop.On(this, "water", 0.2f, 12f, ClosestTo);
         if (isDeep) return;
         for (int i = 0; i < STEP_RIPPLES; i++) steps.Add(Create());
     }
@@ -90,7 +93,27 @@ public class Water : MonoBehaviour
         nextStep = Time.time + SECONDS_BETWEEN_STEPS;
         foreach (Health player in Health.Players)
             if (!player.IsDead && Contains(player.transform.position))
+            {
                 Place(steps[step++ % steps.Count], player.transform.position, 0.8f, 1.9f, 0.7f);
+                Vector2 position = player.transform.position;
+                if (waded.TryGetValue(player, out Vector2 last) && (last - position).sqrMagnitude > 0.04f) Sounds.Play("wade", position, 0.35f);
+                waded[player] = position;
+            }
+    }
+
+    private Vector2 ClosestTo(Vector2 ear)
+    {
+        Vector2 best = ear;
+        float nearest = float.MaxValue;
+        foreach (Rect area in areas)
+        {
+            Vector2 candidate = Sounds.Closest(area, ear);
+            float distance = (candidate - ear).sqrMagnitude;
+            if (distance >= nearest) continue;
+            nearest = distance;
+            best = candidate;
+        }
+        return best;
     }
 
     private Ripple Create()

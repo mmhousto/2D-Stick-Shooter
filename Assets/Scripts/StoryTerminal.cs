@@ -14,6 +14,7 @@ public class StoryTerminal : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play(isNote ? "paper" : "beep", transform.position, 0.5f);
         ObjectiveDisplay.ShowMessage(log, SECONDS, frame, textColor);
     }
 }

@@ -63,11 +63,14 @@ public class SteamPipe : InteractableObject
         float length = flow.x != 0f ? full.x : full.y, width = flow.x != 0f ? full.y : full.x;
         Vector2 start = (Vector2)middle - flow * length / 2f;
         Puff[] puffs = CreatePuffs(length, width);
+        Sounds.Play("overheat", start);
+        SoundLoop hiss = SoundLoop.On(this, "steam", 0.5f, 16f, ear => Sounds.Closest(new Rect((Vector2)middle - full / 2f, full), ear));
 
         float nextHit = 0f;
         for (float time = 0f; time < SECONDS + SECONDS_TO_CLEAR; time += Time.deltaTime)
         {
             float density = Mathf.Clamp01((SECONDS + SECONDS_TO_CLEAR - time) / SECONDS_TO_CLEAR);
+            hiss.Volume = 0.5f * density;
             // Shoots out of the pipe first. It only hurts as far as it has come, see HurtEverybody.
             float reach = length * Mathf.Clamp01(time / SECONDS_TO_FILL);
             foreach (Puff puff in puffs) Move(puff, start, flow, length, width, reach, density);
@@ -81,6 +84,7 @@ public class SteamPipe : InteractableObject
             yield return null;
         }
         foreach (Puff puff in puffs) Destroy(puff.Look.gameObject);
+        Destroy(hiss.gameObject);
     }
 
     private Puff[] CreatePuffs(float length, float width)

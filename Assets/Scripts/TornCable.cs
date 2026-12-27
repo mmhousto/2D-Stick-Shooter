@@ -65,6 +65,7 @@ public class TornCable : InteractableObject
     {
         wait = SECONDS_BETWEEN;
         StartCoroutine(Pulse());
+        Sounds.Play("spark", transform.position, 0.6f);
     }
 
     private IEnumerator Pulse()
@@ -78,6 +79,7 @@ public class TornCable : InteractableObject
         }
 
         float nextHit = 0f;
+        Sounds.Play("zap", transform.position, 0.7f);
         for (float time = 0f; time < SECONDS_LIVE; time += Time.deltaTime)
         {
             bool isDim = !isSteady && Mathf.FloorToInt(time * FLICKERS_PER_SECOND) % 2 == 1;

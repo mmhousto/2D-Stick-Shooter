@@ -18,6 +18,8 @@ public class LaserGrid : InteractableObject
     private void Awake()
     {
         GetComponent<Collider2D>().excludeLayers = LayerMask.GetMask("Bullet");
+        Collider2D body = GetComponent<Collider2D>();
+        SoundLoop.On(this, "laser-grid", 0.6f, 10f, ear => body.bounds.ClosestPoint(ear));
     }
 
     // Destroyed on every peer, so everybody sees it by itself
@@ -28,7 +30,9 @@ public class LaserGrid : InteractableObject
 
     protected override void OnActivated()
     {
-        OpenDoor(gameObject);
+        Sounds.Play("power-down", Sounds.MiddleOf(gameObject), 0.7f);
+        Destroy(gameObject);
+        LevelNavMesh.Rebuild();
     }
 
     // Each machine hurts its own player

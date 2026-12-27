@@ -68,6 +68,16 @@ public class Health : NetworkBehaviour
     private void OnDisable()
     {
         Players.Remove(this);
+        // Every peer loses it by itself. Not when the whole level goes.
+        if (!IsPlayer && enemy == null && gameObject.scene.isLoaded) PlayBroken();
+    }
+
+    private void PlayBroken()
+    {
+        // These blow up instead
+        if (TryGetComponent(out ExplosiveBarrel _) || TryGetComponent(out Car _)) return;
+        string sound = TryGetComponent(out Nest _) ? "nest-dies" : name.StartsWith("Laser Emitter") ? "armor-breaks" : "crate-breaks";
+        Sounds.Play(sound, transform.position, 0.7f);
     }
 
     public override void OnNetworkSpawn()
@@ -107,6 +117,8 @@ public class Health : NetworkBehaviour
     private void OnHealthChanged(int previous, int current)
     {
         if (current < previous && enemy != null) enemy.Flash();
+        // Lower when somebody goes down
+        if (current < previous && IsPlayer) Sounds.Play("hurt", transform.position, current > 0 ? 0.5f : 0.8f, current > 0 ? 1f : 0.7f);
         if (playerManager != null)
         {
             playerManager.SetAlive(current > 0);

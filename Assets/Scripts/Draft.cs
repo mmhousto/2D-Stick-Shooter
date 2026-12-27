@@ -39,16 +39,20 @@ public class Draft : MonoBehaviour
     private const int MOST_STREAKS = 50;
 
     private Streak[] streaks;
+    private SoundLoop howling;
 
     private void OnEnable()
     {
         blowing.Add(this);
         if (streaks == null) CreateStreaks();
+        if (howling == null) howling = SoundLoop.On(this, "wind", opening.width > 0f ? 0.6f : 0.3f, 14f, ear => Sounds.Closest(area, ear));
+        howling.IsOn = true;
     }
 
     private void OnDisable()
     {
         blowing.Remove(this);
+        if (howling != null) howling.IsOn = false;
         foreach (Streak air in streaks)
             if (air.Look != null) air.Look.color = Color.clear;
     }

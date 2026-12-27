@@ -47,6 +47,8 @@ public class Car : InteractableObject
         alarm.lightType = Light2D.LightType.Point;
         alarm.color = new Color(1f, 0.55f, 0.1f);
         alarm.pointLightOuterRadius = 5f;
+        SoundLoop.On(fire, "car-alarm", 0.6f, 24f);
+        SoundLoop.On(fire, "fire", 0.5f, 18f);
 
         for (float time = 0f; time < SECONDS_TO_EXPLODE; time += Time.deltaTime)
         {

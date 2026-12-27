@@ -108,6 +108,7 @@ public class Turret : MonoBehaviour
         for (int i = 0; i < BURST; i++)
         {
             Vector2 direction = barrel.transform.right;
+            Sounds.Play("turret-shot", transform.position, 0.45f);
             Shot.Fire(isOurs ? ownShot : shot, (Vector2)transform.position + direction * MUZZLE, direction, isOurs, ownCollider);
             yield return new WaitForSeconds(SECONDS_BETWEEN_SHOTS);
         }

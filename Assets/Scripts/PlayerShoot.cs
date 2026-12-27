@@ -101,6 +101,8 @@ public class PlayerShoot : NetworkBehaviour
     {
         Gun gun = guns[(int)hand];
         if (gun.weapon == weapon) return;
+        // Not for what everybody starts with
+        if (gun.weapon != null) Sounds.Play("switch-weapon", transform.position, 0.4f);
 
         // A shot that was about to leave belongs to the other weapon. Its waiting time stays, or switching back and
         // forth would be a way to fire a slow weapon faster.
@@ -209,6 +211,7 @@ public class PlayerShoot : NetworkBehaviour
         if (!isFiring || gun.wait > 0 || gun.weapon == null) return;
         if (!weapons.HasAmmo(gun.hand))
         {
+            Sounds.PlayHere("empty", 0.5f);
             weapons.PutAwayEmpty(gun.hand);
             return;
         }
@@ -271,7 +274,9 @@ public class PlayerShoot : NetworkBehaviour
         SleepingZombie.Hear(position, SleepingZombie.GUNFIRE);
         if (bulletPool == null) return;
 
-        if (playerSoundEffects != null)
+        if (weapon.shotSound != null)
+            Sounds.Play(weapon.shotSound, position, weapon.shotVolume);
+        else if (playerSoundEffects != null)
             playerSoundEffects.Play();
 
         for (int i = 0; i < weapon.pellets; i++)

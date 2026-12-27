@@ -24,6 +24,7 @@ public class PowerSwitch : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("spark", transform.position, 0.6f);
         isOn = true;
 
         int on = 0;

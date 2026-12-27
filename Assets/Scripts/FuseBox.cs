@@ -45,6 +45,7 @@ public class FuseBox : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("spark", transform.position, 0.6f);
         dark.Remove(this);
         foreach (Light2D lamp in lamps) lamp.enabled = true;
         ObjectiveDisplay.ShowMessage("The lights are on.\nNow they see you too.", 4f);

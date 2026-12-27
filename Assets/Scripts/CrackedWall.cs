@@ -26,6 +26,7 @@ public class CrackedWall : MonoBehaviour
     // Runs on every peer
     public void Break()
     {
+        Sounds.Play("pillar", Sounds.MiddleOf(gameObject), 0.8f);
         gameObject.SetActive(false);
         Destroy(gameObject);
         LevelNavMesh.Rebuild();

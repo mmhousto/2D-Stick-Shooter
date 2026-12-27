@@ -34,6 +34,7 @@ public class FuelTrail : MonoBehaviour
     private bool isLit;
     private float time;
     private float nextHit;
+    private SoundLoop crackling;
 
     private void OnEnable()
     {
@@ -67,11 +68,27 @@ public class FuelTrail : MonoBehaviour
                 picture = puddle.GetComponent<SpriteRenderer>(),
                 start = (((Vector2)(puddle.position - position)).magnitude - nearest) / SPREAD
             });
+        // After that, its other children are the puddles
+        crackling = SoundLoop.On(this, "fire", 0.5f, 14f, ClosestFire);
+    }
+
+    private Vector2 ClosestFire(Vector2 ear)
+    {
+        // Far away when nothing burns
+        Vector2 best = ear + Vector2.up * 1000f;
+        foreach (Puddle puddle in puddles)
+            if (puddle.fire != null && ((Vector2)puddle.fire.transform.position - ear).sqrMagnitude < (best - ear).sqrMagnitude)
+                best = puddle.fire.transform.position;
+        return best;
     }
 
     private void Update()
     {
-        if (puddles.Count == 0) return;
+        if (puddles.Count == 0)
+        {
+            if (crackling != null) crackling.IsOn = false;
+            return;
+        }
         time += Time.deltaTime;
 
         bool hits = InteractableObject.HasControl && time >= nextHit;

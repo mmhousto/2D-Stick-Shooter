@@ -12,6 +12,7 @@ public class Relic : InteractableObject
 
     protected override void OnActivated()
     {
+        Sounds.Play("secret", transform.position, 0.8f);
         ObjectiveDisplay.ShowMessage(text, SECONDS, frame, textColor);
         if (HasControl) NetworkGameManager.Instance.AwardXP(xp);
     }

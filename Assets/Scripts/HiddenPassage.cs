@@ -29,6 +29,7 @@ public class HiddenPassage : MonoBehaviour
         {
             if (player.IsDead || !reach.Contains((Vector2)player.transform.position)) continue;
             enabled = false;
+            Sounds.Play("stone-door", area.center, 0.7f);
             StartCoroutine(Open());
             return;
         }

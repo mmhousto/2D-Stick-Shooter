@@ -108,6 +108,7 @@ public class Armor : NetworkBehaviour
     {
         if (amount < shown) enemy.Flash();
         bool breaks = amount <= 0 && shown > 0;
+        if (amount < shown) Sounds.Play(breaks ? "armor-breaks" : "armor-hit", transform.position, breaks ? 0.7f : 0.4f);
         shown = amount;
 
         foreach (SpriteRenderer worn in plates)

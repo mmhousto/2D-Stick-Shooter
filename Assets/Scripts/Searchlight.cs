@@ -30,6 +30,7 @@ public class Searchlight : MonoBehaviour
 
     private bool isOurs;
     private bool isAlarmed;
+    private bool hadPlayer;
     private float walked;
     private float length;
     private float nextLook;
@@ -63,6 +64,10 @@ public class Searchlight : MonoBehaviour
         {
             nextLook = Time.time + SECONDS_BETWEEN_LOOKS;
             isAlarmed = !isOurs && ShowsAnybody();
+            // Only a warning for whom it is about
+            bool hasPlayer = !isOurs && Health.Local != null && !Health.Local.IsDead && Shows(Health.Local.transform.position);
+            if (hasPlayer && !hadPlayer) Sounds.PlayHere("spotted", 0.6f);
+            hadPlayer = hasPlayer;
         }
         color = Color.Lerp(color, isOurs ? ownColor : isAlarmed ? ALARMED : CALM, COLORS_PER_SECOND * Time.deltaTime);
         Paint();

@@ -62,6 +62,7 @@ public class UpgradeManager : MonoBehaviour
     {
         if (upgradesOwed == 0) timeLeft = TIME_TO_CHOOSE;
         upgradesOwed++;
+        Sounds.PlayHere("upgrade", 0.7f);
         if (!IsCoop) GameTime.SetUpgradePause(true);
     }
 

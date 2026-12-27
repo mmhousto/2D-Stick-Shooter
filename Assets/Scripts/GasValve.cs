@@ -14,15 +14,20 @@ public class GasValve : InteractableObject
     private float nextHit;
     private float density = 1f;
     private Color color;
+    private SoundLoop hiss;
 
     private void Start()
     {
         color = gas.color;
+        Bounds area = gas.bounds;
+        hiss = SoundLoop.On(this, "steam", 0.25f, 14f, ear => area.ClosestPoint(ear));
     }
 
     protected override void OnActivated()
     {
         isClosed = true;
+        Sounds.Play("clang", transform.position, 0.5f);
+        hiss.IsOn = false;
     }
 
     private void Update()

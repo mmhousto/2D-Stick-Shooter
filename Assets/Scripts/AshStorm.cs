@@ -54,6 +54,7 @@ public class AshStorm : MonoBehaviour
     private bool isHere;
     // From 0 to 1
     private float strength;
+    private SoundLoop siren, wind;
 
     private void OnEnable()
     {
@@ -84,6 +85,10 @@ public class AshStorm : MonoBehaviour
         }
         Show(0f);
         ShowLights(0f);
+        // Everywhere in the level
+        siren = SoundLoop.On(this, "storm-siren", 0.45f, 1f, ear => ear);
+        wind = SoundLoop.On(this, "storm", 1f, 1f, ear => ear);
+        siren.IsOn = wind.IsOn = false;
     }
 
     // While it blows
@@ -125,6 +130,7 @@ public class AshStorm : MonoBehaviour
     private IEnumerator Pass()
     {
         isComing = true;
+        siren.IsOn = true;
         if (IsLocalPlayerOutside()) ObjectiveDisplay.ShowMessage("Ash storm! Get under a roof, follow the white lights.", SECONDS_OF_WARNING);
         for (float time = 0f; time < SECONDS_OF_WARNING; time += Time.deltaTime)
         {
@@ -135,10 +141,14 @@ public class AshStorm : MonoBehaviour
         }
 
         isHere = true;
+        siren.IsOn = false;
+        wind.IsOn = true;
         float nextHit = SECONDS_BETWEEN_HITS;
         for (float time = 0f; time < SECONDS; time += Time.deltaTime)
         {
             Show(Mathf.Lerp(WARNING_HAZE / HAZE, 1f, time * 2f));
+            // Quieter under a roof
+            wind.Volume = IsLocalPlayerOutside() ? 1f : 0.5f;
             if (time >= nextHit)
             {
                 nextHit += SECONDS_BETWEEN_HITS;
@@ -149,6 +159,7 @@ public class AshStorm : MonoBehaviour
         }
         isHere = false;
 
+        wind.IsOn = false;
         for (float time = 0f; time < SECONDS_TO_CLEAR; time += Time.deltaTime)
         {
             float left = 1f - time / SECONDS_TO_CLEAR;
