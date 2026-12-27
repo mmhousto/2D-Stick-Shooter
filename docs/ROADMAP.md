@@ -283,7 +283,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Playtest solo and with 4 players: speed and size of the lights, damage of the guns to players and zombies, how strong the guns of the yard are in the lockdown
 - [ ] v0.10: Government Lab, the final battle and the ending
   - [x] First playable map with 18 areas on 281x61 tiles (`GovernmentLabLevel.cs`), 255 enemies for one player. Everything from the levels before comes back once: turrets, steam, a barrel for the wall, darkness, a flooded room, sleepers and gas, lasers, searchlights, mines
-  - [ ] Build and push its scene
+  - [x] Its scene is built, and the Blockade leads into it
   - [x] The final BossSquare (`isFinal` on `FinalBossSquare.prefab`, `FINAL_FIGHT` in `BossSquare.cs`): five phases, and the first is the last one of level 5. New attacks: a leap with a shock wave, turning beams, explosions out of the floor. Every one is shown before it hurts, and can be jumped over, walked out of or waited out behind a pillar
   - [x] New pillars come up in phases 3 and 5
   - [x] With each phase, more zombies: waves of 10, 12, 14, 16 and 18
@@ -308,7 +308,7 @@ The story is decided. How the levels play, their objects and their weapons are s
 ## v0.12: Polish and options
 
 - [ ] Art: final tilesets, enemy and player sprites and animations, VFX (muzzle flash, hits, deaths, dupe splits)
-- [ ] Audio: music per level, SFX for every action (volume settings are done). Explosions and the BlastSquare have theirs. New sound sources need `SoundVolume.Follow` to listen to them
+- [ ] Audio: music per level, SFX for every action, see `SOUNDS.md` (volume settings are done). Explosions and the BlastSquare have theirs. New sound sources need `SoundVolume.Follow` to listen to them
 - [ ] Juice: screen shake, hit-stop, damage numbers (optional)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
 - [x] Aim assist and stick dead zones for controllers (`StickRules.cs`)
