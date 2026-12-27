@@ -33,6 +33,8 @@ SOUNDS = {
     "shot-assault": cut("blaster-2", 0.03, 0.42, fade=0.25),
     "shot-sniper": cut("sniper-rifle", 0.03, 1.9, fade=0.9, drive=3),
     "overheat": cut("steam_burst-6822.", 0.02, 1.1, fade=0.4),
+    # The last ticks
+    "cooled": cut("recharge-sound", 4.48, 5.08, fade=0.03),
     "empty": cut("empty-gun", 0.03, 0.39, fade=0.05),
     "switch-weapon": cut("item-equip", 0.08, 0.62, fade=0.1),
     "jump": cut("light-woosh", 1.3, 1.8, fade=0.15, rise=0.05),

@@ -149,7 +149,12 @@ public class PlayerWeapons : NetworkBehaviour
     private void Update()
     {
         if (!IsLocal) return;
-        foreach (WeaponHeat hand in heat) hand.Cool(Time.deltaTime, COOLING_PER_SECOND * RunProgress.Cooling);
+        for (int hand = 0; hand < heat.Length; hand++)
+        {
+            bool isReady = heat[hand].Cool(Time.deltaTime, COOLING_PER_SECOND * RunProgress.Cooling);
+            // Not for one that was put away meanwhile
+            if (isReady && Holding((Hand)hand).heatPerShot > 0f) Sounds.PlayHere("cooled", 0.6f);
+        }
         ShowAmmo();
         if (PauseManager.isPaused || GameTime.IsFrozen)
         {
