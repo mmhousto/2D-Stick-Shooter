@@ -28,7 +28,7 @@ What the game has, what it still needs, and where each file is from. Fill in the
 
 ### Music (loops)
 
-| | For | Search |
+| | For | Listen to first | Search |
 |---|---|---|---|
 | 1 | Story levels, calm | [Wrong Planet - Ambience](https://pixabay.com/music/ambient-wrong-planet-ambience-141779/) by Giri_IS<br>[Dark Ambient Drone](https://pixabay.com/music/ambient-dark-ambient-drone-258069/) by Liecio | [dark ambient sci-fi loop](https://pixabay.com/music/search/dark%20ambient%20sci-fi%20loop/) |
 | 1 | Story levels, lockdown and Endless | [2090 (loop)](https://pixabay.com/music/beats-2090-cyberpunk-warrior-action-adventure-loop-104bpm-122325/) by Giazalea<br>[Corebreaker](https://pixabay.com/music/upbeat-corebreaker-331971/) by Open_Audio_Lab | [industrial action loop](https://pixabay.com/music/search/industrial%20action%20loop/), [cyberpunk drum and bass](https://pixabay.com/music/search/cyberpunk%20drum%20and%20bass/) |
@@ -39,7 +39,7 @@ What the game has, what it still needs, and where each file is from. Fill in the
 
 ### Weapons and player
 
-| | For | Search |
+| | For | Listen to first | Search |
 |---|---|---|---|
 | 1 | Shotblaster | [Heavy Mounted Assault Plasma Gun](https://pixabay.com/sound-effects/film-special-effects-heavy-mounted-assault-plasma-gun-37856/) by freesound_community | [sci-fi shotgun](https://pixabay.com/sound-effects/search/sci-fi%20shotgun/), [plasma shotgun](https://pixabay.com/sound-effects/search/plasma%20shotgun/) |
 | 1 | Submachine Blaster | [Retro Laser Gun Shot](https://pixabay.com/sound-effects/retro-laser-gun-shot-96367/) by Gregor Quendel<br>Sci-Fi Blaster Shot by Universfield | [short laser shot](https://pixabay.com/sound-effects/search/short%20laser%20shot/), [blaster rapid](https://pixabay.com/sound-effects/search/blaster%20rapid/) |
@@ -56,7 +56,7 @@ What the game has, what it still needs, and where each file is from. Fill in the
 
 ### Things to pick up and use
 
-| | For | Search |
+| | For | Listen to first | Search |
 |---|---|---|---|
 | 1 | Ammo, weapon, keycard | Item Pickup by TommasoMotteran<br>Item Pickup (3) by Yodguard | [item pickup](https://pixabay.com/sound-effects/search/item%20pickup/), [ammo pickup](https://pixabay.com/sound-effects/search/ammo%20pickup/), [keycard beep](https://pixabay.com/sound-effects/search/keycard%20beep/) |
 | 1 | Health station | [Health Pickup](https://pixabay.com/sound-effects/film-special-effects-health-pickup-6860/) by freesound_community | [healing sci-fi](https://pixabay.com/sound-effects/search/healing%20sci-fi/), [medkit](https://pixabay.com/sound-effects/search/medkit/) |
@@ -69,7 +69,7 @@ What the game has, what it still needs, and where each file is from. Fill in the
 
 ### Enemies
 
-| | For | Search |
+| | For | Listen to first | Search |
 |---|---|---|---|
 | 1 | Zombies, 3 or 4 different growls | Zombie Voice - Growl by PhatPhrogStudio<br>Zombie Growl 02 by freesound_community<br>Zombie SFX by DRAGON-STUDIO | [zombie growl](https://pixabay.com/sound-effects/search/zombie%20growl/), [monster growl short](https://pixabay.com/sound-effects/search/monster%20growl%20short/) |
 | 1 | Zombie dies | Zombie Dying Sound by DRAGON-STUDIO (8 s, cut it) | [zombie death](https://pixabay.com/sound-effects/search/zombie%20death/), [squish](https://pixabay.com/sound-effects/search/squish/) |
@@ -80,7 +80,7 @@ What the game has, what it still needs, and where each file is from. Fill in the
 
 ### Bosses
 
-| | For | Search |
+| | For | Listen to first | Search |
 |---|---|---|---|
 | 1 | Wakes up, new phase | [Large Monster Roar](https://pixabay.com/sound-effects/film-special-effects-large-monster-roar-195717/) by DavidDumaisAudio<br>[Monster Roar](https://pixabay.com/sound-effects/horror-monster-roar-131214/) by Universfield | [monster roar](https://pixabay.com/sound-effects/search/monster%20roar/) |
 | 1 | Shot | [Alien Weapon Firing](https://pixabay.com/sound-effects/film-special-effects-alien-weapon-firing-205255/) by Alex_Jauk | [heavy plasma shot](https://pixabay.com/sound-effects/search/heavy%20plasma%20shot/) |
@@ -91,7 +91,7 @@ What the game has, what it still needs, and where each file is from. Fill in the
 
 ### Levels
 
-| | For | Search |
+| | For | Listen to first | Search |
 |---|---|---|---|
 | 1 | Train, warning and passing (level 4) | [Train Horn](https://pixabay.com/sound-effects/city-train-horn-337875/) by TanwerAman (horn, then the train passes) | [train horn](https://pixabay.com/sound-effects/search/train%20horn/), [subway passing](https://pixabay.com/sound-effects/search/subway%20passing/) |
 | 1 | Turret shot (5, 9, 10) | [Laser Gun](https://pixabay.com/sound-effects/film-special-effects-laser-gun-174976/) by VoiceBosch | [turret fire sci-fi](https://pixabay.com/sound-effects/search/turret%20fire%20sci-fi/) |
@@ -107,7 +107,7 @@ What the game has, what it still needs, and where each file is from. Fill in the
 
 ### Menus
 
-| | For | Search |
+| | For | Listen to first | Search |
 |---|---|---|---|
 | 1 | Move, choose, back | [Cyber UI Click](https://pixabay.com/sound-effects/film-special-effects-cyber-ui-click-527091/) by SoundShelfStudio<br>UI Click - Menu - Modern Interface - Select by RescopicSound | [ui click sci-fi](https://pixabay.com/sound-effects/search/ui%20click%20sci-fi/) |
 | 2 | Player joins, ready |  | [notification sci-fi](https://pixabay.com/sound-effects/search/notification%20sci-fi/) |
