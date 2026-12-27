@@ -181,9 +181,10 @@ public class Health : NetworkBehaviour
     // Server in coop, local in solo
     private void Die(ulong by)
     {
-        if (TryGetComponent(out BossSquare _))
+        if (TryGetComponent(out BossSquare boss))
         {
-            // Stays where it fell, and is no kill, see BossSquare
+            // Stays where it fell. The first time that is no kill, see BossSquare.
+            if (boss.isFinal) NetworkGameManager.Instance.CountKill(by);
             NetworkGameManager.Instance.AwardXP(enemy.data.xp);
             EnemyPool.instance.Retire(enemy);
         }

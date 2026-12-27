@@ -131,6 +131,18 @@ public class Shot : MonoBehaviour
         return true;
     }
 
+    // How far something gets in this direction before a wall, a pillar or the like stops it
+    public static float Reach(Vector2 from, Vector2 direction, float distance)
+    {
+        ContactFilter2D filter = new ContactFilter2D { useTriggers = false };
+        // Without the enemies, a crowd would not leave room for the wall behind it
+        filter.SetLayerMask(~LayerMask.GetMask("Crate", "Floor", "Bullet", "Player", "Enemy"));
+        int count = Physics2D.CircleCast(from, 0.1f, direction, filter, hits, distance);
+        for (int i = 0; i < count; i++)
+            if (!hits[i].collider.CompareTag("Enemy") && Blocks(hits[i].collider)) distance = Mathf.Min(distance, hits[i].distance);
+        return distance;
+    }
+
     private static int Cast(Vector2 from, Vector2 direction, float distance, float radius)
     {
         ContactFilter2D filter = new ContactFilter2D { useTriggers = false };

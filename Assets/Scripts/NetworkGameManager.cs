@@ -326,6 +326,9 @@ public class NetworkGameManager : NetworkBehaviour
         AshStorm.Come();
     }
 
+    // Only the picture and the sound, for what every peer shows by itself
+    public void ShowExplosion(Vector3 position) => Explosion.Show(position, boom);
+
     // Server in coop, local in solo
     public void Explode(Vector3 position, ulong by, int playerDamage = Explosion.PLAYER_DAMAGE)
     {
@@ -380,6 +383,9 @@ public class NetworkGameManager : NetworkBehaviour
         bool hasNext = next != null && Application.CanStreamedLevelBeLoaded(next);
         System.Action goOn = null;
         if (hasNext && IsHostOrSolo) goOn = () => LoadLevel(next);
+        // Everybody watches it on their own
+        bool isTheEnd = StoryLevels.IsLast(LevelName);
+        if (isTheEnd) goOn = StoryEnding.Show;
         EndScreen.Show(new EndScreen.Content
         {
             title = "LEVEL COMPLETE",
@@ -387,7 +393,7 @@ public class NetworkGameManager : NetworkBehaviour
             stats = result,
             you = LocalPlayer,
             found = found,
-            mainName = "NEXT LEVEL",
+            mainName = isTheEnd ? "SEE THE ENDING" : "NEXT LEVEL",
             main = goOn,
             waiting = hasNext ? "Waiting for the host to go on..." : null
         });

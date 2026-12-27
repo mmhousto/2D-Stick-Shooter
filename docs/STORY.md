@@ -1,6 +1,6 @@
 # The story
 
-Ten levels, from the night the virus gets out to the reason [ZombCube](https://store.steampowered.com/app/3035180/ZombCube/) happens. The text of the cards is a first version. Levels that exist have theirs in `Assets/Scripts/StoryLevels.cs`, the others move there when they are built.
+Ten levels, from the night the virus gets out to the reason [ZombCube](https://store.steampowered.com/app/3035180/ZombCube/) happens. The text of the cards is a first version. Levels that exist have theirs in `Assets/Scripts/StoryLevels.cs`, and the cards of the ending are in `Assets/Scripts/Menus/StoryEnding.cs`.
 
 | # | Level | What happens | Ends with |
 |---|---|---|---|
@@ -41,6 +41,7 @@ Ending: "Lights on the horizon, in a straight line.\nThe blockade. They can see 
 Ending: "The gate opens before you reach it.\nMen in clean suits are waiting. They only look at the vial."
 
 **10, Government Lab.** Opening: "You made it.\n\nWhite floors, clean air, a door that locks. They ask you to put the vial on the table.\n\nThen the wall comes in.\n\nIt was never dead. It has been following the cure since you took it."
+Ending: "It does not get up again.\nThe vial is in good hands now. That is what they say."
 
 ## The ending
 

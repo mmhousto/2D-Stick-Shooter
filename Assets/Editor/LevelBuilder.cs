@@ -72,6 +72,12 @@ public static class LevelBuilder
     private static readonly Color MineColor = new Color(1f, 0.15f, 0.1f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
 
+    [MenuItem("ZombSquare/Build Government Lab Level")]
+    private static void BuildGovernmentLab()
+    {
+        Build(GovernmentLabLevel.Create());
+    }
+
     [MenuItem("ZombSquare/Build Blockade Level")]
     private static void BuildBlockade()
     {
@@ -133,7 +139,7 @@ public static class LevelBuilder
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!EditorUtility.DisplayDialog("Rebuild all story levels?", "This replaces the scenes of all story levels with fresh copies made from their maps. Changes made to them by hand will be lost.", "Rebuild all", "Cancel")) return;
 
-        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), StreetsLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create(), BlockadeLevel.Create() })
+        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), StreetsLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create(), BlockadeLevel.Create(), GovernmentLabLevel.Create() })
             Build(level, false);
     }
 
@@ -142,7 +148,7 @@ public static class LevelBuilder
         List<string> problems = level.Validate();
         if (!Mathf.Approximately(Explosion.RADIUS, LevelLayout.BlastRadius)) problems.Add("Explosion.RADIUS and LevelLayout.BlastRadius differ");
         if (Dumpster.ROLL != LevelLayout.DumpsterRoll) problems.Add("Dumpster.ROLL and LevelLayout.DumpsterRoll differ");
-        if (BossSquare.PHASES != LevelDefinition.BossPhases) problems.Add("BossSquare.PHASES and LevelDefinition.BossPhases differ");
+        if (BossSquare.PhasesOf(level.HasFinalBoss) != level.BossPhases) problems.Add("BossSquare and LevelDefinition.BossPhases differ");
         if (problems.Count > 0)
         {
             Debug.LogError($"{level.Name} was not built:\n{string.Join("\n", problems)}");
@@ -198,7 +204,7 @@ public static class LevelBuilder
             EnemyAI armor = Load<GameObject>("Assets/Prefabs/ArmorSquare.prefab").GetComponent<EnemyAI>();
             EnemyAI shielded = Load<GameObject>("Assets/Prefabs/ShieldedSquare.prefab").GetComponent<EnemyAI>();
 
-            BossSquare boss = Load<GameObject>("Assets/Prefabs/BossSquare.prefab").GetComponent<BossSquare>();
+            BossSquare boss = Load<GameObject>(level.HasFinalBoss ? "Assets/Prefabs/FinalBossSquare.prefab" : "Assets/Prefabs/BossSquare.prefab").GetComponent<BossSquare>();
 
             CopyTemplate();
             RemoveTemplateProps(cratePrefab, breakablePrefab, buttonPrefab,
@@ -1548,6 +1554,7 @@ public static class LevelBuilder
             {
                 Cure cure = Usable<Cure>("Cure", PlaceOf(cell), "Cure", UsedColor, "CureTaken");
                 cure.objectiveAfter = level.AfterCure;
+                if (!string.IsNullOrEmpty(level.CureMessage)) cure.message = level.CureMessage;
                 logic.needs = cure;
             }
         }

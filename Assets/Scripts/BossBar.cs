@@ -46,9 +46,9 @@ public class BossBar : MonoBehaviour
         AddBar(rect, HEALTH_LOST);
         shown.bar = AddBar(rect, HEALTH);
         // Where the next phase begins
-        for (int i = 1; i < BossSquare.PHASES; i++)
+        for (int i = 1; i < boss.Phases; i++)
         {
-            Image mark = HudPanel.Add<Image>("Phase", rect, new Vector2(BAR_WIDTH * ((float)i / BossSquare.PHASES - 0.5f), -17f), new Vector2(4f, 22f));
+            Image mark = HudPanel.Add<Image>("Phase", rect, new Vector2(BAR_WIDTH * ((float)i / boss.Phases - 0.5f), -17f), new Vector2(4f, 22f));
             mark.color = Color.black;
             mark.raycastTarget = false;
         }

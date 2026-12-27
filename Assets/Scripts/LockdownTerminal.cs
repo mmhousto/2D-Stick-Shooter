@@ -31,7 +31,7 @@ public class LockdownTerminal : InteractableObject
 
     protected override void OnActivated()
     {
-        ObjectiveDisplay.ShowMessage(boss != null ? $"{boss.displayName} IS AWAKE" : "LOCKDOWN", 3f);
+        ObjectiveDisplay.ShowMessage(boss == null ? "LOCKDOWN" : boss.isFinal ? $"{boss.displayName} WAS NEVER DEAD" : $"{boss.displayName} IS AWAKE", 3f);
         if (entrance != null)
         {
             BringInside();

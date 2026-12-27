@@ -17,6 +17,7 @@ public class LevelTests
         yield return new TestCaseData(MaglevLevel.Create()).SetName("Maglev");
         yield return new TestCaseData(ExclusionZoneLevel.Create()).SetName("ExclusionZone");
         yield return new TestCaseData(BlockadeLevel.Create()).SetName("Blockade");
+        yield return new TestCaseData(GovernmentLabLevel.Create()).SetName("GovernmentLab");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -79,6 +80,25 @@ public class LevelTests
         Assert.That(layout.Reachable("Z").Overlaps(layout.Find(LevelLayout.Cure)), Is.False);
     }
 
+    // The vial can only be handed over once it is really dead
+    [Test]
+    public void TheLastTableIsBehindTheFinalBoss()
+    {
+        LevelDefinition level = GovernmentLabLevel.Create();
+        Assert.That(level.HasFinalBoss, Is.True);
+        Assert.That(level.LockdownWaves.Length, Is.EqualTo(level.BossPhases));
+        Assert.That(level.Layout.Find(LevelLayout.Boss).Count, Is.EqualTo(1));
+        Assert.That(level.Layout.Reachable("Z").Overlaps(level.Layout.Find(LevelLayout.Cure)), Is.False);
+    }
+
+    [Test]
+    public void FindsAFinalBossWithTooFewWaves()
+    {
+        LevelDefinition level = GovernmentLabLevel.Create();
+        level.LockdownWaves = new[] { 1, 2, 3 };
+        Assert.That(level.Validate().Any(p => p.Contains("one for each phase")), Is.True);
+    }
+
     [Test]
     public void TheCraneMakesTheOnlyBridge()
     {
@@ -92,7 +112,7 @@ public class LevelTests
     [Test]
     public void NoRoomLeaksIntoTheNext()
     {
-        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create(), BlockadeLevel.Create() })
+        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create(), BlockadeLevel.Create(), GovernmentLabLevel.Create() })
         {
             foreach (LevelDefinition.Floor a in level.Floors)
             foreach (LevelDefinition.Floor b in level.Floors)

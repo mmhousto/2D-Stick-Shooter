@@ -123,7 +123,7 @@ The rest of v0.4:
 
 - [x] Story level list, and loading the next level for all players
 - [ ] Chapter select
-- [ ] Save progress (levels unlocked, best times); Steam Cloud in v0.11
+- [ ] Save progress (levels unlocked, best times); Steam Cloud in v0.13
 - [x] First set, used in the Lab: explosive barrels, cracked walls, power switches, health stations, story terminals, lockdown terminal, hidden research data
 - [ ] The rest, one new idea per level:
 
@@ -282,23 +282,28 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Sounds for searchlights
   - [ ] Playtest solo and with 4 players: speed and size of the lights, damage of the guns to players and zombies, how strong the guns of the yard are in the lockdown
 - [ ] v0.10: Government Lab, the final battle and the ending
+  - [x] First playable map with 18 areas on 281x61 tiles (`GovernmentLabLevel.cs`), 255 enemies for one player. Everything from the levels before comes back once: turrets, steam, a barrel for the wall, darkness, a flooded room, sleepers and gas, lasers, searchlights, mines
+  - [ ] Build and push its scene
+  - [x] The final BossSquare (`isFinal` on `FinalBossSquare.prefab`, `FINAL_FIGHT` in `BossSquare.cs`): five phases, and the first is the last one of level 5. New attacks: a leap with a shock wave, turning beams, explosions out of the floor. Every one is shown before it hurts, and can be jumped over, walked out of or waited out behind a pillar
+  - [x] New pillars come up in phases 3 and 5
+  - [x] With each phase, more zombies: waves of 10, 12, 14, 16 and 18
+  - [x] Three notes that give the government away, a relic and research data in three hidden rooms
+  - [x] Its own look (`Tools/Art/GovernmentLab`)
+  - [ ] Sounds for the leap, the beams and the end of the boss, and music for the fight
+  - [ ] Playtest solo and with 4 players: how long the final battle takes (4 to 5 minutes in the simulation), the leap and the beams, and whether health and ammo last
 - [x] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside, 7: a dent in the roof of the train, 8: tracks in the ash, and 9: a gun that was bent
-- [ ] Final BossSquare: more phases than in level 5, starts where that fight ended
-- [ ] The ending: a row of story cards after the last results screen, then the credits and the outline of a ZombCube
-- [ ] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6, Sniper Blaster in level 7, Assault Blaster in level 8
+- [x] Final BossSquare: more phases than in level 5, starts where that fight ended
+- [x] The ending (`StoryEnding.cs`): a row of story cards after the last results screen, then the credits and the outline of a ZombCube. Everybody goes through it at their own speed, also when the host leaves
+- [x] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6, Sniper Blaster in level 7, Assault Blaster in level 8
 
-## v0.11: Steam integration
+## v0.11: Endless and daily runs
 
-- [ ] Steamworks.NET (ZombCube already uses it) with the new App ID
-- [ ] Achievements: level completion, no-death runs, Endless wave milestones (ZombCube's "Stayin' Alive" at wave 50 is a good model), enemy-type kills
-- [ ] Stats and Endless leaderboards
-- [ ] Steam Cloud saves
-- [ ] Rich presence ("Story: The Lab", "Endless: Wave 12")
-- [ ] **Decision: co-op networking**
-  - **Unity Relay** (current, client-server on Unity Transport, `CoopConnection.cs`): works over the internet and between all platforms, hides addresses, but has usage costs at scale.
-  - **Steam lobbies and Steam Networking Sockets transport for NGO**: free relay, friend invites and Join Game from the Steam overlay, but Steam-only.
-
-  A common setup is Steam on Steam builds and Relay elsewhere, behind one session interface.
+- [ ] Endless maps (more arenas), with what the story levels brought: nests, turrets, water, searchlights and the rest
+- [ ] Something to do with XP and drops between waves, so a long run stays interesting
+- [ ] A boss wave now and then
+- [ ] Daily runs: the same run for everybody on one day (`EndlessRules.sameRun` already plays a run again), one result per day and player. The day comes from the server, not from the clock of the player
+- [ ] Best wave and best daily result, saved
+- [ ] Playtest solo and with 4 players, then tune the numbers
 
 ## v0.12: Polish and options
 
@@ -313,9 +318,18 @@ The story is decided. How the levels play, their objects and their weapons are s
 - [x] Accessibility: enemy markings, text size, message time, fewer flashes, tap instead of hold, game speed (solo)
 - [ ] Screen shake toggle, once there is screen shake
 
-## v0.13: Content complete
+## v0.13: Steam integration
 
-- [ ] Endless maps (more arenas)
+- [ ] Steamworks.NET (ZombCube already uses it) with the new App ID
+- [ ] Achievements: level completion, no-death runs, Endless wave milestones (ZombCube's "Stayin' Alive" at wave 50 is a good model), enemy-type kills
+- [ ] Stats and Endless leaderboards
+- [ ] Steam Cloud saves
+- [ ] Rich presence ("Story: The Lab", "Endless: Wave 12")
+- [ ] **Decision: co-op networking**
+  - **Unity Relay** (current, client-server on Unity Transport, `CoopConnection.cs`): works over the internet and between all platforms, hides addresses, but has usage costs at scale.
+  - **Steam lobbies and Steam Networking Sockets transport for NGO**: free relay, friend invites and Join Game from the Steam overlay, but Steam-only.
+
+  A common setup is Steam on Steam builds and Relay elsewhere, behind one session interface.
 - [ ] Optional cosmetics (ZombCube has skins and blasters) and a decision on monetisation (ZombCube is free to play with in-app purchases)
 
 ## v0.14: Beta

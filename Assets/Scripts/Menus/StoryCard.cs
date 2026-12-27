@@ -56,7 +56,7 @@ public class StoryCard : MonoBehaviour
         GameTime.SetStoryPause(false);
     }
 
-    private static bool AnyButton()
+    public static bool AnyButton()
     {
         if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) return true;
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) return true;

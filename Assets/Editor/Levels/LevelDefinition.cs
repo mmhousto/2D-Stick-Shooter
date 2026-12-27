@@ -18,6 +18,8 @@ public class LevelDefinition
     public string AfterLockdown;
     public string AfterPlates;
     public string AfterCure;
+    // Shown when somebody uses it. Empty: they take it.
+    public string CureMessage;
     // Shown by every coupling
     public string AfterCoupling;
 
@@ -38,8 +40,9 @@ public class LevelDefinition
     // Lockdown enemies per wave, for one player. With a boss (m) one wave comes with each of its phases.
     public int[] LockdownWaves = new int[0];
 
-    // The boss in the game uses the same number
-    public const int BossPhases = 3;
+    // The boss comes back in the last level, with more phases. The one in the game has the same number of them.
+    public bool HasFinalBoss;
+    public int BossPhases => HasFinalBoss ? 5 : 3;
 
     // What the floor of each room looks like. The gaps between rooms get a threshold by themselves.
     public Floor[] Floors = new Floor[0];

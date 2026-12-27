@@ -3,7 +3,7 @@ using System;
 // The story, in order. New levels go here once their scene exists.
 public static class StoryLevels
 {
-    private static readonly string[] SCENES = { "Lab", "Quarantine", "Streets", "Subway", "CureFacility", "Harbor", "Maglev", "ExclusionZone", "Blockade" };
+    private static readonly string[] SCENES = { "Lab", "Quarantine", "Streets", "Subway", "CureFacility", "Harbor", "Maglev", "ExclusionZone", "Blockade", "GovernmentLab" };
     private static readonly string[] ENDINGS =
     {
         "The blast door shuts behind you. The Lab is quiet again.\nThe tunnel out comes up under the city hospital.",
@@ -14,7 +14,8 @@ public static class StoryLevels
         "The maglev pulls out of the dock.\nBehind you, something breaks the surface of the water.",
         "The line ends at a crater. The train finds out first.\nYou walk from here.",
         "Lights on the horizon, in a straight line.\nThe blockade. They can see you too.",
-        "The gate opens before you reach it.\nMen in clean suits are waiting. They only look at the vial."
+        "The gate opens before you reach it.\nMen in clean suits are waiting. They only look at the vial.",
+        "It does not get up again.\nThe vial is in good hands now. That is what they say."
     };
     private static readonly string[] OPENINGS =
     {
@@ -26,7 +27,8 @@ public static class StoryLevels
         "One vial saves one person.\n\nThe radio says the government has a lab outside the blockade, and that it can make enough for everybody. It asks anyone with a sample to come.\n\nThe roads are gone. The harbor is under water, but the freight line behind it still has power.\n\nBring them the cure.",
         "Four hundred kilometers an hour, straight through the dead land.\n\nThe train was loaded before the city fell. Nobody checked what was in the cars.\n\nThe brakes are at the front. You are at the back.",
         "They bombed it on the fourth day.\n\nIt did not work. It only made the ones who lived through it harder to kill.\n\nThere are tracks in the ash. Big ones, and they go the same way you do.",
-        "Nobody leaves the city. That is the order, and the guns are following it without anybody behind them.\n\nThe radio still says to come. The guns have not heard the radio.\n\nGet to the gate."
+        "Nobody leaves the city. That is the order, and the guns are following it without anybody behind them.\n\nThe radio still says to come. The guns have not heard the radio.\n\nGet to the gate.",
+        "You made it.\n\nWhite floors, clean air, a door that locks. They ask you to put the vial on the table.\n\nThen the wall comes in.\n\nIt was never dead. It has been following the cure since you took it."
     };
 
     public static string First => SCENES[0];
@@ -37,6 +39,9 @@ public static class StoryLevels
         int index = Array.IndexOf(SCENES, scene);
         return index >= 0 && index + 1 < SCENES.Length ? SCENES[index + 1] : null;
     }
+
+    // The ending of the story comes after it, see StoryEnding
+    public static bool IsLast(string scene) => scene == SCENES[SCENES.Length - 1];
 
     // What to read before a level starts. Null in scenes that are not part of the story.
     public static string OpeningOf(string scene)
