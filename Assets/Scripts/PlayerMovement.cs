@@ -9,6 +9,8 @@ public class PlayerMovement : NetworkBehaviour
     public float jumpForce = 10f; // Adjust this value to control the jump force
     public float jumpDuration = 1f; // Adjust this value to control how long the jump lasts
     private bool isJumping = false;
+    // Only on the machine that controls the player
+    public bool IsInTheAir => isJumping;
     private float jumpStartTime;
     private float initialZPosition;
     private GetPlayerInput _playerInput;

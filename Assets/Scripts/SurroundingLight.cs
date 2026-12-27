@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// The light all around a player shrinks in a dark room (see FuseBox and SecretRoom), so only the flashlights on the guns reach far.
+// The light all around a player shrinks in a dark room (see FuseBox and SecretRoom) and in an ash storm, so only the flashlights on the guns reach far.
 // Those are the lights below LeftSpawn and RightSpawn in the player prefab. Runs for every player, on every peer.
 public class SurroundingLight : MonoBehaviour
 {
@@ -23,7 +23,7 @@ public class SurroundingLight : MonoBehaviour
 
     private void Update()
     {
-        float target = FuseBox.IsDark(transform.position) ? 1f : 0f;
+        float target = FuseBox.IsDark(transform.position) || AshStorm.IsIn(transform.position) ? 1f : 0f;
         darkness = Mathf.MoveTowards(darkness, target, Time.deltaTime / SECONDS_TO_ADAPT);
         around.pointLightOuterRadius = Mathf.Lerp(radius, RADIUS_IN_THE_DARK, darkness);
     }

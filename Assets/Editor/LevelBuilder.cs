@@ -64,7 +64,15 @@ public static class LevelBuilder
     private static readonly Color NestColor = new Color(1f, 0.2f, 0.25f);
     private static readonly Color SideDoorColor = new Color(0.45f, 0.9f, 1f);
     private static readonly Color CouplingColor = new Color(1f, 0.6f, 0.2f);
+    private static readonly Color ShelterColor = new Color(0.9f, 0.95f, 1f);
+    private static readonly Color MineColor = new Color(1f, 0.15f, 0.1f);
     private static readonly Color CacheColor = new Color(0.7f, 0.4f, 1f);
+
+    [MenuItem("ZombSquare/Build Exclusion Zone Level")]
+    private static void BuildExclusionZone()
+    {
+        Build(ExclusionZoneLevel.Create());
+    }
 
     [MenuItem("ZombSquare/Build Maglev Level")]
     private static void BuildMaglev()
@@ -115,7 +123,7 @@ public static class LevelBuilder
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!EditorUtility.DisplayDialog("Rebuild all story levels?", "This replaces the scenes of all story levels with fresh copies made from their maps. Changes made to them by hand will be lost.", "Rebuild all", "Cancel")) return;
 
-        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), StreetsLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create() })
+        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), StreetsLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create() })
             Build(level, false);
     }
 
@@ -227,6 +235,8 @@ public static class LevelBuilder
             PlaceHiddenPassages();
             PlaceSideDoors();
             PlaceWinds();
+            PlaceMines();
+            PlaceStorm();
 
             PlaceButton(buttonPrefab);
             PlaceKeycard();
@@ -1314,6 +1324,49 @@ public static class LevelBuilder
                 draft.transform.position = draft.area.center;
                 draft.wind = new Vector2(wind.Right, wind.Up);
             }
+        }
+
+        private void PlaceMines()
+        {
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.Mine))
+            {
+                Mine mine = Usable<Mine>("Mine", PlaceOf(cell), "Mine", MineColor, null, MineColor);
+                // Below everybody, and only as big as its picture
+                mine.GetComponent<SpriteRenderer>().sortingOrder = order - 1;
+                mine.GetComponent<BoxCollider2D>().size = Vector2.one * 0.6f;
+                mine.beep = Load<AudioClip>("Assets/Audio/blast-beep.wav");
+                mine.hole = Picture("MineHole");
+            }
+        }
+
+        private void PlaceStorm()
+        {
+            if (level.StormAreas.Length == 0) return;
+
+            AshStorm storm = Child("Ash Storm").AddComponent<AshStorm>();
+            storm.open = level.Storm().Select(InWorld).ToArray();
+            storm.ash = Picture("Ash");
+            storm.material = unlit;
+            storm.ashOrder = order + 6;
+            storm.haze = storm.open.Select(area =>
+            {
+                GameObject haze = Picture("Haze", area.center, Load<Sprite>("Assets/Sprites/Square.png"), 5);
+                haze.transform.localScale = new Vector3(area.width, area.height, 1f);
+                haze.transform.SetParent(storm.transform, true);
+                SpriteRenderer look = haze.GetComponent<SpriteRenderer>();
+                look.sharedMaterial = unlit;
+                look.enabled = false;
+                return look;
+            }).ToArray();
+
+            storm.lights = level.Shelters.Select(shelter =>
+            {
+                Rect area = InWorld(shelter);
+                GameObject floor = Picture("Shelter", area.center, Picture("Shelter"), -3);
+                floor.transform.SetParent(storm.transform, true);
+                Glow(floor, ShelterColor, 9f);
+                return floor.GetComponent<Light2D>();
+            }).ToArray();
         }
 
         // Around the whole level, below its floors

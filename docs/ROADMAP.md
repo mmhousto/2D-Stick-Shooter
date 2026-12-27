@@ -152,6 +152,9 @@ The rest of v0.4:
 | Side door | A lever opens it for 5 seconds, everything in the car is pulled out | 7 Maglev |
 | Coupling | Shot from the front, everything behind it stays behind | 7 Maglev |
 | Wind | Pushes everybody back, shelter behind what stops a bullet | 7 Maglev |
+| Ash storm | Hurts every player without a roof and hides what is far away. Zombies do not mind | 8 Exclusion Zone |
+| Shelter | A roof. Its white lights get brighter before a storm | 8 Exclusion Zone |
+| Mine | Clicks, then explodes below whoever steps on it, also zombies. Can be shot or jumped over | 8 Exclusion Zone |
 
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
@@ -259,12 +262,20 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Sounds for side doors, couplings and wind
   - [ ] Playtest solo and with 4 players: how hard the doors pull, how full the sleeping car is, whether the wind annoys
 - [ ] v0.8: Exclusion Zone
+  - [x] First playable map with 17 areas on 262x59 tiles (`ExclusionZoneLevel.cs`), 220 enemies for one player. Waves of 42, 50 and 58
+  - [ ] Build its scene (`ZombSquare > Build Exclusion Zone Level`)
+  - [x] Ash storms (`StormAreas` and `Shelters` in the level file): every 34 seconds, 4.5 seconds of warning, 9 seconds of storm. Who stays outside the whole time loses about 40 health. The level tests make sure that a roof is never further away than the warning lasts
+  - [x] Mines (`:`): 72 of them, always with a way around
+  - [x] The second Assault Blaster behind a shelf of the gas station, a relic at the radar station, research data in three hidden rooms
+  - [x] Its own look (`Tools/Art/ExclusionZone`)
+  - [ ] Sounds for the storm
+  - [ ] Playtest solo and with 4 players: time between storms, how well mines are seen, the lockdown between four shelters
 - [ ] v0.9: The Blockade
 - [ ] v0.10: Government Lab, the final battle and the ending
-- [ ] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside, and 7: a dent in the roof of the train
+- [ ] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside, 7: a dent in the roof of the train, and 8: tracks in the ash
 - [ ] Final BossSquare: more phases than in level 5, starts where that fight ended
 - [ ] The ending: a row of story cards after the last results screen, then the credits and the outline of a ZombCube
-- [ ] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6, Sniper Blaster in level 7. Open: Assault Blaster
+- [ ] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6, Sniper Blaster in level 7, Assault Blaster in level 8
 
 ## v0.11: Steam integration
 

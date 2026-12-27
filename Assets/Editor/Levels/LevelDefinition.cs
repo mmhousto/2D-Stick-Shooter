@@ -59,6 +59,13 @@ public class LevelDefinition
     // Where the wind blows, on a train without a roof for example. What stops a bullet gives shelter from it.
     public Wind[] Winds = new Wind[0];
 
+    // Where the ash storms blow, and what has a roof in there. The way to one is never longer than the warning, in steps.
+    public LevelLayout.Rect[] StormAreas = new LevelLayout.Rect[0];
+    public LevelLayout.Rect[] Shelters = new LevelLayout.Rect[0];
+    public const int StormWay = 20;
+    // As big as the picture of one
+    public const int ShelterWidth = 9, ShelterHeight = 6;
+
     // What rushes by outside, for a level that drives. Null when it stands still.
     public string Landscape;
 
@@ -124,6 +131,25 @@ public class LevelDefinition
             Right = right;
             Up = up;
         }
+    }
+
+    public bool IsInStorm(LevelLayout.Cell cell) => StormAreas.Any(a => a.Contains(cell)) && !Shelters.Any(s => s.Contains(cell));
+
+    public List<LevelLayout.Rect> Storm() => LevelLayout.Cover(Cells().Where(IsInStorm).ToList());
+
+    // Where a storm would get somebody who does the right thing at once. Closed doors stay closed.
+    private List<LevelLayout.Cell> TooFarFromShelter()
+    {
+        const string doors = "BDLQRW#,+g ";
+        HashSet<LevelLayout.Cell> closed = new HashSet<LevelLayout.Cell>(LockdownEntrance());
+        bool CanWalk(LevelLayout.Cell c) => doors.IndexOf(Layout.At(c)) < 0 && !closed.Contains(c);
+        HashSet<LevelLayout.Cell> safe = new HashSet<LevelLayout.Cell>();
+        List<LevelLayout.Cell> edge = Cells().Where(c => CanWalk(c) && !IsInStorm(c)).ToList();
+        safe.UnionWith(edge);
+        for (int step = 0; step < StormWay; step++)
+            edge = edge.SelectMany(c => new[] { new LevelLayout.Cell(c.X + 1, c.Y), new LevelLayout.Cell(c.X - 1, c.Y), new LevelLayout.Cell(c.X, c.Y + 1), new LevelLayout.Cell(c.X, c.Y - 1) })
+                .Where(c => CanWalk(c) && safe.Add(c)).ToList();
+        return Cells().Where(c => IsInStorm(c) && CanWalk(c) && !safe.Contains(c)).ToList();
     }
 
     public string PictureAt(LevelLayout.Cell cell, string picture)
@@ -348,7 +374,7 @@ public class LevelDefinition
                 problems.Add($"The secret room at ({room.X}, {room.Y}) must be all floor, of one room");
             if (!inside.Any(c => LevelLayout.Secrets.IndexOf(Layout.At(c)) >= 0)) problems.Add($"There is no secret in the secret room at ({room.X}, {room.Y})");
             // Nobody should be hurt by something nobody can see
-            if (inside.Any(c => (LevelLayout.Enemies + LevelLayout.Sleeper + LevelLayout.Barrel + LevelLayout.PlayerSpawn + LevelLayout.Nest).IndexOf(Layout.At(c)) >= 0))
+            if (inside.Any(c => (LevelLayout.Enemies + LevelLayout.Sleeper + LevelLayout.Barrel + LevelLayout.PlayerSpawn + LevelLayout.Nest + LevelLayout.Mine).IndexOf(Layout.At(c)) >= 0))
                 problems.Add($"Something dangerous hides in the secret room at ({room.X}, {room.Y})");
         }
         foreach (LevelLayout.Cell secret in Layout.FindAny(LevelLayout.Secrets))
@@ -371,6 +397,17 @@ public class LevelDefinition
         }
         foreach (Wind wind in Winds)
             if (System.Math.Abs(wind.Right) > Wind.Strongest || System.Math.Abs(wind.Up) > Wind.Strongest) problems.Add($"Nobody can walk against the wind at ({wind.Area.X}, {wind.Area.Y})");
+        if (StormAreas.Length > 0)
+        {
+            foreach (LevelLayout.Cell cell in TooFarFromShelter().Take(3)) problems.Add($"There is no shelter from the storm close to {cell}");
+            foreach (LevelLayout.Cell spawn in Layout.Find(LevelLayout.PlayerSpawn).Where(IsInStorm)) problems.Add($"The players start in the storm, at {spawn}");
+        }
+        foreach (LevelLayout.Rect shelter in Shelters)
+        {
+            if (!Cells().Where(shelter.Contains).All(c => IsOpen(c) && StormAreas.Any(a => a.Contains(c)))) problems.Add($"The shelter at ({shelter.X}, {shelter.Y}) must be all floor, where the storm blows");
+            if (shelter.Width != ShelterWidth || shelter.Height != ShelterHeight) problems.Add($"The shelter at ({shelter.X}, {shelter.Y}) must be {ShelterWidth}x{ShelterHeight}");
+            if (Layout.Find(LevelLayout.Mine).Any(shelter.Contains)) problems.Add($"There is a mine in the shelter at ({shelter.X}, {shelter.Y})");
+        }
         foreach (Swap swap in Swaps)
             if (Cells().Where(swap.Area.Contains).All(c => Layout.At(c) == LevelLayout.Floor || !IsOpen(c)))
                 problems.Add($"There is nothing to swap for {swap.To}");

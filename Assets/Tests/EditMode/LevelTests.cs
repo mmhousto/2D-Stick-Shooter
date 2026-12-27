@@ -15,6 +15,7 @@ public class LevelTests
         yield return new TestCaseData(CureFacilityLevel.Create()).SetName("CureFacility");
         yield return new TestCaseData(HarborLevel.Create()).SetName("Harbor");
         yield return new TestCaseData(MaglevLevel.Create()).SetName("Maglev");
+        yield return new TestCaseData(ExclusionZoneLevel.Create()).SetName("ExclusionZone");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -90,7 +91,7 @@ public class LevelTests
     [Test]
     public void NoRoomLeaksIntoTheNext()
     {
-        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create() })
+        foreach (LevelDefinition level in new[] { LabLevel.Create(), QuarantineLevel.Create(), SubwayLevel.Create(), CureFacilityLevel.Create(), HarborLevel.Create(), MaglevLevel.Create(), ExclusionZoneLevel.Create() })
         {
             foreach (LevelDefinition.Floor a in level.Floors)
             foreach (LevelDefinition.Floor b in level.Floors)
@@ -188,6 +189,48 @@ public class LevelTests
             "#.........7" + Nose(2) + "..#",
             "#################"
         };
+    }
+
+    // It blows from wall to wall, but never where there is a roof
+    [Test]
+    public void TheStormLeavesTheSheltersAlone()
+    {
+        LevelDefinition level = ExclusionZoneLevel.Create();
+        List<LevelLayout.Rect> storm = level.Storm();
+        foreach (LevelLayout.Rect area in level.StormAreas)
+        for (int x = area.X; x < area.X + area.Width; x++)
+        for (int y = area.Y; y < area.Y + area.Height; y++)
+        {
+            LevelLayout.Cell cell = new LevelLayout.Cell(x, y);
+            Assert.That(storm.Count(r => r.Contains(cell)), Is.EqualTo(level.Shelters.Any(s => s.Contains(cell)) ? 0 : 1), $"at {cell}");
+        }
+    }
+
+    [Test]
+    public void FindsAPlaceTooFarFromAnyShelter()
+    {
+        LevelDefinition level = ExclusionZoneLevel.Create();
+        // Without the ones in the middle of the highway
+        level.Shelters = level.Shelters.Skip(3).ToArray();
+        Assert.That(level.Validate().Any(p => p.Contains("no shelter from the storm")), Is.True);
+    }
+
+    [Test]
+    public void FindsMinesNobodyCanGetPast()
+    {
+        AssertProblem("without stepping on a mine",
+            "#############",
+            "#PPPP..:...G#",
+            "#......:....#",
+            "#......:....#",
+            "#############");
+        AssertProblem("too close to where",
+            "##########",
+            "#PPPP.:..#",
+            "#........#",
+            "#........#",
+            "#.......G#",
+            "##########");
     }
 
     [Test]

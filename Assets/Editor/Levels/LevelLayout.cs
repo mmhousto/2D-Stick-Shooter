@@ -58,6 +58,8 @@ public class LevelLayout
     public const char Coupling = '6', CouplingDoor = '7';
     // The lever opens the door in the outer wall that is closest to it. It pulls everything in its car towards it.
     public const char SideLever = '8', SideDoor = '9';
+    // Goes off below whoever steps on it, or when it is shot
+    public const char Mine = ':';
     public const int DropLength = 6, DropWidth = 3;
     public const int TrackHeight = 4;
     public const int SteamWidth = 3;
@@ -72,7 +74,7 @@ public class LevelLayout
     public const int MinimumOpening = 3;
 
     private const string Solid = "#XWDLQRONMYIJ=cqlpigea,+ny45679";
-    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*56789";
+    private const string Known = "#. PGCdsbrNMYIJXOWBDKLSQZRVHT?$wAEFU@&=vzcfqltpuijgeoamk123x~,nyh%+4!*56789:";
     // These do not stop a bullet
     private const string ShotOver = "g,+";
     public const string Enemies = "EFU@&123x";
@@ -328,6 +330,14 @@ public class LevelLayout
         return false;
     }
 
+    // The same map with a wall around every mine
+    private LevelLayout WithoutMines()
+    {
+        List<Cell> mines = Find(Mine);
+        return new LevelLayout(Map.Select((row, y) => new string(row.Select((letter, x) =>
+            letter == Mine || letter == Floor && mines.Any(m => Math.Abs(m.X - x) <= 1 && Math.Abs(m.Y - y) <= 1) ? Wall : letter).ToArray())).ToArray());
+    }
+
     // Where a dumpster stops, always to the right
     public static List<Cell> AfterRolling(List<Cell> dumpster) => dumpster.Select(c => new Cell(c.X + DumpsterRoll, c.Y)).ToList();
 
@@ -404,6 +414,14 @@ public class LevelLayout
         foreach (List<Cell> dumpster in Groups(Dumpster))
             Check(dumpster.All(c => Enumerable.Range(1, DumpsterRoll).Select(i => new Cell(c.X + i, c.Y)).All(next => At(next) == Floor || At(next) == Dumpster || At(next) == Plate)),
                 $"The dumpster at {dumpster[0]} needs {DumpsterRoll} free tiles to roll to the right");
+        foreach (Cell mine in Find(Mine))
+        {
+            // Not a trap, and nothing that is over before anybody comes
+            Check(Find(PlayerSpawn).All(c => Distance(c, mine) > BlastRadius + 1f), $"The mine at {mine} is too close to where the players start");
+            Check(FindAny(Enemies + LockdownSpawn).All(c => Distance(c, mine) >= 2f), $"Somebody already stands on the mine at {mine}");
+        }
+        if (Find(Mine).Count > 0)
+            Check(WithoutMines().Reachable().Any(c => At(c) == Exit), "Nobody gets to the exit without stepping on a mine");
         foreach (List<Cell> fuel in Groups(Fuel))
             Check(Find(Barrel).Any(b => fuel.Any(c => Distance(c, b) <= BlastRadius))
                 || Groups(Car).Any(car => fuel.Any(c => DistanceToMiddle(c, car) <= BlastRadius)), $"No barrel or car can light the fuel at {fuel[0]}");

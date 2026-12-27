@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<path d="M128 128L40 60" fill="none" stroke="#0e1218" stroke-width="21" stroke-linecap="round" stroke-linejoin="round" /><path d="M128 128L40 60" fill="none" stroke="#4a3f38" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M128 128L214 70" fill="none" stroke="#0e1218" stroke-width="21" stroke-linecap="round" stroke-linejoin="round" /><path d="M128 128L214 70" fill="none" stroke="#4a3f38" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M128 128L70 214" fill="none" stroke="#0e1218" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" /><path d="M128 128L70 214" fill="none" stroke="#4a3f38" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M128 128L190 206" fill="none" stroke="#0e1218" stroke-width="21" stroke-linecap="round" stroke-linejoin="round" /><path d="M128 128L190 206" fill="none" stroke="#4a3f38" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M84 94L92 40" fill="none" stroke="#0e1218" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><path d="M84 94L92 40" fill="none" stroke="#4a3f38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M170 100L176 44" fill="none" stroke="#0e1218" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><path d="M170 100L176 44" fill="none" stroke="#4a3f38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M100 168L48 160" fill="none" stroke="#0e1218" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><path d="M100 168L48 160" fill="none" stroke="#4a3f38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M160 168L222 156" fill="none" stroke="#0e1218" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><path d="M160 168L222 156" fill="none" stroke="#4a3f38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="128" cy="128" r="24" fill="#5a4c43" stroke="#0e1218" stroke-width="7" />
+<circle cx="128" cy="128" r="9" fill="#2f2823" />
+</svg>

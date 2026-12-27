@@ -86,6 +86,15 @@ public class Bullet : MonoBehaviour
         if (!fliesOn) DisableObject();
     }
 
+    // Mines are flat, nobody bumps into them
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!gameObject.activeSelf || !other.TryGetComponent(out Mine mine) || mine.WasUsed) return;
+        PlayHitEffect(other.transform.position);
+        if (dealsDamage) mine.Strike();
+        DisableObject();
+    }
+
     // Through an enemy, with everything on it, and on in a straight line
     private bool PassThrough(Collider2D hit)
     {

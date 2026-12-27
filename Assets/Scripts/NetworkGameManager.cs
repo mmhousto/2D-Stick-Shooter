@@ -314,6 +314,19 @@ public class NetworkGameManager : NetworkBehaviour
     }
 
     // Server in coop, local in solo
+    public void SendStorm()
+    {
+        if (IsCoop) SendStormRpc();
+        else AshStorm.Come();
+    }
+
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+    private void SendStormRpc()
+    {
+        AshStorm.Come();
+    }
+
+    // Server in coop, local in solo
     public void Explode(Vector3 position, ulong by, int playerDamage = Explosion.PLAYER_DAMAGE)
     {
         if (IsCoop) ExplodeRpc(position);
