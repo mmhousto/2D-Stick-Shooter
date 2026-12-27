@@ -263,7 +263,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Playtest solo and with 4 players: how hard the doors pull, how full the sleeping car is, whether the wind annoys
 - [ ] v0.8: Exclusion Zone
   - [x] First playable map with 17 areas on 262x59 tiles (`ExclusionZoneLevel.cs`), 220 enemies for one player. Waves of 42, 50 and 58
-  - [ ] Build its scene (`ZombSquare > Build Exclusion Zone Level`)
+  - [x] Its scene is built, and the Maglev leads into it
   - [x] Ash storms (`StormAreas` and `Shelters` in the level file): every 34 seconds, 4.5 seconds of warning, 9 seconds of storm. Who stays outside the whole time loses about 40 health. The level tests make sure that a roof is never further away than the warning lasts
   - [x] Mines (`:`): 72 of them, always with a way around
   - [x] The second Assault Blaster behind a shelf of the gas station, a relic at the radar station, research data in three hidden rooms
