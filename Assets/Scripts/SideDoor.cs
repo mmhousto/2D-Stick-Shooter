@@ -50,7 +50,7 @@ public class SideDoor : InteractableObject
     private IEnumerator Open()
     {
         warning.enabled = true;
-        Sounds.Play("clang", transform.position, 0.7f);
+        Sounds.Play("lever", transform.position, 0.8f);
         for (float time = 0f; time < SECONDS_OF_WARNING; time += Time.deltaTime)
         {
             float swell = GameSettings.ReduceFlashes.IsOn ? 1f : 0.5f - 0.5f * Mathf.Cos(time * BLINKS_PER_SECOND * 2f * Mathf.PI);

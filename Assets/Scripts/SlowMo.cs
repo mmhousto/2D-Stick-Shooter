@@ -26,6 +26,7 @@ public class SlowMo : NetworkBehaviour
     private float maxSlowMo => START_SLOW_MO * RunProgress.SlowMo;
     private GetPlayerInput playerInput;
     private Coroutine endSlowMo;
+    private SoundLoop pulse;
 
     public float PartLeft => IsLocal ? Mathf.Clamp01(slowMoValue / maxSlowMo) : Mathf.Clamp01((float)meterSteps.Value / METER_STEPS);
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
@@ -51,6 +52,10 @@ public class SlowMo : NetworkBehaviour
         slowMoValue = maxSlowMo;
         slowMoMeter.maxValue = maxSlowMo;
         slowMoMeter.value = slowMoValue;
+        // Wherever the camera is
+        pulse = SoundLoop.On(this, "slow-motion", 0.8f, 1f, ear => ear);
+        pulse.StartsOver = true;
+        pulse.IsOn = false;
     }
 
     private void OnDisable()
@@ -61,6 +66,8 @@ public class SlowMo : NetworkBehaviour
     private void Update()
     {
         if (!IsLocal || playerInput == null) return;
+        // Also when a teammate started it, everybody is slow then
+        pulse.IsOn = AnyActive;
 
         if (playerInput.isAutoMoving && slowMoValue > 0)
         {

@@ -10,6 +10,8 @@ public class SoundLoop : MonoBehaviour
 
     public bool IsOn = true;
     public float Volume;
+    // From the beginning every time, instead of going on where it was
+    public bool StartsOver;
 
     private AudioSource source;
     // In tiles
@@ -48,7 +50,11 @@ public class SoundLoop : MonoBehaviour
         // Real time, it also fades out while the game stands still
         level = Mathf.MoveTowards(level, Wanted(), Mathf.Max(Volume, 0.2f) / FADE_SECONDS * Time.unscaledDeltaTime);
         source.volume = level * GameSettings.Loudness(GameSettings.Sfx);
-        if (level > 0f && !source.isPlaying) source.Play();
+        if (level > 0f && !source.isPlaying)
+        {
+            if (StartsOver) source.time = 0f;
+            source.Play();
+        }
         else if (level <= 0f && source.isPlaying) source.Pause();
     }
 

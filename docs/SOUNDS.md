@@ -27,11 +27,7 @@ Which piece plays when, and how loud, is set in `Assets/Resources/Music.asset`. 
 | 1 | Player goes down | `hurt`, lower | body falling to ground: [search](https://pixabay.com/sound-effects/search/body%20fall/) |
 | 1 | Pistol is cool again | nothing | [search](https://pixabay.com/sound-effects/search/power%20up%20beep/) |
 | 2 | Upgrade panel, upgrade taken | `upgrade`, a notification; nothing when one is taken | Level Up (the one of 1 s): [search](https://pixabay.com/sound-effects/search/level%20up/)<br>[Power Charge](https://pixabay.com/sound-effects/film-special-effects-power-charge-6798/) |
-| 2 | Slow motion on and off | nothing | [time stop](https://pixabay.com/sound-effects/film-special-effects-time-stop-80521/) (terminallynerdy) |
-| 2 | Landing after a jump | nothing | [Jumping onto a hard floor](https://pixabay.com/sound-effects/film-special-effects-jumping-onto-a-hard-floor-with-shoes-and-some-walking-sounds-32345/) (wibwob), cut out the landing |
-| 2 | Buttons and switches | `beep` and `spark` | Light Switch: [search](https://pixabay.com/sound-effects/search/light%20switch/) |
 | 2 | Red circles of the final boss, before they explode | nothing | [search](https://pixabay.com/sound-effects/search/falling%20bomb%20whistle/) |
-| 3 | Footsteps, also on metal | nothing, only in water | [Metal Steps](https://pixabay.com/sound-effects/film-special-effects-metal-steps-75081/) |
 | 3 | Choosing in a menu | `menu-choose`, the same as moving, but lower | [Game UI sounds](https://pixabay.com/sound-effects/film-special-effects-game-ui-sounds-14857/) (Bertsz) |
 | 3 | Results and Game Over, one short piece of music each | the music of the level goes on | [victory sting](https://pixabay.com/music/search/victory%20sting/), [game over dark](https://pixabay.com/music/search/game%20over%20dark/) |
 
@@ -47,10 +43,15 @@ python3 Tools/Audio/make_sounds.py
 
 How loud each one is stands in the code where it is played. For the weapons it is in `Assets/Weapons`.
 
-All are from freesound_community, an account of uploads from Freesound. The last column is who made it there.
+All but one are from freesound_community, an account of uploads from Freesound. The last column is who made it there.
 
 | Name in the game | Source | Made by |
 |---|---|---|
+| `land`, `step` | [Jumping onto a hard floor](https://pixabay.com/sound-effects/film-special-effects-jumping-onto-a-hard-floor-with-shoes-and-some-walking-sounds-32345/) | wibwob |
+| `step-metal` | [Metal Steps](https://pixabay.com/sound-effects/film-special-effects-metal-steps-75081/) | look on its page |
+| `slow-motion` | eerie-slow-motion-effect-31536 (number 31536 on Pixabay) | look on its page |
+| `lever` | metal-lever-1-106665 (number 106665 on Pixabay) | look on its page |
+| `button` | light-switch-1-401152 (number 401152 on Pixabay) | freesounds-4u, an account of its own, not freesound_community |
 | `alarm` | [sci-fi facility alarm loop](https://pixabay.com/sound-effects/film-special-effects-sci-fi-facility-alarm-loop-96113/) | buzzsaw08 |
 | `armor-breaks` | [Hard metal impact](https://pixabay.com/sound-effects/film-special-effects-hard-metal-impact-43052/) | ronnyver |
 | `armor-hit` | [shield guard](https://pixabay.com/sound-effects/film-special-effects-shield-guard-6963/) | nekoninja |

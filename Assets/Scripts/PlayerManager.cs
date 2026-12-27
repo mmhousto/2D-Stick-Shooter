@@ -58,6 +58,7 @@ public class PlayerManager : NetworkBehaviour
         visibleRenderers = GetComponentsInChildren<Renderer>(true).Where(r => r.enabled).ToList();
         visibleLights = GetComponentsInChildren<Light2D>(true).Where(l => l.enabled).ToList();
         gameObject.AddComponent<SurroundingLight>();
+        gameObject.AddComponent<Footsteps>();
     }
 
     // PlayerInput is disabled on the prefab. It claims the keyboard and gamepads when enabled,

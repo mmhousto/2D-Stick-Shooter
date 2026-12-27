@@ -7,7 +7,7 @@ public class MyButton : InteractableObject
 
     protected override void OnActivated()
     {
-        Sounds.Play("beep", transform.position, 0.6f);
+        Sounds.Play("button", transform.position, 0.6f);
         OpenDoor(door);
     }
 }
