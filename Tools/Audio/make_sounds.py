@@ -54,7 +54,8 @@ SOUNDS = {
     "step-metal-4": cut("metal-steps", 14.12, 14.32, fade=0.08),
     "step-metal-5": cut("metal-steps", 14.92, 15.12, fade=0.08),
     "step-metal-6": cut("metal-steps", 15.7, 15.9, fade=0.08),
-    "slow-motion": cut("slow-motion", 6.23, 11.05, loop=0.02, drive=2),
+    # The pulse before these two has a bell in it
+    "slow-motion": cut("slow-motion", 9.43, 12.65, loop=0.02, drive=2),
     # Things to use
     "button": cut("light-switch", 0.12, 0.4, fade=0.1),
     "lever": cut("metal-lever", 0.2, 0.68, fade=0.08),

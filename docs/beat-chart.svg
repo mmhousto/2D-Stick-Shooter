@@ -1,0 +1,626 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1828 2248" width="1828" height="2248" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1828" height="2248" fill="#ffffff"/>
+<text x="40" y="36" font-size="22" fill="#191919" text-anchor="start" font-weight="600">ZombSquare: beat chart of the ten story levels</text>
+<text x="40" y="60" font-size="14" fill="#666666" text-anchor="start" font-weight="400">Enemies in each area, for one player, in the order of the way through. One scale for all levels. Words above a bar: new in the game. The boss itself is not counted.</text>
+<rect x="40" y="78" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="58" y="89" font-size="13" fill="#191919" text-anchor="start" font-weight="400">On the way</text>
+<rect x="150" y="78" width="12" height="12" rx="3" fill="#00b894"/>
+<text x="168" y="89" font-size="13" fill="#191919" text-anchor="start" font-weight="400">Not needed to finish</text>
+<rect x="330" y="78" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="348" y="89" font-size="13" fill="#191919" text-anchor="start" font-weight="400">Lockdown or boss, one bar for each wave</text>
+<circle cx="648" cy="84" r="4" fill="#666666"/>
+<text x="661" y="89" font-size="13" fill="#191919" text-anchor="start" font-weight="400">No enemies: start, break, secret or exit</text>
+<text x="40" y="140" font-size="16" fill="#191919" text-anchor="start" font-weight="600">1  The Lab</text>
+<path d="M40 276.5H1052" stroke="#dcdcdc"/>
+<circle cx="86" cy="276" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="264" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Containment</text>
+<text x="86" y="306" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">cell</text>
+<path d="M168 276V276.0q0 -3.22581 3.22581 -3.22581H184.774q3.22581 0 3.22581 3.22581V276Z" fill="#257de0"/>
+<text x="178" y="267.774" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">2</text>
+<text x="178" y="252.774" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Jumping</text>
+<text x="178" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Corridor</text>
+<path d="M260 276V268.7q0 -4 4 -4H276q4 0 4 4V276Z" fill="#257de0"/>
+<text x="270" y="259.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">7</text>
+<text x="270" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Security</text>
+<text x="270" y="306" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">office</text>
+<path d="M352 276V255.8q0 -4 4 -4H368q4 0 4 4V276Z" fill="#257de0"/>
+<text x="362" y="246.806" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">15</text>
+<text x="362" y="231.806" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Fast</text>
+<text x="362" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Main hall</text>
+<path d="M444 276V252.6q0 -4 4 -4H460q4 0 4 4V276Z" fill="#257de0"/>
+<text x="454" y="243.581" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">17</text>
+<text x="454" y="228.581" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Barrels, nest</text>
+<text x="454" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Storage,</text>
+<text x="454" y="306" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">generator</text>
+<path d="M536 276V263.9q0 -4 4 -4H552q4 0 4 4V276Z" fill="#257de0"/>
+<text x="546" y="254.871" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="546" y="239.871" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Dupe</text>
+<text x="546" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Specimen lab</text>
+<path d="M628 276V265.5q0 -4 4 -4H644q4 0 4 4V276Z" fill="#257de0"/>
+<text x="638" y="256.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="638" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Observation</text>
+<path d="M720 276V275.2q0 -4 4 -4H736q4 0 4 4V276Z" fill="#257de0"/>
+<text x="730" y="266.161" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">3</text>
+<text x="730" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Director&#x27;s</text>
+<text x="730" y="306" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">office</text>
+<path d="M812 276V265.5q0 -4 4 -4H828q4 0 4 4V276Z" fill="#257de0"/>
+<text x="822" y="256.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="822" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Checkpoint</text>
+<path d="M882 276V257.4q0 -4 4 -4H898q4 0 4 4V276Z" fill="#f47230"/>
+<text x="892" y="248.419" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">14</text>
+<path d="M904 276V252.6q0 -4 4 -4H920q4 0 4 4V276Z" fill="#f47230"/>
+<text x="914" y="243.581" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">17</text>
+<path d="M926 276V247.7q0 -4 4 -4H942q4 0 4 4V276Z" fill="#f47230"/>
+<text x="936" y="238.742" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">20</text>
+<text x="914" y="223.742" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Lockdown</text>
+<text x="914" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Quarantine</text>
+<text x="914" y="306" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">ward</text>
+<path d="M996 276V268.7q0 -4 4 -4H1012q4 0 4 4V276Z" fill="#257de0"/>
+<text x="1006" y="259.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">7</text>
+<text x="1006" y="293" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Airlock</text>
+<text x="40" y="352" font-size="16" fill="#191919" text-anchor="start" font-weight="600">2  Quarantine Wing</text>
+<path d="M40 488.5H1328" stroke="#dcdcdc"/>
+<circle cx="86" cy="488" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="476" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Intake</text>
+<circle cx="178" cy="488" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="178" y="476" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="178" y="460" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Shotblaster</text>
+<text x="178" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Security</text>
+<text x="178" y="518" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">locker</text>
+<path d="M260 488V474.3q0 -4 4 -4H276q4 0 4 4V488Z" fill="#257de0"/>
+<text x="270" y="465.258" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="270" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">West corridor</text>
+<path d="M352 488V477.5q0 -4 4 -4H368q4 0 4 4V488Z" fill="#257de0"/>
+<text x="362" y="468.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="362" y="440.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Armor,</text>
+<text x="362" y="453.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">sleepers</text>
+<text x="362" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Ward A</text>
+<path d="M444 488V477.5q0 -4 4 -4H460q4 0 4 4V488Z" fill="#257de0"/>
+<text x="454" y="468.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="454" y="453.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Glass</text>
+<text x="454" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Ward B</text>
+<path d="M536 488V461.4q0 -4 4 -4H552q4 0 4 4V488Z" fill="#00b894"/>
+<text x="546" y="452.355" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">19</text>
+<text x="546" y="437.355" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Gas</text>
+<text x="546" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Triage,</text>
+<text x="546" y="518" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">waiting room</text>
+<path d="M628 488V472.6q0 -4 4 -4H644q4 0 4 4V488Z" fill="#257de0"/>
+<text x="638" y="463.645" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="638" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">East corridor</text>
+<path d="M720 488V477.5q0 -4 4 -4H736q4 0 4 4V488Z" fill="#257de0"/>
+<text x="730" y="468.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="730" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Pharmacy</text>
+<path d="M812 488V482.3q0 -4 4 -4H828q4 0 4 4V488Z" fill="#257de0"/>
+<text x="822" y="473.323" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">6</text>
+<text x="822" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Records</text>
+<path d="M904 488V474.3q0 -4 4 -4H920q4 0 4 4V488Z" fill="#257de0"/>
+<text x="914" y="465.258" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="914" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Operating</text>
+<text x="914" y="518" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">theatre</text>
+<circle cx="1006" cy="488" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1006" y="476" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="1006" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Morgue</text>
+<circle cx="1098" cy="488" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1098" y="476" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1098" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Decontamination</text>
+<path d="M1158 488V459.7q0 -4 4 -4H1174q4 0 4 4V488Z" fill="#f47230"/>
+<text x="1168" y="450.742" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">20</text>
+<path d="M1180 488V453.3q0 -4 4 -4H1196q4 0 4 4V488Z" fill="#f47230"/>
+<text x="1190" y="444.29" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">24</text>
+<path d="M1202 488V446.8q0 -4 4 -4H1218q4 0 4 4V488Z" fill="#f47230"/>
+<text x="1212" y="437.839" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">28</text>
+<text x="1190" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Isolation hall</text>
+<path d="M1272 488V474.3q0 -4 4 -4H1288q4 0 4 4V488Z" fill="#257de0"/>
+<text x="1282" y="465.258" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="1282" y="505" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Ambulance bay</text>
+<text x="40" y="564" font-size="16" fill="#191919" text-anchor="start" font-weight="600">3  City Streets</text>
+<path d="M40 700.5H1420" stroke="#dcdcdc"/>
+<circle cx="86" cy="700" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="688" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="659" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Submachine,</text>
+<text x="86" y="672" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">dumpster</text>
+<text x="86" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Crash site</text>
+<path d="M168 700V689.5q0 -4 4 -4H184q4 0 4 4V700Z" fill="#257de0"/>
+<text x="178" y="680.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="178" y="665.484" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Cars, fuel</text>
+<text x="178" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Roadblock</text>
+<path d="M260 700V647.5q0 -4 4 -4H276q4 0 4 4V700Z" fill="#257de0"/>
+<text x="270" y="638.548" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">35</text>
+<text x="270" y="623.548" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Shielded</text>
+<text x="270" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Main Street</text>
+<path d="M352 700V686.3q0 -4 4 -4H368q4 0 4 4V700Z" fill="#257de0"/>
+<text x="362" y="677.258" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="362" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Supermarket</text>
+<path d="M444 700V692.7q0 -4 4 -4H460q4 0 4 4V700Z" fill="#257de0"/>
+<text x="454" y="683.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">7</text>
+<text x="454" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Gas station</text>
+<path d="M536 700V697.5q0 -4 4 -4H552q4 0 4 4V700Z" fill="#257de0"/>
+<text x="546" y="688.548" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">4</text>
+<text x="546" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Station office</text>
+<path d="M628 700V687.9q0 -4 4 -4H644q4 0 4 4V700Z" fill="#00b894"/>
+<text x="638" y="678.871" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="638" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Parking garage</text>
+<circle cx="730" cy="700" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="730" y="688" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="730" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Back alley</text>
+<path d="M812 700V692.7q0 -4 4 -4H828q4 0 4 4V700Z" fill="#00b894"/>
+<text x="822" y="683.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">7</text>
+<text x="822" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Park</text>
+<path d="M904 700V663.7q0 -4 4 -4H920q4 0 4 4V700Z" fill="#257de0"/>
+<text x="914" y="654.677" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">25</text>
+<text x="914" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The Avenue</text>
+<path d="M996 700V687.9q0 -4 4 -4H1012q4 0 4 4V700Z" fill="#257de0"/>
+<text x="1006" y="678.871" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="1006" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Police station</text>
+<path d="M1088 700V692.7q0 -4 4 -4H1104q4 0 4 4V700Z" fill="#00b894"/>
+<text x="1098" y="683.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">7</text>
+<text x="1098" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Apartment</text>
+<circle cx="1190" cy="700" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1190" y="688" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1190" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Army camp</text>
+<path d="M1250 700V662.1q0 -4 4 -4H1266q4 0 4 4V700Z" fill="#f47230"/>
+<text x="1260" y="653.065" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">26</text>
+<path d="M1272 700V654.0q0 -4 4 -4H1288q4 0 4 4V700Z" fill="#f47230"/>
+<text x="1282" y="645" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">31</text>
+<path d="M1294 700V645.9q0 -4 4 -4H1310q4 0 4 4V700Z" fill="#f47230"/>
+<text x="1304" y="636.935" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">36</text>
+<text x="1282" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">City Square</text>
+<path d="M1364 700V691.1q0 -4 4 -4H1380q4 0 4 4V700Z" fill="#257de0"/>
+<text x="1374" y="682.097" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">8</text>
+<text x="1374" y="717" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Subway</text>
+<text x="1374" y="730" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">entrance</text>
+<text x="40" y="776" font-size="16" fill="#191919" text-anchor="start" font-weight="600">4  Subway</text>
+<path d="M40 912.5H1696" stroke="#dcdcdc"/>
+<circle cx="86" cy="912" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="900" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="884" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Sniper</text>
+<text x="86" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Entrance</text>
+<path d="M168 912V899.9q0 -4 4 -4H184q4 0 4 4V912Z" fill="#257de0"/>
+<text x="178" y="890.871" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="178" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Ticket hall</text>
+<circle cx="270" cy="912" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="270" y="900" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="270" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M352 912V909.5q0 -4 4 -4H368q4 0 4 4V912Z" fill="#00b894"/>
+<text x="362" y="900.548" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">4</text>
+<text x="362" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Ticket office</text>
+<path d="M444 912V853.1q0 -4 4 -4H460q4 0 4 4V912Z" fill="#257de0"/>
+<text x="454" y="844.097" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">39</text>
+<text x="454" y="829.097" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Trains</text>
+<text x="454" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Green Line</text>
+<path d="M536 912V906.3q0 -4 4 -4H552q4 0 4 4V912Z" fill="#257de0"/>
+<text x="546" y="897.323" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">6</text>
+<text x="546" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Control room</text>
+<path d="M628 912V911.2q0 -4 4 -4H644q4 0 4 4V912Z" fill="#00b894"/>
+<text x="638" y="902.161" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">3</text>
+<text x="638" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Kiosk</text>
+<path d="M720 912V903.1q0 -4 4 -4H736q4 0 4 4V912Z" fill="#257de0"/>
+<text x="730" y="894.097" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">8</text>
+<text x="730" y="879.097" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Darkness</text>
+<text x="730" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Maintenance</text>
+<circle cx="822" cy="912" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="822" y="900" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="822" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Store</text>
+<path d="M904 912V911.2q0 -4 4 -4H920q4 0 4 4V912Z" fill="#00b894"/>
+<text x="914" y="902.161" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">3</text>
+<text x="914" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Pump room</text>
+<path d="M996 912V893.4q0 -4 4 -4H1012q4 0 4 4V912Z" fill="#257de0"/>
+<text x="1006" y="884.419" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">14</text>
+<text x="1006" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Dark tunnel</text>
+<path d="M1088 912V867.6q0 -4 4 -4H1104q4 0 4 4V912Z" fill="#257de0"/>
+<text x="1098" y="858.613" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">30</text>
+<text x="1098" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The crossing</text>
+<path d="M1180 912V903.1q0 -4 4 -4H1196q4 0 4 4V912Z" fill="#257de0"/>
+<text x="1190" y="894.097" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">8</text>
+<text x="1190" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Signal room</text>
+<path d="M1272 912V907.9q0 -4 4 -4H1288q4 0 4 4V912Z" fill="#00b894"/>
+<text x="1282" y="898.935" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">5</text>
+<text x="1282" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Workshop</text>
+<path d="M1364 912V887.0q0 -4 4 -4H1380q4 0 4 4V912Z" fill="#257de0"/>
+<text x="1374" y="877.968" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">18</text>
+<text x="1374" y="862.968" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Steam pipes</text>
+<text x="1374" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Steam tunnel</text>
+<circle cx="1466" cy="912" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1466" y="900" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1466" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Shelter</text>
+<path d="M1526 912V867.6q0 -4 4 -4H1542q4 0 4 4V912Z" fill="#f47230"/>
+<text x="1536" y="858.613" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">30</text>
+<path d="M1548 912V857.9q0 -4 4 -4H1564q4 0 4 4V912Z" fill="#f47230"/>
+<text x="1558" y="848.935" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">36</text>
+<path d="M1570 912V848.3q0 -4 4 -4H1586q4 0 4 4V912Z" fill="#f47230"/>
+<text x="1580" y="839.258" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">42</text>
+<text x="1558" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Grand Station</text>
+<path d="M1640 912V904.7q0 -4 4 -4H1656q4 0 4 4V912Z" fill="#257de0"/>
+<text x="1650" y="895.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">7</text>
+<text x="1650" y="929" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Lab station</text>
+<text x="40" y="988" font-size="16" fill="#191919" text-anchor="start" font-weight="600">5  Cure Facility</text>
+<path d="M40 1124.5H1788" stroke="#dcdcdc"/>
+<circle cx="86" cy="1124" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="1112" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="1096" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Assault</text>
+<text x="86" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Arrival</text>
+<path d="M168 1124V1111.9q0 -4 4 -4H184q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="178" y="1102.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="178" y="1087.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Blast, lasers</text>
+<text x="178" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Decontamination</text>
+<path d="M260 1124V1099.0q0 -4 4 -4H276q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="270" y="1089.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">18</text>
+<text x="270" y="1074.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Turrets</text>
+<text x="270" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Security hall</text>
+<path d="M352 1124V1111.9q0 -4 4 -4H368q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="362" y="1102.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="362" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Archive</text>
+<path d="M444 1124V1105.4q0 -4 4 -4H460q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="454" y="1096.42" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">14</text>
+<text x="454" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Cold storage</text>
+<path d="M536 1124V1113.5q0 -4 4 -4H552q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="546" y="1104.48" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="546" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Test wards</text>
+<path d="M628 1124V1108.6q0 -4 4 -4H644q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="638" y="1099.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="638" y="1084.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Plates</text>
+<text x="638" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Loading hall</text>
+<path d="M720 1124V1118.3q0 -4 4 -4H736q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="730" y="1109.32" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">6</text>
+<text x="730" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Switch room</text>
+<path d="M812 1124V1095.7q0 -4 4 -4H828q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="822" y="1086.74" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">20</text>
+<text x="822" y="1071.74" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Fast + armor</text>
+<text x="822" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Main</text>
+<text x="822" y="1154" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">laboratory</text>
+<path d="M904 1124V1116.7q0 -4 4 -4H920q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="914" y="1107.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">7</text>
+<text x="914" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Director&#x27;s</text>
+<text x="914" y="1154" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">office</text>
+<path d="M996 1124V1113.5q0 -4 4 -4H1012q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="1006" y="1104.48" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="1006" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Guard post,</text>
+<text x="1006" y="1154" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">west</text>
+<circle cx="1098" cy="1124" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1098" y="1112" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="1098" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M1180 1124V1110.3q0 -4 4 -4H1196q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="1190" y="1101.26" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="1190" y="1086.26" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Dupe + armor</text>
+<text x="1190" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Guard post,</text>
+<text x="1190" y="1154" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">east</text>
+<path d="M1272 1124V1121.5q0 -4 4 -4H1288q4 0 4 4V1124Z" fill="#00b894"/>
+<text x="1282" y="1112.55" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">4</text>
+<text x="1282" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Stores</text>
+<path d="M1364 1124V1119.9q0 -4 4 -4H1380q4 0 4 4V1124Z" fill="#00b894"/>
+<text x="1374" y="1110.94" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">5</text>
+<text x="1374" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Workshop</text>
+<path d="M1456 1124V1092.5q0 -4 4 -4H1472q4 0 4 4V1124Z" fill="#257de0"/>
+<text x="1466" y="1083.52" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">22</text>
+<text x="1466" y="1055.52" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Shield +</text>
+<text x="1466" y="1068.52" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">armor</text>
+<text x="1466" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Containment</text>
+<circle cx="1558" cy="1124" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1558" y="1112" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1558" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Last stop</text>
+<path d="M1618 1124V1115.1q0 -4 4 -4H1634q4 0 4 4V1124Z" fill="#f47230"/>
+<text x="1628" y="1106.1" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">8</text>
+<path d="M1640 1124V1105.4q0 -4 4 -4H1656q4 0 4 4V1124Z" fill="#f47230"/>
+<text x="1650" y="1096.42" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">14</text>
+<path d="M1662 1124V1099.0q0 -4 4 -4H1678q4 0 4 4V1124Z" fill="#f47230"/>
+<text x="1672" y="1089.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">18</text>
+<text x="1650" y="1074.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Boss</text>
+<text x="1650" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The arena</text>
+<circle cx="1742" cy="1124" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1742" y="1112" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">exit</text>
+<text x="1742" y="1141" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The vault</text>
+<text x="40" y="1200" font-size="16" fill="#191919" text-anchor="start" font-weight="600">6  Flooded Harbor</text>
+<path d="M40 1336.5H1604" stroke="#dcdcdc"/>
+<circle cx="86" cy="1336" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="1324" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Slipway</text>
+<path d="M168 1336V1311.0q0 -4 4 -4H184q4 0 4 4V1336Z" fill="#257de0"/>
+<text x="178" y="1301.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">18</text>
+<text x="178" y="1286.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Water</text>
+<text x="178" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Quay</text>
+<path d="M260 1336V1328.7q0 -4 4 -4H276q4 0 4 4V1336Z" fill="#00b894"/>
+<text x="270" y="1319.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">7</text>
+<text x="270" y="1304.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Hidden ways</text>
+<text x="270" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Fish market</text>
+<circle cx="362" cy="1336" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="362" y="1324" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="362" y="1295" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2nd</text>
+<text x="362" y="1308" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Shotblaster</text>
+<text x="362" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M444 1336V1320.6q0 -4 4 -4H460q4 0 4 4V1336Z" fill="#00b894"/>
+<text x="454" y="1311.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="454" y="1296.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Torn cable</text>
+<text x="454" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Pump house</text>
+<path d="M536 1336V1314.2q0 -4 4 -4H552q4 0 4 4V1336Z" fill="#257de0"/>
+<text x="546" y="1305.19" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">16</text>
+<text x="546" y="1290.19" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Crane</text>
+<text x="546" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Canal</text>
+<path d="M628 1336V1269.0q0 -4 4 -4H644q4 0 4 4V1336Z" fill="#257de0"/>
+<text x="638" y="1260.03" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">44</text>
+<text x="638" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Container yard</text>
+<path d="M720 1336V1325.5q0 -4 4 -4H736q4 0 4 4V1336Z" fill="#257de0"/>
+<text x="730" y="1316.48" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="730" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Harbor office</text>
+<circle cx="822" cy="1336" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="822" y="1324" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="822" y="1295" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2nd</text>
+<text x="822" y="1308" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Submachine</text>
+<text x="822" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M904 1336V1315.8q0 -4 4 -4H920q4 0 4 4V1336Z" fill="#257de0"/>
+<text x="914" y="1306.81" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">15</text>
+<text x="914" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Fish hall</text>
+<path d="M996 1336V1296.5q0 -4 4 -4H1012q4 0 4 4V1336Z" fill="#257de0"/>
+<text x="1006" y="1287.45" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">27</text>
+<text x="1006" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Long pier</text>
+<circle cx="1098" cy="1336" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1098" y="1324" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="1098" y="1308" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Relic</text>
+<text x="1098" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M1180 1336V1317.4q0 -4 4 -4H1196q4 0 4 4V1336Z" fill="#257de0"/>
+<text x="1190" y="1308.42" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">14</text>
+<text x="1190" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Customs house</text>
+<path d="M1272 1336V1335.2q0 -4 4 -4H1288q4 0 4 4V1336Z" fill="#257de0"/>
+<text x="1282" y="1326.16" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">3</text>
+<text x="1282" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Breach</text>
+<circle cx="1374" cy="1336" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1374" y="1324" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1374" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Ferry terminal</text>
+<path d="M1434 1336V1285.2q0 -4 4 -4H1450q4 0 4 4V1336Z" fill="#f47230"/>
+<text x="1444" y="1276.16" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">34</text>
+<path d="M1456 1336V1272.3q0 -4 4 -4H1472q4 0 4 4V1336Z" fill="#f47230"/>
+<text x="1466" y="1263.26" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">42</text>
+<path d="M1478 1336V1259.4q0 -4 4 -4H1494q4 0 4 4V1336Z" fill="#f47230"/>
+<text x="1488" y="1250.35" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">50</text>
+<text x="1466" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Freight dock</text>
+<circle cx="1558" cy="1336" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1558" y="1324" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">exit</text>
+<text x="1558" y="1353" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Maglev</text>
+<text x="40" y="1412" font-size="16" fill="#191919" text-anchor="start" font-weight="600">7  Maglev</text>
+<path d="M40 1548.5H1420" stroke="#dcdcdc"/>
+<circle cx="86" cy="1548" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="1536" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Guard&#x27;s van</text>
+<path d="M168 1548V1532.6q0 -4 4 -4H184q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="178" y="1523.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="178" y="1508.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2nd Sniper</text>
+<text x="178" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Baggage car</text>
+<path d="M260 1548V1531.0q0 -4 4 -4H276q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="270" y="1522.03" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">13</text>
+<text x="270" y="1507.03" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Side doors</text>
+<text x="270" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">First freight</text>
+<text x="270" y="1578" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">car</text>
+<path d="M352 1548V1527.8q0 -4 4 -4H368q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="362" y="1518.81" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">15</text>
+<text x="362" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Mail car</text>
+<path d="M444 1548V1527.8q0 -4 4 -4H460q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="454" y="1518.81" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">15</text>
+<text x="454" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Passenger car</text>
+<path d="M536 1548V1527.8q0 -4 4 -4H552q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="546" y="1518.81" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">15</text>
+<text x="546" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Dining car</text>
+<path d="M628 1548V1508.5q0 -4 4 -4H644q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="638" y="1499.45" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">27</text>
+<text x="638" y="1484.45" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Coupling</text>
+<text x="638" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Sleeping car</text>
+<circle cx="730" cy="1548" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="730" y="1536" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="730" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Behind the</text>
+<text x="730" y="1578" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">first coupling</text>
+<path d="M812 1548V1516.5q0 -4 4 -4H828q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="822" y="1507.52" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">22</text>
+<text x="822" y="1492.52" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Wind</text>
+<text x="822" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Flat car</text>
+<path d="M904 1548V1521.4q0 -4 4 -4H920q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="914" y="1512.35" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">19</text>
+<text x="914" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Cage car</text>
+<path d="M996 1548V1523.0q0 -4 4 -4H1012q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="1006" y="1513.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">18</text>
+<text x="1006" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Power car</text>
+<path d="M1088 1548V1505.2q0 -4 4 -4H1104q4 0 4 4V1548Z" fill="#257de0"/>
+<text x="1098" y="1496.23" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">29</text>
+<text x="1098" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Second freight</text>
+<text x="1098" y="1578" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">car</text>
+<circle cx="1190" cy="1548" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1190" y="1536" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1190" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Behind the</text>
+<text x="1190" y="1578" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">second</text>
+<text x="1190" y="1591" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">coupling</text>
+<path d="M1250 1548V1490.7q0 -4 4 -4H1266q4 0 4 4V1548Z" fill="#f47230"/>
+<text x="1260" y="1481.71" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">38</text>
+<path d="M1272 1548V1477.8q0 -4 4 -4H1288q4 0 4 4V1548Z" fill="#f47230"/>
+<text x="1282" y="1468.81" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">46</text>
+<path d="M1294 1548V1464.9q0 -4 4 -4H1310q4 0 4 4V1548Z" fill="#f47230"/>
+<text x="1304" y="1455.9" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">54</text>
+<text x="1282" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Control car</text>
+<circle cx="1374" cy="1548" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1374" y="1536" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">exit</text>
+<text x="1374" y="1565" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Nose</text>
+<text x="40" y="1624" font-size="16" fill="#191919" text-anchor="start" font-weight="600">8  Exclusion Zone</text>
+<path d="M40 1760.5H1604" stroke="#dcdcdc"/>
+<circle cx="86" cy="1760" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="1748" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Wreck of the</text>
+<text x="86" y="1790" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">train</text>
+<path d="M168 1760V1699.5q0 -4 4 -4H184q4 0 4 4V1760Z" fill="#257de0"/>
+<text x="178" y="1690.48" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">40</text>
+<text x="178" y="1675.48" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Storms, mines</text>
+<text x="178" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Highway</text>
+<path d="M260 1760V1749.5q0 -4 4 -4H276q4 0 4 4V1760Z" fill="#00b894"/>
+<text x="270" y="1740.48" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="270" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Gas station</text>
+<circle cx="362" cy="1760" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="362" y="1748" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="362" y="1732" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">2nd Assault</text>
+<text x="362" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M444 1760V1747.9q0 -4 4 -4H460q4 0 4 4V1760Z" fill="#00b894"/>
+<text x="454" y="1738.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="454" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Motel</text>
+<path d="M536 1760V1747.9q0 -4 4 -4H552q4 0 4 4V1760Z" fill="#257de0"/>
+<text x="546" y="1738.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="546" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Checkpoint</text>
+<path d="M628 1760V1691.4q0 -4 4 -4H644q4 0 4 4V1760Z" fill="#257de0"/>
+<text x="638" y="1682.42" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">45</text>
+<text x="638" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Minefield</text>
+<path d="M720 1760V1747.9q0 -4 4 -4H736q4 0 4 4V1760Z" fill="#257de0"/>
+<text x="730" y="1738.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="730" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Radar station</text>
+<circle cx="822" cy="1760" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="822" y="1748" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="822" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M904 1760V1743.0q0 -4 4 -4H920q4 0 4 4V1760Z" fill="#257de0"/>
+<text x="914" y="1734.03" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">13</text>
+<text x="914" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Field hospital</text>
+<path d="M996 1760V1747.9q0 -4 4 -4H1012q4 0 4 4V1760Z" fill="#257de0"/>
+<text x="1006" y="1738.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="1006" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Evacuation</text>
+<text x="1006" y="1790" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">center</text>
+<path d="M1088 1760V1678.5q0 -4 4 -4H1104q4 0 4 4V1760Z" fill="#257de0"/>
+<text x="1098" y="1669.52" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">53</text>
+<text x="1098" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Dunes</text>
+<path d="M1180 1760V1749.5q0 -4 4 -4H1196q4 0 4 4V1760Z" fill="#00b894"/>
+<text x="1190" y="1740.48" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">9</text>
+<text x="1190" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Weather</text>
+<text x="1190" y="1790" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">station</text>
+<path d="M1272 1760V1746.3q0 -4 4 -4H1288q4 0 4 4V1760Z" fill="#257de0"/>
+<text x="1282" y="1737.26" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="1282" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Command post</text>
+<circle cx="1374" cy="1760" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1374" y="1748" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1374" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Gatehouse</text>
+<path d="M1434 1760V1696.3q0 -4 4 -4H1450q4 0 4 4V1760Z" fill="#f47230"/>
+<text x="1444" y="1687.26" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">42</text>
+<path d="M1456 1760V1683.4q0 -4 4 -4H1472q4 0 4 4V1760Z" fill="#f47230"/>
+<text x="1466" y="1674.35" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">50</text>
+<path d="M1478 1760V1670.5q0 -4 4 -4H1494q4 0 4 4V1760Z" fill="#f47230"/>
+<text x="1488" y="1661.45" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">58</text>
+<text x="1466" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Blockade field</text>
+<circle cx="1558" cy="1760" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1558" y="1748" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">exit</text>
+<text x="1558" y="1777" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The lights</text>
+<text x="40" y="1836" font-size="16" fill="#191919" text-anchor="start" font-weight="600">9  The Blockade</text>
+<path d="M40 1972.5H1604" stroke="#dcdcdc"/>
+<circle cx="86" cy="1972" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="1960" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Culvert</text>
+<path d="M168 1972V1906.6q0 -4 4 -4H184q4 0 4 4V1972Z" fill="#257de0"/>
+<text x="178" y="1897.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">43</text>
+<text x="178" y="1882.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Searchlights</text>
+<text x="178" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">No man&#x27;s land</text>
+<path d="M260 1972V1959.9q0 -4 4 -4H276q4 0 4 4V1972Z" fill="#00b894"/>
+<text x="270" y="1950.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<text x="270" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Watchpost</text>
+<circle cx="362" cy="1972" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="362" y="1960" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="362" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M444 1972V1958.3q0 -4 4 -4H460q4 0 4 4V1972Z" fill="#00b894"/>
+<text x="454" y="1949.26" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="454" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Trench</text>
+<path d="M536 1972V1956.6q0 -4 4 -4H552q4 0 4 4V1972Z" fill="#257de0"/>
+<text x="546" y="1947.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="546" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Bunker</text>
+<path d="M628 1972V1893.7q0 -4 4 -4H644q4 0 4 4V1972Z" fill="#257de0"/>
+<text x="638" y="1884.74" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">51</text>
+<text x="638" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Vehicle park</text>
+<path d="M720 1972V1956.6q0 -4 4 -4H736q4 0 4 4V1972Z" fill="#257de0"/>
+<text x="730" y="1947.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="730" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Barracks</text>
+<circle cx="822" cy="1972" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="822" y="1960" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="822" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M904 1972V1955.0q0 -4 4 -4H920q4 0 4 4V1972Z" fill="#257de0"/>
+<text x="914" y="1946.03" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">13</text>
+<text x="914" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Ammunition</text>
+<text x="914" y="2002" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">depot</text>
+<path d="M996 1972V1958.3q0 -4 4 -4H1012q4 0 4 4V1972Z" fill="#257de0"/>
+<text x="1006" y="1949.26" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="1006" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Position 7</text>
+<path d="M1088 1972V1884.1q0 -4 4 -4H1104q4 0 4 4V1972Z" fill="#257de0"/>
+<text x="1098" y="1875.06" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">57</text>
+<text x="1098" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Kill zone</text>
+<path d="M1180 1972V1956.6q0 -4 4 -4H1196q4 0 4 4V1972Z" fill="#257de0"/>
+<text x="1190" y="1947.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="1190" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Command post</text>
+<path d="M1272 1972V1956.6q0 -4 4 -4H1288q4 0 4 4V1972Z" fill="#00b894"/>
+<text x="1282" y="1947.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="1282" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Motor pool</text>
+<circle cx="1374" cy="1972" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1374" y="1960" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1374" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Decontamination</text>
+<path d="M1434 1972V1901.8q0 -4 4 -4H1450q4 0 4 4V1972Z" fill="#f47230"/>
+<text x="1444" y="1892.81" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">46</text>
+<path d="M1456 1972V1888.9q0 -4 4 -4H1472q4 0 4 4V1972Z" fill="#f47230"/>
+<text x="1466" y="1879.9" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">54</text>
+<path d="M1478 1972V1876.0q0 -4 4 -4H1494q4 0 4 4V1972Z" fill="#f47230"/>
+<text x="1488" y="1867" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">62</text>
+<text x="1466" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The yard</text>
+<circle cx="1558" cy="1972" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1558" y="1960" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">exit</text>
+<text x="1558" y="1989" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The gate</text>
+<text x="40" y="2048" font-size="16" fill="#191919" text-anchor="start" font-weight="600">10  Government Lab</text>
+<path d="M40 2184.5H1604" stroke="#dcdcdc"/>
+<circle cx="86" cy="2184" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="86" y="2172" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">start</text>
+<text x="86" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The handover</text>
+<path d="M168 2184V2112.2q0 -4 4 -4H184q4 0 4 4V2184Z" fill="#257de0"/>
+<text x="178" y="2103.19" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">47</text>
+<text x="178" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Great hall</text>
+<path d="M260 2184V2168.6q0 -4 4 -4H276q4 0 4 4V2184Z" fill="#00b894"/>
+<text x="270" y="2159.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="270" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Press office</text>
+<circle cx="362" cy="2184" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="362" y="2172" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="362" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M444 2184V2168.6q0 -4 4 -4H460q4 0 4 4V2184Z" fill="#00b894"/>
+<text x="454" y="2159.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="454" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Canteen</text>
+<path d="M536 2184V2168.6q0 -4 4 -4H552q4 0 4 4V2184Z" fill="#257de0"/>
+<text x="546" y="2159.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="546" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Security</text>
+<path d="M628 2184V2102.5q0 -4 4 -4H644q4 0 4 4V2184Z" fill="#257de0"/>
+<text x="638" y="2093.52" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">53</text>
+<text x="638" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Research floor</text>
+<path d="M720 2184V2168.6q0 -4 4 -4H736q4 0 4 4V2184Z" fill="#257de0"/>
+<text x="730" y="2159.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="730" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Cold store</text>
+<circle cx="822" cy="2184" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="822" y="2172" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">secret</text>
+<text x="822" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Hidden room</text>
+<path d="M904 2184V2165.4q0 -4 4 -4H920q4 0 4 4V2184Z" fill="#257de0"/>
+<text x="914" y="2156.42" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">14</text>
+<text x="914" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Pump room</text>
+<path d="M996 2184V2170.3q0 -4 4 -4H1012q4 0 4 4V2184Z" fill="#257de0"/>
+<text x="1006" y="2161.26" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">11</text>
+<text x="1006" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Test ward</text>
+<path d="M1088 2184V2094.5q0 -4 4 -4H1104q4 0 4 4V2184Z" fill="#257de0"/>
+<text x="1098" y="2085.45" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">58</text>
+<text x="1098" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Production</text>
+<text x="1098" y="2214" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">hall</text>
+<path d="M1180 2184V2168.6q0 -4 4 -4H1196q4 0 4 4V2184Z" fill="#257de0"/>
+<text x="1190" y="2159.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="1190" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Director&#x27;s</text>
+<text x="1190" y="2214" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">office</text>
+<path d="M1272 2184V2168.6q0 -4 4 -4H1288q4 0 4 4V2184Z" fill="#00b894"/>
+<text x="1282" y="2159.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<text x="1282" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Dispatch</text>
+<circle cx="1374" cy="2184" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1374" y="2172" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">break</text>
+<text x="1374" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">Last stop</text>
+<path d="M1412 2184V2171.9q0 -4 4 -4H1428q4 0 4 4V2184Z" fill="#f47230"/>
+<text x="1422" y="2162.87" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">10</text>
+<path d="M1434 2184V2168.6q0 -4 4 -4H1450q4 0 4 4V2184Z" fill="#f47230"/>
+<text x="1444" y="2159.65" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">12</text>
+<path d="M1456 2184V2165.4q0 -4 4 -4H1472q4 0 4 4V2184Z" fill="#f47230"/>
+<text x="1466" y="2156.42" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">14</text>
+<path d="M1478 2184V2162.2q0 -4 4 -4H1494q4 0 4 4V2184Z" fill="#f47230"/>
+<text x="1488" y="2153.19" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">16</text>
+<path d="M1500 2184V2159.0q0 -4 4 -4H1516q4 0 4 4V2184Z" fill="#f47230"/>
+<text x="1510" y="2149.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">18</text>
+<text x="1466" y="2134.97" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Final boss</text>
+<text x="1466" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The final</text>
+<text x="1466" y="2214" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">battle</text>
+<circle cx="1558" cy="2184" r="4" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="1558" y="2172" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">exit</text>
+<text x="1558" y="2201" font-size="11.5" fill="#666666" text-anchor="middle" font-weight="400">The handover</text>
+</svg>

@@ -186,7 +186,7 @@ Part one of the story, out of the outbreak (part two follows in v0.6 to v0.10):
 | 4 | Subway | The only way under the blockade | Dark, trains, holding a platform | Mixed squads |
 | 5 | Cure Facility | Get the cure from its first test subject | Everything learned so far, then the boss | BossSquare |
 
-Each level uses the same builder as the Lab: map, rooms, objectives, exit.
+Each level uses the same builder as the Lab: map, rooms, objectives, exit. [PACING.md](PACING.md) has a beat chart of all ten.
 
 Level 2, the Quarantine Wing:
 
@@ -308,7 +308,7 @@ The story is decided. How the levels play, their objects and their weapons are s
 ## v0.12: Polish and options
 
 - [ ] Art: final tilesets, enemy and player sprites and animations, VFX (muzzle flash, hits, deaths, dupe splits)
-- [ ] Audio: music and most effects are in, `SOUNDS.md` lists what is missing. New effects are played with `Sounds` and `SoundLoop`
+- [ ] Audio: music and most effects are in, [SOUNDS.md](SOUNDS.md) lists what is missing, and when and on what each one plays. New effects are played with `Sounds` and `SoundLoop`
 - [x] Comic cutscenes for the story, panel by panel with captions and sounds
 - [ ] Juice: screen shake, hit-stop, damage numbers (optional)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding

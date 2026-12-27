@@ -122,6 +122,130 @@ Not cut, in `Assets/Audio`:
 | `bullet-hit.mp3`, `bullet-hit-zombie.mp3` (1.9 s) | A bullet hits a wall, or a zombie | Not known, the names were changed. Replace them if it is still not known before v1.0: [bullet ricochet](https://pixabay.com/sound-effects/bullet-ricochet-108110/), [Bullet Hit Metal](https://pixabay.com/sound-effects/film-special-effects-bullet-hit-metal-84818/), or VisceralBulletImpacts for zombies | Not known |
 | `explosion.wav`, `blast-beep.wav` | Explosions; BlastSquare and mines | Made for this game | - |
 
+## When each one plays
+
+Unless it says something else, a sound comes from the object, and gets quieter with distance. "Everywhere" is equally loud wherever you are.
+
+### Weapons and players
+
+| Sound | When | On |
+|---|---|---|
+| `shot-shotblaster`, `shot-submachine`, `shot-assault`, `shot-sniper` | Each shot of that weapon | The player who fires |
+| `laser-104024` (not cut) | Each shot of the Blaster | The player who fires |
+| `overheat` | The Blaster gets too hot. Also: a steam pipe bursts | Only for that player. Steam pipe |
+| `cooled` | The Blaster can fire again | Only for that player |
+| `empty` | The weapon has no ammo left | Only for that player |
+| `switch-weapon` | A hand takes another weapon | The player who switches |
+| `jump` | You jump | Only for that player |
+| `land` | A player lands after a jump. In water it is `wade` | Any player |
+| `step` | A player walks on a floor that is not metal | Any player |
+| `step-metal` | A player walks on a metal floor: machine rooms, catwalks, containers, trains | Any player |
+| `wade` | A player moves through shallow water | Any player |
+| `hurt` | A player is hit. Louder and lower when they go down | Any player |
+| `slow-motion` | As long as slow motion is on, also that of a teammate (loop) | Everywhere |
+| `joined` | You joined a game, or somebody else joins | Everywhere |
+
+### Things to pick up
+
+| Sound | When | On |
+|---|---|---|
+| `pickup` | Ammo is taken | Ammo box |
+| `new-weapon` | A weapon is taken | Weapon on the floor, also the hidden ones |
+| `keycard` | The keycard is taken | Keycard |
+| `heal` | Somebody heals | Health station |
+| `secret` | Something hidden is found | Hidden research data, relic, a secret room when it lights up, the cure |
+| `upgrade` | A new level, the upgrades open | Only for that player |
+| `upgrade-taken` | An upgrade is chosen | Only for that player |
+| `objective` | The objective changes. Not for the first one of a level | Everywhere |
+
+### Things to use
+
+| Sound | When | On |
+|---|---|---|
+| `button` | It is pressed | Button on the wall |
+| `lever` | It is pulled | Power switch, fuse box, side door of the Maglev (before it opens) |
+| `spark` | It is pulled, or about to go off | Power switch, fuse box, torn cable (warning) |
+| `zap` | The water is under current | Torn cable |
+| `beep` | It is used | Computers with a log, turret terminal, crane console |
+| `paper` | It is read | Notes on desks. Also the panels of a comic that have no sound of their own |
+| `door` | A door opens. Lower when one shuts | All doors, the door behind the team at a lockdown, side doors of the Maglev |
+| `stone-door` | The hidden way opens | Hidden passage behind furniture |
+| `plate` | Somebody or something steps on it, higher when it comes up again | Pressure plate |
+| `power-down` | All its emitters are shot | Laser grid |
+| `clang` | It is closed, or shot | Gas valve, coupling of the Maglev |
+| `crane` | A container comes down, and goes up again | Crane, where the container is |
+| `container` | Something heavy lands | Container of a crane, shutter of a coupling |
+| `dumpster` | It is shoved | Dumpster, the crate on rails in the Cure Facility |
+
+### Things that break
+
+| Sound | When | On |
+|---|---|---|
+| `crate-breaks` | It is destroyed | Breakable crates and everything else that breaks and has no sound of its own |
+| `glass` | It breaks | Window |
+| `pillar` | It falls | Cracked wall, pillar in a boss fight |
+| `armor-breaks` | Its last plate or shield is gone, or it is destroyed | Enemies with armor, shield on top of ShieldedSquare, laser emitter |
+| `armor-hit` | It is hit and holds | Enemies with armor, shield on top of ShieldedSquare |
+| `explosion` (not cut) | It explodes | Barrel, car, mine, BlastSquare |
+
+### Dangers
+
+| Sound | When | On |
+|---|---|---|
+| `alarm` | The first 9 seconds of a lockdown (loop) | Room of the lockdown |
+| `steam` | As long as it comes out (loop) | Burst steam pipe, open gas valve (quieter) |
+| `laser-grid` | As long as it is on (loop) | Laser grid |
+| `fire` | As long as it burns (loop) | Car, fuel on the floor |
+| `car-alarm` | As long as it burns (loop) | Car |
+| `water` | Always (loop) | Water |
+| `wind` | Close to it (loop) | Open side doors and the flat car of the Maglev |
+| `storm-siren` | Before a storm (loop) | Exclusion Zone, everywhere |
+| `storm` | During a storm, quieter under a roof (loop) | Exclusion Zone, everywhere |
+| `spotted` | A light finds you | Searchlight, only for that player |
+| `turret-shot` | Each shot | Turret |
+| `train-horn` | A train is about to come | Track in the Subway |
+| `train-passing` | The train passes | Track in the Subway |
+| `blast-beep` (not cut) | Before it explodes, faster and faster | BlastSquare, mine |
+
+### Enemies
+
+| Sound | When | On |
+|---|---|---|
+| `growl` | Every 4 to 14 seconds, one of eight | All enemies but the boss |
+| `zombie-dies` | It dies. Not when a BlastSquare blows up | All enemies but the boss |
+| `split` | It dies and becomes two | DupeSquare, with armor too |
+| `snore` | Until it wakes up (loop) | Sleeping zombie |
+| `sleeper-wakes` | It wakes up | Sleeping zombie |
+| `nest` | Until it is destroyed (loop) | Nest |
+| `nest-dies` | It is destroyed | Nest |
+| `bullet-hit` (not cut) | A bullet hits a wall | The bullet |
+| `bullet-hit-zombie` (not cut) | A bullet hits an enemy | The bullet |
+
+### The boss, levels 5 and 10
+
+| Sound | When | On |
+|---|---|---|
+| `boss-wakes` | The fight starts, and each new phase | Everywhere |
+| `boss-shot` | Each round of its bullets | BossSquare |
+| `boss-charge` | It charges | BossSquare |
+| `boss-falls` | It is beaten | Everywhere |
+| `boss-leap` | It leaps, only in level 10 | BossSquare |
+| `boss-lands` | It lands with a shock wave, only in level 10 | Where it lands |
+| `boss-beams-charge` | The beams are about to come, only in level 10 | BossSquare |
+| `boss-beams` | As long as they turn (loop), only in level 10 | BossSquare |
+| `boss-rain` | The red circles show up, only in level 10 | Everywhere |
+
+### Menus
+
+| Sound | When | On |
+|---|---|---|
+| `menu-move` | Another button is selected | All menus |
+| `menu-choose` | A button is pressed | All menus |
+
+### Comics
+
+The panels of the comics use sounds from above, in `StoryLevels.cs`: `alarm`, `beep`, `boss-lands`, `boss-leap`, `boss-wakes`, `crate-breaks`, `door`, `glass`, `growl`, `pillar`, `secret`, `sleeper-wakes`, `spotted`, `train-horn`, `turret-shot`, `wade`. All others sound like `paper`.
+
 ## Rules
 
 - Short sounds as mono WAV or OGG, music as stereo OGG or MP3. Loops must not click where they start again.
