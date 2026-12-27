@@ -25,11 +25,14 @@ public class WeaponHeat
         return IsOverheated;
     }
 
-    public void Cool(float seconds, float perSecond)
+    // True if it was overheated and can fire again
+    public bool Cool(float seconds, float perSecond)
     {
         float waited = Math.Min(wait, seconds);
         wait -= waited;
         Heat = Math.Max(0f, Heat - (seconds - waited) * perSecond);
-        if (Heat <= Tolerance) IsOverheated = false;
+        if (!IsOverheated || Heat > Tolerance) return false;
+        IsOverheated = false;
+        return true;
     }
 }

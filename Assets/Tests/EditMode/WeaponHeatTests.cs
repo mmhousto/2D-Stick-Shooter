@@ -45,6 +45,21 @@ public class WeaponHeatTests
     }
 
     [Test]
+    public void TellsOnceThatItCanFireAgain()
+    {
+        WeaponHeat heat = new WeaponHeat();
+        // Only warm, that is no news
+        heat.Add(PerShot);
+        Assert.That(heat.Cool(10f, Cooling), Is.False);
+
+        Overheat(heat, 0.35f);
+        int told = 0;
+        for (int i = 0; i < 100; i++)
+            if (heat.Cool(0.1f, Cooling)) told++;
+        Assert.That(told, Is.EqualTo(1));
+    }
+
+    [Test]
     public void WeaponsWithAmmoStayCold()
     {
         WeaponHeat heat = new WeaponHeat();

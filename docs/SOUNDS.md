@@ -25,7 +25,6 @@ Which piece plays when, and how loud, is set in `Assets/Resources/Music.asset`. 
 | 1 | Health station | `upgrade`, lower | [Health Pickup](https://pixabay.com/sound-effects/film-special-effects-health-pickup-6860/) (KeshaFilm) |
 | 1 | Ammo, weapon, keycard | `pickup`, the same as switching weapons, at three pitches | [Pick-Up SFX](https://pixabay.com/sound-effects/film-special-effects-pick-up-sfx-38516/)<br>Item Pick Up: [search](https://pixabay.com/sound-effects/search/item%20pick%20up/) |
 | 1 | Player goes down | `hurt`, lower | body falling to ground: [search](https://pixabay.com/sound-effects/search/body%20fall/) |
-| 1 | Pistol is cool again | nothing | [search](https://pixabay.com/sound-effects/search/power%20up%20beep/) |
 | 2 | Upgrade panel, upgrade taken | `upgrade`, a notification; nothing when one is taken | Level Up (the one of 1 s): [search](https://pixabay.com/sound-effects/search/level%20up/)<br>[Power Charge](https://pixabay.com/sound-effects/film-special-effects-power-charge-6798/) |
 | 2 | Red circles of the final boss, before they explode | nothing | [search](https://pixabay.com/sound-effects/search/falling%20bomb%20whistle/) |
 | 3 | Choosing in a menu | `menu-choose`, the same as moving, but lower | [Game UI sounds](https://pixabay.com/sound-effects/film-special-effects-game-ui-sounds-14857/) (Bertsz) |
@@ -47,6 +46,7 @@ All are from freesound_community, an account of uploads from Freesound. The last
 
 | Name in the game | Source | Made by |
 |---|---|---|
+| `cooled` | recharge-sound-99815 (number 99815 on Pixabay) | look on its page |
 | `land`, `step` | [Jumping onto a hard floor](https://pixabay.com/sound-effects/film-special-effects-jumping-onto-a-hard-floor-with-shoes-and-some-walking-sounds-32345/) | wibwob |
 | `step-metal` | [Metal Steps](https://pixabay.com/sound-effects/film-special-effects-metal-steps-75081/) | look on its page |
 | `slow-motion` | eerie-slow-motion-effect-31536 (number 31536 on Pixabay) | look on its page |
