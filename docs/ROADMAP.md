@@ -273,7 +273,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Playtest solo and with 4 players: time between storms, how well mines are seen, the lockdown between four shelters
 - [ ] v0.9: The Blockade
   - [x] First playable map with 17 areas on 284x60 tiles (`BlockadeLevel.cs`), 244 enemies for one player. Waves of 46, 54 and 62
-  - [ ] Its scene is built, and the Exclusion Zone leads into it
+  - [x] Its scene is built, and the Exclusion Zone leads into it
   - [x] Searchlights (`0`, their ways are in `Searchlights` in the level file): 11 circles of light that always go the same way around, slower than a player. The guns of that field only see what they show, and shoot at zombies, too
   - [x] The terminal of a field takes over its guns and its lights. The guns of the yard can be taken before the lockdown
   - [x] The level tests make sure that no light shines right behind a door, on a terminal or on the start
