@@ -1,6 +1,6 @@
 # The story
 
-Ten levels, from the night the virus gets out to the reason [ZombCube](https://store.steampowered.com/app/3035180/ZombCube/) happens. The text of the cards is a first version. Levels that exist have theirs in `Assets/Scripts/StoryLevels.cs`, and the cards of the ending are in `Assets/Scripts/Menus/StoryEnding.cs`.
+Ten levels, from the night the virus gets out to the reason [ZombCube](https://store.steampowered.com/app/3035180/ZombCube/) happens. Before each level, and after the last one, a page of a comic tells it, panel by panel. All of the text is in `Assets/Scripts/StoryLevels.cs`, the drawings are in `Tools/Art/Comics`.
 
 | # | Level | What happens | Ends with |
 |---|---|---|---|
@@ -26,26 +26,9 @@ Level 5 has to feel like the end of the game, and level 10 has to feel fair. So:
 - Every level after it has a sign of it: a wall broken from the outside in level 6, a dent in the roof of the train in 7, a trail through the ash in 8, a silent gun position in 9. The notes there talk about it, too.
 - It comes back bigger and knows what the team did the first time. The first phase in level 10 is the end of the fight in level 5, everything after that is new.
 
-## Cards for the levels to come
-
-**6, Flooded Harbor.** Opening: "One vial saves one person.\n\nThe radio says the government has a lab outside the blockade, and that it can make enough for everybody. It asks anyone with a sample to come.\n\nThe roads are gone. The harbor is under water, but the freight line behind it still has power.\n\nBring them the cure."
-Ending: "The maglev pulls out of the dock.\nBehind you, something breaks the surface of the water."
-
-**7, Maglev.** Opening: "Four hundred kilometers an hour, straight through the dead land.\n\nThe train was loaded before the city fell. Nobody checked what was in the cars.\n\nThe brakes are at the front. You are at the back."
-Ending: "The line ends at a crater. The train finds out first.\nYou walk from here."
-
-**8, Exclusion Zone.** Opening: "They bombed it on the fourth day.\n\nIt did not work. It only made the ones who lived through it harder to kill.\n\nThere are tracks in the ash. Big ones, and they go the same way you do."
-Ending: "Lights on the horizon, in a straight line.\nThe blockade. They can see you too."
-
-**9, The Blockade.** Opening: "Nobody leaves the city. That is the order, and the guns are following it without anybody behind them.\n\nThe radio still says to come. The guns have not heard the radio.\n\nGet to the gate."
-Ending: "The gate opens before you reach it.\nMen in clean suits are waiting. They only look at the vial."
-
-**10, Government Lab.** Opening: "You made it.\n\nWhite floors, clean air, a door that locks. They ask you to put the vial on the table.\n\nThen the wall comes in.\n\nIt was never dead. It has been following the cure since you took it."
-Ending: "It does not get up again.\nThe vial is in good hands now. That is what they say."
-
 ## The ending
 
-After the final battle, one card at a time:
+After the final battle, two pages of a comic, then the credits:
 
 1. "This time you make sure."
 2. "They thank you. They shake your hands, and the vial goes into a case, and the case goes through a door you are not allowed through.\n\n'We will cure everyone,' they say. 'You have our word.'"
@@ -54,4 +37,4 @@ After the final battle, one card at a time:
 5. "Years later nobody calls them squares any more."
 6. The outline of a ZombCube, and "ZOMBCUBE". On Steam, a button to its store page.
 
-The player should be able to tell before card 3. Three notes in level 10 say it for those who read them: an order to stop production before it began, a list of who gets the first and only dose, and a letter from somebody who resigned over it.
+The player should be able to tell before card 3 (the end of the first page). Three notes in level 10 say it for those who read them: an order to stop production before it began, a list of who gets the first and only dose, and a letter from somebody who resigned over it.

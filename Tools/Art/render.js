@@ -1,16 +1,21 @@
 // Renders the drawings in Tools/Art/<level> to the sprites in Assets/Sprites/<level>, at their drawn size.
 // Needs Node and Playwright. Run it from the project folder: node Tools/Art/render.js
+// Only some folders: node Tools/Art/render.js Comics Lab
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ deviceScaleFactor: 1 });
+  // Comics fill the screen, they stay sharp on one that is larger than 1080p
+  const pages = { 1: await browser.newPage({ deviceScaleFactor: 1 }), 1.5: await browser.newPage({ deviceScaleFactor: 1.5 }) };
+  const wanted = process.argv.slice(2);
   for (const level of fs.readdirSync(__dirname, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
+    if (wanted.length > 0 && !wanted.includes(level.name)) continue;
+    const page = pages[level.name === 'Comics' ? 1.5 : 1];
     const source = path.join(__dirname, level.name);
-    // Effects are loaded by name while the game runs, see Smoke.cs
-    const target = path.join(__dirname, level.name === 'Effects' ? '../../Assets/Resources' : '../../Assets/Sprites', level.name);
+    // These are loaded by name while the game runs, see Smoke.cs and ComicPage.cs
+    const target = path.join(__dirname, ['Effects', 'Comics'].includes(level.name) ? '../../Assets/Resources' : '../../Assets/Sprites', level.name);
     fs.mkdirSync(target, { recursive: true });
     for (const file of fs.readdirSync(source).filter(name => name.endsWith('.svg'))) {
       const svg = fs.readFileSync(path.join(source, file), 'utf8');

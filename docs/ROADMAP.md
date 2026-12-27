@@ -54,7 +54,7 @@ The first level, made complete and polished, as the reference for every later le
 - [ ] Still open when the `v0.2` branch was cut: playtest the Lab solo and with 4 players, then tune enemy counts and the lockdown
 - [x] Story mode starts in the Lab; objectives and intro text
 - [x] Lab art pass: walls and floors, props (desks, terminals, broken containment pods), lights on everything useful, and a red alarm light during the lockdown
-- [x] Story beats: a story card before each level (skippable, not shown on a restart) and an ending on the results screen. Texts in `StoryLevels.cs`
+- [x] Story beats: a page of a comic (`Tools/Art/Comics`) before each level (skippable, not shown on a restart) and an ending on the results screen. Texts in `StoryLevels.cs`
 - [x] Encounter-based spawning: each room has a set number of enemies, more in co-op
 - [x] Level-complete results screen (time, kills and deaths per player, then notes, terminals and hidden research data), then Level 2 or home. The host goes on for everyone
 - [x] Game Over screen with stats, Go Home and Restart (host reloads the level for everyone). Everybody gets back the XP, weapons, ammo and upgrades they came into the level with
@@ -293,7 +293,7 @@ The story is decided. How the levels play, their objects and their weapons are s
   - [ ] Playtest solo and with 4 players: how long the final battle takes (4 to 5 minutes in the simulation), the leap and the beams, and whether health and ammo last
 - [x] A sign of the boss in each of levels 6 to 9. Done for 6: a wall broken from the outside, 7: a dent in the roof of the train, 8: tracks in the ash, and 9: a gun that was bent
 - [x] Final BossSquare: more phases than in level 5, starts where that fight ended
-- [x] The ending (`StoryEnding.cs`): a row of story cards after the last results screen, then the credits and the outline of a ZombCube. Everybody goes through it at their own speed, also when the host leaves
+- [x] The ending (`StoryEnding.cs`): two pages of a comic after the last results screen, then the credits and the outline of a ZombCube. Everybody goes through it at their own speed, also when the host leaves
 - [x] New weapons end with level 5. Levels 6 to 9 hide a second one of the earlier weapons, one for each hand, so every pair is complete before the final battle. Done: Shotblaster and Submachine Blaster in level 6, Sniper Blaster in level 7, Assault Blaster in level 8
 
 ## v0.11: Endless and daily runs
@@ -309,6 +309,7 @@ The story is decided. How the levels play, their objects and their weapons are s
 
 - [ ] Art: final tilesets, enemy and player sprites and animations, VFX (muzzle flash, hits, deaths, dupe splits)
 - [ ] Audio: music and most effects are in, `SOUNDS.md` lists what is missing. New effects are played with `Sounds` and `SoundLoop`
+- [x] Comic cutscenes for the story, panel by panel with captions and sounds
 - [ ] Juice: screen shake, hit-stop, damage numbers (optional)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
 - [x] Aim assist and stick dead zones for controllers (`StickRules.cs`)

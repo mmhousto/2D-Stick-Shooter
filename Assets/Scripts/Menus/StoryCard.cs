@@ -1,54 +1,50 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// A black screen with the story before a level starts. Any button skips it. A solo game waits behind it.
+// The story before a level starts, as a page of a comic. A solo game waits behind it.
 public class StoryCard : MonoBehaviour
 {
     private const int ORDER = 50;
     private const float FADE_SECONDS = 0.5f;
-    // Reading takes about this long, but it never shows shorter than the first number
-    private const float SECONDS = 5f;
-    private const float SECONDS_PER_LETTER = 0.04f;
-    // The button that started the level may still be down
-    private const float SECONDS_BEFORE_SKIP = 0.4f;
+    private static readonly Color SHADE = new Color(0.03f, 0.04f, 0.055f);
 
     private static StoryCard instance;
 
-    // While it is there to read, not while it fades
-    public static bool IsOpen => instance != null && instance.age < instance.endAt;
+    // While it is there to read, not while it fades. The button that closes it must not open the pause menu.
+    public static bool IsOpen => instance != null && (!instance.page.IsRead || instance.closedIn == Time.frameCount);
 
     private CanvasGroup group;
-    private float age, endAt;
+    private ComicPage page;
+    private int closedIn = -1;
+    private float fading;
 
-    public static void Show(string story)
+    public static void Show(Comic story)
     {
         PauseHandler handler = FindFirstObjectByType<PauseHandler>();
         if (handler != null) MenuUI.CopyLook(handler.resumeButton);
 
-        RectTransform root = MenuUI.Screen("Story", ORDER, Color.black);
-        MenuUI.Label(story, root, new Vector2(0f, 40f), new Vector2(1300f, 640f), 44f * GameSettings.TextScale);
-        MenuUI.Label("Press any button", root, new Vector2(0f, -440f), new Vector2(800f, 60f), 28f);
-
+        RectTransform root = MenuUI.Screen("Story", ORDER, SHADE);
         StoryCard card = root.gameObject.AddComponent<StoryCard>();
-        instance = card;
         card.group = root.gameObject.AddComponent<CanvasGroup>();
-        card.endAt = (SECONDS + story.Length * SECONDS_PER_LETTER) * GameSettings.MessageTimeScale;
+        card.page = ComicPage.Create(root, story);
+        instance = card;
         GameTime.SetStoryPause(true);
     }
 
     private void Update()
     {
-        // The first frame of a level is a long one
-        age += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-        if (age > SECONDS_BEFORE_SKIP && age < endAt && AnyButton()) endAt = age;
-        if (age < endAt) return;
+        if (!page.IsRead) return;
+        if (closedIn < 0)
+        {
+            closedIn = Time.frameCount;
+            GameTime.SetStoryPause(false);
+            // Only something to look at from here on
+            group.blocksRaycasts = false;
+        }
 
-        GameTime.SetStoryPause(false);
-        group.alpha = 1f - (age - endAt) / FADE_SECONDS;
-        // Only something to look at from here on
-        group.blocksRaycasts = false;
-        if (age >= endAt + FADE_SECONDS) Destroy(gameObject);
+        fading += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+        group.alpha = 1f - fading / FADE_SECONDS;
+        if (fading >= FADE_SECONDS) Destroy(gameObject);
     }
 
     private void OnDestroy()

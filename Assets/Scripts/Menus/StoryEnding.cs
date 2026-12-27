@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// What comes after the results of the last level: a row of cards, the credits, and what the squares turn into.
+// What comes after the results of the last level: two pages of a comic, the credits, and what the squares turn into.
 // Every player goes through it at their own speed. Time stands still behind it, see EndScreen.
 public class StoryEnding : MonoBehaviour
 {
@@ -15,19 +15,11 @@ public class StoryEnding : MonoBehaviour
     private const float SECONDS = 5f;
     private const float SECONDS_PER_LETTER = 0.05f;
 
-    private static readonly string[] CARDS =
-    {
-        "This time you make sure.",
-        "They thank you. They shake your hands, and the vial goes into a case, and the case goes through a door you are not allowed through.\n\n\"We will cure everyone,\" they say. \"You have our word.\"",
-        "A week passes. Then a month.\n\nThe radio stops asking for samples. Then it stops.",
-        "They never made a second vial.\n\nOut there the squares kept changing. They grew, in every direction there is.",
-        "Years later nobody calls them squares any more."
-    };
-
     private static StoryEnding instance;
 
     private RectTransform root, page;
     private CanvasGroup group;
+    private ComicPage comic;
     private int next;
     private float age, endAt;
     private bool isLastPage;
@@ -54,7 +46,12 @@ public class StoryEnding : MonoBehaviour
             group.alpha = Mathf.Clamp01(age / FADE_SECONDS);
             return;
         }
-        if (age > SECONDS_BEFORE_SKIP && age < endAt && StoryCard.AnyButton()) endAt = age;
+        if (comic != null)
+        {
+            // Goes at its own speed, and fades when it is done
+            if (!comic.IsRead) endAt = age;
+        }
+        else if (age > SECONDS_BEFORE_SKIP && age < endAt && StoryCard.AnyButton()) endAt = age;
         group.alpha = Mathf.Min(Mathf.Clamp01(age / FADE_SECONDS), Mathf.Clamp01(1f - (age - endAt) / FADE_SECONDS));
         if (age >= endAt + FADE_SECONDS) Turn();
     }
@@ -67,8 +64,9 @@ public class StoryEnding : MonoBehaviour
         group.alpha = 0f;
         age = 0f;
 
-        if (next < CARDS.Length) ShowText(CARDS[next], 44f);
-        else if (next == CARDS.Length) ShowText($"{Application.productName.ToUpperInvariant()}\n\nA game by {Application.companyName}\n\nMade with Unity\n\nThank you for playing.", 44f);
+        comic = next < StoryLevels.LAST_PAGES.Length ? ComicPage.Create(page, StoryLevels.LAST_PAGES[next]) : null;
+        if (comic != null) endAt = float.MaxValue;
+        else if (next == StoryLevels.LAST_PAGES.Length) ShowText($"{Application.productName.ToUpperInvariant()}\n\nA game by {Application.companyName}\n\nMade with Unity\n\nThank you for playing.", 44f);
         else ShowCube();
         next++;
     }

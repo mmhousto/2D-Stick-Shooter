@@ -31,7 +31,7 @@ public class ObjectiveDisplay : MonoBehaviour
 
         SetObjective(firstObjective);
         // Once is enough, trying again goes straight into the level
-        string opening = StoryLevels.OpeningOf(gameObject.scene.name);
+        Comic opening = StoryLevels.OpeningOf(gameObject.scene.name);
         if (opening == null) ShowMessage(intro, introSeconds);
         else if (!NetworkGameManager.IsNewTry) StoryCard.Show(opening);
     }
