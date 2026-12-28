@@ -1,0 +1,149 @@
+# Endless: areas instead of waves
+
+The design for v0.11. Nothing of it is built yet. Numbers are a first guess, to change in playtests.
+
+**The rule above all others: the game never stops for a player who is not in a menu of their own.** No frozen time, no waiting for a choice, no timer that has to run out.
+
+## One area
+
+An area takes 3 to 5 minutes. The score is the number of areas cleared.
+
+| Part | What happens | How long |
+|---|---|---|
+| 1. Explore | 3 to 5 rooms with zombies, props to break, a chest and maybe a hidden room | 90 to 150 s |
+| 2. Lockdown | The team starts it at the terminal when it wants to. Doors shut, waves come | 60 to 90 s |
+| 3. Cleared | Everybody who is down comes back. Scrap for all, the chest of the lockdown opens | At once |
+| 4. Safe room | Shop, no zombies. The door to the next area is open from the start | As long as each player likes |
+
+**Why nobody waits:** the safe room stays open behind the team until the next lockdown starts. Who is ready goes ahead and explores, who still shops comes later. The lockdown pulls everybody in, like in the story, also those who are away from the keyboard.
+
+Five areas are a sector. It has the look and the dangers of one story level, and its fifth area ends with a boss instead of a lockdown. Then comes another look. So there is always a goal close by: this lockdown, this boss, the next look.
+
+## Rooms
+
+**Rooms are made by hand, what is in them is not.** Rooms made up from nothing look empty and have the gaps players get stuck in. We had to fix those by hand in all levels.
+
+- A room is a text map like those of the levels, with places marked as "a prop", "zombies", "a danger", "a chest" or "a hidden way". A run decides what goes there.
+- Every room can also be mirrored. Eight rooms for one look, mirrored, with other contents and in another order, are enough for many runs.
+- An editor button (`ZombSquare > Build Endless Rooms`) turns the maps into prefabs with walls, shadows and floors. While playing they are only put next to each other. The builder of the levels works only in the editor, and can stay there.
+- The level tests check each room: it can be crossed, no gap is too narrow, each door fits each other door.
+- Only two areas exist at the same time. The old one goes when the lockdown shuts the door, so a long run does not get slower.
+
+What each look brings: the Lab barrels and nests, the Quarantine gas and sleepers, the Streets cars and fuel, the Subway trains and darkness, the Cure Facility turrets and lasers, the Harbor water and cables, the Exclusion Zone mines and storms, the Blockade searchlights. The Maglev is one long line and comes last, if at all.
+
+## Scaling
+
+- The mix of enemies stays as it is in `EndlessRun`: types join one after the other, and kinds like Horde or Stampede. It fills the rooms and the lockdown.
+- Not more than 40 zombies at once. After that an area gets harder by tougher ones, more armor and shields, and more dangers.
+- Health grows by 10% with each area, on top of the one before, without a limit. Today it stops at 4 times as much, and somebody with good upgrades would never lose.
+- Upgrades get a limit each (fire rate 6 times, for example), so the zombies win in the end. A good run should be about 30 to 45 minutes.
+- From sector 2 on an area can have a twist, said at the door: dark, storm, twice the nests, only fast ones. A harder one pays more.
+
+## Points and scrap
+
+Two things to spend, and each buys something different:
+
+| | From | Buys | Lost when the run ends |
+|---|---|---|---|
+| **Points** | Each level up, one for everybody | Upgrades for good | Yes |
+| **Scrap** | Zombies, props, clearing an area | What gets used up, and weapons | Yes |
+
+- **XP:** the next level costs almost twice as much as the last one today. Level 9 to 10 needs 17,000 XP, about 1,000 zombies or more. Endless gets a line of its own, for about one point in each area.
+- **A level up heals everybody and brings back who is down today.** Without the menu that would happen in the middle of a fight, for no reason that players see. In Endless a level up heals 25, and only a cleared lockdown brings people back.
+- **Scrap is for everybody.** When one player picks it up, each gets the full amount, in a purse of their own. Nobody races for it.
+- Scrap flies to players who are close. About 60% comes from zombies, 25% from clearing an area and 15% from props. Props are a bonus, not a chore: whoever breaks every crate should not be far ahead.
+
+## Shop
+
+One screen, no steps in between. The world goes on behind it.
+
+| Part | What is in it | Price |
+|---|---|---|
+| Supplies, always there | Ammo for all weapons 30, health 40, armor 50 | Scrap, a bit more in each sector |
+| Weapon, one per safe room | A weapon with its tier | Scrap, 100 to 600 |
+| Blaster, always there | The next tier of the Blaster | Scrap |
+| Upgrades | 4 random ones | 1 point each |
+| New upgrades | Other ones instead of the 4 | Scrap, each time more |
+
+- Random upgrades instead of the whole list, or everybody buys the same ones in each run.
+- Unused points and scrap stay. The HUD shows that there is a point to spend.
+- **Armor** is a blue bar above the health, up to 100. It takes the damage first and does not come back by itself. Health stations do not fill it.
+- **The Blaster can always be made better.** It is the only one that needs no ammo. Without this, somebody without scrap and ammo has lost and still has to play on.
+
+## Weapon tiers
+
+| Tier | Damage | Ammo it holds | More |
+|---|---|---|---|
+| Common | 85% | 90% | |
+| Uncommon | 100% | 100% | As in the story |
+| Rare | 115% | 110% | |
+| Epic | 135% | 120% | |
+| Legendary | 160% | 130% | Something no other one does |
+
+Damage only, not fire rate: that is an upgrade already, and both together get out of hand.
+
+A better number is nice, but a new way to play is what people tell each other about. So each legendary one has something special:
+
+| Weapon | Idea |
+|---|---|
+| Blaster | Cools down with each kill |
+| Shotblaster | Pushes back what it hits |
+| Submachine | Every tenth shot hits three in a row |
+| Sniper | A kill gives the shot back |
+| Assault | The last shot of ten explodes, without hurting players |
+
+- **Each hand has its own weapon with its own tier.** Two of a kind still share their ammo.
+- **A third one of a kind** replaces the worse one, if it is better. The other one becomes scrap. No inventory, no comparing in a fight.
+- **Two of the same tier** can be made into one of the next tier in the shop. So also the tenth common Shotblaster is worth something.
+- **Loot is for each player.** The chest opens for all, and each gets a weapon of their own. Nobody can take something away.
+- Chests get better with the sectors. After four chests without a rare one or better, the next is one.
+
+**Colors:** the usual ones are green, blue, purple and orange. Here green means health, blue means reading, purple means secret and orange means weapons. So a weapon on the floor stays orange, and its tier is shown by 1 to 5 stars and its name. The tier colors are only used inside of menus.
+
+## Hidden rooms
+
+- In about 6 of 10 areas, behind furniture or a cracked wall. In it is one of: a chest with a tier more, a lot of ammo, health for the team, or a relic.
+- **Never something a team needs.** Each area has an ammo box in the open, and the shop always has ammo and health. Bad luck must not end a run.
+- **They can be found without shooting at every wall:** scratches on the floor, a flickering light, and a low hum close by.
+
+## Why play again
+
+1. **Different runs:** looks, rooms, contents, twists, weapons and upgrades come out differently.
+2. **Two doors:** after some areas there is a choice, with what is behind each written on it: "Subway, dark, chest" or "Harbor, scrap x2". The first door that opens counts, so nobody has to vote.
+3. **Challenges in the lockdown:** "No one goes down" or "In 60 seconds" for a second chest. Nothing is lost when it fails.
+4. **Daily run:** the same areas, chests and shops for everybody on one day.
+5. **Records:** most areas, fastest sector, best daily run.
+6. **Start later:** who has cleared a sector can start behind it, with scrap and points to spend. These runs have their own records.
+7. **Stop and go on:** a solo run can be saved in a safe room. 40 minutes are long on a Steam Deck.
+
+Nothing makes a player stronger for the next run. That would make records worthless, and mixed teams unfair.
+
+## What can go wrong
+
+| Risk | What we do |
+|---|---|
+| A player shops for minutes | The others go ahead, the lockdown brings them in |
+| A teammate starts the lockdown too early | A message as soon as somebody uses the terminal, and 5 seconds until the doors shut. Who shops gets the screen closed, nothing is lost |
+| Who is ahead alone gets hurt | Zombies in the rooms already scale with the team. To watch in playtests |
+| Good players are bored in the first areas | Start later, see above |
+| A run never ends | Tougher zombies without a limit, upgrades with one |
+| Rooms look the same after some hours | A new look each sector, twists, mirrored rooms. New rooms are only text maps |
+| Slow while an area is built | It is built piece by piece behind a shut door, during the lockdown before |
+
+For the code:
+
+- **Coop:** the server sends the number of the run and of the area, and everybody builds the same rooms from it. The door opens once all machines are done, that is known long before anybody gets there.
+- **Props are the biggest change.** Things that break are network objects, and those cannot be inside of a room prefab. In Endless they need what buttons and doors already do: every machine has them in the same place, and the server says which one is broken.
+- **Separate dice** for rooms, zombies, chests and shops. With one for all, a player who opens a chest first would change the whole rest of a daily run.
+- **The server decides about scrap, points, prices and chests.** Clients only ask to buy. Ammo and weapons are kept by each machine today, so anybody could give themselves everything. That is fine among friends, but not for records.
+- **The story stays as it is**, with its upgrade menu.
+
+## Steps
+
+Each one can be played:
+
+1. **Areas:** one look (the Lab) with 8 rooms, explore, lockdown, safe room, next area, and all of it in coop. Level ups give points, with a simple shop for them. This shows whether the idea is fun, before there is much of it.
+2. **Scrap:** drops, props, supplies, armor, the whole shop.
+3. **Weapons:** tiers, chests, hidden rooms.
+4. **Variety:** more looks, bosses, twists, two doors, challenges.
+5. **Daily run, records, start later, stop and go on**, then the numbers.

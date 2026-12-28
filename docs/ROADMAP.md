@@ -298,12 +298,14 @@ The story is decided. How the levels play, their objects and their weapons are s
 
 ## v0.11: Endless and daily runs
 
-- [ ] Endless maps (more arenas), with what the story levels brought: nests, turrets, water, searchlights and the rest
-- [ ] Something to do with XP and drops between waves, so a long run stays interesting
-- [ ] A boss wave now and then
-- [ ] Daily runs: the same run for everybody on one day (`EndlessRules.sameRun` already plays a run again), one result per day and player. The day comes from the server, not from the clock of the player
-- [ ] Best wave and best daily result, saved
-- [ ] Playtest solo and with 4 players, then tune the numbers
+From waves to areas: rooms put together anew in every run, a lockdown in each area, and a shop that never stops the game for the others. The design and the reasons are in [ENDLESS.md](ENDLESS.md).
+
+- [ ] Step 1, areas: rooms from text maps, explore, lockdown, safe room, also in coop. One look (the Lab). Level ups give points instead of a menu
+- [ ] Step 2, scrap: drops, props, ammo, health and armor in the shop
+- [ ] Step 3, weapons: five tiers, chests, hidden rooms
+- [ ] Step 4, variety: more looks, a boss every fifth area, twists, two doors, challenges
+- [ ] Step 5: daily runs (one result per day and player, the day comes from the server), records, start later, stop and go on
+- [ ] Playtest solo and with 4 players after each step, then tune the numbers
 
 ## v0.12: Polish and options
 
