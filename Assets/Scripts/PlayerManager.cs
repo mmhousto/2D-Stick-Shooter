@@ -128,7 +128,7 @@ public class PlayerManager : NetworkBehaviour
             if (canvas == null) return;
             // Where the interact prompt is, a dead player never gets that one
             spectatingPanel = HudPanel.Create(canvas.transform, "Spectating", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 28f), 860f, 22f, canvas.GetComponentInChildren<TextMeshProUGUI>(true)?.font);
+                new Vector2(0f, 28f), 860f, 20f);
         }
         spectatingText = text;
         spectatingPanel.Show(text);

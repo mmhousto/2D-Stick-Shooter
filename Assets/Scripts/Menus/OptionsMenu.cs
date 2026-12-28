@@ -16,11 +16,17 @@ public class OptionsMenu : MonoBehaviour
     private static readonly string[] OFF_ON = { "Off", "On" };
     private static readonly string[] HOLD_TAP = { "Hold", "Tap on and off" };
 
-    private const float WIDTH = 1300f;
-    private const float TOP = 270f;
-    private static readonly Vector2 ROW_SIZE = new Vector2(1240f, 64f);
-    private const float ROW_STEP = 72f;
-    private const float KEY_STEP = 42f;
+    private const float WIDTH = 1370f, HEIGHT = 1040f;
+    private static readonly Vector2 ROW_SIZE = new Vector2(1200f, 70f);
+    private const float ROW_STEP = 82f;
+    private const float KEY_STEP = 62f;
+    // The part of the page that can be seen, the rest scrolls
+    private const float VIEW_TOP = 300f, VIEW_BOTTOM = -335f;
+    private const float SCROLLBAR = 18f;
+    private const float HEADING = 50f;
+    // Further to the right, it belongs to the row above
+    private const string PART = "<indent=8%>";
+    private const float WHEEL_SPEED = 45f;
     // Clicking through a list of resolutions should not switch the screen at every one of them
     private const float RESOLUTION_WAIT = 0.8f;
     // The key that was just chosen must not also press something in here
@@ -30,7 +36,12 @@ public class OptionsMenu : MonoBehaviour
     private static int closedInFrame = -1;
 
     private GameObject opener, menuBehind;
-    private RectTransform root, page;
+    private RectTransform root, content, page;
+    private ScrollRect scroll;
+    private Button standard, back;
+    // Where a controller comes onto the page, and leaves it
+    private readonly List<Selectable> onPage = new List<Selectable>();
+    private GameObject lastSelected;
     private readonly List<Button> tabs = new List<Button>();
     private readonly List<OptionRow> rows = new List<OptionRow>();
     private readonly List<(Controls.Row row, string device, TextMeshProUGUI label)> keys = new List<(Controls.Row, string, TextMeshProUGUI)>();
@@ -91,23 +102,100 @@ public class OptionsMenu : MonoBehaviour
     private void Build()
     {
         ReadScreen();
-        MenuUI.Panel(root, Vector2.zero, new Vector2(WIDTH, 1000f));
+        MenuUI.Panel(root, Vector2.zero, new Vector2(WIDTH, HEIGHT), "OptionsPanel");
         MenuUI.Label("OPTIONS", root, new Vector2(0f, 445f), new Vector2(600f, 80f), 60f);
 
         float width = ROW_SIZE.x / TABS.Length;
         for (int i = 0; i < TABS.Length; i++)
         {
             int tab = i;
-            Vector2 position = new Vector2((i - (TABS.Length - 1) / 2f) * width, 350f);
+            Vector2 position = new Vector2((i - (TABS.Length - 1) / 2f) * width, 352f);
             tabs.Add(MenuUI.Button(TABS[i], root, position, new Vector2(width - 10f, 66f), 28f, () => ShowTab(tab)));
         }
 
-        help = MenuUI.Label("", root, new Vector2(0f, -372f), new Vector2(ROW_SIZE.x, 50f), 26f);
-        MenuUI.Button("STANDARD SETTINGS", root, new Vector2(-315f, -443f), new Vector2(610f, 74f), 32f, ResetTab);
-        MenuUI.Button("BACK", root, new Vector2(315f, -443f), new Vector2(610f, 74f), 32f, Close);
+        AddScroll();
+        help = MenuUI.Label("", root, new Vector2(0f, -368f), new Vector2(ROW_SIZE.x, 50f), 26f);
+        standard = MenuUI.Button("STANDARD SETTINGS", root, new Vector2(-305f, -438f), new Vector2(590f, 74f), 32f, ResetTab);
+        back = MenuUI.Button("BACK", root, new Vector2(305f, -438f), new Vector2(590f, 74f), 32f, Close);
 
         ShowTab(0);
         Select(tabs[0].gameObject);
+    }
+
+    // Everything on a page goes into this
+    private void AddScroll()
+    {
+        float height = VIEW_TOP - VIEW_BOTTOM, middle = (VIEW_TOP + VIEW_BOTTOM) / 2f;
+        Image view = HudPanel.Add<Image>("View", root, new Vector2(-SCROLLBAR, middle), new Vector2(ROW_SIZE.x + 10f, height));
+        // Only there to feel the mouse
+        view.color = Color.clear;
+        view.gameObject.AddComponent<RectMask2D>();
+
+        Image rail = HudPanel.Add<Image>("Scrollbar", root, new Vector2(ROW_SIZE.x / 2f + SCROLLBAR, middle), new Vector2(SCROLLBAR, height));
+        rail.color = new Color(0.06f, 0.07f, 0.09f, 1f);
+        Image handle = HudPanel.Add<Image>("Handle", rail.transform, Vector2.zero, Vector2.zero);
+        Scrollbar bar = rail.gameObject.AddComponent<Scrollbar>();
+        bar.handleRect = handle.rectTransform;
+        bar.direction = Scrollbar.Direction.BottomToTop;
+        bar.navigation = new Navigation { mode = Navigation.Mode.None };
+        MenuUI.Paint(bar, handle);
+        ColorBlock colors = bar.colors;
+        colors.normalColor = new Color(0.55f, 0.6f, 0.65f, 1f);
+        bar.colors = colors;
+
+        scroll = view.gameObject.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = WHEEL_SPEED;
+        scroll.viewport = view.rectTransform;
+        scroll.verticalScrollbar = bar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+    }
+
+    private void AddPage()
+    {
+        content = HudPanel.Add<RectTransform>("Content", scroll.viewport, Vector2.zero, Vector2.zero);
+        content.anchorMin = content.anchorMax = content.pivot = new Vector2(0.5f, 1f);
+        content.anchoredPosition = Vector2.zero;
+        scroll.content = content;
+        // The rows are counted down from its top, however high it is
+        page = HudPanel.Add<RectTransform>("Page", content, Vector2.zero, Vector2.zero);
+        page.anchorMin = page.anchorMax = new Vector2(0.5f, 1f);
+    }
+
+    // Once everything is on it
+    private void FinishPage(float height)
+    {
+        content.sizeDelta = new Vector2(ROW_SIZE.x, height);
+        // Rows that are scrolled away still lie behind the buttons above and below, and a controller would find them there
+        Selectable first = onPage.Find(target => target.interactable), last = onPage.FindLast(target => target.interactable);
+        for (int i = 0; i < tabs.Count; i++)
+            tabs[i].navigation = Explicit(null, first, i > 0 ? tabs[i - 1] : null, i < tabs.Count - 1 ? tabs[i + 1] : null);
+        standard.navigation = Explicit(last, null, null, back);
+        back.navigation = Explicit(last, null, standard, null);
+    }
+
+    private static Navigation Explicit(Selectable up, Selectable down, Selectable left, Selectable right)
+    {
+        return new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down, selectOnLeft = left, selectOnRight = right };
+    }
+
+    // A controller goes from row to row, the page has to follow
+    private void ScrollToSelected()
+    {
+        GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        if (selected == lastSelected) return;
+        lastSelected = selected;
+        if (selected == null || !selected.transform.IsChildOf(page)) return;
+
+        RectTransform row = (RectTransform)selected.transform;
+        float half = row.sizeDelta.y / 2f + 6f, top = -row.anchoredPosition.y - half, bottom = -row.anchoredPosition.y + half;
+        // The heading above the first one as well
+        if (onPage.Count > 0 && row.anchoredPosition.y >= onPage[0].transform.localPosition.y - 1f) top = 0f;
+        float height = scroll.viewport.rect.height, hidden = Mathf.Max(0f, content.sizeDelta.y - height);
+        float now = content.anchoredPosition.y;
+        content.anchoredPosition = new Vector2(0f, Mathf.Clamp(Mathf.Clamp(now, bottom - height, top), 0f, hidden));
+        scroll.velocity = Vector2.zero;
     }
 
     private void ShowTab(int tab)
@@ -116,11 +204,13 @@ public class OptionsMenu : MonoBehaviour
         if (page != null)
         {
             // Destroying waits for the end of the frame, until then nothing on it may be selected
-            page.gameObject.SetActive(false);
-            Destroy(page.gameObject);
+            content.gameObject.SetActive(false);
+            Destroy(content.gameObject);
         }
-        page = HudPanel.Add<RectTransform>("Page", root, Vector2.zero, Vector2.zero);
+        AddPage();
         rows.Clear();
+        onPage.Clear();
+        lastSelected = null;
         keys.Clear();
         openTab = tab;
         help.text = "";
@@ -138,24 +228,25 @@ public class OptionsMenu : MonoBehaviour
         else if (tab == AUDIO) ShowAudio();
         else if (tab == QUALITY) ShowQuality();
         else ShowAccessibility();
+        FinishPage(tab == CONTROLS ? HEADING + Controls.ROWS.Length * KEY_STEP : rows.Count * ROW_STEP);
     }
 
     private void ShowControls()
     {
-        const float NAME_WIDTH = 480f, KEY_WIDTH = 370f;
+        const float NAME_WIDTH = 440f, KEY_WIDTH = 370f;
         float left = -ROW_SIZE.x / 2f;
         float[] columns = { left + NAME_WIDTH + KEY_WIDTH / 2f, left + NAME_WIDTH + KEY_WIDTH * 1.5f + 20f };
-        MenuUI.Label("Keyboard and mouse", page, new Vector2(columns[0], TOP + 10f), new Vector2(KEY_WIDTH, 40f), 26f);
-        MenuUI.Label("Controller", page, new Vector2(columns[1], TOP + 10f), new Vector2(KEY_WIDTH, 40f), 26f);
+        MenuUI.Label("Keyboard and mouse", page, new Vector2(columns[0], -HEADING / 2f), new Vector2(KEY_WIDTH, 40f), 26f);
+        MenuUI.Label("Controller", page, new Vector2(columns[1], -HEADING / 2f), new Vector2(KEY_WIDTH, 40f), 26f);
         help.text = "Choose a key or button, then press the new one. If something else uses it, the two swap.";
 
         for (int i = 0; i < Controls.ROWS.Length; i++)
         {
             Controls.Row row = Controls.ROWS[i];
-            float y = TOP - 35f - i * KEY_STEP;
+            float y = -HEADING - (i + 0.5f) * KEY_STEP;
             MenuUI.Label(row.label, page, new Vector2(left + NAME_WIDTH / 2f + 20f, y), new Vector2(NAME_WIDTH - 40f, 40f), 28f, TextAlignmentOptions.Left);
-            AddKey(row, Controls.KEYBOARD, new Vector2(columns[0], y), new Vector2(KEY_WIDTH, 38f));
-            AddKey(row, Controls.GAMEPAD, new Vector2(columns[1], y), new Vector2(KEY_WIDTH, 38f));
+            AddKey(row, Controls.KEYBOARD, new Vector2(columns[0], y), new Vector2(KEY_WIDTH, 52f));
+            AddKey(row, Controls.GAMEPAD, new Vector2(columns[1], y), new Vector2(KEY_WIDTH, 52f));
         }
         ShowKeys();
     }
@@ -164,6 +255,7 @@ public class OptionsMenu : MonoBehaviour
     {
         Button button = MenuUI.Button(" ", page, position, size, 26f, () => Listen(row, device));
         button.interactable = Controls.CanChange(row, device);
+        onPage.Add(button);
         keys.Add((row, device, button.GetComponentInChildren<TextMeshProUGUI>()));
     }
 
@@ -180,7 +272,7 @@ public class OptionsMenu : MonoBehaviour
         // Covers everything, so a mouse button can be chosen without clicking on something
         Image cover = HudPanel.Add<Image>("Listening", root, Vector2.zero, new Vector2(4000f, 4000f));
         cover.color = new Color(0f, 0f, 0f, 0.8f);
-        MenuUI.Panel(cover.transform, Vector2.zero, new Vector2(900f, 260f));
+        MenuUI.Panel(cover.transform, Vector2.zero, new Vector2(960f, 300f), "OptionsPanel");
         string wanted = device == Controls.GAMEPAD ? "a button on the controller" : "a key or mouse button";
         string cancel = row.action == "Pause" ? "Or wait to keep the old one" : "Escape keeps the old one";
         MenuUI.Label($"{row.label}\n<size=70%>Press {wanted}\n{cancel}</size>", cover.transform, Vector2.zero, new Vector2(840f, 220f), 48f);
@@ -210,7 +302,10 @@ public class OptionsMenu : MonoBehaviour
     {
         AddSetting("Master volume", "Everything together", null, GameSettings.Master);
         AddSetting("Music", "", null, GameSettings.Music);
-        AddSetting("Sound effects", "Shots and hits", null, GameSettings.Sfx);
+        AddSetting("Sound effects", "All of them together", null, GameSettings.Sfx);
+        AddSetting(PART + "Weapons", "Your shots and hits, and those of the others", null, GameSettings.Weapons);
+        AddSetting(PART + "Footsteps", "Steps, landing and wading", null, GameSettings.Footsteps);
+        AddSetting(PART + "Zombies", "Growls and deaths. Also the beeps before one blows up, so better not off.", null, GameSettings.Zombies);
         AddSetting("Voice chat", VoiceChat.IsInBrowser ? "0 turns it off, otherwise your browser decides how loud it is" : "How loud you hear the other players", null, GameSettings.Voice);
         AddSetting("Auto join voice chat", "When you enter a room. The lobby also has a button for it.", OFF_ON, GameSettings.AutoJoinVoice);
         AddSetting("Push to talk", Controls.Fill("Hold {Talk} while you talk, or press it once to start and again to stop"), new[] { "Hold", "Toggle" }, GameSettings.TalkByTapping);
@@ -228,7 +323,9 @@ public class OptionsMenu : MonoBehaviour
         if (openTab != AUDIO) return;
         GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
         int row = rows.FindIndex(r => r.gameObject == selected);
+        float scrolled = content.anchoredPosition.y;
         ShowTab(AUDIO);
+        content.anchoredPosition = new Vector2(0f, scrolled);
         if (row >= 0) Select(rows[row].gameObject);
     }
 
@@ -269,8 +366,9 @@ public class OptionsMenu : MonoBehaviour
 
     private void AddRow(string name, string helpText, string[] choices, Func<int> read, Action<int> write)
     {
-        Vector2 position = new Vector2(0f, TOP - 20f - rows.Count * ROW_STEP);
+        Vector2 position = new Vector2(0f, -(rows.Count + 0.5f) * ROW_STEP);
         rows.Add(OptionRow.Create(page, position, ROW_SIZE, name, helpText, choices, read, write, row => help.text = row.Help));
+        onPage.Add(rows[rows.Count - 1]);
     }
 
     private void ResetTab()
@@ -301,6 +399,7 @@ public class OptionsMenu : MonoBehaviour
     private void Update()
     {
         if (applyScreenAt >= 0f && Time.unscaledTime >= applyScreenAt) ApplyScreen();
+        ScrollToSelected();
 
         if (Controls.IsListening || Time.unscaledTime < ignoreBackUntil) return;
         if (waitingAfterKey)
@@ -310,9 +409,9 @@ public class OptionsMenu : MonoBehaviour
             if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = true;
         }
 
-        bool back = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        bool isBack = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame);
-        if (back) Close();
+        if (isBack) Close();
         // Clicking next to something selects nothing, a controller could not go on from there
         else if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && Gamepad.current != null
             && Gamepad.current.wasUpdatedThisFrame) Select(tabs[openTab].gameObject);

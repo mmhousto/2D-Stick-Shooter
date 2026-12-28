@@ -8,6 +8,8 @@ public class AudioManager : MonoBehaviour
 
     private const string LIST = "Music";
     private const float FADE_SECONDS = 1.5f;
+    // From a fight back to the calm: that one first gets quieter, then the calm comes in below it
+    private const float SECONDS_TO_CALM_DOWN = 8f, CALM_AFTER = 4f, CALM_FADE_SECONDS = 6f;
 
     private static AudioManager instance;
     private static Moment moment;
@@ -17,6 +19,9 @@ public class AudioManager : MonoBehaviour
     private readonly AudioSource[] sources = new AudioSource[2];
     private readonly float[] levels = new float[2];
     private int current;
+    // What started last, and how it takes turns with the one before
+    private MusicList.Piece playing;
+    private float fadeOutPerSecond = 1f / FADE_SECONDS, fadeInPerSecond = 1f / FADE_SECONDS, untilFadeIn;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetState()
@@ -78,6 +83,7 @@ public class AudioManager : MonoBehaviour
     {
         if (list == null) return;
         MusicList.Piece wanted = Wanted();
+        if (wanted != playing) PrepareFade(wanted);
         if (sources[current].clip != wanted.clip)
         {
             current = 1 - current;
@@ -91,13 +97,25 @@ public class AudioManager : MonoBehaviour
             if (wanted.clip != null && !sources[current].isPlaying) sources[current].Play();
         }
 
+        // Real time, menus stop the other one
+        untilFadeIn -= Time.unscaledDeltaTime;
         for (int i = 0; i < sources.Length; i++)
         {
-            // Real time, menus stop the other one
-            levels[i] = Mathf.MoveTowards(levels[i], i == current ? wanted.volume : 0f, Time.unscaledDeltaTime / FADE_SECONDS);
+            if (i != current) levels[i] = Mathf.MoveTowards(levels[i], 0f, fadeOutPerSecond * Time.unscaledDeltaTime);
+            else if (untilFadeIn <= 0f) levels[i] = Mathf.MoveTowards(levels[i], wanted.volume, fadeInPerSecond * Time.unscaledDeltaTime);
             sources[i].volume = levels[i] * GameSettings.Loudness(GameSettings.Music);
             if (i != current && levels[i] <= 0f && sources[i].isPlaying) sources[i].Stop();
         }
+    }
+
+    private void PrepareFade(MusicList.Piece wanted)
+    {
+        bool isOver = wanted == list.calm && (playing == list.fight || playing == list.boss || playing == list.finalBoss);
+        playing = wanted;
+        // By how loud each of them is, so it really takes that long
+        fadeOutPerSecond = isOver ? levels[current] / SECONDS_TO_CALM_DOWN : 1f / FADE_SECONDS;
+        fadeInPerSecond = isOver ? wanted.volume / CALM_FADE_SECONDS : 1f / FADE_SECONDS;
+        untilFadeIn = isOver ? CALM_AFTER : 0f;
     }
 
     private MusicList.Piece Wanted()

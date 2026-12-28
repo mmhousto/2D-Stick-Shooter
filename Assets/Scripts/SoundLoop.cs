@@ -18,6 +18,7 @@ public class SoundLoop : MonoBehaviour
     private float reach;
     private Func<Vector2, Vector2> closest;
     private float level;
+    private GameSettings.Setting part;
 
     // Closest: the place it comes from for somebody who listens there, for things that are larger than a spot
     public static SoundLoop On(Component owner, string name, float volume, float reach, Func<Vector2, Vector2> closest = null)
@@ -28,6 +29,7 @@ public class SoundLoop : MonoBehaviour
         loop.Volume = volume;
         loop.reach = reach;
         loop.closest = closest;
+        loop.part = Sounds.PartOf(name);
         loop.source = place.AddComponent<AudioSource>();
         loop.source.playOnAwake = false;
         loop.source.loop = true;
@@ -49,7 +51,7 @@ public class SoundLoop : MonoBehaviour
 
         // Real time, it also fades out while the game stands still
         level = Mathf.MoveTowards(level, Wanted(), Mathf.Max(Volume, 0.2f) / FADE_SECONDS * Time.unscaledDeltaTime);
-        source.volume = level * GameSettings.Loudness(GameSettings.Sfx);
+        source.volume = level * GameSettings.EffectLoudness(part);
         if (level > 0f && !source.isPlaying)
         {
             if (StartsOver) source.time = 0f;

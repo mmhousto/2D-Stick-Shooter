@@ -14,6 +14,8 @@ public class EndlessRoom : MonoBehaviour
         public GameObject plug;
         [Tooltip("Optional: shuts and opens while playing")]
         public GameObject gate;
+        [Tooltip("Only in safe rooms: the second door of the mantrap")]
+        public GameObject inner;
     }
 
     public string title;
@@ -83,13 +85,21 @@ public class EndlessRoom : MonoBehaviour
     }
 
     // Only for doors that have one. True if it was the other way before.
-    public bool SetGate(Side side, bool isShut)
+    public bool SetGate(Side side, bool isShut) => Set(DoorOn(side)?.gate, isShut);
+    public bool SetInnerGate(Side side, bool isShut) => Set(DoorOn(side)?.inner, isShut);
+
+    private static bool Set(GameObject gate, bool isShut)
     {
-        Door door = doors.FirstOrDefault(d => d.place.side == side);
-        if (door == null || door.gate == null || door.gate.activeSelf == isShut) return false;
-        door.gate.SetActive(isShut);
+        if (gate == null || gate.activeSelf == isShut) return false;
+        gate.SetActive(isShut);
         return true;
     }
+
+    private Door DoorOn(Side side) => doors.FirstOrDefault(d => d.place.side == side);
+
+    // Rooms from before there were any have none
+    public bool HasMantrap(Side side) => DoorOn(side)?.inner != null;
+    public Vector3 InnerGateAt(Side side) => DoorOn(side).inner.transform.position;
 
     public Vector3 GateAt(Side side) => doors.First(d => d.place.side == side).plug.transform.position;
 }

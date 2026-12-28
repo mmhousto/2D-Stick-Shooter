@@ -15,6 +15,8 @@ public static class MenuUI
 
     private static TMP_FontAsset font;
     private static Sprite shape;
+    // Where the pictures of panels are, loaded by name
+    private const string PICTURES = "Hud/";
 
     // Takes the font and the shape from a button of the scene
     public static void CopyLook(GameObject button)
@@ -56,7 +58,23 @@ public static class MenuUI
         return box;
     }
 
-    public static Image Panel(Transform parent, Vector2 position, Vector2 size) => Box("Panel", parent, position, size, PANEL);
+    // Plain without the name of a picture
+    public static Image Panel(Transform parent, Vector2 position, Vector2 size, string picture = null)
+    {
+        Image panel = Box("Panel", parent, position, size, PANEL);
+        if (picture != null) Dress(panel, picture);
+        return panel;
+    }
+
+    // A drawn frame that is stretched around what is in it, see Tools/Art/Hud
+    public static void Dress(Image image, string picture)
+    {
+        Sprite look = Resources.Load<Sprite>(PICTURES + picture);
+        if (look == null) return;
+        image.sprite = look;
+        image.type = Image.Type.Sliced;
+        image.color = Color.white;
+    }
 
     public static TextMeshProUGUI Label(string text, Transform parent, Vector2 position, Vector2 size, float fontSize,
         TextAlignmentOptions alignment = TextAlignmentOptions.Center)

@@ -302,6 +302,7 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 
 - [x] Step 1, areas: rooms from text maps (`LabRooms.cs`, `ZombSquare > Build Endless Rooms`), explore, lockdown, safe room, also in coop. One look (the Lab). Level ups give points instead of a menu. Still to do in Unity: build the rooms once, and playtest
 - [x] Step 2, scrap: from zombies, crates and cleared areas. Ammo, health, armor and other upgrades in the shop. Calm music outside of lockdowns
+- [x] After the first playtest: mantraps at the safe room, armor in the health bar, drawn HUD and panels, Orbitron as the font of the HUD (`Assets/Resources/Hud/HudFont.asset`), volumes for weapons, footsteps and zombies, options that scroll. Still to do in Unity: build the rooms again
 - [ ] Step 3, weapons: five tiers, chests, hidden rooms, weapons in the shop
 - [ ] Step 4, variety: more looks, a boss every fifth area, twists, two doors, challenges
 - [ ] Step 5: daily runs (one result per day and player, the day comes from the server), records, start later, stop and go on

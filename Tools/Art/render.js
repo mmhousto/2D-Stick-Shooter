@@ -14,8 +14,8 @@ const { chromium } = require('playwright');
     if (wanted.length > 0 && !wanted.includes(level.name)) continue;
     const page = pages[level.name === 'Comics' ? 1.5 : 1];
     const source = path.join(__dirname, level.name);
-    // These are loaded by name while the game runs, see Smoke.cs and ComicPage.cs
-    const target = path.join(__dirname, ['Effects', 'Comics'].includes(level.name) ? '../../Assets/Resources' : '../../Assets/Sprites', level.name);
+    // These are loaded by name while the game runs, see Smoke.cs, ComicPage.cs and MenuUI.cs
+    const target = path.join(__dirname, ['Effects', 'Comics', 'Hud'].includes(level.name) ? '../../Assets/Resources' : '../../Assets/Sprites', level.name);
     fs.mkdirSync(target, { recursive: true });
     for (const file of fs.readdirSync(source).filter(name => name.endsWith('.svg'))) {
       const svg = fs.readFileSync(path.join(source, file), 'utf8');

@@ -63,7 +63,7 @@ public class Explosion : MonoBehaviour
         if (sound == null) return;
         AudioSource boom = new GameObject("Boom").AddComponent<AudioSource>();
         boom.volume = VOLUME;
-        SoundVolume.Follow(boom, GameSettings.Sfx);
+        SoundVolume.Follow(boom);
         // Never quite the same, several go off together
         boom.pitch = Random.Range(0.9f, 1.1f);
         boom.PlayOneShot(sound, SoundVolume.At(position));

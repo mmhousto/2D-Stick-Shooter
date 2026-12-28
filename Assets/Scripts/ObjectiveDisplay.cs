@@ -9,6 +9,9 @@ public class ObjectiveDisplay : MonoBehaviour
     public float introSeconds = 6f;
     public string firstObjective;
 
+    // Room for three lines, the longest objective has that many
+    private static readonly Vector2 OBJECTIVE_SIZE = new Vector2(640f, 150f);
+
     private static ObjectiveDisplay instance;
     private HudPanel objectivePanel;
     private HudPanel messagePanel;
@@ -24,10 +27,10 @@ public class ObjectiveDisplay : MonoBehaviour
         Canvas canvas = FindHud();
         if (canvas == null) return;
 
-        TMP_FontAsset font = canvas.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
-        objectivePanel = HudPanel.Create(canvas.transform, "Objective", Vector2.up, Vector2.up, new Vector2(30f, -30f), 600f, 30f, font);
+        objectivePanel = HudPanel.Create(canvas.transform, "Objective", Vector2.up, Vector2.up, new Vector2(30f, -30f), 600f, 24f)
+            .WithFixedSize(OBJECTIVE_SIZE, "ObjectivePanel");
         // Hangs down from a quarter of the screen height. The interact prompt goes below it, the player's bars to the left.
-        messagePanel = HudPanel.Create(canvas.transform, "Story Message", new Vector2(0.5f, 0.25f), new Vector2(0.5f, 1f), Vector2.zero, 840f, 28f, font);
+        messagePanel = HudPanel.Create(canvas.transform, "Story Message", new Vector2(0.5f, 0.25f), new Vector2(0.5f, 1f), Vector2.zero, 840f, 24f);
 
         SetObjective(firstObjective);
         // Once is enough, trying again goes straight into the level

@@ -4,7 +4,7 @@ What the game plays, where each file is from, and what is still missing. Fill in
 
 ## Music
 
-Which piece plays when, and how loud, is set in `Assets/Resources/Music.asset`. The pieces blend into each other.
+Which piece plays when, and how loud, is set in `Assets/Resources/Music.asset`. The pieces blend into each other in 1.5 seconds. After a lockdown or a boss it takes 10: the fight fades out over 8 seconds, and from the fourth on the calm comes in.
 
 | When | File in `Assets/Audio/Music` | Volume | Artist on Pixabay |
 |---|---|---|---|
@@ -168,7 +168,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `zap` | The water is under current | Torn cable |
 | `beep` | It is used | Computers with a log, turret terminal, crane console, both terminals of Endless |
 | `paper` | It is read | Notes on desks. Also the panels of a comic that have no sound of their own |
-| `door` | A door opens. Lower when one shuts | All doors, the door behind the team at a lockdown, side doors of the Maglev |
+| `door` | A door opens. Lower when one shuts | All doors, both doors of a mantrap in Endless, the door behind the team at a lockdown, side doors of the Maglev |
 | `stone-door` | The hidden way opens | Hidden passage behind furniture |
 | `plate` | Somebody or something steps on it, higher when it comes up again | Pressure plate |
 | `power-down` | All its emitters are shot | Laser grid |
@@ -243,6 +243,14 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `menu-choose` | A button is pressed | All menus |
 
 ### Comics
+
+**Volumes in the options:** all of these follow "Sound effects". Three groups also have a volume of their own, see the lists at the top of `Sounds.cs`:
+
+| Volume | Sounds |
+| --- | --- |
+| Weapons | All shots of players, bullet hits, `empty`, `overheat`, `cooled`, `switch-weapon`, `new-weapon` |
+| Footsteps | `step`, `step-metal`, `land`, `wade` |
+| Zombies | `growl`, `zombie-dies`, `split`, `snore`, `sleeper-wakes`, `nest`, `nest-dies`, all `boss-` sounds, the beeps of BlastSquare |
 
 The panels of the comics use sounds from above, in `StoryLevels.cs`: `alarm`, `beep`, `boss-lands`, `boss-leap`, `boss-wakes`, `crate-breaks`, `door`, `glass`, `growl`, `pillar`, `secret`, `sleeper-wakes`, `spotted`, `train-horn`, `turret-shot`, `wade`. All others sound like `paper`.
 

@@ -115,7 +115,7 @@ public static partial class LevelBuilder
             AddGrid();
             PaintWalls();
             CastWallShadows();
-            AddGround(map.Kind);
+            AddGrounds(map);
             PaintFloors();
             PlaceLowObstacles();
             PlaceDesks();
@@ -127,7 +127,7 @@ public static partial class LevelBuilder
             room.width = layout.Width;
             room.height = layout.Height;
             room.corner = WorldOf(new LevelLayout.Cell(0, 0));
-            room.doors = map.Doors().Select(d => AddDoor(d.door, d.cells, map.Kind)).ToArray();
+            room.doors = map.Doors().Select(d => AddDoor(map, d.door, d.cells)).ToArray();
             room.piles = layout.GroupsOfAny(EndlessRoomMap.Piles).Select(AddPile).ToArray();
             room.enemies = PlacesOf(LevelLayout.Enemy);
             room.loot = PlacesOf(EndlessRoomMap.Loot);
@@ -170,36 +170,50 @@ public static partial class LevelBuilder
             walls = grid.GetComponentsInChildren<Tilemap>(true).First(map => map.GetComponent<TilemapCollider2D>() != null);
         }
 
-        // Enemies can walk where this is, and nowhere in a safe room
-        private void AddGround(RoomKind kind)
+        // Enemies can walk where these are. Nowhere in a safe room, but in its mantraps: those are no place to shoot from in peace.
+        private void AddGrounds(EndlessRoomMap map)
+        {
+            int left = 0, right = layout.Width;
+            if (map.Kind == RoomKind.Safe)
+            {
+                List<int> inner = layout.Find(EndlessRoomMap.InnerDoor).Select(cell => cell.X).ToList();
+                left = inner.Min();
+                right = inner.Max() + 1;
+                AddGround(new LevelLayout.Rect(0, 0, left, layout.Height), true);
+                AddGround(new LevelLayout.Rect(right, 0, layout.Width - right, layout.Height), true);
+            }
+            AddGround(new LevelLayout.Rect(left, 0, right - left, layout.Height), map.Kind != RoomKind.Safe);
+        }
+
+        private void AddGround(LevelLayout.Rect part, bool isWalkable)
         {
             GameObject ground = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(Environment + "Floor.prefab"), scene);
             PrefabUtility.UnpackPrefabInstance(ground, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             ground.transform.SetParent(root, false);
-            Vector3 center = (WorldOf(new LevelLayout.Cell(0, 0)) + WorldOf(new LevelLayout.Cell(layout.Width - 1, layout.Height - 1))) / 2f;
+            Vector3 center = (WorldOf(new LevelLayout.Cell(part.X, part.Y)) + WorldOf(new LevelLayout.Cell(part.X + part.Width - 1, part.Y + part.Height - 1))) / 2f;
             // As high as the walls where nobody may walk, that is what counts then
-            ground.transform.position = new Vector3(center.x, center.y, kind == RoomKind.Safe ? center.z : ground.transform.position.z);
-            ground.transform.localScale = new Vector3(layout.Width, layout.Height, 1f);
+            ground.transform.position = new Vector3(center.x, center.y, isWalkable ? ground.transform.position.z : center.z);
+            ground.transform.localScale = new Vector3(part.Width, part.Height, 1f);
 
             SpriteRenderer background = ground.GetComponent<SpriteRenderer>();
             background.color = Color.black;
             background.sortingOrder = order - 10;
-            if (kind != RoomKind.Safe) return;
+            if (isWalkable) return;
             NavMeshModifier area = ground.GetComponent<NavMeshModifier>();
             area.overrideArea = true;
             area.area = NotWalkable;
         }
 
-        private EndlessRoom.Door AddDoor(RoomDoor place, List<LevelLayout.Cell> cells, RoomKind kind)
+        private EndlessRoom.Door AddDoor(EndlessRoomMap map, RoomDoor place, List<LevelLayout.Cell> cells)
         {
             // Looks like the rest of the wall
             EndlessRoom.Door door = new EndlessRoom.Door { place = place, plug = BuildBarrier($"Wall {place.side}", cells, Picture("Wall"), Color.white) };
-            bool hasGate = kind == RoomKind.Lockdown || (kind == RoomKind.Safe && place.side == Side.East);
-            if (!hasGate) return door;
+            if (map.Kind == RoomKind.Explore) return door;
 
             door.gate = BuildDoor($"Gate {place.side}", cells, LockdownDoorColor);
             // The way into a lockdown is open at first
-            if (kind == RoomKind.Lockdown && place.side == Side.West) door.gate.SetActive(false);
+            if (map.Kind == RoomKind.Lockdown && place.side == Side.West) door.gate.SetActive(false);
+            if (map.Kind == RoomKind.Safe) door.inner = BuildDoor($"Inner Gate {place.side}", map.InnerDoorOf(place), LockdownDoorColor);
             return door;
         }
 

@@ -41,22 +41,21 @@ public class AmmoGauge : MonoBehaviour
         rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.right;
 
         AmmoGauge gauge = rect.gameObject.AddComponent<AmmoGauge>();
-        TMP_FontAsset font = canvas.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
-        gauge.sides[(int)Hand.Left] = AddSide(rect, "LEFT", -(WIDTH + GAP) / 2f, unlimited, font);
-        gauge.sides[(int)Hand.Right] = AddSide(rect, "RIGHT", (WIDTH + GAP) / 2f, unlimited, font);
+        gauge.sides[(int)Hand.Left] = AddSide(rect, "LEFT", -(WIDTH + GAP) / 2f, unlimited);
+        gauge.sides[(int)Hand.Right] = AddSide(rect, "RIGHT", (WIDTH + GAP) / 2f, unlimited);
         return gauge;
     }
 
-    private static Side AddSide(RectTransform parent, string title, float x, Sprite unlimited, TMP_FontAsset font)
+    private static Side AddSide(RectTransform parent, string title, float x, Sprite unlimited)
     {
         Image background = AddImage("Hand", parent, new Vector2(x, 0f), new Vector2(WIDTH, HEIGHT), HudPanel.BACKGROUND);
         RectTransform panel = background.rectTransform;
         Side side = new Side();
 
-        AddText(panel, font, 16f, new Vector2(0f, 49f)).text = title;
+        AddText(panel, 16f, new Vector2(0f, 49f)).text = title;
         side.icon = AddImage("Weapon", panel, new Vector2(-54f, 4f), new Vector2(104f, 60f), Color.white);
         side.icon.preserveAspect = true;
-        side.count = AddText(panel, font, 32f, new Vector2(56f, 4f));
+        side.count = AddText(panel, 26f, new Vector2(56f, 4f));
         side.count.rectTransform.sizeDelta = new Vector2(110f, 60f);
         side.unlimited = AddImage("Unlimited", panel, new Vector2(56f, 4f), new Vector2(64f, 32f), Color.white);
         side.unlimited.sprite = unlimited;
@@ -77,10 +76,10 @@ public class AmmoGauge : MonoBehaviour
         return image;
     }
 
-    private static TextMeshProUGUI AddText(RectTransform parent, TMP_FontAsset font, float size, Vector2 position)
+    private static TextMeshProUGUI AddText(RectTransform parent, float size, Vector2 position)
     {
         TextMeshProUGUI text = HudPanel.Add<TextMeshProUGUI>("Text", parent, position, new Vector2(WIDTH, 30f));
-        if (font != null) text.font = font;
+        HudFont.Use(text);
         text.fontSize = size;
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;

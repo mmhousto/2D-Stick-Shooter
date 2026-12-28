@@ -76,7 +76,7 @@ public class Mine : InteractableObject
         AudioSource sound = gameObject.AddComponent<AudioSource>();
         sound.playOnAwake = false;
         sound.volume = BEEP_VOLUME;
-        SoundVolume.Follow(sound, GameSettings.Sfx);
+        SoundVolume.Follow(sound);
         sound.PlayOneShot(beep, SoundVolume.At(transform.position));
         yield return new WaitForSeconds(FUSE_SECONDS);
 

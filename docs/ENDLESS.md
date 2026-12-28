@@ -69,7 +69,7 @@ One screen, no steps in between. The world goes on behind it.
 
 - Random upgrades instead of the whole list, or everybody buys the same ones in each run.
 - Unused points and scrap stay. The HUD shows that there is a point to spend.
-- **Armor** is a blue bar above the health, up to 100. It takes the damage first and does not come back by itself. Health stations do not fill it.
+- **Armor** is the blue part of the health bar, up to 100. It takes the damage first and does not come back by itself. Health stations do not fill it.
 - **The Blaster can always be made better.** It is the only one that needs no ammo. Without this, somebody without scrap and ammo has lost and still has to play on.
 
 ## Weapon tiers
@@ -179,12 +179,19 @@ Each one can be played:
 |---|---|---|
 | Ammo | 30 | One box for all weapons |
 | Health | 40 | Heals the player to full |
-| Armor | 50 | 50 more, up to 100. Takes the damage first, with a blue bar above the health |
+| Armor | 50 | 50 more, up to 100. Takes the damage first, shown in blue behind the health, in the same bar |
 | Other upgrades | 20, then 40, 60... | New ones on the right. Starts at 20 again in the next area |
 
 All prices go up by a fifth of these every five areas. Until weapons are for sale (step 3), there is more scrap than there are things to buy.
 
-**Music:** calm while exploring and in the safe room, the fight only from the lockdown terminal until the area is cleared.
+**Music:** calm while exploring and in the safe room, the fight only from the lockdown terminal until the area is cleared. The fight fades out over 8 seconds, and the calm comes in below it.
+
+**Mantrap:** the safe room has two doors on each side, with four tiles between them. They open by themselves for who comes close, and never both at once, so nobody can shoot out of the safe room.
+
+- Walking through takes about 3 seconds. A team that stays together goes through together.
+- Players from both sides take turns. Whoever stands around in the middle does not lock out the others.
+- Zombies can follow into the middle, but not into the safe room. So the middle is no safe place to shoot from either.
+- The server decides which door is open (`Mantrap.cs`).
 
 Where to change things:
 

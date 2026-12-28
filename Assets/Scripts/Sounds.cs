@@ -22,6 +22,12 @@ public class Sounds : MonoBehaviour
         { "growl", 0.7f }, { "hurt", 0.3f }, { "boss-shot", 0.1f }, { "secret", 1.5f }, { "wade", 0.25f }, { "spotted", 2f }, { "train-horn", 1f }
     };
 
+    // Which volume in the options they follow, besides the one for all effects
+    private static readonly HashSet<string> STEPS = new HashSet<string> { "step", "step-metal", "land", "wade" };
+    private static readonly HashSet<string> OF_WEAPONS = new HashSet<string> { "empty", "overheat", "cooled", "switch-weapon", "new-weapon" };
+    private static readonly HashSet<string> OF_ZOMBIES = new HashSet<string> { "growl", "zombie-dies", "split", "snore", "sleeper-wakes", "nest", "nest-dies" };
+    private const string BOSS = "boss-";
+
     private static Sounds instance;
     private static readonly Dictionary<string, List<AudioClip>> clips = new Dictionary<string, List<AudioClip>>();
     private static readonly Dictionary<string, float> nextAllowed = new Dictionary<string, float>();
@@ -73,19 +79,28 @@ public class Sounds : MonoBehaviour
     public static void Play(string name, Vector2 position, float volume = 1f, float pitch = 1f)
     {
         volume *= SoundVolume.At(position);
-        if (volume >= SILENT) Play(name, Find(name), volume, pitch * Random.Range(1f - PITCH_SPREAD, 1f + PITCH_SPREAD));
+        if (volume >= SILENT) Play(name, Find(name), volume, pitch * Random.Range(1f - PITCH_SPREAD, 1f + PITCH_SPREAD), PartOf(name));
     }
 
+    // A shot
     public static void Play(AudioClip clip, Vector2 position, float volume)
     {
         volume *= SoundVolume.At(position);
-        if (volume >= SILENT) Play(clip.name, clip, volume, Random.Range(1f - PITCH_SPREAD, 1f + PITCH_SPREAD));
+        if (volume >= SILENT) Play(clip.name, clip, volume, Random.Range(1f - PITCH_SPREAD, 1f + PITCH_SPREAD), GameSettings.Weapons);
     }
 
     // Only for the player on this machine, wherever the camera is
-    public static void PlayHere(string name, float volume = 1f, float pitch = 1f) => Play(name, Find(name), volume, pitch);
+    public static void PlayHere(string name, float volume = 1f, float pitch = 1f) => Play(name, Find(name), volume, pitch, PartOf(name));
 
-    private static void Play(string kind, AudioClip clip, float volume, float pitch)
+    // Null for those that have no volume of their own
+    public static GameSettings.Setting PartOf(string kind)
+    {
+        if (STEPS.Contains(kind)) return GameSettings.Footsteps;
+        if (OF_WEAPONS.Contains(kind)) return GameSettings.Weapons;
+        return OF_ZOMBIES.Contains(kind) || kind.StartsWith(BOSS) ? GameSettings.Zombies : null;
+    }
+
+    private static void Play(string kind, AudioClip clip, float volume, float pitch, GameSettings.Setting part)
     {
         // Real time, menus stop the other one
         if (instance == null || clip == null || (nextAllowed.TryGetValue(kind, out float next) && Time.unscaledTime < next)) return;
@@ -95,7 +110,7 @@ public class Sounds : MonoBehaviour
             if (voice.isPlaying) continue;
             nextAllowed[kind] = Time.unscaledTime + (GAPS.TryGetValue(kind, out float gap) ? gap : SHORTEST_GAP);
             voice.clip = clip;
-            voice.volume = volume * GameSettings.Loudness(GameSettings.Sfx);
+            voice.volume = volume * GameSettings.EffectLoudness(part);
             voice.pitch = pitch;
             voice.Play();
             return;

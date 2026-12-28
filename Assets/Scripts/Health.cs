@@ -21,6 +21,7 @@ public class Health : NetworkBehaviour
     public int maxHealth = 100;
 
     private Slider healthBar;
+    private RectTransform armorPart;
     private EnemyAI enemy;
     private Armor armor;
     private PlayerArmor playerArmor;
@@ -33,7 +34,7 @@ public class Health : NetworkBehaviour
     public bool IsHurt => CurrentHealth < CurrentMaxHealth;
     public int CurrentHealth => IsSpawned ? HealthAmount.Value : soloHealth;
     public float PartLeft => CurrentMaxHealth > 0 ? Mathf.Clamp01((float)CurrentHealth / CurrentMaxHealth) : 0f;
-    private int CurrentMaxHealth => IsSpawned ? maxHealthAmount.Value : maxHealth;
+    public int CurrentMaxHealth => IsSpawned ? maxHealthAmount.Value : maxHealth;
     private static bool IsCoop => MainManager.players == MainManager.Players.Coop;
     private bool IsPlayer => CompareTag("Player");
     private bool IsLocal => IsCoop ? IsLocalPlayer : IsPlayer;
@@ -134,16 +135,34 @@ public class Health : NetworkBehaviour
         UpdateBar();
     }
 
-    private void UpdateBar()
+    // Also when the armor changed
+    public void UpdateBar()
     {
         // Remote players have no bar on this machine, so they can never move the local HUD
         if (healthBar == null) return;
 
-        healthBar.maxValue = CurrentMaxHealth;
+        int armorLeft = playerArmor != null ? playerArmor.Amount : 0;
+        healthBar.maxValue = CurrentMaxHealth + armorLeft;
         healthBar.value = CurrentHealth;
+        if (IsPlayer) ShowArmor(armorLeft);
 
         if (!IsPlayer)
             healthBar.gameObject.SetActive(CurrentHealth > 0 && CurrentHealth < CurrentMaxHealth);
+    }
+
+    // Goes on where the health ends
+    private void ShowArmor(int armorLeft)
+    {
+        if (armorPart == null)
+        {
+            if (armorLeft == 0) return;
+            armorPart = Instantiate(healthBar.fillRect, healthBar.fillRect.parent);
+            armorPart.name = "Armor";
+            armorPart.GetComponent<Image>().color = PlayerArmor.COLOR;
+        }
+        armorPart.gameObject.SetActive(armorLeft > 0);
+        armorPart.anchorMin = new Vector2(CurrentHealth / healthBar.maxValue, 0f);
+        armorPart.anchorMax = new Vector2((CurrentHealth + armorLeft) / healthBar.maxValue, 1f);
     }
 
     // For what the local player does or notices. Call once per hit, on the machine that detected it.

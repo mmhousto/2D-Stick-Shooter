@@ -357,7 +357,7 @@ public class VoiceChat : MonoBehaviour
             if (!on) return;
             RectTransform root = MenuUI.Screen("Voice Sign", ORDER, Color.clear, blocksClicks: false);
             root.SetParent(transform, false);
-            sign = HudPanel.Create(root, "Talking", Vector2.one, Vector2.one, new Vector2(-30f, -30f), 400f, 28f, null);
+            sign = HudPanel.Create(root, "Talking", Vector2.one, Vector2.one, new Vector2(-30f, -30f), 400f, 24f);
         }
         if (sign.gameObject.activeSelf != on) sign.Show(on ? "Microphone on" : "");
     }

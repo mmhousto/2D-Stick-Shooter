@@ -61,7 +61,7 @@ public class BlastSquare : NetworkBehaviour
         sound = gameObject.AddComponent<AudioSource>();
         sound.playOnAwake = false;
         sound.volume = BEEP_VOLUME;
-        SoundVolume.Follow(sound, GameSettings.Sfx);
+        SoundVolume.Follow(sound, GameSettings.Zombies);
 
         glow = gameObject.AddComponent<Light2D>();
         glow.lightType = Light2D.LightType.Point;

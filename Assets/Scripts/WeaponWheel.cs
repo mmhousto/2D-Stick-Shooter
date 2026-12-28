@@ -80,9 +80,8 @@ public class WeaponWheel : MonoBehaviour
         }
 
         label = HudPanel.Add<TextMeshProUGUI>("Label", rect, Vector2.zero, new Vector2(HOLE * 1.8f, HOLE * 1.6f));
-        TMP_FontAsset font = canvas.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
-        if (font != null) label.font = font;
-        label.fontSize = 26f;
+        HudFont.Use(label);
+        label.fontSize = 22f;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
     }

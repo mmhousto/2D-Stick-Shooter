@@ -27,7 +27,7 @@ public class Bullet : MonoBehaviour
         ownCollider = GetComponent<Collider2D>();
         bulletHitEffect = GameObject.FindWithTag("BulletHitEffect").GetComponent<ParticleSystem>();
         hitSource = bulletHitEffect.GetComponent<AudioSource>();
-        SoundVolume.Follow(hitSource, GameSettings.Sfx);
+        SoundVolume.Follow(hitSource, GameSettings.Weapons);
     }
 
     private void OnEnable()

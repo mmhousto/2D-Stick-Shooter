@@ -49,6 +49,10 @@ public static class GameSettings
     public static readonly Setting Master = new Setting("Volume.Master", 100, 100);
     public static readonly Setting Music = new Setting("Volume.Music", 100, 100);
     public static readonly Setting Sfx = new Setting("Volume.Sfx", 100, 100);
+    // Parts of the sound effects, on top of how loud those are
+    public static readonly Setting Weapons = new Setting("Volume.Weapons", 100, 100);
+    public static readonly Setting Footsteps = new Setting("Volume.Footsteps", 100, 100);
+    public static readonly Setting Zombies = new Setting("Volume.Zombies", 100, 100);
     public static readonly Setting Voice = new Setting("Volume.Voice", 100, 100);
 
     public static readonly Setting AutoJoinVoice = new Setting("Voice.AutoJoin", 1, 1);
@@ -73,7 +77,7 @@ public static class GameSettings
     public static readonly Setting StopByTapping = new Setting("Access.StopByTapping", 0, 1);
     public static readonly Setting GameSpeed = new Setting("Access.GameSpeed", 0, 3);
 
-    public static readonly Setting[] AudioPage = { Master, Music, Sfx, Voice, AutoJoinVoice, TalkByTapping };
+    public static readonly Setting[] AudioPage = { Master, Music, Sfx, Weapons, Footsteps, Zombies, Voice, AutoJoinVoice, TalkByTapping };
     public static readonly Setting[] ControllerPage = { AimAssist, LeftDeadZone, RightDeadZone };
     public static readonly Setting[] QualityPage = { Sharpness, SmoothEdges, VSync, FrameLimit };
     public static readonly Setting[] AccessibilityPage = { TextSize, MessageTime, EnemyMarkings, ReduceFlashes, FireByTapping, StopByTapping, GameSpeed };
@@ -126,6 +130,9 @@ public static class GameSettings
 
     // Ears do not hear in percent: this way half on the slider also sounds like half
     public static float Loudness(Setting volume) => volume.Value * volume.Value / 10000f;
+
+    // Of an effect. Part is one of the three above, or null for all others.
+    public static float EffectLoudness(Setting part) => Loudness(Sfx) * (part != null ? Loudness(part) : 1f);
 
     // In the editor these would stay in the project after playing, and end up in a commit
     private static void KeepProjectSettings()

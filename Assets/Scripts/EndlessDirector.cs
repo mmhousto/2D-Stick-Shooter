@@ -12,6 +12,8 @@ public class EndlessDirector : NetworkBehaviour
     private const float TIP_SECONDS = 7f;
     private const float LEVEL_UP_SECONDS = 4f;
     private const int GROUP_SIZE = 5;
+    // Room for four lines
+    private static readonly Vector2 PANEL_SIZE = new Vector2(640f, 180f);
     private const int OFFERS = 4;
     // Not for a machine that never answers
     private const float MOST_SECONDS_TO_WAIT = 20f;
@@ -50,6 +52,8 @@ public class EndlessDirector : NetworkBehaviour
         public int NewEnemy;
         // All that was earned in this run. Everybody gets it, and each player spends it for themselves.
         public int Scrap;
+        // Which door of each mantrap is open, see PlaceOf
+        public int Mantraps;
     }
 
     private class Placed
@@ -57,6 +61,8 @@ public class EndlessDirector : NetworkBehaviour
         public int Area;
         public PlannedRoom Plan;
         public EndlessRoom Room;
+        // Of a safe room, west and east. Only used by the server or a solo player.
+        public readonly Mantrap[] Mantraps = new Mantrap[2];
     }
 
     public static EndlessDirector Instance { get; private set; }
@@ -196,6 +202,7 @@ public class EndlessDirector : NetworkBehaviour
                 else if (now.IsOpen != 0 && IsSomebodyBehind(now)) Enter(ref now);
                 break;
         }
+        RunMantraps(ref now);
         Tell(now);
     }
 
@@ -216,6 +223,53 @@ public class EndlessDirector : NetworkBehaviour
         Status now = Current;
         now.Seed = seed;
         Tell(now);
+    }
+
+    // At most two safe rooms are there at once, one after the other. Two bits for each of their mantraps.
+    private static int PlaceOf(int area, Side side) => (area % 2 * 2 + (side == Side.East ? 1 : 0)) * 2;
+
+    private static Mantrap.Door OpenDoor(Status now, int area, Side side) => (Mantrap.Door)(now.Mantraps >> PlaceOf(area, side) & 3);
+
+    private static readonly Side[] MANTRAP_SIDES = { Side.West, Side.East };
+
+    private void RunMantraps(ref Status now)
+    {
+        now.Mantraps = 0;
+        foreach (Placed one in placed)
+        {
+            if (one.Room.kind != RoomKind.Safe) continue;
+            for (int i = 0; i < MANTRAP_SIDES.Length; i++)
+            {
+                Side side = MANTRAP_SIDES[i];
+                if (!one.Room.HasMantrap(side) || !IsWayOpen(now, one, side)) continue;
+                Vector2 outer = one.Room.GateAt(side);
+                Mantrap trap = one.Mantraps[i] = one.Mantraps[i] ?? new Mantrap(one.Room.InnerGateAt(side).x, outer.x, outer.y);
+                Mantrap.Door before = trap.Open;
+                Mantrap.Door open = trap.Step(Health.Players.Where(player => !player.IsDead).Select(player => (player.transform.position.x, player.transform.position.y)), Time.deltaTime);
+                if (before == Mantrap.Door.Outer && open != before) ClearDoorway(outer, side);
+                now.Mantraps |= (int)open << PlaceOf(one.Area, side);
+            }
+        }
+    }
+
+    // In the east once the next area is there, in the west once the lockdown in front of it is over
+    private static bool IsWayOpen(Status now, Placed safe, Side side)
+    {
+        if (safe.Area < now.Area) return side == Side.East || safe.Area > 0;
+        if (safe.Area > now.Area || now.Phase != Phase.Cleared) return false;
+        return side == Side.East ? now.IsOpen != 0 : safe.Area > 0;
+    }
+
+    // The door only waits for players. Zombies in it are put back in front of it, or they would be stuck in there.
+    private static void ClearDoorway(Vector2 door, Side side)
+    {
+        float outwards = side == Side.East ? 1f : -1f;
+        foreach (EnemyAI enemy in EnemyPool.instance.Active)
+        {
+            Vector2 position = enemy.transform.position;
+            if (Mathf.Abs(position.x - door.x) < 1.1f && Mathf.Abs(position.y - door.y) < 2f)
+                enemy.agent.Warp(new Vector3(door.x + outwards * 1.6f, position.y, enemy.transform.position.z));
+        }
     }
 
     // On all machines, or somebody would run into a room that is not there
@@ -486,14 +540,31 @@ public class EndlessDirector : NetworkBehaviour
                 MoveGate(one.Room, Side.East, !isOver);
             }
             else if (one.Room.kind == RoomKind.Safe)
-                MoveGate(one.Room, Side.East, !(one.Area < now.Area || (isOver && now.IsOpen != 0)));
+                foreach (Side side in MANTRAP_SIDES) MoveSafeGates(now, one, side);
         }
     }
+
+    private static void MoveSafeGates(Status now, Placed safe, Side side)
+    {
+        if (!safe.Room.HasMantrap(side))
+        {
+            MoveGate(safe.Room, side, !IsWayOpen(now, safe, side));
+            return;
+        }
+        Mantrap.Door open = OpenDoor(now, safe.Area, side);
+        // Zombies cannot walk behind the inner one anyway
+        if (safe.Room.SetInnerGate(side, open != Mantrap.Door.Inner)) PlayDoor(safe.Room.InnerGateAt(side), open != Mantrap.Door.Inner, 0.5f);
+        if (!safe.Room.SetGate(side, open != Mantrap.Door.Outer)) return;
+        PlayDoor(safe.Room.GateAt(side), open != Mantrap.Door.Outer, 0.5f);
+        LevelNavMesh.Rebuild();
+    }
+
+    private static void PlayDoor(Vector3 at, bool isShut, float volume) => Sounds.Play("door", at, volume, isShut ? 0.7f : 1f);
 
     private static void MoveGate(EndlessRoom room, Side side, bool isShut)
     {
         if (!room.SetGate(side, isShut)) return;
-        Sounds.Play("door", room.GateAt(side), 0.8f, isShut ? 0.7f : 1f);
+        PlayDoor(room.GateAt(side), isShut, 0.8f);
         LevelNavMesh.Rebuild();
     }
 
@@ -859,8 +930,8 @@ public class EndlessDirector : NetworkBehaviour
         {
             Canvas canvas = ObjectiveDisplay.FindHud();
             if (canvas == null) return;
-            panel = HudPanel.Create(canvas.transform, "Area", Vector2.up, Vector2.up, new Vector2(30f, -30f), 700f, 30f,
-                canvas.GetComponentInChildren<TMPro.TextMeshProUGUI>(true)?.font);
+            panel = HudPanel.Create(canvas.transform, "Area", Vector2.up, Vector2.up, new Vector2(30f, -30f), 640f, 24f)
+                .WithFixedSize(PANEL_SIZE, "ObjectivePanel");
         }
 
         string text = TextFor(Current);

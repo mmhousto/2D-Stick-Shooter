@@ -148,7 +148,8 @@ public class EnemyAI : MonoBehaviour
         }
 
         if (player != null && canFollow && agent.isOnNavMesh)
-            agent.SetDestination(player.position);
+            // Not to where somebody is in a jump, that goes towards the camera
+            agent.SetDestination((Vector2)player.position);
 
         // Not by its speed, that one belongs to whoever set it
         float wading = Water.SpeedAt(transform.position);
@@ -157,6 +158,14 @@ public class EnemyAI : MonoBehaviour
         // On top of where it wants to go
         Vector2 draft = Draft.At(transform.position, body, true);
         if (draft != Vector2.zero && agent.isOnNavMesh) agent.Move(draft * Time.deltaTime);
+    }
+
+    // After the navigation moved it. That one also knows heights, and could leave it on another one than everybody else:
+    // out of sight, or too high for its shadow. Runs on every peer.
+    private void LateUpdate()
+    {
+        Vector3 position = transform.position;
+        if (position.z != 0f) transform.position = new Vector3(position.x, position.y, 0f);
     }
 
     // Somebody in a dark room is only noticed from close by or when shooting, and can get away again
@@ -232,7 +241,7 @@ public class EnemyAI : MonoBehaviour
     {
         Vector3 velocity = agent.velocity;
         agent.isStopped = true;
-        transform.Translate(-velocity.normalized * .1f);
+        transform.Translate(-((Vector2)velocity).normalized * .1f);
 
         yield return new WaitForSeconds(0.15f);
 

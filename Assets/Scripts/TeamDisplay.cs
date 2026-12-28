@@ -24,7 +24,8 @@ public class TeamDisplay : MonoBehaviour
     {
         public GameObject root;
         public TextMeshProUGUI name;
-        public Image health, armor, slowMo;
+        // The first one is as long as both together, and blue
+        public Image together, health, slowMo;
         public Health player;
         public PlayerManager manager;
         public SlowMo slowMotion;
@@ -33,7 +34,6 @@ public class TeamDisplay : MonoBehaviour
 
     private readonly List<Row> rows = new List<Row>();
     private RectTransform rect;
-    private TMP_FontAsset font;
 
     public static void Create()
     {
@@ -46,7 +46,6 @@ public class TeamDisplay : MonoBehaviour
         rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
         TeamDisplay team = rect.gameObject.AddComponent<TeamDisplay>();
         team.rect = rect;
-        team.font = canvas.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
     }
 
     // After the objective got its size
@@ -84,8 +83,10 @@ public class TeamDisplay : MonoBehaviour
         string text = row.manager.DisplayName + (isDead ? " - DOWN" : row.player == Health.Local ? " (you)" : "");
         if (row.name.text != text) row.name.text = text;
         row.name.color = isDead ? MenuUI.RED : Color.white;
-        Fill(row.health, row.player.PartLeft);
-        Fill(row.armor, row.protection.PartLeft);
+        // The armor goes on where the health ends, in the same bar
+        float full = Mathf.Max(1, row.player.CurrentMaxHealth + row.protection.Amount);
+        Fill(row.together, Mathf.Clamp01((row.player.CurrentHealth + row.protection.Amount) / full));
+        Fill(row.health, Mathf.Clamp01(row.player.CurrentHealth / full));
         Fill(row.slowMo, row.slowMotion.PartLeft);
     }
 
@@ -103,7 +104,7 @@ public class TeamDisplay : MonoBehaviour
 
         TextMeshProUGUI label = HudPanel.Add<TextMeshProUGUI>("Name", background.transform, new Vector2(PADDING, -7f), new Vector2(BAR_WIDTH, 22f));
         TopLeft(label.rectTransform);
-        if (font != null) label.font = font;
+        HudFont.Use(label);
         // Long names get smaller instead of running out of their place
         label.enableAutoSizing = true;
         label.fontSizeMax = 16f;
@@ -115,9 +116,8 @@ public class TeamDisplay : MonoBehaviour
         {
             root = background.gameObject,
             name = label,
-            health = AddBar(background.transform, -32f, 14f, HEALTH, HEALTH_LOST),
-            // Over the upper part of the health, only as long as there is some
-            armor = AddImage(background.transform, -32f, 6f, PlayerArmor.COLOR),
+            together = AddBar(background.transform, -32f, 14f, PlayerArmor.COLOR, HEALTH_LOST),
+            health = AddImage(background.transform, -32f, 14f, HEALTH),
             slowMo = AddBar(background.transform, -50f, 8f, SLOWMO, SLOWMO_USED)
         };
     }

@@ -19,8 +19,8 @@ public class ContextPrompt : MonoBehaviour
     private Image contextImage;
     private RectTransform panel;
     private string standardText;
-    private const float STANDARD_WIDTH = 420f;
-    private const float MARGIN = 40f;
+    private const float STANDARD_WIDTH = 470f;
+    private const float MARGIN = 70f;
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || GetComponent<NetworkObject>().IsLocalPlayer;
 
@@ -37,12 +37,13 @@ public class ContextPrompt : MonoBehaviour
         AddPanel();
     }
 
-    // Gray background behind the prompt, sized for the text and the key icon in it
+    // Background behind the prompt, sized for the text and the key icon in it
     private void AddPanel()
     {
         RectTransform prompt = context.rectTransform;
         Image background = new GameObject("Panel").AddComponent<Image>();
         background.color = HudPanel.BACKGROUND;
+        MenuUI.Dress(background, "PromptPanel");
         background.raycastTarget = false;
 
         RectTransform rect = background.rectTransform;
@@ -52,7 +53,7 @@ public class ContextPrompt : MonoBehaviour
         rect.anchorMin = prompt.anchorMin;
         rect.anchorMax = prompt.anchorMax;
         rect.anchoredPosition = prompt.anchoredPosition;
-        rect.sizeDelta = new Vector2(STANDARD_WIDTH, 64f);
+        rect.sizeDelta = new Vector2(STANDARD_WIDTH, 72f);
         panel.gameObject.SetActive(false);
     }
 

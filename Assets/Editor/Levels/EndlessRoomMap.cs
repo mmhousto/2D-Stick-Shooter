@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -6,14 +7,17 @@ using System.Linq;
 //   D  a way out, three tiles in the outer wall. A room next to it opens it, or a wall closes it.
 //   E  a place where a zombie can wait     V  where the waves of the lockdown come in
 //   $  a place for ammo, health or a weapon
+//   R  the inner door of a mantrap: a safe room has one behind each way out, with a few tiles between them
 //   P  where players come in               Z  the lockdown terminal     T  the upgrade terminal
 //   X and O that touch are one pile. A run leaves some of the piles out.
 public class EndlessRoomMap
 {
-    public const char Door = 'D', Loot = '$', Upgrades = 'T';
+    public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZT";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTR";
     private const int DoorLength = 3;
+    // So that a whole team fits between the doors
+    private const int ShortestMantrap = 5;
     private const int FewestEnemies = 8, FewestWaveSpawns = 6, FewestLoot = 2;
     // They appear when a player comes close to the room, nobody should stand in the door then
     private const int EnemiesFromDoor = 3;
@@ -52,6 +56,13 @@ public class EndlessRoomMap
             doors.Add((new RoomDoor { side = side, at = side == Side.West || side == Side.East ? middle.Y : middle.X }, cells));
         }
         return doors;
+    }
+
+    // The second door behind a way out, null where there is none
+    public List<LevelLayout.Cell> InnerDoorOf(RoomDoor door)
+    {
+        bool isLeft = door.side == Side.West;
+        return Layout.Groups(InnerDoor).FirstOrDefault(group => group.All(c => Math.Abs(c.Y - door.at) <= 1 && c.X < Layout.Width / 2 == isLeft));
     }
 
     public RoomShape Shape() => new RoomShape
@@ -104,6 +115,20 @@ public class EndlessRoomMap
             foreach (List<LevelLayout.Cell> group in Layout.Groups(letter))
                 Check(group.Count % 2 == 0 && (group.All(c => c.X == group[0].X) || group.All(c => c.Y == group[0].Y)), $"the '{letter}' at {group[0]} must be a straight row of an even number of tiles");
 
+        // Nobody can shoot out of a safe room
+        int innerDoors = 0;
+        foreach ((RoomDoor door, List<LevelLayout.Cell> cells) in doors.Where(d => Kind == RoomKind.Safe))
+        {
+            List<LevelLayout.Cell> inner = InnerDoorOf(door);
+            bool isRight = inner != null && inner.Count == DoorLength && inner.All(c => c.X == inner[0].X) && Math.Abs(inner[0].X - cells[0].X) >= ShortestMantrap;
+            Check(isRight, $"the door in the {door.side} needs an inner door in the same rows, at least {ShortestMantrap} tiles further in");
+            if (!isRight) continue;
+            innerDoors++;
+            for (int x = Math.Min(inner[0].X, cells[0].X) + 1; x < Math.Max(inner[0].X, cells[0].X); x++)
+                Check(Enumerable.Range(0, Layout.Height).All(y => Layout.At(new LevelLayout.Cell(x, y)) == (Math.Abs(y - door.at) <= 1 ? LevelLayout.Floor : LevelLayout.Wall)), $"the mantrap in the {door.side} must be empty, with walls above and below");
+        }
+        Check(Layout.Groups(InnerDoor).Count == innerDoors, "it has an inner door that belongs to no way out");
+
         CheckCount(LevelLayout.Enemy, Kind == RoomKind.Explore, FewestEnemies);
         CheckCount(Loot, Kind == RoomKind.Explore, FewestLoot);
         CheckCount(LevelLayout.LockdownSpawn, Kind == RoomKind.Lockdown, FewestWaveSpawns);
@@ -129,7 +154,7 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZT")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTR")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }

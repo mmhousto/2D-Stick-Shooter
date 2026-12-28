@@ -8,17 +8,18 @@ public class SoundVolume : MonoBehaviour
     private const float SILENT_FROM = 28f;
 
     private AudioSource source;
-    private GameSettings.Setting setting;
+    private GameSettings.Setting part;
     private float loudest;
 
-    public static void Follow(AudioSource source, GameSettings.Setting setting)
+    // For an effect. Part is the volume it has besides the one of all effects, if any.
+    public static void Follow(AudioSource source, GameSettings.Setting part = null)
     {
         // Every bullet shares one source
         if (source == null || source.TryGetComponent(out SoundVolume _)) return;
 
         SoundVolume volume = source.gameObject.AddComponent<SoundVolume>();
         volume.source = source;
-        volume.setting = setting;
+        volume.part = part;
         volume.loudest = source.volume;
         volume.Apply();
         GameSettings.Changed += volume.Apply;
@@ -39,6 +40,6 @@ public class SoundVolume : MonoBehaviour
 
     private void Apply()
     {
-        source.volume = loudest * GameSettings.Loudness(setting);
+        source.volume = loudest * GameSettings.EffectLoudness(part);
     }
 }

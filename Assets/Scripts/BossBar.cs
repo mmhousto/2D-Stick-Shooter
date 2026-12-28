@@ -33,8 +33,7 @@ public class BossBar : MonoBehaviour
         rect.localScale = Vector3.one * GameSettings.TextScale;
 
         TextMeshProUGUI label = HudPanel.Add<TextMeshProUGUI>("Name", rect, new Vector2(0f, 14f), new Vector2(BAR_WIDTH, 30f));
-        TMP_FontAsset font = canvas.GetComponentInChildren<TextMeshProUGUI>(true)?.font;
-        if (font != null) label.font = font;
+        HudFont.Use(label);
         label.fontSize = 24f;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;

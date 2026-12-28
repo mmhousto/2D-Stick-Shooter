@@ -87,7 +87,7 @@ public class CoopConnection : MonoBehaviour
             if (message == null)
             {
                 screen = MenuUI.Screen("Coop Error", ORDER, Color.clear, blocksClicks: false);
-                message = HudPanel.Create(screen, "Error", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, -30f), 380f, 22f, null);
+                message = HudPanel.Create(screen, "Error", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, -30f), 380f, 20f);
             }
             // No formatting from texts of others
             message.Show("Something went wrong:\n" + text.Replace('<', '('));
