@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// One room of Endless, as a prefab. Made by the editor from a text map, see LabRooms. Its places are counted from its own middle.
+// One room of Endless, as a prefab. Made by the editor from a text map, see EndlessLooks. Its places are counted from its own middle.
 public class EndlessRoom : MonoBehaviour
 {
     [Serializable]
@@ -35,6 +35,8 @@ public class EndlessRoom : MonoBehaviour
     }
 
     public string title;
+    [Tooltip("The folder with its pictures. The areas of a sector only use rooms with the same one.")]
+    public string look;
     public RoomKind kind;
     public int width, height;
     [Tooltip("The middle of the tile in the top left corner")]
@@ -47,6 +49,9 @@ public class EndlessRoom : MonoBehaviour
     [Tooltip("Crates and barrels that touch. A run leaves some of them out.")]
     public GameObject[] piles = new GameObject[0];
 
+    [Tooltip("In their beds. A run leaves some of them out.")]
+    public SleepingZombie[] sleepers = new SleepingZombie[0];
+
     [Tooltip("Only in a safe room")]
     public Vector3[] chests = new Vector3[0];
     [Tooltip("Only in the arena of a boss: where it wakes up")]
@@ -54,7 +59,7 @@ public class EndlessRoom : MonoBehaviour
     [Tooltip("Its way is empty in rooms without one")]
     public Secret secret = new Secret();
 
-    private const float PILES_LEFT_OUT = 0.35f;
+    private const float PILES_LEFT_OUT = 0.35f, SLEEPERS_LEFT_OUT = 0.4f;
     // Lots of it in a hidden room
     private const int HIDDEN_AMMO = 3;
     private const float APART = 1.1f;
@@ -65,7 +70,7 @@ public class EndlessRoom : MonoBehaviour
 
     public RoomShape Shape() => new RoomShape
     {
-        Name = title, Kind = kind, Width = width, Height = height, Loot = loot.Length, HasSecret = secret.way != null, HasBoss = boss.Length > 0, Doors = doors.Select(d => d.place).ToArray()
+        Name = title, Look = look ?? "", Kind = kind, Width = width, Height = height, Loot = loot.Length, HasSecret = secret.way != null, HasBoss = boss.Length > 0, Doors = doors.Select(d => d.place).ToArray()
     };
 
     // With the outer wall
@@ -99,6 +104,9 @@ public class EndlessRoom : MonoBehaviour
 
         foreach (GameObject pile in piles)
             if (dice.Value() < PILES_LEFT_OUT && (plan.Secret == null || pile != secret.pile)) pile.SetActive(false);
+
+        foreach (SleepingZombie sleeper in sleepers)
+            if (dice.Value() < SLEEPERS_LEFT_OUT) sleeper.gameObject.SetActive(false);
 
         List<Vector3> places = loot.ToList();
         dice.Shuffle(places);

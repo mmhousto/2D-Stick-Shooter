@@ -1,8 +1,8 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) and the first half of step 4 are built, the rest is a plan. Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 without the two doors and with two looks, the rest is a plan. Numbers are a first guess, to change in playtests.
 
-**To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`.
+**To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs` or `QuarantineRooms.cs`.
 
 **The rule above all others: the game never stops for a player who is not in a menu of their own.** No frozen time, no waiting for a choice, no timer that has to run out.
 
@@ -149,7 +149,7 @@ Each one can be played:
 3. **Weapons** (built, to playtest): tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
 4. **Variety**, in two parts:
    - Bosses, twists, challenges (built, to playtest).
-   - More looks, then the two doors. What is written on a door needs looks to choose from.
+   - More looks: the Quarantine is built (to playtest), one more should follow. Then the two doors, what is written on them needs looks to choose from.
 5. **Daily run, records, start later, stop and go on**, then the numbers.
 
 ## What step 1 has
@@ -262,7 +262,19 @@ An area where a type is new only gets a twist that lets it in.
 
 The server watches all of them, and decides whether there is a second chest.
 
-**Until the rooms are built again** there is no arena, and every fifth area has a usual lockdown. Runs with the same number come out differently than before.
+**Looks:** each sector has one, and its safe rooms, lockdowns and arena, too. Areas 1 to 5 are the Lab, 6 to 10 the Quarantine, then the Lab again. A message says it when the way there opens.
+
+| In the Quarantine | What it does |
+|---|---|
+| Sleepers in beds and on trays | Wake up from shots within 6 tiles, from explosions within 10, and from who walks right up to them. A run leaves out 4 of 10. With a twist they are of a type that fits |
+| Glass | Zombies and players see each other through it. One shot breaks all of it |
+| Gas, in the Triage and the Operating Theatre | Hurts everybody in it until somebody closes the valve close to the way in. Nobody has to go there, but something may lie in it |
+
+Its rooms: Patient Ward, Triage, Waiting Room, Pharmacy, Operating Theatre, Records, Intake and Morgue. Lockdowns in the Isolation Hall and the Ambulance Bay, the boss in the Atrium. Four have a hidden room: the Waiting Room, the Pharmacy, the Records and the Morgue.
+
+**Another look** is a file like `QuarantineRooms.cs`, one line in `EndlessLooks.cs`, and its name and tip under **Looks** in `EndlessRules.asset`. The level tests check that it has everything: 8 rooms, 2 lockdowns, an arena and a safe room.
+
+**Until the rooms are built again** there is only the Lab. Runs with the same number stay the same up to area 5, later ones come out differently.
 
 Where to change things:
 
@@ -270,7 +282,7 @@ Where to change things:
 |---|---|
 | Zombies, waves, health, when a type joins | `Assets/Endless/EndlessRules.asset` |
 | Bosses, twists, challenges | **Bosses**, and **Waves** in `Assets/Endless/EndlessRules.asset` |
-| Rooms | `Assets/Editor/Levels/LabRooms.cs`, the letters are explained in `EndlessRoomMap.cs` |
+| Rooms | `LabRooms.cs` and `QuarantineRooms.cs` in `Assets/Editor/Levels`, the letters are explained in `EndlessRoomMap.cs` |
 | How many rooms, what lies in them | `AreaPlanner.cs` |
 | Scrap and prices | **Scrap** in `Assets/Endless/EndlessRules.asset` |
 | Damage and ammo of the tiers | `WeaponTier.cs` |

@@ -12,7 +12,7 @@ using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
 
 // Turns the maps of Endless rooms into prefabs, with the same parts the levels are made of, and gives them to the Endless scene.
-// To change a room edit its map (Assets/Editor/Levels/LabRooms.cs) and run the menu item again.
+// To change a room edit its map (LabRooms and QuarantineRooms in Assets/Editor/Levels) and run the menu item again.
 public static partial class LevelBuilder
 {
     private const string EndlessScene = "Assets/Scenes/Endless.unity";
@@ -25,7 +25,7 @@ public static partial class LevelBuilder
     [MenuItem("ZombSquare/Build Endless Rooms")]
     private static void BuildEndlessRooms()
     {
-        EndlessRoomMap[] maps = LabRooms.Create();
+        EndlessRoomMap[] maps = EndlessLooks.Create();
         List<string> problems = maps.SelectMany(map => map.Validate().Concat(map.Mirrored().Validate())).Distinct().ToList();
         if (problems.Count > 0)
         {
@@ -38,16 +38,17 @@ public static partial class LevelBuilder
                 "Build", "Cancel"))
             return;
 
-        string folder = MakeFolder(MakeFolder(EndlessFolder, "Rooms"), LabRooms.Look);
+        string all = MakeFolder(EndlessFolder, "Rooms");
         Scene workshop = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         List<EndlessRoom> rooms = new List<EndlessRoom>();
         foreach (EndlessRoomMap map in maps)
         {
-            rooms.Add(new Run(map.AsLevel(LabRooms.Look)).BuildRoom(map, workshop, $"{folder}/{map.Name}.prefab"));
+            string folder = MakeFolder(all, map.Look);
+            rooms.Add(new Run(map.AsLevel()).BuildRoom(map, workshop, $"{folder}/{map.Name}.prefab"));
             EndlessRoomMap mirrored = map.Mirrored();
-            rooms.Add(new Run(mirrored.AsLevel(LabRooms.Look)).BuildRoom(mirrored, workshop, $"{folder}/{map.Name} Mirrored.prefab"));
+            rooms.Add(new Run(mirrored.AsLevel()).BuildRoom(mirrored, workshop, $"{folder}/{map.Name} Mirrored.prefab"));
         }
-        Run single = new Run(maps[0].AsLevel(LabRooms.Look));
+        Run single = new Run(maps[0].AsLevel());
         GameObject station = single.BuildUsable<HealthStation>(workshop, HealthStationPath, "HealthStation", HealthStationColor, "HealthStationEmpty", Color.black);
         GameObject chest = single.BuildUsable<EndlessChest>(workshop, ChestPath, "WeaponChest", LockdownDoorColor, "WeaponChestOpen", Color.black);
         GameObject relic = single.BuildUsable<EndlessRelic>(workshop, RelicPath, "Relic", RelicColor, "RelicFound", RelicColor);
@@ -55,7 +56,7 @@ public static partial class LevelBuilder
         SaveRoomList(rooms, station, chest, relic);
         AssetDatabase.SaveAssets();
         SetUpEndlessScene();
-        Debug.Log($"Built {rooms.Count} rooms in {folder} and put them into {EndlessScene}.");
+        Debug.Log($"Built {rooms.Count} rooms in {all} and put them into {EndlessScene}.");
     }
 
     private static string MakeFolder(string parent, string name)
@@ -126,10 +127,15 @@ public static partial class LevelBuilder
             PlaceLowObstacles();
             PlaceDesks();
             PlaceMachines();
+            PlaceDecorations();
+            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Window)) PlaceWindow(group);
+            foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.GasValve)) PlaceGasValve(cell);
 
             EndlessRoom room = root.gameObject.AddComponent<EndlessRoom>();
             room.title = map.Name;
+            room.look = map.Look;
             room.kind = map.Kind;
+            room.sleepers = root.GetComponentsInChildren<SleepingZombie>(true);
             room.width = layout.Width;
             room.height = layout.Height;
             room.corner = WorldOf(new LevelLayout.Cell(0, 0));

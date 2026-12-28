@@ -12,6 +12,16 @@ public class EndlessRules : ScriptableObject
         public WaveEnemy wave = new WaveEnemy();
     }
 
+    // Said when the way into a sector opens
+    [Serializable]
+    public class Look
+    {
+        [Tooltip("As in the rooms")]
+        public string look;
+        public string title;
+        public string tip;
+    }
+
     [Tooltip("0: every run is different. Any other number always gives the same run, to try something again.")]
     public int sameRun;
     [Tooltip("In the order they join. The first is there from the start.")]
@@ -21,6 +31,8 @@ public class EndlessRules : ScriptableObject
     [Header("Scrap")]
     public Sprite scrapPicture;
     public ScrapRules scrap = new ScrapRules();
+
+    public Look[] looks = new Look[0];
 
     [Header("Bosses")]
     [Tooltip("At the end of each sector, one after the other, then from the start again")]

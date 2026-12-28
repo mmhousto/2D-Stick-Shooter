@@ -342,6 +342,14 @@ public class EndlessDirector : NetworkBehaviour
         List<Placed> explore = PlanOf(area).Explore.Select(plan => placed.First(p => p.Plan == plan)).ToList();
         List<int>[] zombies = run.Rooms(area, explore.Count);
         for (int i = 0; i < explore.Count; i++) AddEncounter(explore[i].Room, zombies[i]);
+        AddSleepers(explore.SelectMany(e => e.Room.sleepers), area);
+    }
+
+    // Where only some types come, those who sleep are one of them, too
+    private void AddSleepers(IEnumerable<SleepingZombie> sleepers, int area)
+    {
+        int type = run.SleeperIn(area);
+        foreach (SleepingZombie sleeper in sleepers) sleeper.enemy = rules.enemies[type].prefab;
     }
 
     private void AddEncounter(EndlessRoom room, List<int> zombies)
@@ -1295,8 +1303,7 @@ public class EndlessDirector : NetworkBehaviour
         }
         if (now.ChallengeState == ChallengeState.Failed && shown.ChallengeState != ChallengeState.Failed && now.Challenge != Challenge.None)
             ObjectiveDisplay.ShowMessage("The second chest is gone. Nothing else is lost.", 3f);
-        if (now.Phase == Phase.Cleared && now.IsOpen != 0 && shown.IsOpen == 0 && TwistOf(now) != null)
-            ObjectiveDisplay.ShowMessage($"AREA {now.Area + 1}: {TwistOf(now).name}\n{TwistOf(now).tip}\n{MoreScrap(now)}", TIP_SECONDS);
+        if (now.Phase == Phase.Cleared && now.IsOpen != 0 && shown.IsOpen == 0) ShowNextArea(now);
         if (now.Relics > shown.Relics) ObjectiveDisplay.ShowMessage("A RELIC\nIt gives everybody a point for an upgrade.", 5f);
         shown = now;
 
@@ -1312,6 +1319,22 @@ public class EndlessDirector : NetworkBehaviour
         if (now.Phase != Phase.Explore || now.NewEnemy < 0 || now.NewEnemy >= rules.enemies.Length || tipShownIn == now.Area) return;
         tipShownIn = now.Area;
         ObjectiveDisplay.ShowMessage(rules.enemies[now.NewEnemy].wave.tip, TIP_SECONDS);
+    }
+
+    private void ShowNextArea(Status now)
+    {
+        AreaTwist twist = TwistOf(now);
+        string text = twist == null ? "" : $"\n{twist.name}: {twist.tip} {MoreScrap(now)}";
+        EndlessRules.Look look = NewLookAfter(now.Area);
+        if (look != null) text = $"\n{look.tip}{text}";
+        if (text != "") ObjectiveDisplay.ShowMessage($"AREA {now.Area + 1}{(look != null ? $": {look.title}" : "")}{text}", TIP_SECONDS);
+    }
+
+    // Null where it goes on as before
+    private EndlessRules.Look NewLookAfter(int area)
+    {
+        string next = PlanOf(area + 1).Look;
+        return area == 0 || next == PlanOf(area).Look ? null : rules.looks.FirstOrDefault(look => look.look == next);
     }
 
     private AudioManager.Moment MusicFor(int area)

@@ -17,6 +17,8 @@ public struct RoomDoor
 public class RoomShape
 {
     public string Name = "";
+    // All rooms of a sector have the same
+    public string Look = "";
     public RoomKind Kind;
     public int Width, Height;
     // How many things can lie in it
@@ -51,6 +53,7 @@ public class PlannedRoom
 public class PlannedArea
 {
     public int Number;
+    public string Look = "";
     public readonly List<PlannedRoom> Rooms = new List<PlannedRoom>();
     public PlannedRoom Lockdown => lockdown;
     public PlannedRoom Safe => safe;
@@ -78,6 +81,8 @@ public class AreaPlanner
     private static readonly LootKind[] IN_SECRETS = { LootKind.Chest, LootKind.Chest, LootKind.Ammo, LootKind.Health, LootKind.Relic };
 
     private readonly IReadOnlyList<RoomShape> shapes;
+    // In the order they come
+    private readonly List<string> looks;
     private readonly int seed;
     private PlannedArea last;
 
@@ -85,16 +90,20 @@ public class AreaPlanner
     {
         this.shapes = shapes;
         this.seed = seed;
+        looks = shapes.Select(s => s.Look).Distinct().ToList();
         last = Start(shapes);
     }
 
     public static bool IsBossArea(int area) => area > 0 && area % AreasInSector == 0;
+
+    private string LookOf(int area) => looks[(area - 1) / AreasInSector % looks.Count];
 
     // Area 0 is only a safe room, the same one in each run
     public static PlannedArea Start(IReadOnlyList<RoomShape> shapes)
     {
         PlannedArea area = new PlannedArea();
         area.safe = new PlannedRoom { Shape = IndicesOf(shapes, RoomKind.Safe).First() };
+        area.Look = shapes[area.safe.Shape].Look;
         area.safe.Open.Add(shapes[area.safe.Shape].DoorOn(Side.East));
         area.Rooms.Add(area.safe);
         return area;
@@ -118,7 +127,7 @@ public class AreaPlanner
     private PlannedArea Try(int number, Dice dice, bool straight)
     {
         // Without a room for it there is a usual lockdown
-        PlannedArea area = new PlannedArea { Number = number, HasBoss = IsBossArea(number) && shapes.Any(s => s.HasBoss) };
+        PlannedArea area = new PlannedArea { Number = number, Look = LookOf(number), HasBoss = IsBossArea(number) && shapes.Any(s => s.HasBoss) };
         // The first one is short, everybody wants to see how it works
         int along = number == 1 ? 2 : dice.Range(3, 5);
         int aside = number == 1 ? 1 : dice.Range(1, 6 - along);
@@ -180,6 +189,8 @@ public class AreaPlanner
     private PlannedRoom Attach(PlannedArea area, PlannedRoom from, Side side, RoomKind kind, Dice dice, int border)
     {
         List<int> possible = IndicesOf(shapes, kind).Where(i => shapes[i].DoorOn(Opposite(side)) >= 0 && (kind != RoomKind.Lockdown || shapes[i].HasBoss == area.HasBoss)).ToList();
+        // Rather another look than nothing
+        if (possible.Any(i => shapes[i].Look == area.Look)) possible = possible.Where(i => shapes[i].Look == area.Look).ToList();
         // Not the same twice in one area, also not mirrored
         List<int> fresh = possible.Where(i => area.Rooms.All(r => shapes[r.Shape].Name != shapes[i].Name)).ToList();
         if (fresh.Count > 0) possible = fresh;

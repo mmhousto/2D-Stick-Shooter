@@ -407,9 +407,11 @@ public static partial class LevelBuilder
                 Vector3 first = WorldOf(new LevelLayout.Cell(floor.Area.X, floor.Area.Y));
                 Vector3 last = WorldOf(new LevelLayout.Cell(floor.Area.X + floor.Area.Width - 1, floor.Area.Y + floor.Area.Height - 1));
 
-                GameObject room = Stretched("Floor", (first + last) / 2f, floor.Picture, SpriteDrawMode.Tiled, size, -5);
+                // Parts of it can have a floor of their own
+                int below = floor.HasWalls ? 2 : 0;
+                GameObject room = Stretched("Floor", (first + last) / 2f, floor.Picture, SpriteDrawMode.Tiled, size, -5 - below);
                 room.transform.SetParent(parent, true);
-                Stretched("Edge", room.transform.position, "RoomEdge", SpriteDrawMode.Sliced, size, -4).transform.SetParent(room.transform, true);
+                Stretched("Edge", room.transform.position, "RoomEdge", SpriteDrawMode.Sliced, size, -4 - below).transform.SetParent(room.transform, true);
             }
             foreach (LevelLayout.Cell cell in level.Thresholds())
                 Picture("Threshold", WorldOf(cell), Picture("Threshold"), -5).transform.SetParent(parent, true);

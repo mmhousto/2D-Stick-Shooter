@@ -112,7 +112,7 @@ public class EndlessVarietyTests
         Assert.That(Points(waves[0].Enemies), Is.LessThan(Points(run.Lockdown(10, 1)[0].Enemies)));
     }
 
-    private static List<RoomShape> Shapes() => LabRooms.Create().SelectMany(map => new[] { map.Shape(), map.Mirrored().Shape() }).ToList();
+    private static List<RoomShape> Shapes() => EndlessLooks.Create().SelectMany(map => new[] { map.Shape(), map.Mirrored().Shape() }).ToList();
 
     [Test]
     public void EveryFifthAreaHasTheArenaAndOnlyThose()
@@ -133,6 +133,61 @@ public class EndlessVarietyTests
         }
     }
 
+    [Test]
+    public void EachSectorHasTheNextLook()
+    {
+        List<RoomShape> shapes = Shapes();
+        for (int seed = 1; seed <= RUNS; seed++)
+        {
+            AreaPlanner planner = new AreaPlanner(shapes, seed);
+            for (int number = 1; number <= AREAS; number++)
+            {
+                PlannedArea area = planner.Next();
+                Assert.That(area.Look, Is.EqualTo((number - 1) / 5 % 2 == 0 ? "Lab" : "Quarantine"));
+                Assert.That(area.Rooms.All(r => shapes[r.Shape].Look == area.Look), $"run {seed}, area {number}");
+            }
+        }
+        // A new look changes nothing about the sectors before it
+        List<RoomShape> lab = shapes.Where(s => s.Look == "Lab").ToList();
+        AreaPlanner one = new AreaPlanner(lab, 9), both = new AreaPlanner(shapes, 9);
+        for (int i = 0; i < 5; i++)
+            Assert.That(both.Next().Rooms.Select(r => (r.Shape, r.X, r.Y)), Is.EqualTo(one.Next().Rooms.Select(r => (r.Shape, r.X, r.Y))));
+    }
+
+    [Test]
+    public void EveryLookHasEverything()
+    {
+        foreach (IGrouping<string, EndlessRoomMap> look in EndlessLooks.Create().GroupBy(m => m.Look))
+        {
+            Assert.That(look.Count(m => m.Kind == RoomKind.Explore), Is.GreaterThanOrEqualTo(8), look.Key);
+            Assert.That(look.Count(m => m.Kind == RoomKind.Explore && m.SecretRoom() != null), Is.GreaterThanOrEqualTo(4), look.Key);
+            Assert.That(look.Count(m => m.Kind == RoomKind.Lockdown && !m.HasBoss), Is.GreaterThanOrEqualTo(2), look.Key);
+            Assert.That(look.Count(m => m.HasBoss), Is.EqualTo(1), look.Key);
+            Assert.That(look.Count(m => m.Kind == RoomKind.Safe), Is.EqualTo(1), look.Key);
+        }
+        // They are files
+        Assert.That(EndlessLooks.Create().Select(m => m.Name).Distinct().Count(), Is.EqualTo(EndlessLooks.Create().Length));
+    }
+
+    [Test]
+    public void NobodyHasToGoThroughGas()
+    {
+        LevelDefinition.Floor gas = new LevelDefinition.Floor("FloorTheatre", 17, 1, 8, 5);
+        string[] map = EndlessLooks.Create().First(m => m.Name == "Triage").Layout.Map.ToArray();
+        EndlessRoomMap Triage() => new EndlessRoomMap("Gas", RoomKind.Explore, "FloorTile", map).With(gas);
+        Assert.That(Triage().Validate(), Is.Empty);
+        Assert.That(new EndlessRoomMap("No part", RoomKind.Explore, "FloorTile", map).Validate(), Is.Not.Empty);
+        string old = map[2];
+        map[2] = old.Substring(0, 20) + "E" + old.Substring(21);
+        Assert.That(Triage().Validate(), Is.Not.Empty, "a zombie in the gas");
+        map[2] = old.Substring(0, 20) + "v" + old.Substring(21);
+        map[5] = map[5].Replace('v', '.');
+        Assert.That(Triage().Validate(), Is.Empty, "still close enough");
+        map[2] = old;
+        map[1] = map[1].Substring(0, 24) + "v#";
+        Assert.That(Triage().Validate(), Is.Not.Empty, "too far away");
+    }
+
     // Until the rooms are built again
     [Test]
     public void WithoutAnArenaThereIsAUsualLockdown()
@@ -144,7 +199,7 @@ public class EndlessVarietyTests
     [Test]
     public void AnArenaHasOnlyPillarsInTheWay()
     {
-        EndlessRoomMap arena = LabRooms.Create().Single(m => m.HasBoss);
+        EndlessRoomMap arena = EndlessLooks.Create().First(m => m.HasBoss);
         Assert.That(arena.Validate(), Is.Empty);
         string[] map = arena.Layout.Map.ToArray();
         map[1] = map[1].Substring(0, 10) + "C" + map[1].Substring(11);

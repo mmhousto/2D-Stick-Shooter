@@ -221,6 +221,9 @@ public class EndlessRun
         return twist < 0 || rules.twists[twist].only.Length == 0 ? joined : joined.Where(i => rules.twists[twist].only.Contains(enemies[i].name)).ToList();
     }
 
+    // The simplest one that comes there
+    public int SleeperIn(int area) => TypesIn(area, TwistIn(area)).First();
+
     // Who waits in each of the rooms, for one player. The first room is where everybody meets the new type.
     public List<int>[] Rooms(int area, int count)
     {

@@ -7,7 +7,7 @@ public class EndlessAreaTests
     private const int RUNS = 300, AREAS = 25;
 
     // In the order the builder puts them into the game
-    private static List<RoomShape> Shapes() => LabRooms.Create().SelectMany(map => new[] { map.Shape(), map.Mirrored().Shape() }).ToList();
+    private static List<RoomShape> Shapes() => EndlessLooks.Create().SelectMany(map => new[] { map.Shape(), map.Mirrored().Shape() }).ToList();
 
     private static List<PlannedArea> Plan(int seed, List<RoomShape> shapes, int areas = AREAS)
     {
@@ -21,12 +21,12 @@ public class EndlessAreaTests
     [Test]
     public void EveryRoomFollowsTheRules()
     {
-        foreach (EndlessRoomMap map in LabRooms.Create())
+        foreach (EndlessRoomMap map in EndlessLooks.Create())
         {
             Assert.That(map.Validate(), Is.Empty);
             Assert.That(map.Mirrored().Validate(), Is.Empty);
         }
-        Assert.That(LabRooms.Create().Count(m => m.Kind == RoomKind.Explore), Is.GreaterThanOrEqualTo(8));
+        Assert.That(EndlessLooks.Create().Count(m => m.Kind == RoomKind.Explore), Is.GreaterThanOrEqualTo(8));
     }
 
     [Test]

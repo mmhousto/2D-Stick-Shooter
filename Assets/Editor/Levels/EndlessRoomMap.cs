@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// One room of Endless as a text map. Edit the maps in LabRooms, then run ZombSquare > Build Endless Rooms.
+// One room of Endless as a text map. Edit the maps in LabRooms or QuarantineRooms, then run ZombSquare > Build Endless Rooms.
 // The letters are those of the story levels, with these on top:
 //   D  a way out, three tiles in the outer wall. A room next to it opens it, or a wall closes it.
 //   E  a place where a zombie can wait     V  where the waves of the lockdown come in
@@ -11,16 +11,20 @@ using System.Linq;
 //      In most runs that way is only a wall.
 //   R  the inner door of a mantrap: a safe room has one behind each way out, with a few tiles between them
 //   P  where players come in               Z  the lockdown terminal     T  the upgrade terminal
+//   =  glass, a shot breaks it     z  a sleeper, in place of one b
+//   v  a gas valve. The gas fills the part of the room it is in, see With. Nothing that is needed to go on can be in there.
 //   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
 public class EndlessRoomMap
 {
     public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vz";
     // What players can jump over
     private const string Low = "Cdsbr";
+    private const string Walkable = ".DE$PV";
     private const string BossWouldIgnore = "CdsbrNMIJXO";
+    private const int FarthestValve = 6, WidestWayIntoGas = 4;
     private const int SecretWay = 2, SmallestSecret = 2;
     private const int DoorLength = 3;
     // So that a whole team fits between the doors
@@ -33,6 +37,12 @@ public class EndlessRoomMap
     public readonly RoomKind Kind;
     public readonly string Floor;
     public readonly LevelLayout Layout;
+    // Set in EndlessLooks
+    public string Look = "";
+    // Parts with a floor of their own, other pictures for some things, and what is only there to look at
+    private LevelDefinition.Floor[] parts = new LevelDefinition.Floor[0];
+    private LevelDefinition.Swap[] swaps = new LevelDefinition.Swap[0];
+    private LevelDefinition.Decoration[] decorations = new LevelDefinition.Decoration[0];
 
     public EndlessRoomMap(string name, RoomKind kind, string floor, params string[] map)
     {
@@ -42,14 +52,41 @@ public class EndlessRoomMap
         Layout = new LevelLayout(map);
     }
 
-    public EndlessRoomMap Mirrored() => new EndlessRoomMap(Name, Kind, Floor, Layout.Map.Select(row => new string(row.Reverse().ToArray())).ToArray());
+    public EndlessRoomMap With(params LevelDefinition.Floor[] own)
+    {
+        parts = own;
+        return this;
+    }
+
+    public EndlessRoomMap With(params LevelDefinition.Swap[] own)
+    {
+        swaps = own;
+        return this;
+    }
+
+    public EndlessRoomMap With(params LevelDefinition.Decoration[] own)
+    {
+        decorations = own;
+        return this;
+    }
+
+    public EndlessRoomMap Mirrored() => new EndlessRoomMap(Name, Kind, Floor, Layout.Map.Select(row => new string(row.Reverse().ToArray())).ToArray())
+    {
+        Look = Look,
+        parts = parts.Select(p => new LevelDefinition.Floor(p.Picture, Layout.Width - p.Area.X - p.Area.Width, p.Area.Y, p.Area.Width, p.Area.Height)).ToArray(),
+        swaps = swaps.Select(s => new LevelDefinition.Swap(s.From, s.To, Layout.Width - s.Area.X - s.Area.Width, s.Area.Y, s.Area.Width, s.Area.Height)).ToArray(),
+        decorations = decorations.Select(d => new LevelDefinition.Decoration(d.Picture, Layout.Width - 1 - d.X, d.Y, d.Upright)).ToArray()
+    };
 
     // For the parts of the level builder that make both
-    public LevelDefinition AsLevel(string look) => new LevelDefinition
+    public LevelDefinition AsLevel() => new LevelDefinition
     {
-        Name = look,
+        Name = Look,
         Layout = Layout,
-        Floors = new[] { new LevelDefinition.Floor(Floor, 1, 1, Layout.Width - 2, Layout.Height - 2, hasWalls: true) }
+        // The smaller ones first, the first one with something in it counts
+        Floors = parts.Append(new LevelDefinition.Floor(Floor, 1, 1, Layout.Width - 2, Layout.Height - 2, hasWalls: true)).ToArray(),
+        Swaps = swaps,
+        Decorations = decorations
     };
 
     public List<(RoomDoor door, List<LevelLayout.Cell> cells)> Doors()
@@ -83,7 +120,7 @@ public class EndlessRoomMap
 
     public RoomShape Shape() => new RoomShape
     {
-        Name = Name, Kind = Kind, Width = Layout.Width, Height = Layout.Height,
+        Name = Name, Look = Look, Kind = Kind, Width = Layout.Width, Height = Layout.Height,
         Loot = Layout.Find(Loot).Count, HasSecret = SecretRoom() != null, HasBoss = HasBoss, Doors = Doors().Select(d => d.door).ToArray()
     };
 
@@ -127,9 +164,15 @@ public class EndlessRoomMap
             foreach (List<LevelLayout.Cell> group in Layout.Groups(letter))
                 Check(group.Count == width * height && group.All(new LevelLayout.Rect(group[0].X, group[0].Y, width, height).Contains), $"the '{letter}' at {group[0]} must be {width}x{height} tiles");
         }
-        foreach (char letter in new[] { LevelLayout.Desk, LevelLayout.Shelf, LevelLayout.Bed })
-            foreach (List<LevelLayout.Cell> group in Layout.Groups(letter))
-                Check(group.Count % 2 == 0 && (group.All(c => c.X == group[0].X) || group.All(c => c.Y == group[0].Y)), $"the '{letter}' at {group[0]} must be a straight row of an even number of tiles");
+        foreach (string letters in new[] { LevelLayout.Desk.ToString(), LevelLayout.Shelf.ToString(), LevelLayout.BedParts })
+            foreach (List<LevelLayout.Cell> group in Layout.GroupsOfAny(letters))
+                Check(group.Count % 2 == 0 && IsStraight(group), $"the '{letters[0]}' at {group[0]} must be a straight row of an even number of tiles");
+
+        bool IsStraight(List<LevelLayout.Cell> group) => group.All(c => c.X == group[0].X) || group.All(c => c.Y == group[0].Y);
+        foreach (List<LevelLayout.Cell> group in Layout.Groups(LevelLayout.Window))
+            Check(IsStraight(group) && group.SelectMany(Neighbours).Count(c => Layout.At(c) == LevelLayout.Wall) >= 2, $"the glass at {group[0]} must be a straight piece of a wall");
+        if (Kind != RoomKind.Explore) Check(Layout.FindAny("=vz").Count == 0, "glass, sleepers and gas are only for rooms to explore");
+        CheckGas();
 
         // Nobody can shoot out of a safe room
         int innerDoors = 0;
@@ -170,6 +213,26 @@ public class EndlessRoomMap
         foreach (LevelLayout.Cell enemy in Layout.Find(LevelLayout.Enemy))
             Check(doors.SelectMany(d => d.cells).All(c => (c.X - enemy.X) * (c.X - enemy.X) + (c.Y - enemy.Y) * (c.Y - enemy.Y) >= EnemiesFromDoor * EnemiesFromDoor), $"the zombie at {enemy} stands in a door");
 
+        void CheckGas()
+        {
+            foreach (LevelLayout.Cell valve in Layout.Find(LevelLayout.GasValve))
+            {
+                LevelDefinition.Floor part = parts.FirstOrDefault(p => p.Area.Contains(valve));
+                Check(part != null, $"the valve at {valve} needs a part of the room with a floor of its own");
+                if (part == null) continue;
+                // They would be dead before anybody is there
+                Check(Layout.FindAny("EzD").All(c => !part.Area.Contains(c)), $"nobody can wait in the gas of the valve at {valve}");
+                LevelLayout.Rect around = new LevelLayout.Rect(part.Area.X - 1, part.Area.Y - 1, part.Area.Width + 2, part.Area.Height + 2);
+                List<LevelLayout.Cell> open = Layout.FindAny(Walkable).Where(c => around.Contains(c) && !part.Area.Contains(c)).ToList();
+                Check(open.Count > 0 && open.Count <= WidestWayIntoGas && IsStraight(open), $"the gas of the valve at {valve} needs one way in, at most {WidestWayIntoGas} tiles wide");
+                Check(open.Any(c => Math.Abs(c.X - valve.X) + Math.Abs(c.Y - valve.Y) <= FarthestValve), $"the valve at {valve} is too far from the way in");
+                // Past it, from door to door and to every zombie
+                HashSet<LevelLayout.Cell> reached = WalkFrom(Layout, doors[0].cells[1], part.Area);
+                Check(Layout.FindAny("DE").All(reached.Contains), $"the way through the room leads through the gas of the valve at {valve}");
+                Check(Layout.Find(Loot).Any(c => !part.Area.Contains(c)), "there must also be a place for ammo outside of the gas");
+            }
+        }
+
         void CheckSecret()
         {
             List<LevelLayout.Cell> way = Layout.FindAny($"{LevelLayout.HiddenPassage}{LevelLayout.CrackedWall}");
@@ -205,7 +268,7 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKm")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmv")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }
@@ -231,16 +294,16 @@ public class EndlessRoomMap
         return new LevelLayout(Layout.Map.Select((row, y) => new string(row.Select((letter, x) => gone.Contains(new LevelLayout.Cell(x, y)) ? LevelLayout.Floor : letter).ToArray())).ToArray());
     }
 
-    private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start)
+    private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start, LevelLayout.Rect? without = null)
     {
-        const string InTheWay = "# CdsbrNMYIJXOhW";
+        const string InTheWay = "# CdsbrNMYIJXOhW=z";
         HashSet<LevelLayout.Cell> reached = new HashSet<LevelLayout.Cell> { start };
         Queue<LevelLayout.Cell> open = new Queue<LevelLayout.Cell>(reached);
         while (open.Count > 0)
         {
             LevelLayout.Cell c = open.Dequeue();
             foreach (LevelLayout.Cell next in Neighbours(c))
-                if (InTheWay.IndexOf(layout.At(next)) < 0 && reached.Add(next)) open.Enqueue(next);
+                if (InTheWay.IndexOf(layout.At(next)) < 0 && !(without?.Contains(next) ?? false) && reached.Add(next)) open.Enqueue(next);
         }
         return reached;
     }
