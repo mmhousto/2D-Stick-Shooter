@@ -110,6 +110,7 @@ public class AudioManager : MonoBehaviour
             case Moment.Ending: return list.ending;
         }
         if (SceneManager.GetActiveScene().buildIndex == 0) return list.menu;
-        return EndlessDirector.Instance != null ? list.fight : list.calm;
+        // Also in Endless, a lockdown brings its own (see LockdownAlarm)
+        return list.calm;
     }
 }

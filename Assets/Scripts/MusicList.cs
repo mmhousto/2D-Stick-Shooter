@@ -16,7 +16,7 @@ public class MusicList : ScriptableObject
     public Piece menu;
     [Tooltip("Story levels")]
     public Piece calm;
-    [Tooltip("Lockdowns and Endless")]
+    [Tooltip("Lockdowns, also those of Endless")]
     public Piece fight;
     public Piece boss;
     public Piece finalBoss;

@@ -9,8 +9,8 @@ Which piece plays when, and how loud, is set in `Assets/Resources/Music.asset`. 
 | When | File in `Assets/Audio/Music` | Volume | Artist on Pixabay |
 |---|---|---|---|
 | Main menu | `robot-laser-carnage-113855` | 0.6 | [DSTechnician](https://pixabay.com/users/dstechnician-26430546/) |
-| Lockdowns and Endless | the same | 0.4 | |
-| Story levels | [`2090 (loop)`](https://pixabay.com/music/beats-2090-cyberpunk-warrior-action-adventure-loop-104bpm-122325/) | 0.6 | producedg in the file name, Giazalea on the page |
+| Lockdowns, also in Endless | the same | 0.4 | |
+| Story levels, Endless outside of lockdowns | [`2090 (loop)`](https://pixabay.com/music/beats-2090-cyberpunk-warrior-action-adventure-loop-104bpm-122325/) | 0.6 | producedg in the file name, Giazalea on the page |
 | Boss, level 5 | `halodrome-120606` | 0.35 | DSTechnician |
 | Final boss, level 10 | [`cyberpunk-futuristic-cyberpunk-industrial-music-474697`](https://pixabay.com/music/rock-cyberpunk-futuristic-cyberpunk-industrial-music-474697/) | 0.4 | HitsLab |
 | Ending | [`sad-ambient-piano-the-last-tears-117405`](https://pixabay.com/music/ambient-sad-ambient-piano-the-last-tears-117405/) | 1 | Ashot_Danielyan |
@@ -149,13 +149,13 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 
 | Sound | When | On |
 |---|---|---|
-| `pickup` | Ammo is taken | Ammo box |
+| `pickup` | Ammo is taken or bought. Higher and quieter for scrap | Ammo box, scrap and shop in Endless |
 | `new-weapon` | A weapon is taken | Weapon on the floor, also the hidden ones |
 | `keycard` | The keycard is taken | Keycard |
-| `heal` | Somebody heals | Health station |
+| `heal` | Somebody heals | Health station, shop in Endless |
 | `secret` | Something hidden is found | Hidden research data, relic, a secret room when it lights up, the cure |
 | `upgrade` | A new level. In the story the upgrades open | Only for that player |
-| `upgrade-taken` | An upgrade is chosen | Only for that player |
+| `upgrade-taken` | An upgrade is chosen, or armor bought | Only for that player |
 | `objective` | The objective changes. Not for the first one of a level | Everywhere |
 
 ### Things to use
@@ -184,8 +184,8 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `crate-breaks` | It is destroyed | Breakable crates and everything else that breaks and has no sound of its own |
 | `glass` | It breaks | Window |
 | `pillar` | It falls | Cracked wall, pillar in a boss fight |
-| `armor-breaks` | Its last plate or shield is gone, or it is destroyed | Enemies with armor, shield on top of ShieldedSquare, laser emitter |
-| `armor-hit` | It is hit and holds | Enemies with armor, shield on top of ShieldedSquare |
+| `armor-breaks` | Its last plate or shield is gone, or it is destroyed | Enemies with armor, shield on top of ShieldedSquare, laser emitter, armor of a player |
+| `armor-hit` | It is hit and holds | Enemies with armor, shield on top of ShieldedSquare, armor of a player |
 | `explosion` (not cut) | It explodes | Barrel, car, mine, BlastSquare |
 
 ### Dangers

@@ -301,8 +301,8 @@ The story is decided. How the levels play, their objects and their weapons are s
 From waves to areas: rooms put together anew in every run, a lockdown in each area, and a shop that never stops the game for the others. The design and the reasons are in [ENDLESS.md](ENDLESS.md).
 
 - [x] Step 1, areas: rooms from text maps (`LabRooms.cs`, `ZombSquare > Build Endless Rooms`), explore, lockdown, safe room, also in coop. One look (the Lab). Level ups give points instead of a menu. Still to do in Unity: build the rooms once, and playtest
-- [ ] Step 2, scrap: drops, props, ammo, health and armor in the shop
-- [ ] Step 3, weapons: five tiers, chests, hidden rooms
+- [x] Step 2, scrap: from zombies, crates and cleared areas. Ammo, health, armor and other upgrades in the shop. Calm music outside of lockdowns
+- [ ] Step 3, weapons: five tiers, chests, hidden rooms, weapons in the shop
 - [ ] Step 4, variety: more looks, a boss every fifth area, twists, two doors, challenges
 - [ ] Step 5: daily runs (one result per day and player, the day comes from the server), records, start later, stop and go on
 - [ ] Playtest solo and with 4 players after each step, then tune the numbers

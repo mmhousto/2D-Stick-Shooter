@@ -48,6 +48,8 @@ public class EndlessDirector : NetworkBehaviour
         public int Seconds;
         public int Kind;
         public int NewEnemy;
+        // All that was earned in this run. Everybody gets it, and each player spends it for themselves.
+        public int Scrap;
     }
 
     private class Placed
@@ -88,10 +90,16 @@ public class EndlessDirector : NetworkBehaviour
     private readonly EndlessUpgrades own = new EndlessUpgrades();
     private readonly List<UpgradeKind> offers = new List<UpgradeKind>();
     private Dice offerDice;
+    private EndlessPurse ownPurse;
 
     // Only used by the server or a solo player
     private EndlessRun run;
     private readonly Dictionary<ulong, EndlessUpgrades> upgrades = new Dictionary<ulong, EndlessUpgrades>();
+    private readonly Dictionary<ulong, EndlessPurse> purses = new Dictionary<ulong, EndlessPurse>();
+    // By number, what each drop on the floor is worth
+    private readonly Dictionary<int, int> scrapAround = new Dictionary<int, int>();
+    private int drops;
+    private float scrapOwed;
     private readonly Dictionary<ulong, int> builtBy = new Dictionary<ulong, int>();
     private readonly List<EnemyAI> toSpawn = new List<EnemyAI>();
     private List<Wave> waves;
@@ -113,6 +121,7 @@ public class EndlessDirector : NetworkBehaviour
     private void Awake()
     {
         Instance = this;
+        ownPurse = new EndlessPurse(rules.scrap);
         RunProgress.IsEndless = true;
         // For the messages, story levels have one of their own
         gameObject.AddComponent<ObjectiveDisplay>();
@@ -285,6 +294,9 @@ public class EndlessDirector : NetworkBehaviour
         foreach (EnemyAI enemy in EnemyPool.instance.Active.ToArray())
             if (!inside.Contains((Vector2)enemy.transform.position)) EnemyPool.instance.Release(enemy);
 
+        // Nobody can go back for it
+        CollectScrap(ref now);
+
         waves = run.Lockdown(now.Area, Health.Players.Count);
         waveIndex = 0;
         countdown = rules.secondsBetweenWaves;
@@ -384,6 +396,8 @@ public class EndlessDirector : NetworkBehaviour
         now.Left = 0;
         now.Kind = -1;
         now.NewEnemy = -1;
+        CollectScrap(ref now);
+        now.Scrap += rules.scrap.ForArea(now.Area);
         clearedAt = Time.time;
         foreach (Health player in Health.Players.ToArray())
             if (player.IsDead) player.GetFullHP();
@@ -544,7 +558,9 @@ public class EndlessDirector : NetworkBehaviour
         Vector3 position = prop.transform.position;
         prop.Show(prop.Left - damage);
         if (IsCoop) ShowPropRpc(position, prop.Left);
-        if (prop.IsBroken && prop.isBarrel) NetworkGameManager.Instance.Explode(position, by);
+        if (!prop.IsBroken) return;
+        if (prop.isBarrel) NetworkGameManager.Instance.Explode(position, by);
+        else AddDrop(position, rules.scrap.perCrate);
     }
 
     [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
@@ -553,6 +569,177 @@ public class EndlessDirector : NetworkBehaviour
         RoomProp prop = RoomProp.At(position);
         if (prop != null) prop.Show(left);
     }
+
+    // ---- Scrap
+
+    // Server in coop, local in solo. For a zombie, by its XP.
+    public void DropScrap(Vector2 position, int xp)
+    {
+        // A team meets more zombies, but should not be richer than somebody alone
+        AddDrop(position, xp * rules.scrap.perXP / Encounter.TeamFactor);
+    }
+
+    private void AddDrop(Vector2 position, float worth)
+    {
+        scrapOwed += worth;
+        if (scrapOwed < Mathf.Max(1, rules.scrap.smallestDrop)) return;
+        int amount = Mathf.FloorToInt(scrapOwed);
+        scrapOwed -= amount;
+        drops++;
+        scrapAround[drops] = amount;
+        if (IsCoop) DropScrapRpc(drops, position);
+        else ScrapDrop.Drop(transform, rules.scrapPicture, drops, position);
+    }
+
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+    private void DropScrapRpc(int number, Vector2 position)
+    {
+        ScrapDrop.Drop(transform, rules.scrapPicture, number, position);
+    }
+
+    // On the machine of the player it flew to
+    public void TakeScrap(int number)
+    {
+        if (IsCoop) TakeScrapRpc(number);
+        else PayScrap(number);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void TakeScrapRpc(int number)
+    {
+        PayScrap(number);
+    }
+
+    // Only once for each drop, and only what the server knows it is worth
+    private void PayScrap(int number)
+    {
+        if (!scrapAround.TryGetValue(number, out int amount)) return;
+        scrapAround.Remove(number);
+        Status now = Current;
+        now.Scrap += amount;
+        Tell(now);
+        if (IsCoop) ScrapTakenRpc(number);
+        else ScrapDrop.Take(number);
+    }
+
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+    private void ScrapTakenRpc(int number)
+    {
+        ScrapDrop.Take(number);
+    }
+
+    // Everything that lies around
+    private void CollectScrap(ref Status now)
+    {
+        if (scrapAround.Count == 0) return;
+        now.Scrap += scrapAround.Values.Sum();
+        scrapAround.Clear();
+        if (IsCoop) AllScrapTakenRpc();
+        else ScrapDrop.TakeAll();
+    }
+
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+    private void AllScrapTakenRpc()
+    {
+        ScrapDrop.TakeAll();
+    }
+
+    // ---- Supplies
+
+    // Of the player on this machine
+    public int Scrap => ownPurse.Left(Current.Scrap);
+    public int PriceOf(Supply supply) => ownPurse.PriceOf(supply, Current.Area);
+    public int ArmorPerPlate => rules.scrap.armorAmount;
+
+    // Whether there is any use for it, not whether there is enough scrap
+    public bool IsOfUse(Supply supply)
+    {
+        switch (supply)
+        {
+            case Supply.Ammo: return PlayerWeapons.Local != null && PlayerWeapons.Local.NeedsAmmo;
+            case Supply.NewOffers: return own.HasOthers(Offers, UsesAmmo);
+            default: return Health.Local != null && CanUse(Health.Local, supply);
+        }
+    }
+
+    // The server knows about health and armor, but every machine keeps its own ammo and offers
+    private static bool CanUse(Health player, Supply supply)
+    {
+        if (player.IsDead) return false;
+        switch (supply)
+        {
+            case Supply.Health: return player.IsHurt;
+            case Supply.Armor: return player.TryGetComponent(out PlayerArmor armor) && !armor.IsFull;
+            default: return true;
+        }
+    }
+
+    // For the player on this machine
+    public void Buy(Supply supply)
+    {
+        if (IsBuying || Scrap < PriceOf(supply) || !IsOfUse(supply)) return;
+        IsBuying = true;
+        if (IsCoop) BuySupplyRpc((int)supply);
+        else
+        {
+            bool isSold = Sell(0, supply, out int price);
+            TakeSupply(supply, isSold, price, Current.Area);
+        }
+    }
+
+    [Rpc(SendTo.Server)]
+    private void BuySupplyRpc(int supply, RpcParams rpcParams = default)
+    {
+        ulong client = rpcParams.Receive.SenderClientId;
+        bool isSold = Sell(client, (Supply)supply, out int price);
+        BoughtSupplyRpc(supply, isSold, price, Current.Area, RpcTarget.Single(client, RpcTargetUse.Temp));
+    }
+
+    [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+    private void BoughtSupplyRpc(int supply, bool isSold, int price, int area, RpcParams rpcParams)
+    {
+        TakeSupply((Supply)supply, isSold, price, area);
+    }
+
+    // Server in coop, local in solo. It knows the prices and what everybody has spent.
+    private bool Sell(ulong client, Supply supply, out int price)
+    {
+        price = 0;
+        Health player = PlayerOf(client);
+        if (!IsShopOpen || player == null || !CanUse(player, supply)) return false;
+
+        if (!purses.TryGetValue(client, out EndlessPurse purse)) purses[client] = purse = new EndlessPurse(rules.scrap);
+        if (!purse.Buy(supply, Current.Scrap, Current.Area, out price)) return false;
+        if (supply == Supply.Health) player.GetFullHP();
+        else if (supply == Supply.Armor) player.GetComponent<PlayerArmor>().Add(rules.scrap.armorAmount);
+        return true;
+    }
+
+    private void TakeSupply(Supply supply, bool isSold, int price, int area)
+    {
+        IsBuying = false;
+        if (!isSold) return;
+        ownPurse.Pay(supply, price, area);
+        switch (supply)
+        {
+            case Supply.Ammo:
+                if (PlayerWeapons.Local != null) PlayerWeapons.Local.TakeAmmoBox();
+                Sounds.PlayHere("pickup", 0.6f);
+                break;
+            case Supply.Health:
+                Sounds.PlayHere("heal", 0.6f);
+                break;
+            case Supply.Armor:
+                Sounds.PlayHere("upgrade-taken", 0.5f);
+                break;
+            case Supply.NewOffers:
+                own.Replace(offers, OFFERS, UsesAmmo, offerDice);
+                Sounds.PlayHere("beep", 0.5f);
+                break;
+        }
+    }
+
+    private static Health PlayerOf(ulong client) => Health.Players.FirstOrDefault(player => !IsCoop || player.OwnerClientId == client);
 
     // ---- Upgrades
 
@@ -568,10 +755,12 @@ public class EndlessDirector : NetworkBehaviour
         get
         {
             offerDice = offerDice ?? new Dice(Current.Seed, IsCoop ? (int)NetworkManager.LocalClientId : 0, (int)Purpose.Offers);
-            own.Refill(offers, OFFERS, PlayerWeapons.Local != null && PlayerWeapons.Local.UsesAmmo, offerDice);
+            own.Refill(offers, OFFERS, UsesAmmo, offerDice);
             return offers;
         }
     }
+
+    private static bool UsesAmmo => PlayerWeapons.Local != null && PlayerWeapons.Local.UsesAmmo;
 
     // For the player on this machine
     public void Buy(UpgradeKind kind)
@@ -598,8 +787,8 @@ public class EndlessDirector : NetworkBehaviour
     // Server in coop, local in solo. It counts the points itself, whatever the other machine thinks it has.
     private bool Sell(ulong client, UpgradeKind kind)
     {
-        Health player = Health.Players.FirstOrDefault(p => !IsCoop || p.OwnerClientId == client);
-        if (player == null || player.IsDead) return false;
+        Health player = PlayerOf(client);
+        if (!IsShopOpen || player == null || player.IsDead) return false;
 
         if (!upgrades.TryGetValue(client, out EndlessUpgrades of)) upgrades[client] = of = new EndlessUpgrades();
         if (!of.Buy(kind, RunProgress.Level)) return false;
@@ -627,7 +816,6 @@ public class EndlessDirector : NetworkBehaviour
                 case UpgradeKind.MaxHealth: break;
             }
         }
-        UpgradeShop.Refresh();
     }
 
     // ---- What players see: on every peer
@@ -638,7 +826,7 @@ public class EndlessDirector : NetworkBehaviour
         if (now.Phase != shown.Phase)
         {
             if (now.Phase == Phase.Warning) ObjectiveDisplay.ShowMessage("LOCKDOWN\nThe door is about to shut. Everybody is brought in.", rules.secondsBeforeLockdown);
-            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED", 4f);
+            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{rules.scrap.ForArea(now.Area)} scrap", 4f);
         }
         shown = now;
 
@@ -676,6 +864,7 @@ public class EndlessDirector : NetworkBehaviour
         }
 
         string text = TextFor(Current);
+        if (text != "") text += $"\nScrap: {Scrap}";
         if (text != "" && Points > 0) text += $"\n{Points} {(Points == 1 ? "point" : "points")} to spend";
         if (text == shownText) return;
         shownText = text;

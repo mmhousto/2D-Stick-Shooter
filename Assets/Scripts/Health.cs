@@ -23,6 +23,7 @@ public class Health : NetworkBehaviour
     private Slider healthBar;
     private EnemyAI enemy;
     private Armor armor;
+    private PlayerArmor playerArmor;
     private Shield shield;
     private PlayerManager playerManager;
     private int soloHealth;
@@ -41,6 +42,7 @@ public class Health : NetworkBehaviour
     {
         enemy = GetComponent<EnemyAI>();
         armor = GetComponent<Armor>();
+        playerArmor = GetComponent<PlayerArmor>();
         shield = GetComponent<Shield>();
         playerManager = GetComponent<PlayerManager>();
 
@@ -171,6 +173,8 @@ public class Health : NetworkBehaviour
         if (IsCoop && !(IsSpawned && IsServer)) return;
         if (damage <= 0 || CurrentHealth <= 0) return;
         if ((shield != null && shield.Soak(damage)) || SoakedByArmor(damage)) return;
+        if (playerArmor != null) damage = playerArmor.Soak(damage);
+        if (damage == 0) return;
 
         int previous = CurrentHealth;
         int left = Mathf.Max(0, previous - damage);
@@ -207,7 +211,11 @@ public class Health : NetworkBehaviour
             NetworkGameManager.Instance.CountKill(by);
             // Read before it goes back to its pool, that resets it
             bool givesXP = enemy.GivesXP;
-            if (givesXP) NetworkGameManager.Instance.AwardXP(enemy.data.xp);
+            if (givesXP)
+            {
+                NetworkGameManager.Instance.AwardXP(enemy.data.xp);
+                if (EndlessDirector.Instance != null) EndlessDirector.Instance.DropScrap(position, enemy.data.xp);
+            }
             EnemyPool.instance.Release(enemy);
             if (TryGetComponent(out SplitOnDeath split)) split.Split(position, givesXP);
             if (blowsUp) BlastSquare.BlowUp(position, by);

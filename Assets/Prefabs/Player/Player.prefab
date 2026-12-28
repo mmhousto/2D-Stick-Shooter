@@ -302,6 +302,7 @@ GameObject:
   - component: {fileID: 8801824368255730078}
   - component: {fileID: 6120874435190276643}
   - component: {fileID: 3283589790381029814}
+  - component: {fileID: 5120963317420586113}
   - component: {fileID: 2304314031122466721}
   - component: {fileID: 9113955660569695442}
   - component: {fileID: 8199809412325847204}
@@ -619,6 +620,19 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
   maxHealth: 100
+--- !u!114 &5120963317420586113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3740004357735772187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab0256a2c7f217ee82ca3efd3a6af843, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerArmor
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &2304314031122466721
 MonoBehaviour:
   m_ObjectHideFlags: 0

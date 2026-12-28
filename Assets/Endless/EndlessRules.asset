@@ -147,6 +147,20 @@ MonoBehaviour:
       size: 1
       secondsBetweenEnemies: 0.8
       pattern: 2
+  scrapPicture: {fileID: 21300000, guid: 24341cd8d6e372d713732d3036fb227c, type: 3}
+  scrap:
+    perXP: 0.15
+    perCrate: 2
+    forArea: 25
+    forAreaGrowth: 5
+    smallestDrop: 5
+    ammoPrice: 30
+    healthPrice: 40
+    armorPrice: 50
+    armorAmount: 50
+    newOffersPrice: 20
+    dearerPerSector: 0.2
+    areasInSector: 5
   secondsBeforeLockdown: 5
   secondsBetweenWaves: 3
   mostAlive: 40

@@ -18,6 +18,10 @@ public class EndlessRules : ScriptableObject
     public Enemy[] enemies = new Enemy[0];
     public WaveRules waves = new WaveRules();
 
+    [Header("Scrap")]
+    public Sprite scrapPicture;
+    public ScrapRules scrap = new ScrapRules();
+
     [Header("Lockdown")]
     [Tooltip("From using the terminal until the door shuts")]
     public float secondsBeforeLockdown = 5f;

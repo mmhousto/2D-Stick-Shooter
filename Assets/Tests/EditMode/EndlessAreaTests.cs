@@ -165,4 +165,56 @@ public class EndlessAreaTests
             Assert.That(offered, Has.Count.EqualTo(4).And.No.Member(UpgradeKind.AmmoReserve));
         }
     }
+
+    [Test]
+    public void ScrapIsSpentOnlyOnce()
+    {
+        EndlessPurse purse = new EndlessPurse(new ScrapRules());
+        Assert.That(purse.Buy(Supply.Armor, 49, 1, out _), Is.False);
+        Assert.That(purse.Buy(Supply.Armor, 70, 1, out int price), Is.True);
+        Assert.That(price, Is.EqualTo(50));
+        Assert.That(purse.Left(70), Is.EqualTo(20));
+        Assert.That(purse.Buy(Supply.Ammo, 70, 1, out _), Is.False);
+        // Another machine can ask for anything
+        Assert.That(purse.Buy((Supply)99, 100000, 1, out _), Is.False);
+        Assert.That(purse.Buy((Supply)(-1), 100000, 1, out _), Is.False);
+        Assert.That(purse.Left(70), Is.EqualTo(20));
+    }
+
+    [Test]
+    public void PricesGoUpWithSectorsAndNewOffersWithEachTime()
+    {
+        EndlessPurse purse = new EndlessPurse(new ScrapRules());
+        Assert.That(new[] { 0, 1, 5, 6, 11 }.Select(area => purse.PriceOf(Supply.Armor, area)), Is.EqualTo(new[] { 50, 50, 50, 60, 70 }));
+        Assert.That(purse.PriceOf(Supply.NewOffers, 2), Is.EqualTo(20));
+        purse.Buy(Supply.NewOffers, 1000, 2, out _);
+        purse.Buy(Supply.NewOffers, 1000, 2, out _);
+        Assert.That(purse.PriceOf(Supply.NewOffers, 2), Is.EqualTo(60));
+        Assert.That(purse.PriceOf(Supply.NewOffers, 3), Is.EqualTo(20));
+        Assert.That(purse.Left(1000), Is.EqualTo(940));
+        purse.Buy(Supply.NewOffers, 1000, 3, out _);
+        Assert.That(purse.PriceOf(Supply.NewOffers, 3), Is.EqualTo(40));
+    }
+
+    [Test]
+    public void NewOffersAreOtherOnes()
+    {
+        Dice dice = new Dice(5, 0, 1);
+        EndlessUpgrades own = new EndlessUpgrades();
+        List<UpgradeKind> offered = new List<UpgradeKind>();
+        own.Refill(offered, 4, true, dice);
+        for (int i = 0; i < 50; i++)
+        {
+            List<UpgradeKind> before = offered.ToList();
+            Assert.That(own.HasOthers(offered, true));
+            own.Replace(offered, 4, true, dice);
+            Assert.That(offered, Has.Count.EqualTo(4));
+            Assert.That(offered, Is.Unique);
+            // Seven kinds, so the three that were not there and one of the others
+            Assert.That(offered.Except(before).Count(), Is.EqualTo(3));
+        }
+        foreach (UpgradeKind kind in System.Enum.GetValues(typeof(UpgradeKind)).Cast<UpgradeKind>().Where(kind => !offered.Contains(kind)))
+            while (own.IsLeft(kind)) own.Buy(kind, 1000);
+        Assert.That(own.HasOthers(offered, true), Is.False);
+    }
 }

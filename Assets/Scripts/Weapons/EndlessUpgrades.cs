@@ -38,12 +38,29 @@ public class EndlessUpgrades
         return true;
     }
 
+    // Something else than what is offered now. What was there only comes back when there is not enough else.
+    public void Replace(List<UpgradeKind> offered, int count, bool usesAmmo, Dice dice)
+    {
+        List<UpgradeKind> before = offered.ToList();
+        Refill(offered, LIMITS.Count, usesAmmo, dice);
+        offered.RemoveAll(before.Contains);
+        if (offered.Count > count) offered.RemoveRange(count, offered.Count - count);
+        Refill(offered, count, usesAmmo, dice);
+    }
+
+    // Whether Replace would bring anything new
+    public bool HasOthers(IReadOnlyList<UpgradeKind> offered, bool usesAmmo) => Others(offered, usesAmmo).Any();
+
+    private IEnumerable<UpgradeKind> Others(IReadOnlyList<UpgradeKind> offered, bool usesAmmo)
+    {
+        return LIMITS.Keys.Where(kind => IsLeft(kind) && !offered.Contains(kind) && (usesAmmo || kind != UpgradeKind.AmmoReserve));
+    }
+
     // Fills up what is offered with other ones, up to a number. What is there and still left stays.
     public void Refill(List<UpgradeKind> offered, int count, bool usesAmmo, Dice dice)
     {
         offered.RemoveAll(kind => !IsLeft(kind));
-        List<UpgradeKind> others = LIMITS.Keys.Where(kind => IsLeft(kind) && !offered.Contains(kind)
-            && (usesAmmo || kind != UpgradeKind.AmmoReserve)).ToList();
+        List<UpgradeKind> others = Others(offered, usesAmmo).ToList();
         dice.Shuffle(others);
         offered.AddRange(others.Take(Math.Max(0, count - offered.Count)));
     }

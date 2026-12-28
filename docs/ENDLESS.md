@@ -1,6 +1,6 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Step 1 of the [steps](#steps) is built, the rest is a plan. Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1 and 2 of the [steps](#steps) are built, the rest is a plan. Numbers are a first guess, to change in playtests.
 
 **To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`.
 
@@ -145,8 +145,8 @@ For the code:
 Each one can be played:
 
 1. **Areas** (built, to playtest): one look (the Lab) with 8 rooms, explore, lockdown, safe room, next area, and all of it in coop. Level ups give points, with a simple shop for them. This shows whether the idea is fun, before there is much of it.
-2. **Scrap:** drops, props, supplies, armor, the whole shop.
-3. **Weapons:** tiers, chests, hidden rooms.
+2. **Scrap** (built, to playtest): drops, props, supplies, armor, new upgrades for scrap.
+3. **Weapons:** tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
 4. **Variety:** more looks, bosses, twists, two doors, challenges.
 5. **Daily run, records, start later, stop and go on**, then the numbers.
 
@@ -168,6 +168,24 @@ Each one can be played:
 | Cooling | 5 |
 | Ammo reserve | 6 |
 
+## What step 2 has
+
+- **Scrap** falls from zombies and crates, and flies to a player who is close. Everybody gets all of it.
+- **Nobody has to pick up every piece.** What still lies around comes to the team when the door of the lockdown shuts, and when the area is cleared.
+- **An area brings** about 100 at the start, 200 in area 5 and 250 in area 10, also in a team. With more players each zombie is worth less.
+- **The shop** is the terminal in the safe room: supplies for scrap on the left, upgrades for points on the right.
+
+| Supply | Price | What it does |
+|---|---|---|
+| Ammo | 30 | One box for all weapons |
+| Health | 40 | Heals the player to full |
+| Armor | 50 | 50 more, up to 100. Takes the damage first, with a blue bar above the health |
+| Other upgrades | 20, then 40, 60... | New ones on the right. Starts at 20 again in the next area |
+
+All prices go up by a fifth of these every five areas. Until weapons are for sale (step 3), there is more scrap than there are things to buy.
+
+**Music:** calm while exploring and in the safe room, the fight only from the lockdown terminal until the area is cleared.
+
 Where to change things:
 
 | What | Where |
@@ -175,6 +193,7 @@ Where to change things:
 | Zombies, waves, health, when a type joins | `Assets/Endless/EndlessRules.asset` |
 | Rooms | `Assets/Editor/Levels/LabRooms.cs`, the letters are explained in `EndlessRoomMap.cs` |
 | How many rooms, what lies in them | `AreaPlanner.cs` |
+| Scrap and prices | **Scrap** in `Assets/Endless/EndlessRules.asset` |
 | Limits of the upgrades | `EndlessUpgrades.cs` |
 | XP for a level | `RunProgress.XpNeeded` |
 

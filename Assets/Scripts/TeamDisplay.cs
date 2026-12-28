@@ -24,10 +24,11 @@ public class TeamDisplay : MonoBehaviour
     {
         public GameObject root;
         public TextMeshProUGUI name;
-        public Image health, slowMo;
+        public Image health, armor, slowMo;
         public Health player;
         public PlayerManager manager;
         public SlowMo slowMotion;
+        public PlayerArmor protection;
     }
 
     private readonly List<Row> rows = new List<Row>();
@@ -73,6 +74,7 @@ public class TeamDisplay : MonoBehaviour
             rows[i].player = players[i];
             rows[i].manager = players[i].GetComponent<PlayerManager>();
             rows[i].slowMotion = players[i].GetComponent<SlowMo>();
+            rows[i].protection = players[i].GetComponent<PlayerArmor>();
         }
     }
 
@@ -83,6 +85,7 @@ public class TeamDisplay : MonoBehaviour
         if (row.name.text != text) row.name.text = text;
         row.name.color = isDead ? MenuUI.RED : Color.white;
         Fill(row.health, row.player.PartLeft);
+        Fill(row.armor, row.protection.PartLeft);
         Fill(row.slowMo, row.slowMotion.PartLeft);
     }
 
@@ -113,6 +116,8 @@ public class TeamDisplay : MonoBehaviour
             root = background.gameObject,
             name = label,
             health = AddBar(background.transform, -32f, 14f, HEALTH, HEALTH_LOST),
+            // Over the upper part of the health, only as long as there is some
+            armor = AddImage(background.transform, -32f, 6f, PlayerArmor.COLOR),
             slowMo = AddBar(background.transform, -50f, 8f, SLOWMO, SLOWMO_USED)
         };
     }
