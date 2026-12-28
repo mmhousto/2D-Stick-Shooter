@@ -175,7 +175,7 @@ public class LevelDefinition
     public List<LevelLayout.Rect> Storm() => LevelLayout.Cover(Cells().Where(IsInStorm).ToList());
 
     // Where a storm would get somebody who does the right thing at once. Closed doors stay closed.
-    private List<LevelLayout.Cell> TooFarFromShelter()
+    public List<LevelLayout.Cell> TooFarFromShelter()
     {
         const string doors = "BDLQRW#,+g ";
         HashSet<LevelLayout.Cell> closed = new HashSet<LevelLayout.Cell>(LockdownEntrance());

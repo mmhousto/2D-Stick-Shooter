@@ -26,6 +26,8 @@ using System.Linq;
 //   ,  deep water, nobody gets through, but shots fly over it     4  a container, 4x2 or 2x4
 //   %  where a crane drops its container, 6x3 or 3x6. The closest console (y) is its own.     +  the same in deep water, it stays there as
 //      a bridge. Nothing that is needed to go on can be behind it.
+//   :  a mine. It explodes when somebody steps on it, zombies and the boss too, or when it is shot. There is always a way around them.
+//   A room without a roof has ash storms, and shelters against them, see WithStorm.
 //   w  in a safe room with two ways on: the console next to each of them, that says where it leads
 //   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
@@ -33,15 +35,19 @@ public class EndlessRoomMap
 {
     public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Way = 'w', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpuijge~,n4%y+";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpuijge~,n4%y+:";
     // What players can jump over
     private const string Low = "Cdsbr";
-    private const string Walkable = ".DE$PVutj~%";
+    private const string Walkable = ".DE$PVutj~%:";
     private const string BossWouldIgnore = "CdsbrNMIJXOcfqltpuijge,n4%y+";
     // They should not shoot at somebody who only looks into the room
     private const int TurretFromDoor = 5;
     // Nobody should get hurt who only comes through a door
     private const int CurrentFromDoor = 3;
+    // The blast gets nobody in a door, or where players come in
+    private const int MineFromDoor = 4;
+    // Nobody already stands on it, or has to when they pick something up
+    private const int MineFromOthers = 2;
     // Rows between a track and a door
     private const int TrackFromDoor = 2;
     private const int FarthestValve = 6, WidestWayIntoGas = 4;
@@ -64,6 +70,8 @@ public class EndlessRoomMap
     private LevelDefinition.Floor[] parts = new LevelDefinition.Floor[0];
     private LevelDefinition.Swap[] swaps = new LevelDefinition.Swap[0];
     private LevelDefinition.Decoration[] decorations = new LevelDefinition.Decoration[0];
+    // None in a room with a roof
+    private LevelLayout.Rect[] shelters = new LevelLayout.Rect[0];
 
     public EndlessRoomMap(string name, RoomKind kind, string floor, params string[] map)
     {
@@ -91,6 +99,13 @@ public class EndlessRoomMap
         return this;
     }
 
+    // Storms blow through the whole room, but not under these roofs
+    public EndlessRoomMap WithStorm(params LevelLayout.Rect[] roofs)
+    {
+        shelters = roofs;
+        return this;
+    }
+
     // Top and bottom are the other way round where two ways lead on, those have to stay in the east
     public EndlessRoomMap Mirrored() => HasTwoWays ? new EndlessRoomMap(Name, Kind, Floor, Layout.Map.Reverse().ToArray()) { Look = Look } : new EndlessRoomMap(Name, Kind, Floor, Layout.Map.Select(row => new string(row.Reverse().ToArray())).ToArray())
     {
@@ -98,7 +113,8 @@ public class EndlessRoomMap
         isMirrored = !isMirrored,
         parts = parts.Select(p => new LevelDefinition.Floor(p.Picture, Layout.Width - p.Area.X - p.Area.Width, p.Area.Y, p.Area.Width, p.Area.Height)).ToArray(),
         swaps = swaps.Select(s => new LevelDefinition.Swap(s.From, s.To, Layout.Width - s.Area.X - s.Area.Width, s.Area.Y, s.Area.Width, s.Area.Height)).ToArray(),
-        decorations = decorations.Select(d => new LevelDefinition.Decoration(d.Picture, Layout.Width - 1 - d.X, d.Y, d.Upright)).ToArray()
+        decorations = decorations.Select(d => new LevelDefinition.Decoration(d.Picture, Layout.Width - 1 - d.X, d.Y, d.Upright)).ToArray(),
+        shelters = shelters.Select(s => new LevelLayout.Rect(Layout.Width - s.X - s.Width, s.Y, s.Width, s.Height)).ToArray()
     };
 
     // For the parts of the level builder that make both
@@ -110,8 +126,17 @@ public class EndlessRoomMap
         Floors = parts.Append(new LevelDefinition.Floor(Floor, 1, 1, Layout.Width - 2, Layout.Height - 2, hasWalls: true)).ToArray(),
         DumpstersRollLeft = isMirrored,
         Swaps = swaps,
+        StormAreas = shelters.Length == 0 ? new LevelLayout.Rect[0] : LevelLayout.Cover(WithoutRoof()).ToArray(),
+        Shelters = shelters,
         Decorations = decorations
     };
+
+    // All of the room, but not its walls and what is hidden behind them
+    private List<LevelLayout.Cell> WithoutRoof()
+    {
+        const string indoors = "#D*hW";
+        return Enumerable.Range(0, Layout.Height).SelectMany(y => Enumerable.Range(0, Layout.Width).Select(x => new LevelLayout.Cell(x, y))).Where(c => indoors.IndexOf(Layout.At(c)) < 0).ToList();
+    }
 
     public List<(RoomDoor door, List<LevelLayout.Cell> cells)> Doors()
     {
@@ -212,6 +237,7 @@ public class EndlessRoomMap
         CheckSubway();
         CheckGuards();
         CheckHarbor();
+        CheckZone();
 
         // Nobody can shoot out of a safe room
         int innerDoors = 0;
@@ -349,6 +375,35 @@ public class EndlessRoomMap
             Check(Kind != RoomKind.Explore || Layout.Find(Loot).Any(reached.Contains), "there must also be a place for ammo in front of the bridge");
         }
 
+        void CheckZone()
+        {
+            bool IsClose(LevelLayout.Cell a, LevelLayout.Cell b, int tiles) => (a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) < tiles * tiles;
+
+            List<LevelLayout.Cell> mines = Layout.Find(LevelLayout.Mine);
+            if (Kind == RoomKind.Safe) Check(mines.Count == 0 && shelters.Length == 0, "mines and storms do not belong in there");
+            foreach (LevelLayout.Cell mine in mines)
+            {
+                Check(!Layout.FindAny("DPZm").Any(c => IsClose(c, mine, MineFromDoor)), $"the mine at {mine} is too close to where players come in");
+                Check(!Layout.FindAny("EV$").Any(c => IsClose(c, mine, MineFromOthers)), $"the mine at {mine} is too close to a zombie or to something to find");
+            }
+            if (mines.Count > 0)
+            {
+                // A tile away from all of them
+                LevelLayout around = Without(new LevelLayout.Cell[0], mines.SelectMany(m => Enumerable.Range(0, 9).Select(i => new LevelLayout.Cell(m.X + i % 3 - 1, m.Y + i / 3 - 1))).ToList(), LevelLayout.Wall);
+                HashSet<LevelLayout.Cell> reached = WalkFrom(around, doors[0].cells[1]);
+                Check(Layout.FindAny("DEVPZ$").All(reached.Contains), "there is no way around the mines");
+            }
+
+            LevelDefinition level = AsLevel();
+            foreach (LevelLayout.Rect roof in shelters)
+            {
+                Check(roof.Width == LevelDefinition.ShelterWidth && roof.Height == LevelDefinition.ShelterHeight, $"the shelter at ({roof.X}, {roof.Y}) must be {LevelDefinition.ShelterWidth}x{LevelDefinition.ShelterHeight} tiles");
+                Check(Enumerable.Range(0, roof.Width * roof.Height).Select(i => new LevelLayout.Cell(roof.X + i % roof.Width, roof.Y + i / roof.Width)).All(c => level.StormAreas.Any(a => a.Contains(c))), $"the shelter at ({roof.X}, {roof.Y}) reaches into a wall");
+                Check(!mines.Any(roof.Contains), $"there is a mine in the shelter at ({roof.X}, {roof.Y})");
+            }
+            if (shelters.Length > 0) foreach (LevelLayout.Cell cell in level.TooFarFromShelter().Take(1)) Check(false, $"there is no shelter from the storm close to {cell}");
+        }
+
         bool IsBlock(List<LevelLayout.Cell> group, int length, int width) => group.Count == length * width
             && (group.All(new LevelLayout.Rect(group[0].X, group[0].Y, length, width).Contains) || group.All(new LevelLayout.Rect(group[0].X, group[0].Y, width, length).Contains));
 
@@ -412,7 +467,7 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfwtuj~%+")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfwtuj~%+:")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }

@@ -311,7 +311,8 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 - [x] Step 4e, the Subway look: trains, steam pipes, dark rooms with a fuse box, an arena and a safe room of its own. The doors never lead back to the Lab. Still to do in Unity: build the rooms again
 - [x] Step 4f, the Cure Facility look: turrets with a terminal, lasers with emitters, an arena and a safe room of its own. Runs can start in any look for a test (`ZombSquare > Endless Test Settings`). Still to do in Unity: build the rooms again
 - [x] Step 4g, the Harbor look: water with torn cables, cranes, a bridge to extra loot, an arena and a safe room of its own. Still to do in Unity: build the rooms again
-- [ ] Step 4h, the looks after it in story order: Exclusion Zone, Blockade
+- [x] Step 4h, the Exclusion Zone look: mines, ash storms with shelters, an arena and a safe room of its own. Still to do in Unity: build the rooms again
+- [ ] Step 4i, the last look: the Blockade. The Maglev gets none
 - [ ] Step 5: daily runs (one result per day and player, the day comes from the server), records, start later, stop and go on
 - [ ] Once all looks are made: playtest solo and in coop with [PLAYTEST.md](PLAYTEST.md), then tune the numbers
 

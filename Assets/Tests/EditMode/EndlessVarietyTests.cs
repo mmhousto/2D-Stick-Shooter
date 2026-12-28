@@ -363,6 +363,45 @@ public class EndlessVarietyTests
         Assert.That(ProblemsWith("Customs House", 6, "...", "~~~"), Has.Some.Contains("do not belong in there"));
     }
 
+    [Test]
+    public void MinesNeedTheirPlace()
+    {
+        List<string> ProblemsWith(string name, int row, string from, string to)
+        {
+            EndlessRoomMap room = EndlessLooks.Create().First(m => m.Name == name);
+            string[] map = room.Layout.Map.ToArray();
+            Assert.That(map[row], Does.Contain(from));
+            map[row] = map[row].Replace(from, to);
+            return new EndlessRoomMap("Changed", room.Kind, room.Floor, map).Validate();
+        }
+        Assert.That(ProblemsWith("Train Wreck", 8, "D.", "D:"), Has.Some.Contains("where players come in"));
+        Assert.That(ProblemsWith("Train Wreck", 8, "E.", "E:"), Has.Some.Contains("too close to a zombie"));
+        Assert.That(ProblemsWith("Ground Zero", 12, ".:.", ".O."), Has.Some.Contains("only pillars"));
+        Assert.That(ProblemsWith("Command Post", 6, "...", ".:."), Has.Some.Contains("do not belong in there"));
+    }
+
+    [Test]
+    public void StormsNeedShelters()
+    {
+        EndlessRoomMap field = EndlessLooks.Create().First(m => m.Name == "Minefield");
+        EndlessRoomMap With(params LevelLayout.Rect[] roofs) => new EndlessRoomMap("Changed", field.Kind, field.Floor, field.Layout.Map.ToArray()).WithStorm(roofs);
+        Assert.That(With(new LevelLayout.Rect(10, 6, 9, 6)).Validate(), Is.Empty);
+        Assert.That(With(new LevelLayout.Rect(10, 6, 8, 6)).Validate(), Has.Some.Contains("must be 9x6"));
+        Assert.That(With(new LevelLayout.Rect(0, 6, 9, 6)).Validate(), Has.Some.Contains("into a wall"));
+        Assert.That(With(new LevelLayout.Rect(2, 4, 9, 6)).Validate(), Has.Some.Contains("a mine in the shelter"));
+
+        // Where it blows is the other way round, too, and never what is hidden
+        foreach (EndlessRoomMap room in EndlessLooks.Create().Where(m => m.AsLevel().Shelters.Length > 0))
+            foreach (EndlessRoomMap one in new[] { room, room.Mirrored() })
+            {
+                LevelDefinition level = one.AsLevel();
+                Assert.That(level.Storm(), Is.Not.Empty);
+                Assert.That(level.TooFarFromShelter(), Is.Empty, room.Name);
+                Assert.That(one.Layout.Find(EndlessRoomMap.Secret).Any(level.IsInStorm), Is.False, room.Name);
+                Assert.That(level.Storm().Sum(a => a.Width * a.Height), Is.EqualTo(room.AsLevel().Storm().Sum(a => a.Width * a.Height)));
+            }
+    }
+
     // Until the rooms are built again
     [Test]
     public void WithoutAnArenaThereIsAUsualLockdown()

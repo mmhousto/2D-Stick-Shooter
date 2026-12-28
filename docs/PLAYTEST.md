@@ -12,7 +12,7 @@ Tick what works. Write what does not below its section, with the area, the room,
 | Subway | Yes | | | |
 | Cure Facility | Yes | | | |
 | Harbor | Yes | | | |
-| Exclusion Zone | | | | |
+| Exclusion Zone | Yes | | | |
 | Blockade | | | | |
 
 ## Before you start
@@ -122,12 +122,24 @@ A good run should be about 30 to 45 minutes.
 - [ ] Nobody gets into deep water, also not with a jump. Shots fly over it
 - [ ] Lockdowns: Freight Dock, Container Quay. Boss: Drowned Dock, it breaks the pillars there
 
+## Exclusion Zone
+
+- [ ] The siren leaves enough time to get under a roof, from everywhere
+- [ ] The storm hurts outside, and not under a roof, in a room with one, or in a hidden room
+- [ ] The ash and the haze end where the roof begins, also in rooms far from the start
+- [ ] The siren and the wind are heard once, not once for each room
+- [ ] No storm comes while everybody is inside
+- [ ] Mines are seen in time, also in a storm
+- [ ] Zombies and the boss set off mines, and there are still enough zombies left to fight
+- [ ] Mines can be jumped over, and shot
+- [ ] Lockdowns: Blockade Field, Bunker. Boss: Ground Zero
+
 ## Coop
 
 With two machines first, then with four. At least one player should not be the host, and one on another platform.
 
 - [ ] Everybody sees the same rooms, doors, crates and chests
-- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes, turrets, lasers, cables, cranes
+- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes, turrets, lasers, cables, cranes, mines
 - [ ] Zombies scale with the team, and nobody waits for the others for long
 - [ ] The lockdown brings in who is still shopping or far away, and closes their shop
 - [ ] Who is down comes back after the lockdown, and not after a level up
@@ -157,6 +169,7 @@ With two machines first, then with four. At least one player should not be the h
 - [ ] Level 4: trains, pipes, and both dark rooms with their fuse boxes
 - [ ] Level 5: turrets, lasers and the plates
 - [ ] Level 6: water, cables, cranes and the bridge
+- [ ] Level 8: the storms, their sound and the shelters. The code of the storm changed for Endless
 
 ## What was found
 

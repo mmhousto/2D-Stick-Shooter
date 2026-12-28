@@ -137,6 +137,9 @@ public static partial class LevelBuilder
             PlaceWater();
             PlaceContainers();
             PlaceCranes();
+            PlaceMines();
+            PlaceStorm();
+            foreach (AshStorm storm in root.GetComponentsInChildren<AshStorm>(true)) storm.waitsForSomebody = true;
             PlaceTurrets();
             PlaceLasers();
             foreach (LaserGrid grid in root.GetComponentsInChildren<LaserGrid>(true))

@@ -228,6 +228,9 @@ MonoBehaviour:
   - look: Harbor
     title: THE FLOODED HARBOR
     tip: "Stay out of the water when it sparks. Lure them below a crane, then drop its container."
+  - look: ExclusionZone
+    title: THE EXCLUSION ZONE
+    tip: "Under a roof when the siren starts, zombies do not mind the storm. Lead them over the mines."
   bosses:
   - {fileID: 5521907730418300090, guid: 344924176e0f4a90b87255676304e52f, type: 3}
   - {fileID: 5521907730418300090, guid: 0b945ac6ce614cc28170bbad87d4aa91, type: 3}

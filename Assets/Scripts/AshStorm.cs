@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -28,7 +30,9 @@ public class AshStorm : MonoBehaviour
     // Half as long as its picture, so nothing blows into a shelter
     private const float HALF_LENGTH = 1.6f;
 
-    private static AshStorm instance;
+    // A level has one. In Endless each room without a roof has its own, and all of them come at once: the first one keeps the time
+    // and makes the sound.
+    private static readonly List<AshStorm> all = new List<AshStorm>();
 
     [Tooltip("In the world: everything without a roof")]
     public Rect[] open = new Rect[0];
@@ -40,6 +44,8 @@ public class AshStorm : MonoBehaviour
     public float interval = 34f;
     [Tooltip("Seconds until the first one, once somebody is outside")]
     public float firstAfter = 10f;
+    [Tooltip("Does not come while everybody is under a roof. Once somebody goes out, it takes as long as the first one.")]
+    public bool waitsForSomebody;
 
     [Header("How it looks")]
     public Sprite ash;
@@ -58,12 +64,12 @@ public class AshStorm : MonoBehaviour
 
     private void OnEnable()
     {
-        instance = this;
+        all.Add(this);
     }
 
     private void OnDisable()
     {
-        if (instance == this) instance = null;
+        all.Remove(this);
     }
 
     private void Start()
@@ -92,7 +98,14 @@ public class AshStorm : MonoBehaviour
     }
 
     // While it blows
-    public static bool IsIn(Vector2 position) => instance != null && instance.isHere && instance.IsOutside(position);
+    public static bool IsIn(Vector2 position)
+    {
+        foreach (AshStorm storm in all)
+            if (storm.isHere && storm.IsOutside(position)) return true;
+        return false;
+    }
+
+    private bool IsFirst => all[0] == this;
 
     private bool IsOutside(Vector2 position)
     {
@@ -103,37 +116,45 @@ public class AshStorm : MonoBehaviour
 
     private void Update()
     {
-        if (!InteractableObject.HasControl) return;
+        if (!InteractableObject.HasControl || !IsFirst) return;
         // Not before anybody could know about it
         if (!hasBegun) hasBegun = IsSomebodyOutside();
         if (!hasBegun) return;
 
         wait -= Time.deltaTime;
-        if (wait > 0f) return;
+        if (wait > 0f || isComing) return;
+        if (waitsForSomebody && !IsSomebodyOutside())
+        {
+            hasBegun = false;
+            wait = firstAfter;
+            return;
+        }
         wait = interval;
         NetworkGameManager.Instance.SendStorm();
     }
 
-    private bool IsSomebodyOutside()
+    private static bool IsSomebodyOutside()
     {
         foreach (Health player in Health.Players)
-            if (!player.IsDead && IsOutside(player.transform.position)) return true;
+            if (!player.IsDead && all.Any(storm => storm.IsOutside(player.transform.position))) return true;
         return false;
     }
 
     // Runs on every peer
     public static void Come()
     {
-        if (instance != null && !instance.isComing) instance.StartCoroutine(instance.Pass());
+        foreach (AshStorm storm in all)
+            if (!storm.isComing) storm.StartCoroutine(storm.Pass());
     }
 
     private IEnumerator Pass()
     {
         isComing = true;
-        siren.IsOn = true;
         if (IsLocalPlayerOutside()) ObjectiveDisplay.ShowMessage("Ash storm! Get under a roof, follow the white lights.", SECONDS_OF_WARNING);
         for (float time = 0f; time < SECONDS_OF_WARNING; time += Time.deltaTime)
         {
+            // Another one goes on with the sound when the room of the first one is gone
+            siren.IsOn = IsFirst;
             float progress = time / SECONDS_OF_WARNING;
             Show(progress * WARNING_HAZE / HAZE);
             ShowLights(progress);
@@ -142,13 +163,13 @@ public class AshStorm : MonoBehaviour
 
         isHere = true;
         siren.IsOn = false;
-        wind.IsOn = true;
         float nextHit = SECONDS_BETWEEN_HITS;
         for (float time = 0f; time < SECONDS; time += Time.deltaTime)
         {
             Show(Mathf.Lerp(WARNING_HAZE / HAZE, 1f, time * 2f));
+            wind.IsOn = IsFirst;
             // Quieter under a roof
-            wind.Volume = IsLocalPlayerOutside() ? 1f : 0.5f;
+            wind.Volume = all.Any(storm => storm.IsLocalPlayerOutside()) ? 1f : 0.5f;
             if (time >= nextHit)
             {
                 nextHit += SECONDS_BETWEEN_HITS;
