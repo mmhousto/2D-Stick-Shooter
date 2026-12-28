@@ -141,6 +141,7 @@
   <Project Path="UnityEditor.UI.Analytics.csproj" />
   <Project Path="Unity.InternalAPIEngineBridge.002.csproj" />
   <Project Path="Unity.SurfaceCache.Runtime.csproj" />
+  <Project Path="ZombSquare.Weapons.csproj" />
   <Project Path="Unity.Splines.csproj" />
   <Project Path="Unity.AI.Navigation.csproj" />
   <Project Path="Unity.Services.Core.Releases.Internal.csproj" />
@@ -150,7 +151,6 @@
   <Project Path="Unity.CollabProxy.Editor.csproj" />
   <Project Path="Unity.Multiplayer.Tools.Common.csproj" />
   <Project Path="Unity.Netcode.GameObjects.Editor.CodeGen.csproj" />
-  <Project Path="ZombSquare.Weapons.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Editor.csproj" />
   <Project Path="Unity.Services.DeploymentApi.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Vivox.csproj" />
@@ -273,13 +273,13 @@
   <Project Path="Unity.Profiling.Core.Player.csproj" />
   <Project Path="Unity.Services.Core.Analytics.Player.csproj" />
   <Project Path="Unity.InternalAPIEngineBridge.002.Player.csproj" />
+  <Project Path="ZombSquare.Weapons.Player.csproj" />
   <Project Path="Unity.Splines.Player.csproj" />
   <Project Path="Unity.AI.Navigation.Player.csproj" />
   <Project Path="Unity.Services.Core.Releases.Internal.Player.csproj" />
   <Project Path="Unity.Services.Core.Player.csproj" />
   <Project Path="Unity.Collections.Player.csproj" />
   <Project Path="Unity.Multiplayer.Tools.Common.Player.csproj" />
-  <Project Path="ZombSquare.Weapons.Player.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Vivox.Player.csproj" />
   <Project Path="Unity.2D.Common.Runtime.Player.csproj" />
   <Project Path="Unity.Multiplayer.Widgets.Core.Player.csproj" />

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e930fa34aabf5f172892c70763d0898, type: 3}
+  m_Name: EndlessRooms
+  m_EditorClassIdentifier: Assembly-CSharp::EndlessRooms
+  rooms:
+  - {fileID: 7669099486080265284, guid: cbb36e9100a552f438a1dd6894eb7d21, type: 3}
+  - {fileID: 5120225277325433159, guid: e63b17f8def13e24f8619a2a7c664531, type: 3}
+  - {fileID: 6013376185590392751, guid: 58714266c8aaeeb4b816c7cca58d3e58, type: 3}
+  - {fileID: 549944971009580403, guid: 92dc4e42ca70c144582e63e46a53d086, type: 3}
+  - {fileID: 5116103033591083325, guid: c4bb667ec2be24844872db48a32c53ad, type: 3}
+  - {fileID: 652232515736417635, guid: 47eb3d498b4acd84aabdfe4c2aedf270, type: 3}
+  - {fileID: 7593189628715829671, guid: 662162123797da8498f3cc8b461e4f33, type: 3}
+  - {fileID: 6543076402655828187, guid: 5f0ec6dede23f71498e639b6863a1e13, type: 3}
+  - {fileID: 7632448453759369780, guid: b294eb907aeed7d4bab6d63fa2c87c0d, type: 3}
+  - {fileID: 6363430098799356565, guid: 7e69db92b1708a04ebe81bc745fa511b, type: 3}
+  - {fileID: 3159477127272373505, guid: 0f2a22d574d19a24bae89132d4db5fa0, type: 3}
+  - {fileID: 8701796484389293243, guid: d26c34eb23170f542aade5d5d9515665, type: 3}
+  - {fileID: 7687083527051369498, guid: 0ddaa02ddca06d84985208dcc982a94f, type: 3}
+  - {fileID: 6902690634344773789, guid: d0924f3030a96a84c997298d6c868edd, type: 3}
+  - {fileID: 3510442067572202915, guid: 0470b47a93b3e1540a2f5570a9872c76, type: 3}
+  - {fileID: 7417504851998523419, guid: 9851eed1058b4504fb329aae55de164a, type: 3}
+  - {fileID: 4919490475095278634, guid: 4d74454f47576394d912b0ae9ea6c69c, type: 3}
+  - {fileID: 3671325315123221813, guid: c3af12037056f4440a7730644b9c8b2e, type: 3}
+  - {fileID: 8781399007242242617, guid: db4e5fb7333e42d4aa8d20d4f05c6029, type: 3}
+  - {fileID: 7405331846111847107, guid: 80d933edf78da6b4381cd5760717fc37, type: 3}
+  - {fileID: 3722759557322143179, guid: 295f4b6e1f4c30f4d8af5fa7ac74c980, type: 3}
+  - {fileID: 7036658963889245672, guid: c9aee67e0ff23cd40b928832966c764d, type: 3}
+  healthStation: {fileID: 1829141890063764096, guid: 174962c4265824e4089a17765d11b064, type: 3}
+  ammoPickup: {fileID: 5283901774612080011, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
+  weaponPickup: {fileID: 4417720935518260011, guid: 1ca771386ce2431ca9943252afcaa9e8, type: 3}
+  weapons:
+  - {fileID: 11400000, guid: 5951ab75452e4c1291ed56874f482ebf, type: 2}
+  - {fileID: 11400000, guid: 5514bb23e9bf4ccd8f5f3880dfa1219d, type: 2}
+  - {fileID: 11400000, guid: 3bd9e3c55f4e42b7a99cb2cbd28ced71, type: 2}
+  - {fileID: 11400000, guid: 48c8f51f81dd41219e6a880171f6ea0f, type: 2}
+  - {fileID: 11400000, guid: 89431c360cde411eb0c224971693a55d, type: 2}
