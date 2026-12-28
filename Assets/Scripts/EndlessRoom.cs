@@ -103,6 +103,8 @@ public class EndlessRoom : MonoBehaviour
         foreach (Train train in GetComponentsInChildren<Train>(true)) train.track.position += (Vector2)transform.position;
         foreach (FuseBox box in GetComponentsInChildren<FuseBox>(true)) box.room.position += (Vector2)transform.position;
         foreach (Crane crane in GetComponentsInChildren<Crane>(true)) crane.area.position += (Vector2)transform.position;
+        foreach (Searchlight light in GetComponentsInChildren<Searchlight>(true))
+            for (int i = 0; i < light.way.Length; i++) light.way[i] += (Vector2)transform.position;
         foreach (AshStorm storm in GetComponentsInChildren<AshStorm>(true))
             for (int i = 0; i < storm.open.Length; i++) storm.open[i].position += (Vector2)transform.position;
         foreach (Water pool in GetComponentsInChildren<Water>(true))

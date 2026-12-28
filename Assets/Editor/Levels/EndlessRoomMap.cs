@@ -28,6 +28,7 @@ using System.Linq;
 //      a bridge. Nothing that is needed to go on can be behind it.
 //   :  a mine. It explodes when somebody steps on it, zombies and the boss too, or when it is shot. There is always a way around them.
 //   A room without a roof has ash storms, and shelters against them, see WithStorm.
+//   0  the lamp of a searchlight, see WithLights. The turrets of a room with them only see what the lights show, zombies too.
 //   w  in a safe room with two ways on: the console next to each of them, that says where it leads
 //   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
@@ -35,13 +36,15 @@ public class EndlessRoomMap
 {
     public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Way = 'w', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpuijge~,n4%y+:";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpuijge~,n4%y+:0";
     // What players can jump over
     private const string Low = "Cdsbr";
     private const string Walkable = ".DE$PVutj~%:";
-    private const string BossWouldIgnore = "CdsbrNMIJXOcfqltpuijge,n4%y+";
+    private const string BossWouldIgnore = "CdsbrNMIJXOcfqltpuijge,n4%y+0";
     // They should not shoot at somebody who only looks into the room
     private const int TurretFromDoor = 5;
+    // From the edge of what a searchlight shows
+    private const int LightFromDoor = 2;
     // Nobody should get hurt who only comes through a door
     private const int CurrentFromDoor = 3;
     // The blast gets nobody in a door, or where players come in
@@ -70,6 +73,7 @@ public class EndlessRoomMap
     private LevelDefinition.Floor[] parts = new LevelDefinition.Floor[0];
     private LevelDefinition.Swap[] swaps = new LevelDefinition.Swap[0];
     private LevelDefinition.Decoration[] decorations = new LevelDefinition.Decoration[0];
+    private LevelDefinition.Searchlight[] lights = new LevelDefinition.Searchlight[0];
     // None in a room with a roof
     private LevelLayout.Rect[] shelters = new LevelLayout.Rect[0];
 
@@ -99,6 +103,12 @@ public class EndlessRoomMap
         return this;
     }
 
+    public EndlessRoomMap WithLights(params LevelDefinition.Searchlight[] own)
+    {
+        lights = own;
+        return this;
+    }
+
     // Storms blow through the whole room, but not under these roofs
     public EndlessRoomMap WithStorm(params LevelLayout.Rect[] roofs)
     {
@@ -114,7 +124,8 @@ public class EndlessRoomMap
         parts = parts.Select(p => new LevelDefinition.Floor(p.Picture, Layout.Width - p.Area.X - p.Area.Width, p.Area.Y, p.Area.Width, p.Area.Height)).ToArray(),
         swaps = swaps.Select(s => new LevelDefinition.Swap(s.From, s.To, Layout.Width - s.Area.X - s.Area.Width, s.Area.Y, s.Area.Width, s.Area.Height)).ToArray(),
         decorations = decorations.Select(d => new LevelDefinition.Decoration(d.Picture, Layout.Width - 1 - d.X, d.Y, d.Upright)).ToArray(),
-        shelters = shelters.Select(s => new LevelLayout.Rect(Layout.Width - s.X - s.Width, s.Y, s.Width, s.Height)).ToArray()
+        shelters = shelters.Select(s => new LevelLayout.Rect(Layout.Width - s.X - s.Width, s.Y, s.Width, s.Height)).ToArray(),
+        lights = lights.Select(l => new LevelDefinition.Searchlight(Layout.Width - 1 - l.Lamp.X, l.Lamp.Y, l.Way.SelectMany(c => new[] { Layout.Width - 1 - c.X, c.Y }).ToArray())).ToArray()
     };
 
     // For the parts of the level builder that make both
@@ -128,6 +139,7 @@ public class EndlessRoomMap
         Swaps = swaps,
         StormAreas = shelters.Length == 0 ? new LevelLayout.Rect[0] : LevelLayout.Cover(WithoutRoof()).ToArray(),
         Shelters = shelters,
+        Searchlights = lights,
         Decorations = decorations
     };
 
@@ -236,6 +248,7 @@ public class EndlessRoomMap
         CheckGas();
         CheckSubway();
         CheckGuards();
+        CheckLights();
         CheckHarbor();
         CheckZone();
 
@@ -334,6 +347,24 @@ public class EndlessRoomMap
                 Check(IsStraight(laser) && laser.SelectMany(Neighbours).Count(c => Layout.At(c) == LevelLayout.Wall) >= 2, $"the lasers at {laser[0]} must go straight from wall to wall");
                 List<LevelLayout.Cell> emitters = Layout.EmittersOf(laser);
                 Check(emitters.Count > 0 && emitters.All(e => Layout.CanBeShot(e, reached)), $"the lasers at {laser[0]} need an emitter that can be shot from in front of them");
+            }
+        }
+
+        void CheckLights()
+        {
+            if (Kind == RoomKind.Safe) Check(Layout.Find(LevelLayout.SearchLamp).Count == 0, "searchlights do not belong in there");
+            foreach (LevelLayout.Cell lamp in Layout.Find(LevelLayout.SearchLamp)) Check(lights.Count(l => l.Lamp.Equals(lamp)) == 1, $"the lamp at {lamp} needs exactly one searchlight");
+            LevelLayout.Rect inside = new LevelLayout.Rect(1 + LevelDefinition.Searchlight.Radius, 1 + LevelDefinition.Searchlight.Radius, Layout.Width - 2 - 2 * LevelDefinition.Searchlight.Radius, Layout.Height - 2 - 2 * LevelDefinition.Searchlight.Radius);
+            foreach (LevelDefinition.Searchlight light in lights)
+            {
+                Check(Layout.At(light.Lamp) == LevelLayout.SearchLamp && light.Way.Length > 1, $"the searchlight at {light.Lamp} needs a lamp and a way");
+                if (light.Way.Length < 2) continue;
+                Check(AsLevel().FloorAt(light.Lamp) is LevelDefinition.Floor field && Layout.Find(LevelLayout.Turret).Any(field.Area.Contains), $"the searchlight at {light.Lamp} has nobody to shoot at what it shows");
+                Check(light.Way.All(inside.Contains), $"the searchlight at {light.Lamp} shines up a wall");
+                Check(doors.SelectMany(d => d.cells).All(c => light.DistanceTo(c) >= LevelDefinition.Searchlight.Radius + LightFromDoor), $"the searchlight at {light.Lamp} shines right behind a door");
+                Check(Layout.FindAny("PZj").All(c => light.DistanceTo(c) > LevelDefinition.Searchlight.Radius), $"the searchlight at {light.Lamp} shines on a terminal, or where players come in");
+                // The guns would do the work
+                Check(Layout.Find(LevelLayout.LockdownSpawn).All(c => light.DistanceTo(c) > LevelDefinition.Searchlight.Radius), $"the searchlight at {light.Lamp} shines on a place where the waves come in");
             }
         }
 
@@ -500,7 +531,7 @@ public class EndlessRoomMap
 
     private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start, LevelLayout.Rect? without = null, string alsoInTheWay = "")
     {
-        const string InTheWay = "# CdsbrNMYIJXOhW=zcqlpi,n4y";
+        const string InTheWay = "# CdsbrNMYIJXOhW=zcqlpi,n4y0";
         HashSet<LevelLayout.Cell> reached = new HashSet<LevelLayout.Cell> { start };
         Queue<LevelLayout.Cell> open = new Queue<LevelLayout.Cell>(reached);
         while (open.Count > 0)

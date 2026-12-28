@@ -402,6 +402,21 @@ public class EndlessVarietyTests
             }
     }
 
+    [Test]
+    public void SearchlightsStayInTheirField()
+    {
+        EndlessRoomMap park = EndlessLooks.Create().First(m => m.Name == "Vehicle Park");
+        List<string> ProblemsWith(params int[] way) => new EndlessRoomMap("Changed", park.Kind, park.Floor, park.Layout.Map.ToArray()).WithLights(new LevelDefinition.Searchlight(14, 9, way)).Validate();
+        Assert.That(ProblemsWith(10, 6, 19, 6, 19, 12, 10, 12), Is.Empty);
+        Assert.That(ProblemsWith(10, 6), Has.Some.Contains("needs a lamp and a way"));
+        Assert.That(ProblemsWith(10, 6, 10, 16), Has.Some.Contains("up a wall"));
+        Assert.That(ProblemsWith(4, 8, 19, 8), Has.Some.Contains("behind a door"));
+        Assert.That(new EndlessRoomMap("Changed", park.Kind, park.Floor, park.Layout.Map.ToArray()).Validate(), Has.Some.Contains("needs exactly one searchlight"));
+
+        foreach (EndlessRoomMap room in EndlessLooks.Create().Where(m => m.AsLevel().Searchlights.Length > 0))
+            Assert.That(room.Mirrored().Validate(), Is.Empty, room.Name);
+    }
+
     // Until the rooms are built again
     [Test]
     public void WithoutAnArenaThereIsAUsualLockdown()

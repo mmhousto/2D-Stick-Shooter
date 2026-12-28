@@ -13,7 +13,7 @@ Tick what works. Write what does not below its section, with the area, the room,
 | Cure Facility | Yes | | | |
 | Harbor | Yes | | | |
 | Exclusion Zone | Yes | | | |
-| Blockade | | | | |
+| Blockade | Yes | | | |
 
 ## Before you start
 
@@ -134,12 +134,22 @@ A good run should be about 30 to 45 minutes.
 - [ ] Mines can be jumped over, and shot
 - [ ] Lockdowns: Blockade Field, Bunker. Boss: Ground Zero
 
+## Blockade
+
+- [ ] The lights stay in their room and never go up a wall, also in rooms far from the start
+- [ ] The guns shoot at what is in the light, zombies too, and at nobody outside of it
+- [ ] There is a way to the terminal past the lights, and time to get out of one
+- [ ] After the terminal guns and lights are green and only shoot at zombies
+- [ ] The guns do not kill so many zombies that the room is boring
+- [ ] The trucks look right next to walls, burn and explode
+- [ ] Lockdowns: The Yard, Position 7. Boss: The Gate
+
 ## Coop
 
 With two machines first, then with four. At least one player should not be the host, and one on another platform.
 
 - [ ] Everybody sees the same rooms, doors, crates and chests
-- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes, turrets, lasers, cables, cranes, mines
+- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes, turrets, lasers, cables, cranes, mines, guns with their lights
 - [ ] Zombies scale with the team, and nobody waits for the others for long
 - [ ] The lockdown brings in who is still shopping or far away, and closes their shop
 - [ ] Who is down comes back after the lockdown, and not after a level up
