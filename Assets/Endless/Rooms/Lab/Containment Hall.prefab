@@ -5462,8 +5462,7 @@ MonoBehaviour:
   piles:
   - {fileID: 2466010015667344637}
   - {fileID: 3750147507120966364}
-  chests:
-  - {x: 8.5, y: 0.5, z: 0}
+  chests: []
   secret:
     wall: {fileID: 0}
     way: {fileID: 0}

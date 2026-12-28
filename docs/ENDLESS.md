@@ -12,10 +12,10 @@ An area takes 3 to 5 minutes. The score is the number of areas cleared.
 
 | Part | What happens | How long |
 |---|---|---|
-| 1. Explore | 3 to 5 rooms with zombies, props to break, a chest and maybe a hidden room | 90 to 150 s |
+| 1. Explore | 3 to 5 rooms with zombies, props to break and maybe a hidden room | 90 to 150 s |
 | 2. Lockdown | The team starts it at the terminal when it wants to. Doors shut, waves come | 60 to 90 s |
-| 3. Cleared | Everybody who is down comes back. Scrap for all, the chest of the lockdown opens | At once |
-| 4. Safe room | Shop, no zombies. The door to the next area is open from the start | As long as each player likes |
+| 3. Cleared | Everybody who is down comes back. Scrap for all | At once |
+| 4. Safe room | A chest, the shop, no zombies. The door to the next area is open from the start | As long as each player likes |
 
 **Why nobody waits:** the safe room stays open behind the team until the next lockdown starts. Who is ready goes ahead and explores, who still shops comes later. The lockdown pulls everybody in, like in the story, also those who are away from the keyboard.
 
@@ -199,9 +199,10 @@ All prices go up by a fifth of these every five areas.
 
 | Chest | Where |
 |---|---|
-| Of the area | In one of the rooms to explore |
-| Of the lockdown | In the lockdown room. It opens once the area is cleared |
-| Hidden | In a hidden room, one tier better |
+| For the lockdown | In the safe room behind it, not in the one where the run starts |
+| Hidden | In some hidden rooms, one tier better |
+
+**Everybody starts with two common Blasters.** They are a bit weaker than those of the story, the shop makes them better.
 
 - Two of each weapon fit. The worst of three becomes scrap: 15, 25, 40, 60 or 100, by its tier.
 - After four chests without a rare one or better, the next is one. Chests get better every five areas.
@@ -212,7 +213,7 @@ All prices go up by a fifth of these every five areas.
 | Ware | Price by the tier it gets |
 |---|---|
 | Weapon of this safe room, once for each player | 100, 160, 260, 400, 600 |
-| Next tier of the Blaster, for both hands | Rare 180, epic 320, legendary 500 |
+| Next tier of the Blaster, for both hands | Uncommon 90, rare 180, epic 320, legendary 500 |
 | Two of the same tier into one of the next | 30, 60, 100, 150 from uncommon to legendary |
 
 **What legendary ones do** is as in the table [above](#weapon-tiers). The fire of the Shotblaster burns for 3 seconds and does not push zombies back.

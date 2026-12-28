@@ -10,10 +10,10 @@ public class WeaponStock
     // The better one first
     private readonly List<WeaponTier>[] tiers;
 
-    public WeaponStock(int weapons)
+    public WeaponStock(int weapons, WeaponTier first = WeaponTier.Uncommon)
     {
         tiers = Enumerable.Range(0, weapons).Select(i => new List<WeaponTier>()).ToArray();
-        for (int i = 0; i < MostOfAKind; i++) tiers[0].Add(WeaponTier.Uncommon);
+        for (int i = 0; i < MostOfAKind; i++) tiers[0].Add(first);
     }
 
     public WeaponStock Copy()

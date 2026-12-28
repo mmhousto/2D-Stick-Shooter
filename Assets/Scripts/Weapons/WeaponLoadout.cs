@@ -32,7 +32,8 @@ public class WeaponLoadout
     // How much more than usual every weapon can hold, from upgrades
     private float reserve = 1f;
 
-    public WeaponLoadout(IReadOnlyList<AmmoLimits> limits) : this(limits, new WeaponStock(limits.Count))
+    // First: how good the two are that players start with
+    public WeaponLoadout(IReadOnlyList<AmmoLimits> limits, WeaponTier first = WeaponTier.Uncommon) : this(limits, new WeaponStock(limits.Count, first))
     {
     }
 

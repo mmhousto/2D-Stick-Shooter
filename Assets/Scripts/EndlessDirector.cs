@@ -1169,7 +1169,7 @@ public class EndlessDirector : NetworkBehaviour
         if (now.Phase != shown.Phase)
         {
             if (now.Phase == Phase.Warning) ObjectiveDisplay.ShowMessage("LOCKDOWN\nThe door is about to shut. Everybody is brought in.", rules.secondsBeforeLockdown);
-            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{rules.scrap.ForArea(now.Area)} scrap. The chest is open.", 4f);
+            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{rules.scrap.ForArea(now.Area)} scrap. A chest waits in the safe room.", 4f);
         }
         if (now.Relics > shown.Relics) ObjectiveDisplay.ShowMessage("A RELIC\nIt gives everybody a point for an upgrade.", 5f);
         shown = now;

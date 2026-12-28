@@ -27,7 +27,7 @@ public class ScrapRules
     // Each list goes from common to legendary
     public int[] weaponPrices = { 100, 160, 260, 400, 600 };
     // For the next tier of the first weapon. It starts as an uncommon one.
-    public int[] blasterPrices = { 0, 0, 180, 320, 500 };
+    public int[] blasterPrices = { 0, 90, 180, 320, 500 };
     // For what two of the tier below become
     public int[] mergePrices = { 0, 30, 60, 100, 150 };
     // What a weapon that is left over turns into

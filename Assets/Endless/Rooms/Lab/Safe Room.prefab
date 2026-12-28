@@ -2769,7 +2769,8 @@ MonoBehaviour:
   - {x: -4.5, y: -1.5, z: 0}
   - {x: 4.5, y: -1.5, z: 0}
   piles: []
-  chests: []
+  chests:
+  - {x: -0.5, y: -2.5, z: 0}
   secret:
     wall: {fileID: 0}
     way: {fileID: 0}

@@ -97,6 +97,17 @@ public class WeaponTierTests
     }
 
     [Test]
+    public void EndlessStartsWithCommonBlasters()
+    {
+        Assert.That(new EndlessArsenal(WEAPONS).Stock.Of(Blaster), Is.EqualTo(new[] { WeaponTier.Common, WeaponTier.Common }));
+        WeaponLoadout loadout = new WeaponLoadout(new[] { new AmmoLimits(0, 0, 0) }, EndlessArsenal.FirstTier);
+        Assert.That(loadout.TierFor(Hand.Left, Blaster), Is.EqualTo(WeaponTier.Common));
+        Assert.That(loadout.Copy().TierFor(Hand.Right, Blaster), Is.EqualTo(WeaponTier.Common));
+        for (WeaponTier tier = WeaponTier.Uncommon; tier <= WeaponTier.Legendary; tier++)
+            Assert.That(ScrapRules.Of(new ScrapRules().blasterPrices, tier), Is.GreaterThan(0));
+    }
+
+    [Test]
     public void ACopyDoesNotChangeWithTheOriginal()
     {
         WeaponLoadout loadout = Create(), copy = loadout.Copy();

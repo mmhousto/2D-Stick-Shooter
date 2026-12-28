@@ -47,7 +47,7 @@ public class EndlessRoom : MonoBehaviour
     [Tooltip("Crates and barrels that touch. A run leaves some of them out.")]
     public GameObject[] piles = new GameObject[0];
 
-    [Tooltip("Only in a lockdown room")]
+    [Tooltip("Only in a safe room")]
     public Vector3[] chests = new Vector3[0];
     [Tooltip("Its way is empty in rooms without one")]
     public Secret secret = new Secret();
@@ -57,7 +57,7 @@ public class EndlessRoom : MonoBehaviour
     private const int HIDDEN_AMMO = 3;
     private const float APART = 1.1f;
     // In each area. They decide which dice they get.
-    private const int FOUND = 0, OF_LOCKDOWN = 1, HIDDEN = 2;
+    private const int FOUND = 0, FOR_LOCKDOWN = 1, HIDDEN = 2;
 
     public RoomShape Shape() => new RoomShape
     {
@@ -96,7 +96,9 @@ public class EndlessRoom : MonoBehaviour
         List<Vector3> places = loot.ToList();
         dice.Shuffle(places);
         for (int i = 0; i < plan.Loot.Count && i < places.Count; i++) Place(plan.Loot[i], places[i], area, FOUND, parts);
-        foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, OF_LOCKDOWN, parts);
+        // For what the team did, so there is none where the run starts
+        if (area > 0 && kind == RoomKind.Safe)
+            foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, FOR_LOCKDOWN, parts);
         if (secret.way != null) SetUpSecret(plan.Secret, area, parts);
     }
 
@@ -135,7 +137,7 @@ public class EndlessRoom : MonoBehaviour
             chest.area = area;
             chest.number = number;
             chest.better = number == HIDDEN ? 1 : 0;
-            chest.isOfLockdown = number == OF_LOCKDOWN;
+            chest.isForLockdown = number == FOR_LOCKDOWN;
         }
         return placed;
     }

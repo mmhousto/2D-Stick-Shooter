@@ -45,6 +45,8 @@ public static class WeaponLoot
 // What the server knows about the weapons of one player
 public class EndlessArsenal
 {
+    public const WeaponTier FirstTier = WeaponTier.Common;
+
     public readonly WeaponStock Stock;
     private int badChests;
     // The last shop they bought the weapon of
@@ -52,7 +54,7 @@ public class EndlessArsenal
 
     public EndlessArsenal(int weapons)
     {
-        Stock = new WeaponStock(weapons);
+        Stock = new WeaponStock(weapons, FirstTier);
     }
 
     // Better: that many tiers more than usual

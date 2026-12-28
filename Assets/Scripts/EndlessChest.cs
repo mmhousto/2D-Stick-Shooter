@@ -12,11 +12,11 @@ public class EndlessChest : InteractableObject
     // That many tiers more than usual
     [NonSerialized] public int better;
     // Shut until the lockdown of its area is over
-    [NonSerialized] public bool isOfLockdown;
+    [NonSerialized] public bool isForLockdown;
 
     private Light2D glow;
 
-    public bool IsLocked => isOfLockdown && (EndlessDirector.Instance == null || !EndlessDirector.Instance.IsOver(area));
+    public bool IsLocked => isForLockdown && (EndlessDirector.Instance == null || !EndlessDirector.Instance.IsOver(area));
 
     protected override bool CanInteract() => EndlessDirector.Instance != null && !IsLocked;
 
@@ -28,7 +28,7 @@ public class EndlessChest : InteractableObject
     // Lights up when it can be opened. The others do not care, and hidden ones are kept dark by their room.
     private void Update()
     {
-        if (isOfLockdown && glow != null && glow.enabled == IsLocked) glow.enabled = !IsLocked;
+        if (isForLockdown && glow != null && glow.enabled == IsLocked) glow.enabled = !IsLocked;
     }
 
     protected override void OnActivated()

@@ -3032,8 +3032,7 @@ MonoBehaviour:
   - {fileID: 1284884337433739183}
   - {fileID: 7030362788766308788}
   - {fileID: 553762326535904519}
-  chests:
-  - {x: 9.5, y: -0.5, z: 0}
+  chests: []
   secret:
     wall: {fileID: 0}
     way: {fileID: 0}

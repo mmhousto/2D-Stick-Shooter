@@ -147,7 +147,7 @@ public class EndlessRoomMap
         CheckCount(LevelLayout.PlayerSpawn, Kind != RoomKind.Explore, 4);
         CheckCount(LevelLayout.LockdownTerminal, Kind == RoomKind.Lockdown, 1);
         CheckCount(Upgrades, Kind == RoomKind.Safe, 1);
-        CheckCount(Chest, Kind == RoomKind.Lockdown, 1);
+        CheckCount(Chest, Kind == RoomKind.Safe, 1);
         CheckSecret();
         void CheckCount(char letter, bool isNeeded, int fewest)
         {

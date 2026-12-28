@@ -53,7 +53,12 @@ public class PlayerWeapons : NetworkBehaviour
     {
         input = GetComponent<GetPlayerInput>();
         shooting = GetComponent<PlayerShoot>();
-        loadout = new WeaponLoadout(catalog.Select(w => new AmmoLimits(w.foundAmmo, w.maxAmmo, w.boxAmmo)).ToList());
+        loadout = CreateLoadout(WeaponTier.Uncommon);
+    }
+
+    private WeaponLoadout CreateLoadout(WeaponTier first)
+    {
+        return new WeaponLoadout(catalog.Select(w => new AmmoLimits(w.foundAmmo, w.maxAmmo, w.boxAmmo)).ToList(), first);
     }
 
     private void Start()
@@ -61,6 +66,8 @@ public class PlayerWeapons : NetworkBehaviour
         if (IsLocal)
         {
             Local = this;
+            // Not in Awake, only now it is certain which mode this is
+            if (RunProgress.IsEndless) loadout = CreateLoadout(EndlessArsenal.FirstTier);
             loadout = RunProgress.Loadout(loadout);
         }
         ShowHeld(Hand.Left);

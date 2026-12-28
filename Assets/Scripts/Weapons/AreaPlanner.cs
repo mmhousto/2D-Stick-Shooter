@@ -199,14 +199,13 @@ public class AreaPlanner
         return a.X < b.X + sizeB.Width && b.X < a.X + sizeA.Width && a.Y < b.Y + sizeB.Height && b.Y < a.Y + sizeA.Height;
     }
 
-    // Nobody runs dry on the way: there is always ammo in the open. The best things are in the rooms aside.
+    // Nobody runs dry on the way: there is always ammo in the open. More is in the rooms aside. Chests are only in hidden rooms and safe rooms.
     private void PlaceLoot(PlannedArea area, Dice dice)
     {
         List<PlannedRoom> along = area.Explore.Where(r => !r.IsAside).ToList();
         List<PlannedRoom> aside = area.Explore.Where(r => r.IsAside).ToList();
         if (aside.Count == 0) aside = along;
 
-        Add(area.Number == 1 ? along : aside, LootKind.Chest);
         Add(along, LootKind.Ammo);
         Add(aside, LootKind.Health);
         if (area.Number > 1) Add(aside, LootKind.Ammo);

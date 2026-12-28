@@ -104,7 +104,7 @@ public class EndlessAreaTests
                 List<LootKind> loot = area.Rooms.SelectMany(r => r.Loot).ToList();
                 Assert.That(explore.Where(r => !r.IsAside).SelectMany(r => r.Loot).Contains(LootKind.Ammo), "ammo on the way");
                 Assert.That(loot.Count(l => l == LootKind.Health), Is.EqualTo(1));
-                Assert.That(loot.Count(l => l == LootKind.Chest), Is.EqualTo(1));
+                Assert.That(loot, Has.No.Member(LootKind.Chest), "only in hidden rooms and safe rooms");
                 Assert.That(loot, Has.No.Member(LootKind.Relic));
             }
         }
