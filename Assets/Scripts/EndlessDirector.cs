@@ -240,7 +240,7 @@ public class EndlessDirector : NetworkBehaviour
     private BossSquare BossOf(int area) => rules.bosses[(area / AreaPlanner.AreasInSector - 1) % rules.bosses.Length];
 
     private int ScrapFor(Status now) => Mathf.RoundToInt(rules.scrap.ForArea(now.Area) * ScrapFactor(now) * (HasBoss(now.Area) ? rules.scrapForBoss : 1)
-        * (PlanOf(now.Area).Extra == WayExtra.MoreScrap ? rules.scrapBehindDoor : 1));
+        * (PlanOf(now.Area).Extra == WayExtra.MoreScrap || PlanOf(now.Area).Extra == WayExtra.Both ? rules.scrapBehindDoor : 1));
 
     // ---- What happens: server or solo
 
@@ -404,6 +404,7 @@ public class EndlessDirector : NetworkBehaviour
         {
             case WayExtra.BetterChest: return "A better chest";
             case WayExtra.MoreScrap: return $"Scrap x{rules.scrapBehindDoor} for clearing it";
+            case WayExtra.Both: return $"A better chest, scrap x{rules.scrapBehindDoor}";
             case WayExtra.Supplies: return "More ammo and health";
             default: return "";
         }

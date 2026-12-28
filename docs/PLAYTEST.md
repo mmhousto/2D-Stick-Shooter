@@ -14,6 +14,7 @@ Tick what works. Write what does not below its section, with the area, the room,
 | Harbor | Yes | | | |
 | Exclusion Zone | Yes | | | |
 | Blockade | Yes | | | |
+| Government Lab | Yes | | | |
 
 ## Before you start
 
@@ -143,6 +144,18 @@ A good run should be about 30 to 45 minutes.
 - [ ] The guns do not kill so many zombies that the room is boring
 - [ ] The trucks look right next to walls, burn and explode
 - [ ] Lockdowns: The Yard, Position 7. Boss: The Gate
+
+## Government Lab
+
+To see it at once, choose it in the test settings. In usual runs a door leads there from area 15 on, in 1 of 4 choices.
+
+- [ ] It is harder than the others, but not unfair: there is time to see what is in a room
+- [ ] Cold Store: the mines are seen in the dark
+- [ ] Production Hall: there is a way out of the light, also through the water
+- [ ] A usual run past area 15: the console says THE GOVERNMENT LAB, a twist, and "A better chest, scrap x2"
+- [ ] Behind that door both come: more scrap for the first area, and a better chest after it
+- [ ] The other door never leads there
+- [ ] Lockdowns: Security Core, Dispatch. Boss: Last Chamber
 
 ## Coop
 

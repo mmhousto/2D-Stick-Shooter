@@ -124,7 +124,7 @@ public class EndlessRoom : MonoBehaviour
         for (int i = 0; i < plan.Loot.Count && i < places.Count; i++) Place(plan.Loot[i], places[i], area, FOUND, parts);
         // For what the team did, so there is none where the run starts
         if (area > 0 && kind == RoomKind.Safe)
-            foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, FOR_LOCKDOWN, parts, of.HasBoss || of.Extra == WayExtra.BetterChest);
+            foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, FOR_LOCKDOWN, parts, of.HasBoss || of.Extra == WayExtra.BetterChest || of.Extra == WayExtra.Both);
         if (secret.way != null) SetUpSecret(plan.Secret, area, parts);
     }
 

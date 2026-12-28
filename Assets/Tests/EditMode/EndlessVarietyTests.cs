@@ -160,12 +160,42 @@ public class EndlessVarietyTests
                 Assert.That(area.Ways[0].Door, Is.Not.EqualTo(area.Ways[1].Door));
                 Assert.That(area.Ways[0].Extra, Is.Not.EqualTo(area.Ways[1].Extra));
                 WayOut hard = area.Ways.Single(w => w.IsHard);
-                Assert.That(hard.Extra, Is.EqualTo(WayExtra.BetterChest).Or.EqualTo(WayExtra.MoreScrap));
+                Assert.That(hard.Extra, hard.Look == AreaPlanner.RareLook ? Is.EqualTo(WayExtra.Both) : Is.EqualTo(WayExtra.BetterChest).Or.EqualTo(WayExtra.MoreScrap));
                 foreach (WayOut one in area.Ways) seen.Add($"{one.Look} {one.Extra} {one.IsHard}");
             }
         }
-        // Two extras for the hard one and three for the other, in each look but the first
-        Assert.That(seen.Count, Is.EqualTo(5 * (AreaPlanner.LooksOf(shapes).Count - 1)));
+        // Two extras for the hard one and three for the other, in each look but the first. The rare one is always the same.
+        Assert.That(seen.Count, Is.EqualTo(5 * (AreaPlanner.LooksOf(shapes).Count - 2) + 1));
+    }
+
+    [Test]
+    public void TheRareLookOnlyComesLateAndNobodyHasToGoThere()
+    {
+        List<RoomShape> shapes = Shapes();
+        int offered = 0, choices = 0;
+        for (int seed = 1; seed <= RUNS; seed++)
+        {
+            AreaPlanner planner = new AreaPlanner(shapes, seed);
+            foreach (PlannedArea area in Enumerable.Range(1, AREAS).Select(i => planner.Next(seed % 2)).Where(a => a.Ways.Count > 0))
+            {
+                List<WayOut> rare = area.Ways.Where(w => w.Look == AreaPlanner.RareLook).ToList();
+                if (area.Number < 15) Assert.That(rare, Is.Empty, $"run {seed}, area {area.Number}");
+                if (area.Look == AreaPlanner.RareLook) Assert.That(rare, Is.Empty, "not twice in a row");
+                Assert.That(rare.Count, Is.LessThan(2));
+                Assert.That(rare.All(w => w.IsHard && w.Extra == WayExtra.Both));
+                if (area.Number < 15 || area.Look == AreaPlanner.RareLook) continue;
+                choices++;
+                offered += rare.Count;
+            }
+        }
+        Assert.That(offered / (float)choices, Is.InRange(0.18f, 0.32f));
+
+        // Without a choice nobody ends up there by accident
+        AreaPlanner straight = new AreaPlanner(shapes.Where(s => !s.HasTwoWays).ToList(), 3);
+        Assert.That(Enumerable.Range(0, 50).Select(i => straight.Next().Look), Has.None.EqualTo(AreaPlanner.RareLook));
+        // Until its rooms are built
+        AreaPlanner before = new AreaPlanner(shapes.Where(s => s.Look != AreaPlanner.RareLook).ToList(), 3);
+        Assert.That(Enumerable.Range(0, 50).SelectMany(i => before.Next().Ways).All(w => w.Look != AreaPlanner.RareLook && w.Extra != WayExtra.Both));
     }
 
     [Test]

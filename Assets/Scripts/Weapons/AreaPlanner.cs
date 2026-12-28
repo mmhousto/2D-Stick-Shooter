@@ -37,7 +37,8 @@ public class RoomShape
 public enum LootKind { Ammo, Health, Chest, Relic }
 
 // What a team gets in the first area behind a door it has chosen
-public enum WayExtra { None, BetterChest, MoreScrap, Supplies }
+// Both are the first two at once, only the rare look has that.
+public enum WayExtra { None, BetterChest, MoreScrap, Supplies, Both }
 
 // One of the two doors at the end of a sector
 public class WayOut
@@ -92,6 +93,12 @@ public class AreaPlanner
 {
     // Each sector ends with a boss
     public const int AreasInSector = 5;
+    // Everything of the others at once. It only comes late, not in each run, and a run never has to go there.
+    public const string RareLook = "GovernmentLab";
+    // The third boss
+    public const int FirstRareChoice = 3 * AreasInSector;
+    // How often one of the doors leads there from then on, in percent
+    private const int RARE = 25;
     private const int TRIES = 40;
     private const int AMMO_FOR_BOSS = 2;
     // The areas with a hidden room, in percent. Some have no place for one.
@@ -102,8 +109,8 @@ public class AreaPlanner
     private static readonly LootKind[] IN_SECRETS = { LootKind.Chest, LootKind.Chest, LootKind.Ammo, LootKind.Health, LootKind.Relic };
 
     private readonly IReadOnlyList<RoomShape> shapes;
-    // In the order they come
-    private readonly List<string> looks;
+    // In the order they come, and the same without the rare one
+    private readonly List<string> looks, usual;
     private readonly int seed;
     // Where the first sector is, a place in the looks
     private readonly int firstLook;
@@ -116,6 +123,7 @@ public class AreaPlanner
         this.shapes = shapes;
         this.seed = seed;
         looks = LooksOf(shapes);
+        usual = looks.Where(look => look != RareLook).ToList();
         this.firstLook = firstLook;
         last = Start(shapes);
     }
@@ -130,7 +138,7 @@ public class AreaPlanner
     private static bool StartsSector(int area) => (area - 1) % AreasInSector == 0;
 
     // The order without a choice
-    private string LookOf(int area) => looks[(firstLook + (area - 1) / AreasInSector) % looks.Count];
+    private string LookOf(int area) => area <= AreasInSector ? looks[firstLook] : usual[(firstLook + (area - 1) / AreasInSector) % usual.Count];
 
     // Area 0 is only a safe room, the same one in each run
     public static PlannedArea Start(IReadOnlyList<RoomShape> shapes)
@@ -165,16 +173,20 @@ public class AreaPlanner
     private void AddWays(PlannedArea area, Dice dice)
     {
         // Everybody has seen enough of the first look, each run starts there
-        List<string> others = looks.Skip(1).Where(look => look != area.Look).ToList();
+        List<string> others = usual.Skip(1).Where(look => look != area.Look).ToList();
         dice.Shuffle(others);
         if (others.Count == 0) others.Add(area.Look);
-        if (others.Count == 1) others.Add(area.Look == looks[0] ? others[0] : area.Look);
+        if (others.Count == 1) others.Add(area.Look == looks[0] || area.Look == RareLook ? others[0] : area.Look);
         WayExtra high = dice.Range(0, 2) == 0 ? WayExtra.BetterChest : WayExtra.MoreScrap;
         WayExtra other = dice.Range(0, 2) == 0 ? WayExtra.Supplies : high == WayExtra.BetterChest ? WayExtra.MoreScrap : WayExtra.BetterChest;
         int hard = dice.Range(0, 2);
         List<int> doors = area.Safe.Open.Where(door => shapes[area.Safe.Shape].Doors[door].side == Side.East).ToList();
         for (int i = 0; i < 2; i++)
             area.Ways.Add(new WayOut { Door = doors[i], Look = others[i], Extra = i == hard ? high : other, IsHard = i == hard });
+
+        if (area.Number < FirstRareChoice || area.Look == RareLook || !looks.Contains(RareLook) || dice.Range(0, 100) >= RARE) return;
+        area.Ways[hard].Look = RareLook;
+        area.Ways[hard].Extra = WayExtra.Both;
     }
 
     private PlannedArea Try(int number, Dice dice, bool straight)

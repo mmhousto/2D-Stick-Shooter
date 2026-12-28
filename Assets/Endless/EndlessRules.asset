@@ -234,6 +234,9 @@ MonoBehaviour:
   - look: Blockade
     title: THE BLOCKADE
     tip: "The guns only see what the lights show, zombies too. Their terminal turns both to your side."
+  - look: GovernmentLab
+    title: THE GOVERNMENT LAB
+    tip: "Everything you have met so far, all at once. Look twice before you walk into a room."
   bosses:
   - {fileID: 5521907730418300090, guid: 344924176e0f4a90b87255676304e52f, type: 3}
   - {fileID: 5521907730418300090, guid: 0b945ac6ce614cc28170bbad87d4aa91, type: 3}

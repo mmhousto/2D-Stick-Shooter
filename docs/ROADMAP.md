@@ -313,6 +313,7 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 - [x] Step 4g, the Harbor look: water with torn cables, cranes, a bridge to extra loot, an arena and a safe room of its own. Still to do in Unity: build the rooms again
 - [x] Step 4h, the Exclusion Zone look: mines, ash storms with shelters, an arena and a safe room of its own. Still to do in Unity: build the rooms again
 - [x] Step 4i, the Blockade look: searchlights and guns with a terminal, an arena and a safe room of its own. The Maglev gets no look. Still to do in Unity: build the rooms again
+- [x] Step 4j, the Government Lab as a rare look from the third boss on: everything of the others at once, behind the harder door. Still to do in Unity: build the rooms again
 - [ ] Step 5: daily runs (one result per day and player, the day comes from the server), records, start later, stop and go on
 - [ ] Once all looks are made: playtest solo and in coop with [PLAYTEST.md](PLAYTEST.md), then tune the numbers
 

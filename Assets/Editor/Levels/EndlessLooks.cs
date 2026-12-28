@@ -11,7 +11,8 @@ public static class EndlessLooks
         .Concat(In(CureFacilityRooms.Look, CureFacilityRooms.Create()))
         .Concat(In(HarborRooms.Look, HarborRooms.Create()))
         .Concat(In(ExclusionZoneRooms.Look, ExclusionZoneRooms.Create()))
-        .Concat(In(BlockadeRooms.Look, BlockadeRooms.Create())).ToArray();
+        .Concat(In(BlockadeRooms.Look, BlockadeRooms.Create()))
+        .Concat(In(GovernmentLabRooms.Look, GovernmentLabRooms.Create())).ToArray();
 
     private static EndlessRoomMap[] In(string look, EndlessRoomMap[] maps)
     {

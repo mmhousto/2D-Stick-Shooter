@@ -1,6 +1,6 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 with all eight looks, the rest is a plan. What to look at in a playtest is in [PLAYTEST.md](PLAYTEST.md). Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 with all nine looks, the rest is a plan. What to look at in a playtest is in [PLAYTEST.md](PLAYTEST.md). Numbers are a first guess, to change in playtests.
 
 **To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`, `QuarantineRooms.cs` or `StreetsRooms.cs`.
 
@@ -31,7 +31,7 @@ Five areas are a sector. It has the look and the dangers of one story level, and
 - The level tests check each room: it can be crossed, no gap is too narrow, each door fits each other door.
 - Only two areas exist at the same time. The old one goes when the lockdown shuts the door, so a long run does not get slower.
 
-What each look brings: the Lab barrels and nests, the Quarantine gas and sleepers, the Streets cars and fuel, the Subway trains and darkness, the Cure Facility turrets and lasers, the Harbor water and cables, the Exclusion Zone mines and storms, the Blockade searchlights. The Maglev is one long line, so it gets no look here.
+What each look brings: the Lab barrels and nests, the Quarantine gas and sleepers, the Streets cars and fuel, the Subway trains and darkness, the Cure Facility turrets and lasers, the Harbor water and cables, the Exclusion Zone mines and storms, the Blockade searchlights. The Maglev is one long line, so it gets no look here. The Government Lab has nothing new, but everything at once: it is the rare look for teams that come far.
 
 ## Scaling
 
@@ -149,7 +149,7 @@ Each one can be played:
 3. **Weapons** (built, to playtest): tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
 4. **Variety**, in two parts:
    - Bosses, twists, challenges (built, to playtest).
-   - More looks: the Quarantine, the Streets, the Subway, the Cure Facility, the Harbor, the Exclusion Zone and the Blockade are built, and the two doors (to playtest).
+   - More looks: the Quarantine, the Streets, the Subway, the Cure Facility, the Harbor, the Exclusion Zone, the Blockade and the rare Government Lab are built, and the two doors (to playtest).
 5. **Daily run, records, start later, stop and go on**, then the numbers.
 
 ## What step 1 has
@@ -275,7 +275,7 @@ The server watches all of them, and decides whether there is a second chest.
 - Walking up to a door does not choose it, so nobody does it by accident. It takes Interact at the console.
 - The server decides which one was first, and only takes one from the safe room the team is in. Everybody gets the choice as one bit, and builds the same rooms from it.
 - The next area is only built after the choice, that takes a moment. The door opens once all machines are done.
-- Its rooms are the Junction, the Transfer Hall, the Bus Terminal, the Interchange, the Lift Lobby, the Ferry Terminal, the Gatehouse and the Border Crossing. Their mirrored version is upside down, or the doors would be in the west.
+- Its rooms are the Junction, the Transfer Hall, the Bus Terminal, the Interchange, the Lift Lobby, the Ferry Terminal, the Gatehouse, the Border Crossing and the Handover. Their mirrored version is upside down, or the doors would be in the west.
 - The same number of a run gives the same doors. What is behind them depends on what was chosen.
 
 | In the Quarantine | What it does |
@@ -343,6 +343,24 @@ No light shines right behind a door, or where the waves of a lockdown come in.
 
 Its rooms: Culvert, No Man's Land, Watchpost, Trench, Vehicle Park, Ammunition Depot, Kill Zone and Motor Pool. Lockdowns in the Yard and in Position 7, the boss at the Gate, the safe room is the Clean Room. Four have a hidden room: the Watchpost, the Trench, the Ammunition Depot and the Kill Zone.
 
+**The Government Lab is rare.** From the third boss on (area 15) the harder one of the two doors leads there in 1 of 4 choices. Like each harder door it always has a twist, and it is the only one that pays with a better chest and more scrap. The other door leads somewhere else, so nobody has to go. Never twice in a row. The numbers are `FirstRareChoice` and `RARE` in `AreaPlanner.cs`.
+
+| Room | What is in it |
+|---|---|
+| Great Hall | Turrets, two pools with torn cables |
+| Press Office | Mines, extra loot behind lasers, hidden room |
+| Cold Store | Dark, sleepers, mines, hidden room |
+| Flooded Pumps | Water, a cable, steam, hidden room |
+| Test Ward | Gas, glass, sleepers, mines |
+| Research Floor | A turret, steam |
+| Production Hall | Searchlights, guns, mines, water, hidden room |
+| Dark Canteen | Dark, steam, water, hidden room |
+| Security Core, a lockdown | Turrets, steam, mines |
+| Dispatch, a lockdown | Two pools with cables, mines |
+| Last Chamber, the boss | Mines, water |
+
+The safe room is the Last Stop.
+
 Cars are not network objects here, like the crates and barrels: the server counts what is left of them, see `RoomProp`.
 
 **Another look** is a file like `QuarantineRooms.cs`, one line in `EndlessLooks.cs`, and its name and tip under **Looks** in `EndlessRules.asset`. The level tests check that it has everything: 8 rooms, 2 lockdowns, an arena, a safe room, and one with two ways on.
@@ -355,7 +373,7 @@ Where to change things:
 |---|---|
 | Zombies, waves, health, when a type joins | `Assets/Endless/EndlessRules.asset` |
 | Bosses, twists, challenges | **Bosses**, and **Waves** in `Assets/Endless/EndlessRules.asset` |
-| Rooms | `LabRooms.cs`, `QuarantineRooms.cs`, `StreetsRooms.cs`, `SubwayRooms.cs`, `CureFacilityRooms.cs`, `HarborRooms.cs`, `ExclusionZoneRooms.cs` and `BlockadeRooms.cs` in `Assets/Editor/Levels`, the letters are explained in `EndlessRoomMap.cs` |
+| Rooms | `LabRooms.cs`, `QuarantineRooms.cs`, `StreetsRooms.cs`, `SubwayRooms.cs`, `CureFacilityRooms.cs`, `HarborRooms.cs`, `ExclusionZoneRooms.cs`, `BlockadeRooms.cs` and `GovernmentLabRooms.cs` in `Assets/Editor/Levels`, the letters are explained in `EndlessRoomMap.cs` |
 | How many rooms, what lies in them | `AreaPlanner.cs` |
 | Scrap and prices | **Scrap** in `Assets/Endless/EndlessRules.asset` |
 | Damage and ammo of the tiers | `WeaponTier.cs` |
