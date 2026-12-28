@@ -12,6 +12,9 @@ public class ObjectiveDisplay : MonoBehaviour
     // Room for three lines, the longest objective has that many
     private static readonly Vector2 OBJECTIVE_SIZE = new Vector2(640f, 150f);
 
+    // The health bar ends at 156, the weapons at 160
+    private const float MESSAGE_BOTTOM = 176f;
+
     private static ObjectiveDisplay instance;
     private HudPanel objectivePanel;
     private HudPanel messagePanel;
@@ -29,8 +32,8 @@ public class ObjectiveDisplay : MonoBehaviour
 
         objectivePanel = HudPanel.Create(canvas.transform, "Objective", Vector2.up, Vector2.up, new Vector2(30f, -30f), 600f, 24f)
             .WithFixedSize(OBJECTIVE_SIZE, "ObjectivePanel");
-        // Hangs down from a quarter of the screen height. The interact prompt goes below it, the player's bars to the left.
-        messagePanel = HudPanel.Create(canvas.transform, "Story Message", new Vector2(0.5f, 0.25f), new Vector2(0.5f, 1f), Vector2.zero, 840f, 24f)
+        // Stands on a line above the interact prompt, the player's bars and the weapons, and grows upward. A long note never reaches them.
+        messagePanel = HudPanel.Create(canvas.transform, "Story Message", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, MESSAGE_BOTTOM), 840f, 24f)
             .WithPicture("MessagePanel");
 
         SetObjective(firstObjective);

@@ -10,13 +10,15 @@ public class AmmoGauge : MonoBehaviour
     private const float HEIGHT = 130f;
     private const float GAP = 10f;
     private const float MARGIN = 30f;
-    private const float BAR_WIDTH = WIDTH - 32f;
+    // The places for these are drawn into the panel, see Tools/Art/Hud/WeaponPanel.svg
+    private const float BAR_WIDTH = 198f, BAR_HEIGHT = 12f, BAR_Y = -43f;
+    private const float TITLE_Y = 47f;
+    private const float NUMBERS_X = 53f, NUMBERS_WIDTH = 86f;
     private const float LOW = 0.25f;
     private static readonly Color FULL_COLOR = new Color(1f, 0.6f, 0.18f);
     private static readonly Color LOW_COLOR = new Color(1f, 0.3f, 0.25f);
     // Fills up instead of running out, so it does not look like ammo
     private static readonly Color COLD_COLOR = new Color(0.85f, 0.88f, 0.92f);
-    private static readonly Color BAR_BACKGROUND = new Color(0f, 0f, 0f, 0.5f);
 
     private class Side
     {
@@ -49,20 +51,20 @@ public class AmmoGauge : MonoBehaviour
     private static Side AddSide(RectTransform parent, string title, float x, Sprite unlimited)
     {
         Image background = AddImage("Hand", parent, new Vector2(x, 0f), new Vector2(WIDTH, HEIGHT), HudPanel.BACKGROUND);
+        MenuUI.Dress(background, "WeaponPanel");
         RectTransform panel = background.rectTransform;
         Side side = new Side();
 
-        AddText(panel, 16f, new Vector2(0f, 49f)).text = title;
-        side.icon = AddImage("Weapon", panel, new Vector2(-54f, 4f), new Vector2(104f, 60f), Color.white);
+        AddText(panel, 16f, new Vector2(0f, TITLE_Y)).text = title;
+        side.icon = AddImage("Weapon", panel, new Vector2(-43f, -2f), new Vector2(94f, 52f), Color.white);
         side.icon.preserveAspect = true;
-        side.count = AddText(panel, 26f, new Vector2(56f, 4f));
-        side.count.rectTransform.sizeDelta = new Vector2(110f, 60f);
-        side.unlimited = AddImage("Unlimited", panel, new Vector2(56f, 4f), new Vector2(64f, 32f), Color.white);
+        side.count = AddText(panel, 26f, new Vector2(NUMBERS_X, 9f));
+        side.count.rectTransform.sizeDelta = new Vector2(NUMBERS_WIDTH, 50f);
+        side.unlimited = AddImage("Unlimited", panel, new Vector2(NUMBERS_X, 6f), new Vector2(60f, 30f), Color.white);
         side.unlimited.sprite = unlimited;
         side.unlimited.preserveAspect = true;
 
-        AddImage("Bar Background", panel, new Vector2(0f, -47f), new Vector2(BAR_WIDTH, 10f), BAR_BACKGROUND);
-        side.bar = AddImage("Bar", panel, new Vector2(-BAR_WIDTH / 2f, -47f), new Vector2(BAR_WIDTH, 10f), FULL_COLOR);
+        side.bar = AddImage("Bar", panel, new Vector2(-BAR_WIDTH / 2f, BAR_Y), new Vector2(BAR_WIDTH, BAR_HEIGHT), FULL_COLOR);
         // Shrinks toward the left
         side.bar.rectTransform.pivot = new Vector2(0f, 0.5f);
         return side;
@@ -103,7 +105,7 @@ public class AmmoGauge : MonoBehaviour
 
         float left = isUnlimited ? 1f : (float)ammo / max;
         Color color = left <= LOW ? LOW_COLOR : FULL_COLOR;
-        side.count.text = $"{ammo}<size=50%> / {max}</size>";
+        side.count.text = $"{ammo}\n<size=50%>/ {max}</size>";
         side.count.color = left <= LOW ? LOW_COLOR : Color.white;
         ShowBar(side, left, color);
     }
@@ -120,7 +122,7 @@ public class AmmoGauge : MonoBehaviour
 
         side.unlimited.enabled = !isOverheated;
         side.count.enabled = isOverheated;
-        side.count.text = "<size=60%>COOLING</size>";
+        side.count.text = "<size=50%>COOLING</size>";
         side.count.color = LOW_COLOR;
         ShowBar(side, heat, isOverheated ? LOW_COLOR : Color.Lerp(COLD_COLOR, LOW_COLOR, heat));
     }
@@ -128,6 +130,6 @@ public class AmmoGauge : MonoBehaviour
     private static void ShowBar(Side side, float part, Color color)
     {
         side.bar.color = color;
-        side.bar.rectTransform.sizeDelta = new Vector2(BAR_WIDTH * part, 10f);
+        side.bar.rectTransform.sizeDelta = new Vector2(BAR_WIDTH * part, BAR_HEIGHT);
     }
 }

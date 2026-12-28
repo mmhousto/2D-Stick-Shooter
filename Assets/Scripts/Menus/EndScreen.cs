@@ -76,15 +76,12 @@ public class EndScreen : MonoBehaviour
         instance.WaitForButtons(SECONDS_BEFORE_BUTTONS);
     }
 
-    // Fills the whole screen, whatever shape that has. What does not fit is cut off, not squeezed.
     private static void AddScenery(Transform root, string picture)
     {
         Image scenery = MenuUI.Picture(root, Vector2.zero, Vector2.zero, picture);
         if (scenery.sprite == null) return;
         scenery.color = DIMMED;
-        AspectRatioFitter fitter = scenery.gameObject.AddComponent<AspectRatioFitter>();
-        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-        fitter.aspectRatio = scenery.sprite.rect.width / scenery.sprite.rect.height;
+        scenery.gameObject.AddComponent<ScreenBackground>();
     }
 
     private void ShowStats()
