@@ -21,6 +21,11 @@ using System.Linq;
 //   i  a turret, 2x2, with one terminal (j) in the same part of the room that turns it against the zombies. Never close to a door.
 //   g  lasers from wall to wall. They go off once the emitters (e) closest to them are shot, which works through them.
 //      Nothing that is needed to go on can be behind them.
+//   ~  shallow water, slows everybody down. A zombie can wait in it (E), nothing else.     n  a torn cable next to one pool of it,
+//      now and then all of that pool is under current, or when the cable is shot
+//   ,  deep water, nobody gets through, but shots fly over it     4  a container, 4x2 or 2x4
+//   %  where a crane drops its container, 6x3 or 3x6. The closest console (y) is its own.     +  the same in deep water, it stays there as
+//      a bridge. Nothing that is needed to go on can be behind it.
 //   w  in a safe room with two ways on: the console next to each of them, that says where it leads
 //   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
@@ -28,13 +33,15 @@ public class EndlessRoomMap
 {
     public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Way = 'w', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpuijge";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpuijge~,n4%y+";
     // What players can jump over
     private const string Low = "Cdsbr";
-    private const string Walkable = ".DE$PVutj";
-    private const string BossWouldIgnore = "CdsbrNMIJXOcfqltpuijge";
+    private const string Walkable = ".DE$PVutj~%";
+    private const string BossWouldIgnore = "CdsbrNMIJXOcfqltpuijge,n4%y+";
     // They should not shoot at somebody who only looks into the room
     private const int TurretFromDoor = 5;
+    // Nobody should get hurt who only comes through a door
+    private const int CurrentFromDoor = 3;
     // Rows between a track and a door
     private const int TrackFromDoor = 2;
     private const int FarthestValve = 6, WidestWayIntoGas = 4;
@@ -204,6 +211,7 @@ public class EndlessRoomMap
         CheckGas();
         CheckSubway();
         CheckGuards();
+        CheckHarbor();
 
         // Nobody can shoot out of a safe room
         int innerDoors = 0;
@@ -303,6 +311,47 @@ public class EndlessRoomMap
             }
         }
 
+        void CheckHarbor()
+        {
+            bool IsCloseToDoor(LevelLayout.Cell cell) => doors.SelectMany(d => d.cells).Any(c => (c.X - cell.X) * (c.X - cell.X) + (c.Y - cell.Y) * (c.Y - cell.Y) < CurrentFromDoor * CurrentFromDoor);
+
+            if (Kind == RoomKind.Safe) Check(Layout.FindAny("~,n%y+").Count == 0, "water, cables and cranes do not belong in there");
+            foreach (List<LevelLayout.Cell> container in Layout.Groups(LevelLayout.Container))
+                Check(IsBlock(container, 4, 2), $"the container at {container[0]} must be 4x2 or 2x4 tiles");
+
+            List<List<LevelLayout.Cell>> pools = Layout.Pools();
+            // The tile below them would be dry
+            foreach (LevelLayout.Cell cell in Layout.FindAny("$PZTKXOCr"))
+                Check(Neighbours(cell).Count(c => Layout.At(c) == LevelLayout.ShallowWater) < 3, $"only zombies can stand in the water, not the '{Layout.At(cell)}' at {cell}");
+            foreach (LevelLayout.Cell cable in Layout.Find(LevelLayout.TornCable))
+            {
+                List<List<LevelLayout.Cell>> touching = pools.Where(p => p.Any(Neighbours(cable).Contains)).ToList();
+                Check(touching.Count == 1, $"the torn cable at {cable} must hang into exactly one pool");
+                foreach (List<LevelLayout.Cell> pool in touching)
+                {
+                    Check(!pool.Any(IsCloseToDoor), $"the pool with the cable at {cable} is too close to a door");
+                    Check(Layout.Find(LevelLayout.TornCable).Count(c => pool.Any(Neighbours(c).Contains)) == 1, $"the pool of the cable at {cable} has more than one");
+                }
+            }
+
+            foreach (List<LevelLayout.Cell> zone in Layout.DropZones())
+            {
+                Check(IsBlock(zone, LevelLayout.DropLength, LevelLayout.DropWidth), $"the drop zone at {zone[0]} must be {LevelLayout.DropLength}x{LevelLayout.DropWidth} or {LevelLayout.DropWidth}x{LevelLayout.DropLength} tiles");
+                Check(!zone.Any(IsCloseToDoor), $"the drop zone at {zone[0]} is too close to a door");
+                Check(Layout.CranesOf(zone).Count == 1, $"the drop zone at {zone[0]} needs exactly one crane");
+            }
+            List<LevelLayout.Cell> cranes = Layout.Find(LevelLayout.Crane);
+            Check(cranes.Count == 0 || Layout.DropZones().Count > 0, "a crane needs a place to drop its container on");
+            HashSet<LevelLayout.Cell> reached = WalkFrom(Layout, doors[0].cells[1], null, "+");
+            foreach (LevelLayout.Cell crane in cranes) Check(Neighbours(crane).Any(reached.Contains), $"the crane at {crane} cannot be reached");
+            if (Layout.Find(LevelLayout.Bridge).Count == 0) return;
+            Check(Layout.FindAny("DEVPZju").All(reached.Contains), "something that is needed is behind the bridge");
+            Check(Kind != RoomKind.Explore || Layout.Find(Loot).Any(reached.Contains), "there must also be a place for ammo in front of the bridge");
+        }
+
+        bool IsBlock(List<LevelLayout.Cell> group, int length, int width) => group.Count == length * width
+            && (group.All(new LevelLayout.Rect(group[0].X, group[0].Y, length, width).Contains) || group.All(new LevelLayout.Rect(group[0].X, group[0].Y, width, length).Contains));
+
         void CheckGas()
         {
             foreach (LevelLayout.Cell valve in Layout.Find(LevelLayout.GasValve))
@@ -363,7 +412,7 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfwtuj")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfwtuj~%+")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }
@@ -396,7 +445,7 @@ public class EndlessRoomMap
 
     private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start, LevelLayout.Rect? without = null, string alsoInTheWay = "")
     {
-        const string InTheWay = "# CdsbrNMYIJXOhW=zcqlpi";
+        const string InTheWay = "# CdsbrNMYIJXOhW=zcqlpi,n4y";
         HashSet<LevelLayout.Cell> reached = new HashSet<LevelLayout.Cell> { start };
         Queue<LevelLayout.Cell> open = new Queue<LevelLayout.Cell>(reached);
         while (open.Count > 0)

@@ -134,6 +134,9 @@ public static partial class LevelBuilder
             PlaceTracks();
             PlaceSteamPipes();
             PlaceFuseBoxes();
+            PlaceWater();
+            PlaceContainers();
+            PlaceCranes();
             PlaceTurrets();
             PlaceLasers();
             foreach (LaserGrid grid in root.GetComponentsInChildren<LaserGrid>(true))

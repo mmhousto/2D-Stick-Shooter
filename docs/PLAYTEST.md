@@ -11,7 +11,7 @@ Tick what works. Write what does not below its section, with the area, the room,
 | Streets | Yes | | | |
 | Subway | Yes | | | |
 | Cure Facility | Yes | | | |
-| Harbor | | | | |
+| Harbor | Yes | | | |
 | Exclusion Zone | | | | |
 | Blockade | | | | |
 
@@ -110,12 +110,24 @@ A good run should be about 30 to 45 minutes.
 - [ ] The crates on rails roll the way the arrow shows, also in the mirrored rooms
 - [ ] Lockdowns: Containment, Loading Bay. Boss: Subject Zero
 
+## Harbor
+
+- [ ] Shallow water slows players, zombies and the boss
+- [ ] The pool of a torn cable sparks before it hurts, and there is time to get out
+- [ ] A shot at the cable sets it off, and it kills zombies in the water
+- [ ] Waiting zombies stand where they should, none in deep water
+- [ ] The container of a crane falls inside its marked area, also in rooms far from the start
+- [ ] Nobody is stuck in or behind a container that is on the ground
+- [ ] Canal: the crane drops the bridge, and both players and zombies can cross it
+- [ ] Nobody gets into deep water, also not with a jump. Shots fly over it
+- [ ] Lockdowns: Freight Dock, Container Quay. Boss: Drowned Dock, it breaks the pillars there
+
 ## Coop
 
 With two machines first, then with four. At least one player should not be the host, and one on another platform.
 
 - [ ] Everybody sees the same rooms, doors, crates and chests
-- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes, turrets, lasers
+- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes, turrets, lasers, cables, cranes
 - [ ] Zombies scale with the team, and nobody waits for the others for long
 - [ ] The lockdown brings in who is still shopping or far away, and closes their shop
 - [ ] Who is down comes back after the lockdown, and not after a level up
@@ -144,6 +156,7 @@ With two machines first, then with four. At least one player should not be the h
 - [ ] Level 3: cars, fuel, dumpsters
 - [ ] Level 4: trains, pipes, and both dark rooms with their fuse boxes
 - [ ] Level 5: turrets, lasers and the plates
+- [ ] Level 6: water, cables, cranes and the bridge
 
 ## What was found
 

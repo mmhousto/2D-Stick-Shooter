@@ -102,6 +102,9 @@ public class EndlessRoom : MonoBehaviour
         // These are places in the world, and the room was only put there now
         foreach (Train train in GetComponentsInChildren<Train>(true)) train.track.position += (Vector2)transform.position;
         foreach (FuseBox box in GetComponentsInChildren<FuseBox>(true)) box.room.position += (Vector2)transform.position;
+        foreach (Crane crane in GetComponentsInChildren<Crane>(true)) crane.area.position += (Vector2)transform.position;
+        foreach (Water pool in GetComponentsInChildren<Water>(true))
+            for (int i = 0; i < pool.areas.Length; i++) pool.areas[i].position += (Vector2)transform.position;
 
         for (int i = 0; i < doors.Length; i++)
             if (plan.Open.Contains(i)) doors[i].plug.SetActive(false);

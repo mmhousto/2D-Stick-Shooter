@@ -342,6 +342,27 @@ public class EndlessVarietyTests
         Assert.That(ProblemsWith("Guard Post", 1, "e", "j"), Is.Not.Empty, "nobody gets to the terminal");
     }
 
+    [Test]
+    public void WaterAndCranesNeedTheirPlace()
+    {
+        List<string> ProblemsWith(string name, int row, string from, string to)
+        {
+            EndlessRoomMap room = EndlessLooks.Create().First(m => m.Name == name);
+            string[] map = room.Layout.Map.ToArray();
+            Assert.That(map[row], Does.Contain(from));
+            map[row] = map[row].Replace(from, to);
+            return new EndlessRoomMap("Changed", room.Kind, room.Floor, map).Validate();
+        }
+        Assert.That(ProblemsWith("Quay", 1, "n", "$"), Is.Empty, "a pool without a cable is only water");
+        Assert.That(ProblemsWith("Quay", 7, ".....E", "...n.E"), Has.Some.Contains("exactly one pool"));
+        Assert.That(ProblemsWith("Slipway", 8, "~~E~~", "~~$~~"), Has.Some.Contains("only zombies"));
+        Assert.That(ProblemsWith("Container Yard", 1, "y", "."), Has.Some.Contains("exactly one crane"));
+        Assert.That(ProblemsWith("Container Yard", 6, "%%%%%%", "%%%%%."), Has.Some.Contains("must be 6x3"));
+        Assert.That(ProblemsWith("Canal", 2, "$", "E"), Has.Some.Contains("behind the bridge"));
+        Assert.That(ProblemsWith("Drowned Dock", 12, "~", ","), Has.Some.Contains("only pillars"));
+        Assert.That(ProblemsWith("Customs House", 6, "...", "~~~"), Has.Some.Contains("do not belong in there"));
+    }
+
     // Until the rooms are built again
     [Test]
     public void WithoutAnArenaThereIsAUsualLockdown()
