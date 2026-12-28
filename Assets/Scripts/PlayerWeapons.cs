@@ -34,6 +34,10 @@ public class PlayerWeapons : NetworkBehaviour
     // One for each hand, in the order of Hand. It keeps cooling down while the hand holds something else.
     private readonly WeaponHeat[] heat = { new WeaponHeat(), new WeaponHeat() };
     private static bool explainedHeat;
+    // Part of all the heat it can take, for each kill
+    private const float HEAT_LOST_BY_KILL = 0.25f;
+    // One shot can kill several, but there is only one to give back
+    private int shotsToGiveBack;
     private AmmoGauge gauge;
     private readonly float[] heldFor = new float[2];
     private GetPlayerInput input;
@@ -116,6 +120,62 @@ public class PlayerWeapons : NetworkBehaviour
         ObjectiveDisplay.ShowMessage($"{weapon.displayName} in your {HandName(hand)} hand.\n{tip}", 6f);
     }
 
+    // ---- Tiers, in Endless
+
+    public bool CanUse(Weapon weapon, WeaponTier tier) => Has(weapon, out int index) && loadout.CanUse(index, tier);
+    public bool CanMerge(Weapon weapon) => Has(weapon, out int index) && loadout.CanMerge(index);
+    public WeaponTier BestOf(Weapon weapon) => loadout.BestOf(Array.IndexOf(catalog, weapon));
+    public WeaponTier TierOf(Hand hand) => loadout.TierFor(hand, loadout.Equipped(hand));
+    public WeaponTier BlasterTier => loadout.BestOf(0);
+    public bool CanImproveBlaster => loadout.CanImproveFirst;
+    public void ImproveBlaster() => loadout.ImproveFirst();
+
+    private bool Has(Weapon weapon, out int index)
+    {
+        index = Array.IndexOf(catalog, weapon);
+        return index >= 0;
+    }
+
+    // Null when it is in no hand: one of three was left over, or there is no such weapon
+    public Hand? Take(Weapon weapon, WeaponTier tier, out WeaponTier? leftOver)
+    {
+        leftOver = null;
+        if (!Has(weapon, out int index)) return null;
+        Hand? hand = loadout.Take(index, tier, out leftOver);
+        LetGo();
+        if (hand != null) ShowHeld(hand.Value);
+        return hand;
+    }
+
+    public void Merge(Weapon weapon)
+    {
+        if (!Has(weapon, out int index) || !loadout.Merge(index)) return;
+        LetGo();
+        ShowHeld(Hand.Left);
+    }
+
+    public void CountShot(WeaponSpecial special)
+    {
+        if (special == WeaponSpecial.GivesShotsBack) shotsToGiveBack = Mathf.Min(shotsToGiveBack + 1, 2);
+    }
+
+    // The server says that a legendary weapon of this player killed something
+    public void RewardKill(WeaponSpecial special)
+    {
+        int weapon = Array.FindIndex(catalog, one => one.special == special);
+        if (weapon < 0) return;
+        if (special == WeaponSpecial.CoolsWithKills)
+        {
+            foreach (Hand hand in new[] { Hand.Left, Hand.Right })
+                if (loadout.Equipped(hand) == weapon) heat[(int)hand].Lose(HEAT_LOST_BY_KILL);
+        }
+        else if (special == WeaponSpecial.GivesShotsBack && shotsToGiveBack > 0)
+        {
+            shotsToGiveBack--;
+            loadout.GiveBack(weapon, 1);
+        }
+    }
+
     public bool NeedsAmmo => loadout.NeedsAmmo();
     public void TakeAmmoBox() => loadout.TakeAmmoBox();
     public bool UsesAmmo => loadout.UsesAmmo();
@@ -187,6 +247,8 @@ public class PlayerWeapons : NetworkBehaviour
         bool getsHot = catalog[weapon].heatPerShot > 0f;
         if (getsHot) gauge.ShowHeat(hand, catalog[weapon], warmth.Heat, warmth.IsOverheated);
         else gauge.Show(hand, catalog[weapon], loadout.Ammo(weapon), loadout.MaxAmmo(weapon));
+        // In the story all are the same
+        gauge.ShowStars(hand, RunProgress.IsEndless ? WeaponTiers.StarsOf(TierOf(hand)) : 0);
         shooting.Glow(hand, getsHot ? warmth.Heat : 0f);
     }
 
@@ -232,12 +294,13 @@ public class PlayerWeapons : NetworkBehaviour
     private WeaponWheel.Entry EntryFor(Hand hand, int weapon)
     {
         bool isBlocked = !loadout.IsFree(hand, weapon);
+        string tier = RunProgress.IsEndless ? $"{loadout.TierFor(hand, weapon)}\n" : "";
         return new WeaponWheel.Entry
         {
             weapon = catalog[weapon],
             isBlocked = isBlocked,
-            detail = isBlocked ? $"in your {HandName(Other(hand))} hand"
-                : loadout.IsUnlimited(weapon) ? "unlimited" : $"{loadout.Ammo(weapon)} / {loadout.MaxAmmo(weapon)}"
+            detail = tier + (isBlocked ? $"in your {HandName(Other(hand))} hand"
+                : loadout.IsUnlimited(weapon) ? "unlimited" : $"{loadout.Ammo(weapon)} / {loadout.MaxAmmo(weapon)}")
         };
     }
 

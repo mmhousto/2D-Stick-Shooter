@@ -7,7 +7,8 @@ public class EndlessRooms : ScriptableObject
     public EndlessRoom[] rooms = new EndlessRoom[0];
     public GameObject healthStation;
     public GameObject ammoPickup;
-    public GameObject weaponPickup;
+    public GameObject chest;
+    public GameObject relic;
     [Tooltip("The first is the one everybody has")]
     public Weapon[] weapons = new Weapon[0];
 }

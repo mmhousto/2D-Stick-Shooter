@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -18,7 +19,8 @@ public class SecretRoom : MonoBehaviour
     [Tooltip("Of the things in there. They would shine through the walls and give it away.")]
     public Light2D[] glows = new Light2D[0];
 
-    private bool isRevealed;
+    // Somebody was in there
+    public bool IsRevealed { get; private set; }
 
     private void OnEnable()
     {
@@ -36,6 +38,14 @@ public class SecretRoom : MonoBehaviour
         foreach (Light2D glow in glows) glow.enabled = false;
     }
 
+    // For what is only put in there while playing. Its light waits like the others.
+    public void Hide(GameObject thing)
+    {
+        if (!thing.TryGetComponent(out Light2D glow)) return;
+        glow.enabled = false;
+        glows = glows.Append(glow).ToArray();
+    }
+
     // Also after somebody found it
     public static bool IsIn(Vector2 position)
     {
@@ -47,11 +57,11 @@ public class SecretRoom : MonoBehaviour
     // Every peer looks for itself, players stand at the same place everywhere
     private void Update()
     {
-        if (isRevealed) return;
+        if (IsRevealed) return;
         foreach (Health player in Health.Players)
         {
             if (player.IsDead || !area.Contains((Vector2)player.transform.position)) continue;
-            isRevealed = true;
+            IsRevealed = true;
             StartCoroutine(Reveal());
             return;
         }

@@ -19,6 +19,8 @@ public static partial class LevelBuilder
     private const string EndlessFolder = "Assets/Endless";
     private const string RoomList = EndlessFolder + "/EndlessRooms.asset";
     private const string HealthStationPath = EndlessFolder + "/Health Station.prefab";
+    private const string ChestPath = EndlessFolder + "/Chest.prefab";
+    private const string RelicPath = EndlessFolder + "/Relic.prefab";
 
     [MenuItem("ZombSquare/Build Endless Rooms")]
     private static void BuildEndlessRooms()
@@ -45,9 +47,12 @@ public static partial class LevelBuilder
             EndlessRoomMap mirrored = map.Mirrored();
             rooms.Add(new Run(mirrored.AsLevel(LabRooms.Look)).BuildRoom(mirrored, workshop, $"{folder}/{map.Name} Mirrored.prefab"));
         }
-        GameObject station = new Run(maps[0].AsLevel(LabRooms.Look)).BuildHealthStation(workshop, HealthStationPath);
+        Run single = new Run(maps[0].AsLevel(LabRooms.Look));
+        GameObject station = single.BuildUsable<HealthStation>(workshop, HealthStationPath, "HealthStation", HealthStationColor, "HealthStationEmpty", Color.black);
+        GameObject chest = single.BuildUsable<EndlessChest>(workshop, ChestPath, "WeaponChest", LockdownDoorColor, "WeaponChestOpen", Color.black);
+        GameObject relic = single.BuildUsable<EndlessRelic>(workshop, RelicPath, "Relic", RelicColor, "RelicFound", RelicColor);
 
-        SaveRoomList(rooms, station);
+        SaveRoomList(rooms, station, chest, relic);
         AssetDatabase.SaveAssets();
         SetUpEndlessScene();
         Debug.Log($"Built {rooms.Count} rooms in {folder} and put them into {EndlessScene}.");
@@ -60,7 +65,7 @@ public static partial class LevelBuilder
         return folder;
     }
 
-    private static void SaveRoomList(List<EndlessRoom> rooms, GameObject station)
+    private static void SaveRoomList(List<EndlessRoom> rooms, GameObject station, GameObject chest, GameObject relic)
     {
         // Keeps its id when it is there already
         EndlessRooms list = AssetDatabase.LoadAssetAtPath<EndlessRooms>(RoomList);
@@ -72,7 +77,8 @@ public static partial class LevelBuilder
         list.rooms = rooms.ToArray();
         list.healthStation = station;
         list.ammoPickup = Load<GameObject>(AmmoPickupPath);
-        list.weaponPickup = Load<GameObject>(WeaponPickupPath);
+        list.chest = chest;
+        list.relic = relic;
         list.weapons = new[] { "Blaster", "Shotblaster", "SubmachineBlaster", "AssaultBlaster", "SniperBlaster" }
             .Select(name => Load<Weapon>($"Assets/Weapons/{name}.asset")).ToArray();
         EditorUtility.SetDirty(list);
@@ -133,6 +139,8 @@ public static partial class LevelBuilder
             room.loot = PlacesOf(EndlessRoomMap.Loot);
             room.waveSpawns = PlacesOf(LevelLayout.LockdownSpawn);
             room.players = PlacesOf(LevelLayout.PlayerSpawn);
+            room.chests = PlacesOf(EndlessRoomMap.Chest);
+            if (map.SecretRoom() != null) room.secret = AddSecret(map, room);
 
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.LockdownTerminal))
                 Usable<EndlessTerminal>("Lockdown Terminal", WorldOf(cell), "LockdownTerminal", LockdownDoorColor, "LockdownTerminalAlarm", AlarmColor);
@@ -140,14 +148,55 @@ public static partial class LevelBuilder
             return Save(path).GetComponent<EndlessRoom>();
         }
 
-        public GameObject BuildHealthStation(Scene workshop, string path)
+        // Something players use, as a prefab that is put into the rooms while playing
+        public GameObject BuildUsable<T>(Scene workshop, string path, string picture, Color glow, string usedPicture, Color usedGlow) where T : InteractableObject
         {
             scene = workshop;
             LoadShared();
             root = new GameObject("Workbench").transform;
-            root = Usable<HealthStation>("Health Station", Vector3.zero, "HealthStation", HealthStationColor, "HealthStationEmpty").transform;
+            GameObject workbench = root.gameObject;
+            root = Usable<T>(Path.GetFileNameWithoutExtension(path), Vector3.zero, picture, glow, usedPicture, usedGlow).transform;
             root.SetParent(null, true);
+            Object.DestroyImmediate(workbench);
             return Save(path);
+        }
+
+        // Everything is there twice: the way in, and the wall that is in its place when nothing is hidden. See EndlessRoom.SetUp.
+        private EndlessRoom.Secret AddSecret(EndlessRoomMap map, EndlessRoom room)
+        {
+            (List<LevelLayout.Cell> inside, List<LevelLayout.Cell> way) = map.SecretRoom().Value;
+            EndlessRoom.Secret secret = new EndlessRoom.Secret { wall = BuildBarrier("Secret Wall", way, Picture("Wall"), Color.white) };
+            LevelLayout.Cell corner = inside[0], end = inside[inside.Count - 1];
+            secret.room = PlaceSecretRoom(new LevelLayout.Rect(corner.X, corner.Y, end.X - corner.X + 1, end.Y - corner.Y + 1));
+
+            if (layout.At(way[0]) == LevelLayout.HiddenPassage)
+            {
+                secret.passage = PlaceHiddenPassage(way);
+                secret.way = secret.passage.gameObject;
+            }
+            else
+            {
+                secret.way = BuildBarrier("Cracked Wall", way, Picture("CrackedWall"), Color.white);
+                secret.way.AddComponent<CrackedWall>();
+                // In the order of the map, like the piles of the room
+                List<List<LevelLayout.Cell>> piles = layout.GroupsOfAny(EndlessRoomMap.Piles);
+                List<LevelLayout.Cell> opener = map.PileFor(way);
+                secret.pile = room.piles[piles.FindIndex(pile => pile.Contains(opener[0]))];
+            }
+
+            // Scratches lead away from it, past what stands in front of it
+            Vector2 outwards = Center(way) - Center(inside);
+            outwards = Mathf.Abs(outwards.x) > Mathf.Abs(outwards.y) ? new Vector2(Mathf.Sign(outwards.x), 0f) : new Vector2(0f, Mathf.Sign(outwards.y));
+            Vector3 place = Center(way) + (Vector3)outwards * (secret.passage != null ? 2f : 1f);
+            GameObject marks = Picture("Secret Clue", place, Picture("Scratches"), -1);
+            // Drawn as if the wall was on its left
+            marks.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(outwards.y, outwards.x) * Mathf.Rad2Deg);
+            Glow(marks, LampColor, 2.2f);
+            SecretClue clue = marks.AddComponent<SecretClue>();
+            clue.room = secret.room;
+            clue.glow = marks.GetComponent<Light2D>();
+            secret.clue = marks;
+            return secret;
         }
 
         // Over the old one if there is one, so whatever points to it still does

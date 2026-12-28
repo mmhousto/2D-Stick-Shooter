@@ -22,6 +22,9 @@ public class Weapon : ScriptableObject
     [Tooltip("How many enemies a shot goes through before it stops in the next one")]
     public int pierces;
 
+    [Tooltip("What only a legendary one can do, in Endless")]
+    public WeaponSpecial special;
+
     [Header("Sound")]
     [Tooltip("Empty: the one on the player")]
     public AudioClip shotSound;

@@ -25,6 +25,10 @@ public class PlayerShoot : NetworkBehaviour
     private const float SWITCH_SECONDS = 0.2f;
     // About as far as the screen shows
     private const float ASSIST_RANGE = 14f;
+    // For legendary weapons that do something with one of ten shots
+    private const int SHOTS_UNTIL_SPECIAL = 10;
+    // Through two, and it stops in the third
+    private const int SPECIAL_PIERCES = 2;
     private static readonly Color HOT = new Color(1f, 0.4f, 0.25f);
 
     private class Gun
@@ -35,6 +39,7 @@ public class PlayerShoot : NetworkBehaviour
         public SpriteRenderer sprite;
         public Weapon weapon;
         public float wait;
+        public int shots;
         public Coroutine shot;
     }
 
@@ -109,6 +114,7 @@ public class PlayerShoot : NetworkBehaviour
         if (gun.shot != null) StopCoroutine(gun.shot);
         gun.wait = Mathf.Max(gun.wait, SWITCH_SECONDS);
         gun.weapon = weapon;
+        gun.shots = 0;
         gun.sprite.GetComponent<Animator>().runtimeAnimatorController = weapon.animations;
         PlaceMuzzle(gun);
     }
@@ -243,13 +249,25 @@ public class PlayerShoot : NetworkBehaviour
         // Two of a kind share their ammo, the other hand may have taken the last shot
         if (!weapons.SpendAmmo(gun.hand)) return;
         weapons.HeatUp(gun.hand);
+        gun.shots++;
+        WeaponSpecial special = SpecialOf(gun);
+        weapons.CountShot(special);
 
         Vector3 position = ClearStart(gun.muzzle.position);
         float angle = gun.muzzle.eulerAngles.z;
         if (gun.weapon.pellets == 1) angle += Random.Range(-0.5f, 0.5f) * gun.weapon.spread;
 
-        Shoot(gun.weapon, position, angle, true);
-        if (IsSpawned) ShootRpc((byte)weapons.Held(gun.hand), position, angle);
+        Shoot(gun.weapon, special, WeaponTiers.DamageOf(gun.weapon.damage, weapons.TierOf(gun.hand)), position, angle, true);
+        if (IsSpawned) ShootRpc((byte)weapons.Held(gun.hand), (byte)special, position, angle);
+    }
+
+    // Of the shot that leaves right now
+    WeaponSpecial SpecialOf(Gun gun)
+    {
+        if (weapons.TierOf(gun.hand) != WeaponTier.Legendary) return WeaponSpecial.None;
+        WeaponSpecial special = gun.weapon.special;
+        bool isOneOfTen = special == WeaponSpecial.Pierces || special == WeaponSpecial.Explodes;
+        return isOneOfTen && gun.shots % SHOTS_UNTIL_SPECIAL != 0 ? WeaponSpecial.None : special;
     }
 
     // Long barrels reach into a wall or an enemy right in front of the player. The shot then starts just before it.
@@ -263,13 +281,13 @@ public class PlayerShoot : NetworkBehaviour
     }
 
     [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Owner)]
-    void ShootRpc(byte weaponIndex, Vector3 position, float angle)
+    void ShootRpc(byte weaponIndex, byte special, Vector3 position, float angle)
     {
         Weapon weapon = weapons.Find(weaponIndex);
-        if (weapon != null) Shoot(weapon, position, angle, false);
+        if (weapon != null) Shoot(weapon, (WeaponSpecial)special, 0, position, angle, false);
     }
 
-    void Shoot(Weapon weapon, Vector3 position, float angle, bool dealsDamage)
+    void Shoot(Weapon weapon, WeaponSpecial special, int damage, Vector3 position, float angle, bool dealsDamage)
     {
         SleepingZombie.Hear(position, SleepingZombie.GUNFIRE);
         if (bulletPool == null) return;
@@ -285,8 +303,10 @@ public class PlayerShoot : NetworkBehaviour
             float offset = weapon.pellets > 1 ? ((float)i / (weapon.pellets - 1) - 0.5f) * weapon.spread : 0f;
             Bullet clone = bulletPool.bulletPool.Get();
             clone.dealsDamage = dealsDamage;
-            clone.damage = weapon.damage;
-            clone.pierces = weapon.pierces;
+            clone.damage = damage;
+            clone.pierces = special == WeaponSpecial.Pierces ? Mathf.Max(weapon.pierces, SPECIAL_PIERCES) : weapon.pierces;
+            clone.special = special;
+            clone.ShowSpecial();
             clone.transform.position = position;
             clone.transform.rotation = Quaternion.Euler(0, 0, angle + offset);
             clone.rb.AddForce(clone.transform.right * SHOT_STRENGTH, ForceMode2D.Impulse);

@@ -21,6 +21,7 @@ MonoBehaviour:
   pellets: 1
   spread: 0
   muzzle: 0.48
+  special: 1
   maxAmmo: 0
   foundAmmo: 0
   boxAmmo: 0

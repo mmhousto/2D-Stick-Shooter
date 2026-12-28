@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 public enum Hand { Left, Right }
 
@@ -21,29 +22,30 @@ public readonly struct AmmoLimits
 // in either hand, but only in both once the player owns two. Weapon 0 is the exception, players start with two.
 public class WeaponLoadout
 {
-    private const int MaxCopies = 2;
     private const float ReservePerUpgrade = 1.2f;
 
     private readonly IReadOnlyList<AmmoLimits> limits;
-    private readonly int[] copies;
+    private readonly WeaponStock stock;
     private readonly int[] ammo;
     private readonly int[] equipped = new int[2];
     private readonly List<int> owned = new List<int> { 0 };
     // How much more than usual every weapon can hold, from upgrades
     private float reserve = 1f;
 
-    public WeaponLoadout(IReadOnlyList<AmmoLimits> limits)
+    public WeaponLoadout(IReadOnlyList<AmmoLimits> limits) : this(limits, new WeaponStock(limits.Count))
+    {
+    }
+
+    private WeaponLoadout(IReadOnlyList<AmmoLimits> limits, WeaponStock stock)
     {
         this.limits = limits;
-        copies = new int[limits.Count];
+        this.stock = stock;
         ammo = new int[limits.Count];
-        copies[0] = MaxCopies;
     }
 
     public WeaponLoadout Copy()
     {
-        WeaponLoadout copy = new WeaponLoadout(limits);
-        copies.CopyTo(copy.copies, 0);
+        WeaponLoadout copy = new WeaponLoadout(limits, stock.Copy());
         ammo.CopyTo(copy.ammo, 0);
         equipped.CopyTo(copy.equipped, 0);
         copy.reserve = reserve;
@@ -55,36 +57,65 @@ public class WeaponLoadout
     // In the order of the list of all weapons, so the wheel does not depend on what was found first
     public IReadOnlyList<int> Owned => owned;
     public int Equipped(Hand hand) => equipped[(int)hand];
-    public bool CanTake(int weapon) => copies[weapon] < MaxCopies;
+    public bool CanTake(int weapon) => stock.Count(weapon) < WeaponStock.MostOfAKind;
+
+    // Only different in Endless
+    public bool CanUse(int weapon, WeaponTier tier) => stock.CanUse(weapon, tier);
+    public bool CanMerge(int weapon) => stock.CanMerge(weapon);
+    public WeaponTier BestOf(int weapon) => stock.Of(weapon)[0];
+    public bool CanImproveFirst => stock.CanImproveFirst;
+    public void ImproveFirst() => stock.ImproveFirst();
+
+    // Nobody has to choose: one hand always gets the better one, and with two of a kind that is the right hand
+    public WeaponTier TierFor(Hand hand, int weapon)
+    {
+        IReadOnlyList<WeaponTier> own = stock.Of(weapon);
+        bool isInOtherHand = equipped[1 - (int)hand] == weapon;
+        return own[isInOtherHand && hand == Hand.Left ? own.Count - 1 : 0];
+    }
 
     // Two of a kind share their ammo, and can hold twice as much
     public int Ammo(int weapon) => ammo[weapon];
-    public int MaxAmmo(int weapon) => (int)Math.Round(limits[weapon].Max * copies[weapon] * reserve);
+    public int MaxAmmo(int weapon) => (int)Math.Round(limits[weapon].Max * stock.Of(weapon).Sum(WeaponTiers.AmmoOf) * reserve);
     public bool IsUnlimited(int weapon) => limits[weapon].Max == 0;
     public bool HasAmmo(int weapon) => IsUnlimited(weapon) || ammo[weapon] > 0;
 
     // Goes in the right hand, or in the left when the right one already holds the same
-    public Hand? Take(int weapon)
-    {
-        if (!CanTake(weapon)) return null;
+    public Hand? Take(int weapon) => CanTake(weapon) ? Take(weapon, WeaponTier.Uncommon, out _) : null;
 
-        if (copies[weapon]++ == 0)
+    // Null when the player had two already. Then one of the three is left over, its ammo stays.
+    public Hand? Take(int weapon, WeaponTier tier, out WeaponTier? leftOver)
+    {
+        bool isFirst = stock.Count(weapon) == 0;
+        leftOver = stock.Take(weapon, tier);
+        if (isFirst)
         {
             owned.Add(weapon);
             owned.Sort();
         }
         AddAmmo(weapon, limits[weapon].Found);
+        if (leftOver != null) return null;
 
         Hand hand = Equipped(Hand.Right) == weapon ? Hand.Left : Hand.Right;
         equipped[(int)hand] = weapon;
         return hand;
     }
 
+    // Two of the same tier become one of the next. The left hand has to let go of the second one.
+    public bool Merge(int weapon)
+    {
+        if (!CanMerge(weapon)) return false;
+        stock.Merge(weapon);
+        AddAmmo(weapon, 0);
+        if (Equipped(Hand.Left) == weapon && Equipped(Hand.Right) == weapon) equipped[(int)Hand.Left] = 0;
+        return true;
+    }
+
     // False while the only one is in the other hand
     public bool IsFree(Hand hand, int weapon)
     {
         int inOtherHand = equipped[1 - (int)hand] == weapon ? 1 : 0;
-        return copies[weapon] > inOtherHand;
+        return stock.Count(weapon) > inOtherHand;
     }
 
     // False when nothing changed
@@ -115,6 +146,9 @@ public class WeaponLoadout
         ammo[weapon]--;
         return true;
     }
+
+    // Not above what it can hold
+    public void GiveBack(int weapon, int shots) => AddAmmo(weapon, shots);
 
     public bool NeedsAmmo()
     {

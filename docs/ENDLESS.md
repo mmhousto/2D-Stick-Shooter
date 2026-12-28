@@ -1,6 +1,6 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Steps 1 and 2 of the [steps](#steps) are built, the rest is a plan. Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, the rest is a plan. Numbers are a first guess, to change in playtests.
 
 **To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`.
 
@@ -146,7 +146,7 @@ Each one can be played:
 
 1. **Areas** (built, to playtest): one look (the Lab) with 8 rooms, explore, lockdown, safe room, next area, and all of it in coop. Level ups give points, with a simple shop for them. This shows whether the idea is fun, before there is much of it.
 2. **Scrap** (built, to playtest): drops, props, supplies, armor, new upgrades for scrap.
-3. **Weapons:** tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
+3. **Weapons** (built, to playtest): tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
 4. **Variety:** more looks, bosses, twists, two doors, challenges.
 5. **Daily run, records, start later, stop and go on**, then the numbers.
 
@@ -155,7 +155,7 @@ Each one can be played:
 - **Areas:** 3 to 5 rooms, then the lockdown in the east, then the safe room. The first area is shorter. Dead ends have the better things in them.
 - **Rooms:** 8 to explore, 2 for the lockdown and a safe room, each also mirrored. A run leaves out about a third of the crates and barrels.
 - **Lockdown:** 5 seconds from the terminal until the door shuts, then 3 waves, 4 in every fifth area. Its new type is met in the first room, with a tip.
-- **Loot:** an ammo box in the open in each area, a second one from area 2 on, a health station, and in the first 8 areas a weapon, until everybody has two of each.
+- **Loot:** an ammo box in the open in each area, a second one from area 2 on, and a health station. Weapons come from chests, see step 3.
 - **Points:** one from each level up, about one in each area. The terminal in the safe room sells 4 random upgrades.
 
 | Upgrade | Limit |
@@ -182,7 +182,7 @@ Each one can be played:
 | Armor | 50 | 50 more, up to 100. Takes the damage first, shown in blue behind the health, in the same bar |
 | Other upgrades | 20, then 40, 60... | New ones on the right. Starts at 20 again in the next area |
 
-All prices go up by a fifth of these every five areas. Until weapons are for sale (step 3), there is more scrap than there are things to buy.
+All prices go up by a fifth of these every five areas.
 
 **Music:** calm while exploring and in the safe room, the fight only from the lockdown terminal until the area is cleared. The fight fades out over 8 seconds, and the calm comes in below it.
 
@@ -193,6 +193,36 @@ All prices go up by a fifth of these every five areas. Until weapons are for sal
 - Zombies can follow into the middle, but not into the safe room. So the middle is no safe place to shoot from either.
 - The server decides which door is open (`Mantrap.cs`).
 
+## What step 3 has
+
+**Chests** are orange. One player opens it, and everybody gets a weapon of their own, also who is down. It goes straight into a hand if it is better than what is there.
+
+| Chest | Where |
+|---|---|
+| Of the area | In one of the rooms to explore |
+| Of the lockdown | In the lockdown room. It opens once the area is cleared |
+| Hidden | In a hidden room, one tier better |
+
+- Two of each weapon fit. The worst of three becomes scrap: 15, 25, 40, 60 or 100, by its tier.
+- After four chests without a rare one or better, the next is one. Chests get better every five areas.
+- The boxes of the weapons in the HUD show the tier with stars.
+
+**In the shop**, below the rest:
+
+| Ware | Price by the tier it gets |
+|---|---|
+| Weapon of this safe room, once for each player | 100, 160, 260, 400, 600 |
+| Next tier of the Blaster, for both hands | Rare 180, epic 320, legendary 500 |
+| Two of the same tier into one of the next | 30, 60, 100, 150 from uncommon to legendary |
+
+**What legendary ones do** is as in the table [above](#weapon-tiers). The fire of the Shotblaster burns for 3 seconds and does not push zombies back.
+
+**Hidden rooms** are in about 6 of 10 areas, in four of the rooms: behind the shelves of the Storage, behind the desks of the Office, and behind a cracked wall with a barrel next to it in the Main Hall and the Barracks. Scratches on the floor, a flickering light and a hum give them away. Inside is a better chest, three ammo boxes, a health station or a relic.
+
+**A relic** gives everybody a point for an upgrade.
+
+**The server** throws the dice for chests, keeps its own list of what everybody owns, and takes the scrap for what is bought. It also checks that a player owns the weapon before something burns or explodes.
+
 Where to change things:
 
 | What | Where |
@@ -201,6 +231,9 @@ Where to change things:
 | Rooms | `Assets/Editor/Levels/LabRooms.cs`, the letters are explained in `EndlessRoomMap.cs` |
 | How many rooms, what lies in them | `AreaPlanner.cs` |
 | Scrap and prices | **Scrap** in `Assets/Endless/EndlessRules.asset` |
+| Damage and ammo of the tiers | `WeaponTier.cs` |
+| How good chests are | `WeaponLoot.cs` |
+| What a legendary weapon does | **Special** in `Assets/Weapons` |
 | Limits of the upgrades | `EndlessUpgrades.cs` |
 | XP for a level | `RunProgress.XpNeeded` |
 

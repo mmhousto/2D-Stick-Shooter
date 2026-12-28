@@ -22,6 +22,7 @@ MonoBehaviour:
   spread: 0
   muzzle: 1.35
   pierces: 4
+  special: 5
   maxAmmo: 20
   foundAmmo: 10
   boxAmmo: 6

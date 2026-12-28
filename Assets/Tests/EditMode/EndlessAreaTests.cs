@@ -4,19 +4,19 @@ using NUnit.Framework;
 
 public class EndlessAreaTests
 {
-    private const int RUNS = 300, AREAS = 25, WEAPONS = 5;
+    private const int RUNS = 300, AREAS = 25;
 
     // In the order the builder puts them into the game
     private static List<RoomShape> Shapes() => LabRooms.Create().SelectMany(map => new[] { map.Shape(), map.Mirrored().Shape() }).ToList();
 
     private static List<PlannedArea> Plan(int seed, List<RoomShape> shapes, int areas = AREAS)
     {
-        AreaPlanner planner = new AreaPlanner(shapes, seed, WEAPONS);
+        AreaPlanner planner = new AreaPlanner(shapes, seed);
         return new[] { AreaPlanner.Start(shapes) }.Concat(Enumerable.Range(0, areas).Select(i => planner.Next())).ToList();
     }
 
     private static string Text(IEnumerable<PlannedArea> areas) => string.Join("|", areas.SelectMany(a => a.Rooms).Select(r =>
-        $"{r.Shape} {r.X} {r.Y} {string.Join(",", r.Open)} {string.Join(",", r.Loot.Select(l => $"{l.Kind}{l.Weapon}"))}"));
+        $"{r.Shape} {r.X} {r.Y} {string.Join(",", r.Open)} {string.Join(",", r.Loot)} {r.Secret}"));
 
     [Test]
     public void EveryRoomFollowsTheRules()
@@ -90,7 +90,6 @@ public class EndlessAreaTests
         for (int seed = 1; seed <= RUNS; seed++)
         {
             List<PlannedArea> areas = Plan(seed, shapes);
-            List<int> weapons = new List<int>();
             foreach (PlannedArea area in areas.Skip(1))
             {
                 List<PlannedRoom> explore = area.Explore.ToList();
@@ -102,14 +101,26 @@ public class EndlessAreaTests
                 Assert.That(explore[0].IsAside, Is.False);
                 Assert.That(area.Rooms.All(r => r.Loot.Count <= shapes[r.Shape].Loot));
 
-                List<PlannedLoot> loot = area.Rooms.SelectMany(r => r.Loot).ToList();
-                Assert.That(explore.Where(r => !r.IsAside).SelectMany(r => r.Loot).Any(l => l.Kind == LootKind.Ammo), "ammo on the way");
-                Assert.That(loot.Count(l => l.Kind == LootKind.Health), Is.EqualTo(1));
-                weapons.AddRange(loot.Where(l => l.Kind == LootKind.Weapon).Select(l => l.Weapon));
+                List<LootKind> loot = area.Rooms.SelectMany(r => r.Loot).ToList();
+                Assert.That(explore.Where(r => !r.IsAside).SelectMany(r => r.Loot).Contains(LootKind.Ammo), "ammo on the way");
+                Assert.That(loot.Count(l => l == LootKind.Health), Is.EqualTo(1));
+                Assert.That(loot.Count(l => l == LootKind.Chest), Is.EqualTo(1));
+                Assert.That(loot, Has.No.Member(LootKind.Relic));
             }
-            Assert.That(weapons.Take(WEAPONS - 1).Distinct().Count(), Is.EqualTo(WEAPONS - 1), "one of each first");
-            Assert.That(weapons.GroupBy(w => w).All(g => g.Count() == 2 && g.Key > 0 && g.Key < WEAPONS));
         }
+    }
+
+    [Test]
+    public void AboutSixOfTenAreasHideSomething()
+    {
+        List<RoomShape> shapes = Shapes();
+        List<PlannedArea> areas = Enumerable.Range(1, RUNS).SelectMany(seed => Plan(seed, shapes).Skip(1)).ToList();
+        List<PlannedRoom> hiding = areas.SelectMany(a => a.Rooms).Where(r => r.Secret != null).ToList();
+        Assert.That(hiding.All(r => shapes[r.Shape].HasSecret));
+        Assert.That(areas.All(a => a.Rooms.Count(r => r.Secret != null) <= 1));
+        Assert.That((float)hiding.Count / areas.Count, Is.InRange(0.55f, 0.65f));
+        foreach (LootKind kind in new[] { LootKind.Chest, LootKind.Ammo, LootKind.Health, LootKind.Relic })
+            Assert.That(hiding.Count(r => r.Secret == kind), Is.GreaterThan(hiding.Count / 10));
     }
 
     [Test]

@@ -6,15 +6,20 @@ using System.Linq;
 // The letters are those of the story levels, with these on top:
 //   D  a way out, three tiles in the outer wall. A room next to it opens it, or a wall closes it.
 //   E  a place where a zombie can wait     V  where the waves of the lockdown come in
-//   $  a place for ammo, health or a weapon
+//   $  a place for ammo, health or a chest   K  the chest of a lockdown, it opens once that is over
+//   *  the hidden room, with a way in that is two tiles long: h behind low furniture, or W with a barrel close by.
+//      In most runs that way is only a wall.
 //   R  the inner door of a mantrap: a safe room has one behind each way out, with a few tiles between them
 //   P  where players come in               Z  the lockdown terminal     T  the upgrade terminal
 //   X and O that touch are one pile. A run leaves some of the piles out.
 public class EndlessRoomMap
 {
-    public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R';
+    public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTR";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hW";
+    // What players can jump over
+    private const string Low = "Cdsbr";
+    private const int SecretWay = 2, SmallestSecret = 2;
     private const int DoorLength = 3;
     // So that a whole team fits between the doors
     private const int ShortestMantrap = 5;
@@ -58,6 +63,13 @@ public class EndlessRoomMap
         return doors;
     }
 
+    // The tiles of the hidden room and of the way into it. Null without one.
+    public (List<LevelLayout.Cell> room, List<LevelLayout.Cell> way)? SecretRoom()
+    {
+        List<LevelLayout.Cell> room = Layout.Find(Secret);
+        return room.Count == 0 ? ((List<LevelLayout.Cell>, List<LevelLayout.Cell>)?)null : (room, Layout.FindAny($"{LevelLayout.HiddenPassage}{LevelLayout.CrackedWall}"));
+    }
+
     // The second door behind a way out, null where there is none
     public List<LevelLayout.Cell> InnerDoorOf(RoomDoor door)
     {
@@ -68,7 +80,7 @@ public class EndlessRoomMap
     public RoomShape Shape() => new RoomShape
     {
         Name = Name, Kind = Kind, Width = Layout.Width, Height = Layout.Height,
-        Loot = Layout.Find(Loot).Count, Doors = Doors().Select(d => d.door).ToArray()
+        Loot = Layout.Find(Loot).Count, HasSecret = SecretRoom() != null, Doors = Doors().Select(d => d.door).ToArray()
     };
 
     // Every problem found, empty when the room is fine
@@ -135,6 +147,8 @@ public class EndlessRoomMap
         CheckCount(LevelLayout.PlayerSpawn, Kind != RoomKind.Explore, 4);
         CheckCount(LevelLayout.LockdownTerminal, Kind == RoomKind.Lockdown, 1);
         CheckCount(Upgrades, Kind == RoomKind.Safe, 1);
+        CheckCount(Chest, Kind == RoomKind.Lockdown, 1);
+        CheckSecret();
         void CheckCount(char letter, bool isNeeded, int fewest)
         {
             int count = Layout.Find(letter).Count;
@@ -145,6 +159,32 @@ public class EndlessRoomMap
         foreach (LevelLayout.Cell enemy in Layout.Find(LevelLayout.Enemy))
             Check(doors.SelectMany(d => d.cells).All(c => (c.X - enemy.X) * (c.X - enemy.X) + (c.Y - enemy.Y) * (c.Y - enemy.Y) >= EnemiesFromDoor * EnemiesFromDoor), $"the zombie at {enemy} stands in a door");
 
+        void CheckSecret()
+        {
+            List<LevelLayout.Cell> way = Layout.FindAny($"{LevelLayout.HiddenPassage}{LevelLayout.CrackedWall}");
+            if (SecretRoom() == null)
+            {
+                Check(way.Count == 0, "it has a hidden way that leads nowhere");
+                return;
+            }
+            Check(Kind == RoomKind.Explore, "a hidden room does not belong in there");
+            List<LevelLayout.Cell> room = SecretRoom().Value.room;
+            int left = room.Min(c => c.X), top = room.Min(c => c.Y), width = room.Max(c => c.X) - left + 1, height = room.Max(c => c.Y) - top + 1;
+            Check(room.Count == width * height && Math.Min(width, height) >= SmallestSecret, "the hidden room must be a rectangle, and not a narrow one");
+            Check(way.Count == SecretWay && (way.All(c => c.X == way[0].X) || way.All(c => c.Y == way[0].Y)) && way.All(c => Layout.At(c) == Layout.At(way[0])), $"it needs one hidden way, {SecretWay} tiles in a row");
+            foreach (LevelLayout.Cell cell in room)
+                foreach (LevelLayout.Cell next in Neighbours(cell))
+                    Check(room.Contains(next) || way.Contains(next) || Layout.At(next) == LevelLayout.Wall, $"the hidden room is open at {next}");
+            foreach (LevelLayout.Cell cell in way)
+            {
+                List<LevelLayout.Cell> outside = Neighbours(cell).Where(c => !way.Contains(c) && !room.Contains(c) && Layout.At(c) != LevelLayout.Wall).ToList();
+                Check(Neighbours(cell).Any(room.Contains) && outside.Count == 1, $"the hidden way at {cell} must be a hole in a wall between the two rooms");
+                if (Layout.At(cell) == LevelLayout.HiddenPassage) Check(outside.All(c => Low.IndexOf(Layout.At(c)) >= 0), $"something to jump over must stand in front of the hidden way at {cell}");
+            }
+            if (Layout.At(way[0]) == LevelLayout.CrackedWall)
+                Check(PileFor(way) != null, "there is no barrel close enough to the cracked wall");
+        }
+
         // With all piles, without any, and each of them gone
         List<List<LevelLayout.Cell>> piles = Layout.GroupsOfAny(Piles);
         CheckWalking(Layout, "");
@@ -154,9 +194,24 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTR")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRK")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
+    }
+
+    // The one that opens a cracked wall. It has to stay where there is something behind it.
+    public List<LevelLayout.Cell> PileFor(List<LevelLayout.Cell> crackedWall)
+    {
+        return Layout.GroupsOfAny(Piles).FirstOrDefault(pile => pile.Any(c => Layout.At(c) == LevelLayout.Barrel
+            && crackedWall.Any(w => (w.X - c.X) * (w.X - c.X) + (w.Y - c.Y) * (w.Y - c.Y) < LevelLayout.BlastRadius * LevelLayout.BlastRadius)));
+    }
+
+    private static IEnumerable<LevelLayout.Cell> Neighbours(LevelLayout.Cell c)
+    {
+        yield return new LevelLayout.Cell(c.X + 1, c.Y);
+        yield return new LevelLayout.Cell(c.X - 1, c.Y);
+        yield return new LevelLayout.Cell(c.X, c.Y + 1);
+        yield return new LevelLayout.Cell(c.X, c.Y - 1);
     }
 
     private LevelLayout Without(IEnumerable<LevelLayout.Cell> cells)
@@ -167,13 +222,13 @@ public class EndlessRoomMap
 
     private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start)
     {
-        const string InTheWay = "# CdsbrNMYIJXO";
+        const string InTheWay = "# CdsbrNMYIJXOhW";
         HashSet<LevelLayout.Cell> reached = new HashSet<LevelLayout.Cell> { start };
         Queue<LevelLayout.Cell> open = new Queue<LevelLayout.Cell>(reached);
         while (open.Count > 0)
         {
             LevelLayout.Cell c = open.Dequeue();
-            foreach (LevelLayout.Cell next in new[] { new LevelLayout.Cell(c.X + 1, c.Y), new LevelLayout.Cell(c.X - 1, c.Y), new LevelLayout.Cell(c.X, c.Y + 1), new LevelLayout.Cell(c.X, c.Y - 1) })
+            foreach (LevelLayout.Cell next in Neighbours(c))
                 if (InTheWay.IndexOf(layout.At(next)) < 0 && reached.Add(next)) open.Enqueue(next);
         }
         return reached;

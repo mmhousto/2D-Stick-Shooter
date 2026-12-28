@@ -7,14 +7,17 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// The shop of Endless: supplies for scrap on the left, upgrades for points from level ups on the right.
+// The shop of Endless: supplies for scrap on the left, upgrades for points from level ups on the right, weapons for scrap below.
 // The game goes on behind it, so it is only on the screen of who opened it.
 public class UpgradeShop : MonoBehaviour
 {
     // Below the pause menu and everything else
     private const int ORDER = 40;
-    private const float WIDTH = 1620f, HEIGHT = 760f, COLUMN = 760f, ROW_HEIGHT = 104f, TOP = 130f;
+    private const float WIDTH = 1620f, HEIGHT = 920f, COLUMN = 760f, ROW_HEIGHT = 98f, TOP = 245f;
     private const float LEFT = -395f, RIGHT = 395f;
+    // The weapons, three next to each other below the rest
+    private const float WEAPONS_Y = -230f, CARD_WIDTH = 505f, CARD_HEIGHT = 184f, CARD_STEP = 522f;
+    private const float STAR_SIZE = 26f, STAR_STEP = 29f;
     private static readonly Color SHADE = new Color(0f, 0f, 0f, 0.35f);
     private static readonly Color ROW = new Color(0.09f, 0.1f, 0.12f, 1f);
     // Of a name that cannot be bought right now
@@ -28,7 +31,19 @@ public class UpgradeShop : MonoBehaviour
         public Func<bool> canBuy;
     }
 
+    // A weapon with its stars. One button for all that comes after each other, so a gamepad never loses it.
+    private class Card
+    {
+        public Button button;
+        public Image icon;
+        public Image[] stars;
+        public TextMeshProUGUI title, tier, name, effect, price;
+        public Ware ware;
+    }
+
     private static UpgradeShop instance;
+
+    private readonly List<Card> cards = new List<Card>();
 
     private readonly List<Row> supplies = new List<Row>();
     private readonly List<Row> upgrades = new List<Row>();
@@ -97,9 +112,9 @@ public class UpgradeShop : MonoBehaviour
     {
         EndlessDirector director = EndlessDirector.Instance;
         MenuUI.Panel(root, Vector2.zero, new Vector2(WIDTH + 60f, HEIGHT + 60f), "ShopPanel");
-        MenuUI.Label("SHOP", root, new Vector2(0f, 320f), new Vector2(700f, 70f), 54f);
-        scrap = MenuUI.Label("", root, new Vector2(LEFT, 225f), new Vector2(COLUMN, 50f), 30f);
-        points = MenuUI.Label("", root, new Vector2(RIGHT, 225f), new Vector2(COLUMN, 50f), 30f);
+        MenuUI.Label("SHOP", root, new Vector2(0f, 412f), new Vector2(700f, 70f), 54f);
+        scrap = MenuUI.Label("", root, new Vector2(LEFT, 330f), new Vector2(COLUMN, 50f), 30f);
+        points = MenuUI.Label("", root, new Vector2(RIGHT, 330f), new Vector2(COLUMN, 50f), 30f);
         points.color = MenuUI.YELLOW;
 
         AddSupply(0, Supply.Ammo, "AMMO", "A box for all your weapons", () => director.IsOfUse(Supply.Ammo) ? "" : "Full");
@@ -108,7 +123,11 @@ public class UpgradeShop : MonoBehaviour
         AddSupply(2, Supply.Armor, "ARMOR", $"{director.ArmorPerPlate} more. Takes the damage first", () => $"{armor.Amount} / {PlayerArmor.MOST}");
         AddSupply(3, Supply.NewOffers, "OTHER UPGRADES", "Changes what is offered on the right", () => "");
 
-        close = MenuUI.Button("CLOSE", root, new Vector2(0f, -300f), new Vector2(420f, 74f), 32f, Close);
+        AddCard(Ware.Weapon, "FOR SALE", -CARD_STEP);
+        AddCard(Ware.Blaster, "BETTER BLASTER", 0f);
+        AddCard(Ware.Merge, "TWO INTO ONE", CARD_STEP);
+
+        close = MenuUI.Button("CLOSE", root, new Vector2(0f, -390f), new Vector2(420f, 74f), 32f, Close);
         ShowOffers();
         ShowState();
         KeepSelected();
@@ -122,6 +141,93 @@ public class UpgradeShop : MonoBehaviour
         row.priceNow = () => $"{director.PriceOf(supply)} scrap";
         row.canBuy = () => director.Scrap >= director.PriceOf(supply) && director.IsOfUse(supply);
         supplies.Add(row);
+    }
+
+    private void AddCard(Ware ware, string title, float x)
+    {
+        Vector2 size = new Vector2(CARD_WIDTH, CARD_HEIGHT);
+        Button button = MenuUI.Button("", root, new Vector2(x, WEAPONS_Y), size, 32f, () => EndlessDirector.Instance.Buy(ware));
+        ((Image)button.targetGraphic).color = ROW;
+        MenuUI.Frame(button, "Selection");
+        Transform on = button.transform;
+        const float TextX = 82f, TextWidth = 300f;
+        Card card = new Card { ware = ware, button = button, stars = new Image[WeaponTiers.StarsOf(WeaponTier.Legendary)] };
+        card.title = MenuUI.Label(title, on, new Vector2(-155f, 64f), new Vector2(170f, 28f), 18f);
+        card.icon = MenuUI.Picture(on, new Vector2(-155f, 4f), new Vector2(150f, 70f), "Star");
+        card.icon.type = Image.Type.Simple;
+        card.icon.preserveAspect = true;
+        for (int i = 0; i < card.stars.Length; i++)
+            card.stars[i] = MenuUI.Picture(on, new Vector2(-155f + (i - (card.stars.Length - 1) / 2f) * STAR_STEP, -60f), Vector2.one * STAR_SIZE, "Star");
+        card.tier = MenuUI.Label("", on, new Vector2(TextX, 66f), new Vector2(TextWidth, 28f), 20f, TextAlignmentOptions.Left);
+        card.name = MenuUI.Label("", on, new Vector2(TextX, 35f), new Vector2(TextWidth, 34f), 26f, TextAlignmentOptions.Left);
+        card.effect = MenuUI.Label("", on, new Vector2(TextX, -12f), new Vector2(TextWidth, 52f), 20f, TextAlignmentOptions.Left);
+        card.price = MenuUI.Label("", on, new Vector2(TextX, -62f), new Vector2(TextWidth, 30f), 24f, TextAlignmentOptions.Left);
+        card.price.color = MenuUI.YELLOW;
+        cards.Add(card);
+    }
+
+    // The tier colors are only used in menus. On the floor blue, green and purple mean something else.
+    private static Color ColorOf(WeaponTier tier)
+    {
+        switch (tier)
+        {
+            case WeaponTier.Common: return new Color(0.75f, 0.78f, 0.8f);
+            case WeaponTier.Uncommon: return new Color(0.4f, 0.85f, 0.4f);
+            case WeaponTier.Rare: return new Color(0.35f, 0.65f, 1f);
+            case WeaponTier.Epic: return new Color(0.75f, 0.45f, 1f);
+            default: return new Color(1f, 0.6f, 0.18f);
+        }
+    }
+
+    private static void ShowCard(Card card)
+    {
+        EndlessDirector director = EndlessDirector.Instance;
+        PlayerWeapons weapons = PlayerWeapons.Local;
+        if (weapons == null) return;
+        bool isOfUse = director.IsOfUse(card.ware);
+        Weapon weapon;
+        WeaponTier tier;
+        string effect;
+        switch (card.ware)
+        {
+            case Ware.Weapon:
+                (weapon, tier) = director.ForSale;
+                effect = director.WasBoughtHere ? "Sold. The next safe room has another one" : isOfUse ? EffectOf(weapon, tier) : "Yours are as good or better";
+                break;
+            case Ware.Blaster:
+                weapon = director.rooms.weapons[0];
+                tier = WeaponTiers.Better(weapons.BlasterTier);
+                effect = isOfUse ? EffectOf(weapon, tier) : "The best there is";
+                break;
+            default:
+                weapon = director.ToMerge;
+                tier = weapon != null ? WeaponTiers.Better(weapons.BestOf(weapon)) : WeaponTier.Common;
+                effect = weapon != null ? "Out of your two of the tier below" : "Two of a kind with the same stars become one with a star more";
+                break;
+        }
+
+        bool canBuy = isOfUse && director.Scrap >= director.PriceOf(card.ware);
+        card.icon.enabled = weapon != null;
+        if (weapon != null) card.icon.sprite = weapon.icon;
+        for (int i = 0; i < card.stars.Length; i++)
+        {
+            card.stars[i].enabled = weapon != null && i < WeaponTiers.StarsOf(tier);
+            card.stars[i].color = ColorOf(tier);
+        }
+        SetText(card.tier, weapon != null ? tier.ToString().ToUpperInvariant() : "");
+        card.tier.color = ColorOf(tier);
+        SetText(card.name, weapon != null ? weapon.displayName.ToUpperInvariant() : "NOTHING TO MERGE");
+        SetText(card.effect, effect);
+        SetText(card.price, isOfUse ? $"{director.PriceOf(card.ware)} scrap" : "");
+        if (card.button.interactable != canBuy) card.button.interactable = canBuy;
+        card.name.color = canBuy ? MenuUI.RED : DULL;
+    }
+
+    private static string EffectOf(Weapon weapon, WeaponTier tier)
+    {
+        if (tier == WeaponTier.Legendary && weapon.special != WeaponSpecial.None) return UpgradeTexts.SpecialOf(weapon.special);
+        int damage = WeaponTiers.DamageOf(100, tier) - 100;
+        return damage == 0 ? "The usual damage" : $"{Mathf.Abs(damage)}% {(damage > 0 ? "more" : "less")} damage than usual";
     }
 
     // Only when they are other ones, or a click could hit a button that is just being replaced
@@ -189,6 +295,7 @@ public class UpgradeShop : MonoBehaviour
             if (row.button.interactable != canBuy) row.button.interactable = canBuy;
             row.name.color = canBuy ? MenuUI.RED : DULL;
         }
+        foreach (Card card in cards) ShowCard(card);
     }
 
     private static void SetText(TextMeshProUGUI label, string text)
@@ -201,7 +308,7 @@ public class UpgradeShop : MonoBehaviour
     {
         EventSystem events = EventSystem.current;
         if (events == null || (events.currentSelectedGameObject != null && events.currentSelectedGameObject.activeInHierarchy)) return;
-        Row next = upgrades.Skip(selected).Concat(upgrades).Concat(supplies).FirstOrDefault(row => row.button.interactable);
-        events.SetSelectedGameObject(next != null ? next.button.gameObject : close.gameObject);
+        Button next = upgrades.Skip(selected).Concat(upgrades).Concat(supplies).Select(row => row.button).Concat(cards.Select(card => card.button)).FirstOrDefault(button => button.interactable);
+        events.SetSelectedGameObject((next != null ? next : close).gameObject);
     }
 }

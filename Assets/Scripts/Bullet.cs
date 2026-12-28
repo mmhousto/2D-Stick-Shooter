@@ -14,10 +14,14 @@ public class Bullet : MonoBehaviour
     // How many enemies it still goes through, and how fast it flies on after one
     [System.NonSerialized] public int pierces;
     [System.NonSerialized] public Vector2 velocity;
+    // Set again for every shot, like all of these
+    [System.NonSerialized] public WeaponSpecial special;
 
     private readonly List<Collider2D> passed = new List<Collider2D>();
     private Collider2D ownCollider;
 
+    private SpriteRenderer look;
+    private Color usualColor;
     private AudioSource hitSource;
     private ParticleSystem bulletHitEffect;
 
@@ -25,6 +29,8 @@ public class Bullet : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         ownCollider = GetComponent<Collider2D>();
+        look = GetComponentInChildren<SpriteRenderer>(true);
+        if (look != null) usualColor = look.color;
         bulletHitEffect = GameObject.FindWithTag("BulletHitEffect").GetComponent<ParticleSystem>();
         hitSource = bulletHitEffect.GetComponent<AudioSource>();
         SoundVolume.Follow(hitSource, GameSettings.Weapons);
@@ -33,6 +39,23 @@ public class Bullet : MonoBehaviour
     private void OnEnable()
     {
         Invoke(nameof(DisableObject), 2.5f);
+    }
+
+    // So everybody sees which shot is a special one
+    public void ShowSpecial()
+    {
+        if (look != null) look.color = ColorOf(special) ?? usualColor;
+    }
+
+    private static Color? ColorOf(WeaponSpecial special)
+    {
+        switch (special)
+        {
+            case WeaponSpecial.Burns: return new Color(1f, 0.6f, 0.1f);
+            case WeaponSpecial.Pierces: return new Color(1f, 0.95f, 0.6f);
+            case WeaponSpecial.Explodes: return new Color(1f, 0.75f, 0f);
+            default: return null;
+        }
     }
 
     private void OnDisable()
@@ -51,13 +74,14 @@ public class Bullet : MonoBehaviour
         // Two parts of the same enemy count as one
         if (passed.Contains(collision.collider)) return;
 
-        PlayHitEffect(collision.GetContact(0).point);
+        Vector2 hitSpot = collision.GetContact(0).point;
+        PlayHitEffect(hitSpot);
         // Before the damage: a dead enemy is gone at once
         bool fliesOn = PassThrough(collision.collider);
 
         if (dealsDamage && collision.gameObject.TryGetComponent(out Health health))
         {
-            health.TakeDamage(damage);
+            health.TakeShot(damage, special);
         }
         else if (dealsDamage)
         {
@@ -73,6 +97,7 @@ public class Bullet : MonoBehaviour
             if (collision.gameObject.TryGetComponent(out SteamPipe pipe)) pipe.Burst();
             if (collision.gameObject.TryGetComponent(out TornCable cable)) cable.Strike();
             if (collision.gameObject.TryGetComponent(out Coupling coupling)) coupling.Strike();
+            if (special == WeaponSpecial.Explodes && EndlessDirector.Instance != null) EndlessDirector.Instance.ExplodeShot(hitSpot);
         }
 
         if (collision.transform.CompareTag("Enemy"))

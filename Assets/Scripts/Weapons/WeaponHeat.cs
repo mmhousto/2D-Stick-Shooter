@@ -25,6 +25,9 @@ public class WeaponHeat
         return IsOverheated;
     }
 
+    // Loses some of it at once. One that is overheated still has to get all the way cold.
+    public void Lose(float heat) => Heat = Math.Max(0f, Heat - heat);
+
     // True if it was overheated and can fire again
     public bool Cool(float seconds, float perSecond)
     {

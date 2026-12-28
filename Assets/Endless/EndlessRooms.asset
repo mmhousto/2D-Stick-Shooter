@@ -37,7 +37,6 @@ MonoBehaviour:
   - {fileID: 7036658963889245672, guid: c9aee67e0ff23cd40b928832966c764d, type: 3}
   healthStation: {fileID: 1829141890063764096, guid: 174962c4265824e4089a17765d11b064, type: 3}
   ammoPickup: {fileID: 5283901774612080011, guid: 30ddf009dd1f412fa6f813fd3d67a18c, type: 3}
-  weaponPickup: {fileID: 4417720935518260011, guid: 1ca771386ce2431ca9943252afcaa9e8, type: 3}
   weapons:
   - {fileID: 11400000, guid: 5951ab75452e4c1291ed56874f482ebf, type: 2}
   - {fileID: 11400000, guid: 5514bb23e9bf4ccd8f5f3880dfa1219d, type: 2}

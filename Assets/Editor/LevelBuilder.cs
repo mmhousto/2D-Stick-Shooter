@@ -1290,44 +1290,50 @@ public static partial class LevelBuilder
 
         private void PlaceHiddenPassages()
         {
-            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.HiddenPassage))
+            foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.HiddenPassage)) PlaceHiddenPassage(cells);
+        }
+
+        private HiddenPassage PlaceHiddenPassage(List<LevelLayout.Cell> cells)
+        {
+            HiddenPassage passage = Child("Hidden Passage").AddComponent<HiddenPassage>();
+            passage.transform.position = Center(cells);
+            passage.area = new Rect((Vector2)Center(cells) - Size(cells) / 2f, Size(cells));
+            // Above everybody. Off once a player is close enough to be seen in there.
+            passage.cover = cells.Select(cell =>
             {
-                HiddenPassage passage = Child("Hidden Passage").AddComponent<HiddenPassage>();
-                passage.transform.position = Center(cells);
-                passage.area = new Rect((Vector2)Center(cells) - Size(cells) / 2f, Size(cells));
-                // Above everybody. Off once a player is close enough to be seen in there.
-                passage.cover = cells.Select(cell =>
-                {
-                    GameObject piece = Picture("Cover", WorldOf(cell), Picture("BrokenWall"), 6);
-                    piece.transform.SetParent(passage.transform, true);
-                    return piece.GetComponent<SpriteRenderer>();
-                }).ToArray();
-                CastShadow(passage.gameObject, Size(cells));
-            }
+                GameObject piece = Picture("Cover", WorldOf(cell), Picture("BrokenWall"), 6);
+                piece.transform.SetParent(passage.transform, true);
+                return piece.GetComponent<SpriteRenderer>();
+            }).ToArray();
+            CastShadow(passage.gameObject, Size(cells));
+            return passage;
         }
 
         // After everything that shines
         private void PlaceSecretRooms()
         {
-            foreach (LevelLayout.Rect area in level.SecretRooms)
-            {
-                SecretRoom room = Child("Secret Room").AddComponent<SecretRoom>();
-                room.area = InWorld(area);
-                room.transform.position = room.area.center;
+            foreach (LevelLayout.Rect area in level.SecretRooms) PlaceSecretRoom(area);
+        }
 
-                // One tile big
-                GameObject cover = Picture("Darkness", room.area.center, Load<Sprite>("Assets/Sprites/Square.png"), 7);
-                cover.transform.localScale = new Vector3(area.Width, area.Height, 1f);
-                cover.transform.SetParent(room.transform, true);
-                room.cover = cover.GetComponent<SpriteRenderer>();
-                room.cover.sharedMaterial = unlit;
-                room.cover.color = Color.black;
+        private SecretRoom PlaceSecretRoom(LevelLayout.Rect area)
+        {
+            SecretRoom room = Child("Secret Room").AddComponent<SecretRoom>();
+            room.area = InWorld(area);
+            room.transform.position = room.area.center;
 
-                List<Light2D> lights = root.GetComponentsInChildren<Light2D>(true).Where(l => room.area.Contains((Vector2)l.transform.position)).ToList();
-                // Its lamps are broken
-                foreach (Light2D lamp in lights.Where(l => l.name == LampName)) lamp.enabled = false;
-                room.glows = lights.Where(l => l.name != LampName).ToArray();
-            }
+            // One tile big
+            GameObject cover = Picture("Darkness", room.area.center, Load<Sprite>("Assets/Sprites/Square.png"), 7);
+            cover.transform.localScale = new Vector3(area.Width, area.Height, 1f);
+            cover.transform.SetParent(room.transform, true);
+            room.cover = cover.GetComponent<SpriteRenderer>();
+            room.cover.sharedMaterial = unlit;
+            room.cover.color = Color.black;
+
+            List<Light2D> lights = root.GetComponentsInChildren<Light2D>(true).Where(l => room.area.Contains((Vector2)l.transform.position)).ToList();
+            // Its lamps are broken
+            foreach (Light2D lamp in lights.Where(l => l.name == LampName)) lamp.enabled = false;
+            room.glows = lights.Where(l => l.name != LampName).ToArray();
+            return room;
         }
 
         private void PlaceSideDoors()

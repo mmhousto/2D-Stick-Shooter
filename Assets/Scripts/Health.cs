@@ -166,32 +166,55 @@ public class Health : NetworkBehaviour
     }
 
     // For what the local player does or notices. Call once per hit, on the machine that detected it.
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage) => TakeShot(damage, WeaponSpecial.None);
+
+    // The same, with what the weapon can do besides that
+    public void TakeShot(int damage, WeaponSpecial special)
     {
         if (IsShielded)
         {
             shield.Pulse();
             return;
         }
-        if (!IsCoop) TakeDamage(damage, 0);
-        else if (IsSpawned && CurrentHealth > 0) TakeDamageRpc(damage);
+        if (!IsCoop) TakeShot(damage, special, 0);
+        else if (IsSpawned && CurrentHealth > 0) TakeDamageRpc(damage, (byte)special);
     }
 
     // The kill belongs to whoever sent this, nobody can report one for somebody else
     [Rpc(SendTo.Server)]
-    private void TakeDamageRpc(int damage, RpcParams rpcParams = default)
+    private void TakeDamageRpc(int damage, byte special, RpcParams rpcParams = default)
     {
-        if (!IsShielded) TakeDamage(damage, rpcParams.Receive.SenderClientId);
+        if (!IsShielded) TakeShot(damage, (WeaponSpecial)special, rpcParams.Receive.SenderClientId);
+    }
+
+    // Server in coop, local in solo. It knows who has a legendary weapon, whatever the other machine says.
+    private void TakeShot(int damage, WeaponSpecial special, ulong by)
+    {
+        EndlessDirector director = EndlessDirector.Instance;
+        if (enemy == null || director == null || !director.HasSpecial(by, special)) special = WeaponSpecial.None;
+        bool wasAlive = CurrentHealth > 0;
+        bool burns = special == WeaponSpecial.Burns;
+        TakeDamage(damage, by, !burns);
+        if (!wasAlive || special == WeaponSpecial.None) return;
+
+        if (CurrentHealth <= 0) director.RewardKill(by, special);
+        else if (burns && Burning.Light(this, by, true) && IsCoop) BurnRpc();
+    }
+
+    [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+    private void BurnRpc()
+    {
+        Burning.Light(this, 0, false);
     }
 
     private bool IsShielded => shield != null && shield.IsUp;
 
     // Server in coop, local in solo. By is the player who gets the kill, or LevelStats.NOBODY.
-    public void TakeDamage(int damage, ulong by)
+    public void TakeDamage(int damage, ulong by, bool pushesBack = true)
     {
         if (IsCoop && !(IsSpawned && IsServer)) return;
         if (damage <= 0 || CurrentHealth <= 0) return;
-        if ((shield != null && shield.Soak(damage)) || SoakedByArmor(damage)) return;
+        if ((shield != null && shield.Soak(damage)) || SoakedByArmor(damage, pushesBack)) return;
         if (playerArmor != null) damage = playerArmor.Soak(damage);
         if (damage == 0) return;
 
@@ -199,18 +222,25 @@ public class Health : NetworkBehaviour
         int left = Mathf.Max(0, previous - damage);
         if (IsCoop) HealthAmount.Value = left;
         else soloHealth = left;
-        if (enemy != null) enemy.Knockback();
+        if (enemy != null) React(pushesBack);
         // The network value tells about it by itself
         if (!IsCoop) OnHealthChanged(previous, left);
         if (left == 0) Die(by);
     }
 
     // Server in coop, local in solo
-    private bool SoakedByArmor(int damage)
+    private bool SoakedByArmor(int damage, bool pushesBack)
     {
         if (armor == null || !armor.Soak(damage)) return false;
-        enemy.Knockback();
+        React(pushesBack);
         return true;
+    }
+
+    // Both make it notice where the shot came from
+    private void React(bool pushesBack)
+    {
+        if (pushesBack) enemy.Knockback();
+        else enemy.Alert();
     }
 
     // Server in coop, local in solo

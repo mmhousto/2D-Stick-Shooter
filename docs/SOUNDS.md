@@ -150,10 +150,10 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | Sound | When | On |
 |---|---|---|
 | `pickup` | Ammo is taken or bought. Higher and quieter for scrap | Ammo box, scrap and shop in Endless |
-| `new-weapon` | A weapon is taken | Weapon on the floor, also the hidden ones |
+| `new-weapon` | A weapon is taken or bought | Weapon on the floor, also the hidden ones, chests and shop in Endless |
 | `keycard` | The keycard is taken | Keycard |
 | `heal` | Somebody heals | Health station, shop in Endless |
-| `secret` | Something hidden is found | Hidden research data, relic, the cure. Not when somebody only walks into a secret room |
+| `secret` | Something hidden is found | Hidden research data, relic (also in Endless), the cure. Not when somebody only walks into a secret room |
 | `upgrade` | A new level. In the story the upgrades open | Only for that player |
 | `upgrade-taken` | An upgrade is chosen, or armor bought | Only for that player |
 | `objective` | The objective changes. Not for the first one of a level | Everywhere |
@@ -195,10 +195,10 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `alarm` | The first 9 seconds of a lockdown (loop) | Room of the lockdown |
 | `steam` | As long as it comes out (loop) | Burst steam pipe, open gas valve (quieter) |
 | `laser-grid` | As long as it is on (loop) | Laser grid |
-| `fire` | As long as it burns (loop) | Car, fuel on the floor |
+| `fire` | As long as it burns (loop) | Car, fuel on the floor, zombies hit by the legendary Shotblaster |
 | `car-alarm` | As long as it burns (loop) | Car |
 | `water` | Always (loop) | Water |
-| `wind` | Close to it (loop) | Open side doors and the flat car of the Maglev |
+| `wind` | Close to it (loop) | Open side doors and the flat car of the Maglev. Quiet at the way into a hidden room of Endless |
 | `storm-siren` | Before a storm (loop) | Exclusion Zone, everywhere |
 | `storm` | During a storm, quieter under a roof (loop) | Exclusion Zone, everywhere |
 | `spotted` | A light finds you | Searchlight, only for that player |

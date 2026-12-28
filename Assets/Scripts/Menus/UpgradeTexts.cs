@@ -14,6 +14,17 @@ public static class UpgradeTexts
         { UpgradeKind.AmmoReserve, ("AMMO RESERVE", "Carry more ammo for every weapon") }
     };
 
+    private static readonly Dictionary<WeaponSpecial, string> SPECIALS = new Dictionary<WeaponSpecial, string>
+    {
+        { WeaponSpecial.CoolsWithKills, "Each kill cools it down" },
+        { WeaponSpecial.Burns, "Shoots fire, what it hits goes on burning" },
+        { WeaponSpecial.Pierces, "Every tenth shot hits three in a row" },
+        { WeaponSpecial.Explodes, "Every tenth shot explodes, but never hurts players" },
+        { WeaponSpecial.GivesShotsBack, "A kill gives the shot back" }
+    };
+
+    public static string SpecialOf(WeaponSpecial special) => SPECIALS.TryGetValue(special, out string text) ? text : "";
+
     public static string NameOf(UpgradeKind kind) => TEXTS[kind].name;
     public static string EffectOf(UpgradeKind kind) => TEXTS[kind].effect;
 }

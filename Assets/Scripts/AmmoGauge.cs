@@ -14,6 +14,8 @@ public class AmmoGauge : MonoBehaviour
     private const float BAR_WIDTH = 198f, BAR_HEIGHT = 12f, BAR_Y = -43f;
     private const float TITLE_Y = 47f;
     private const float NUMBERS_X = 53f, NUMBERS_WIDTH = 86f;
+    private const float STARS_Y = -22f, STAR_SIZE = 15f, STAR_STEP = 16f;
+    private const int MOST_STARS = 5;
     private const float LOW = 0.25f;
     private static readonly Color FULL_COLOR = new Color(1f, 0.6f, 0.18f);
     private static readonly Color LOW_COLOR = new Color(1f, 0.3f, 0.25f);
@@ -30,6 +32,8 @@ public class AmmoGauge : MonoBehaviour
         public int shownMax = -1;
         public float shownHeat = -1f;
         public bool shownOverheated;
+        public readonly Image[] stars = new Image[MOST_STARS];
+        public int shownStars;
     }
 
     // In the order of Hand
@@ -65,6 +69,12 @@ public class AmmoGauge : MonoBehaviour
         side.unlimited.preserveAspect = true;
 
         side.bar = AddImage("Bar", panel, new Vector2(-BAR_WIDTH / 2f, BAR_Y), new Vector2(BAR_WIDTH, BAR_HEIGHT), FULL_COLOR);
+        for (int i = 0; i < MOST_STARS; i++)
+        {
+            side.stars[i] = AddImage("Star", panel, Vector2.zero, Vector2.one * STAR_SIZE, Color.white);
+            MenuUI.Dress(side.stars[i], "Star");
+            side.stars[i].enabled = false;
+        }
         // Shrinks toward the left
         side.bar.rectTransform.pivot = new Vector2(0f, 0.5f);
         return side;
@@ -86,6 +96,19 @@ public class AmmoGauge : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
         return text;
+    }
+
+    // How good the weapon is, below its ammo. Cheap to call every frame as well.
+    public void ShowStars(Hand hand, int count)
+    {
+        Side side = sides[(int)hand];
+        if (side.shownStars == count) return;
+        side.shownStars = count;
+        for (int i = 0; i < MOST_STARS; i++)
+        {
+            side.stars[i].enabled = i < count;
+            side.stars[i].rectTransform.anchoredPosition = new Vector2(NUMBERS_X + (i - (count - 1) / 2f) * STAR_STEP, STARS_Y);
+        }
     }
 
     // Cheap to call every frame, it only does something when a number changed.

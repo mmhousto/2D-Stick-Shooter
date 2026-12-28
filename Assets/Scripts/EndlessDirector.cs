@@ -23,7 +23,13 @@ public class EndlessDirector : NetworkBehaviour
     private const int MOST_DAMAGE = 500;
 
     // Own dice for each of them, see Dice
-    private enum Purpose { Offers = 300, Room = 1000 }
+    private enum Purpose { Offers = 300, Shop = 400, Room = 1000, Chest = 2000 }
+    // So each chest has other dice for each of them
+    private const int MOST_PLAYERS = 100;
+    // Only one of ten shots explodes, so there is some time between two, also with both hands
+    private const float SECONDS_BETWEEN_BLASTS = 0.25f;
+    // From the player who shot. Bullets do not live longer than that.
+    private const float FARTHEST_BLAST = 80f;
 
     public enum Phase
     {
@@ -54,6 +60,8 @@ public class EndlessDirector : NetworkBehaviour
         public int Scrap;
         // Which door of each mantrap is open, see PlaceOf
         public int Mantraps;
+        // Each one is a point for everybody
+        public int Relics;
     }
 
     private class Placed
@@ -97,11 +105,15 @@ public class EndlessDirector : NetworkBehaviour
     private readonly List<UpgradeKind> offers = new List<UpgradeKind>();
     private Dice offerDice;
     private EndlessPurse ownPurse;
+    // The last shop they bought the weapon of
+    private int boughtIn = -1;
 
     // Only used by the server or a solo player
     private EndlessRun run;
     private readonly Dictionary<ulong, EndlessUpgrades> upgrades = new Dictionary<ulong, EndlessUpgrades>();
     private readonly Dictionary<ulong, EndlessPurse> purses = new Dictionary<ulong, EndlessPurse>();
+    private readonly Dictionary<ulong, EndlessArsenal> arsenals = new Dictionary<ulong, EndlessArsenal>();
+    private readonly Dictionary<ulong, float> nextBlast = new Dictionary<ulong, float>();
     // By number, what each drop on the floor is worth
     private readonly Dictionary<int, int> scrapAround = new Dictionary<int, int>();
     private int drops;
@@ -138,6 +150,7 @@ public class EndlessDirector : NetworkBehaviour
             enabled = false;
             return;
         }
+        if (rooms.chest == null || rooms.relic == null) Debug.LogError("Endless has no chests yet. Run ZombSquare > Build Endless Rooms.");
         shapes = rooms.rooms.Select(room => room.Shape()).ToList();
         plans.Add(AreaPlanner.Start(shapes));
         BuildStart();
@@ -177,6 +190,9 @@ public class EndlessDirector : NetworkBehaviour
         ShowPanel();
         ShowLevelUp();
     }
+
+    // Whether the lockdown of an area is behind the team
+    public bool IsOver(int area) => area <= AreasCleared;
 
     // ---- What happens: server or solo
 
@@ -461,7 +477,7 @@ public class EndlessDirector : NetworkBehaviour
 
     private PlannedArea PlanOf(int area)
     {
-        planner = planner ?? new AreaPlanner(shapes, Current.Seed, rooms.weapons.Length);
+        planner = planner ?? new AreaPlanner(shapes, Current.Seed);
         while (plans.Count <= area) plans.Add(planner.Next());
         return plans[area];
     }
@@ -524,7 +540,7 @@ public class EndlessDirector : NetworkBehaviour
         what.Room = Instantiate(rooms.rooms[what.Plan.Shape], transform);
         what.Room.MoveTo(what.Plan);
         int index = plans[what.Area].Rooms.IndexOf(what.Plan);
-        what.Room.SetUp(what.Plan, rooms, new Dice(Current.Seed, what.Area, (int)Purpose.Room + index));
+        what.Room.SetUp(what.Plan, what.Area, rooms, new Dice(Current.Seed, what.Area, (int)Purpose.Room + index));
         placed.Add(what);
         needsNavMesh = true;
     }
@@ -533,7 +549,7 @@ public class EndlessDirector : NetworkBehaviour
     {
         foreach (Placed one in placed)
         {
-            bool isOver = one.Area < now.Area || (one.Area == now.Area && now.Phase == Phase.Cleared);
+            bool isOver = IsOver(one.Area);
             if (one.Room.kind == RoomKind.Lockdown)
             {
                 MoveGate(one.Room, Side.West, isOver || (one.Area == now.Area && now.Phase == Phase.Lockdown));
@@ -779,8 +795,7 @@ public class EndlessDirector : NetworkBehaviour
         Health player = PlayerOf(client);
         if (!IsShopOpen || player == null || !CanUse(player, supply)) return false;
 
-        if (!purses.TryGetValue(client, out EndlessPurse purse)) purses[client] = purse = new EndlessPurse(rules.scrap);
-        if (!purse.Buy(supply, Current.Scrap, Current.Area, out price)) return false;
+        if (!PurseOf(client).Buy(supply, Current.Scrap, Current.Area, out price)) return false;
         if (supply == Supply.Health) player.GetFullHP();
         else if (supply == Supply.Armor) player.GetComponent<PlayerArmor>().Add(rules.scrap.armorAmount);
         return true;
@@ -810,13 +825,270 @@ public class EndlessDirector : NetworkBehaviour
         }
     }
 
+    // Only used by the server or a solo player
+    private EndlessPurse PurseOf(ulong client)
+    {
+        if (!purses.TryGetValue(client, out EndlessPurse purse)) purses[client] = purse = new EndlessPurse(rules.scrap);
+        return purse;
+    }
+
     private static Health PlayerOf(ulong client) => Health.Players.FirstOrDefault(player => !IsCoop || player.OwnerClientId == client);
+
+    // ---- Weapons
+    // The server throws the dice for chests, sells, and keeps in mind what everybody has. Each machine then changes its own player.
+
+    private EndlessArsenal ArsenalOf(ulong client)
+    {
+        if (!arsenals.TryGetValue(client, out EndlessArsenal arsenal)) arsenals[client] = arsenal = new EndlessArsenal(rooms.weapons.Length);
+        return arsenal;
+    }
+
+    // Server in coop, local in solo. Also for those who are down.
+    public void OpenChest(EndlessChest chest)
+    {
+        if (chest.IsLocked) return;
+        foreach (Health player in Health.Players.ToArray())
+        {
+            ulong client = IsCoop ? player.OwnerClientId : 0;
+            Dice dice = new Dice(Current.Seed, chest.area, (int)Purpose.Chest + chest.number * MOST_PLAYERS + (int)(client % MOST_PLAYERS));
+            (int weapon, WeaponTier tier) = ArsenalOf(client).OpenChest(rules.scrap.SectorOf(chest.area), chest.better, dice);
+            Give(client, weapon, tier);
+            if (IsCoop) FoundWeaponRpc(weapon, (int)tier, RpcTarget.Single(client, RpcTargetUse.Temp));
+            else TakeWeapon(weapon, tier);
+        }
+    }
+
+    [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+    private void FoundWeaponRpc(int weapon, int tier, RpcParams rpcParams)
+    {
+        TakeWeapon(weapon, (WeaponTier)tier);
+    }
+
+    // In the books of the server
+    private void Give(ulong client, int weapon, WeaponTier tier)
+    {
+        WeaponTier? leftOver = ArsenalOf(client).Stock.Take(weapon, tier);
+        if (leftOver != null) PurseOf(client).Add(WorthOf(leftOver.Value));
+    }
+
+    private int WorthOf(WeaponTier tier) => ScrapRules.Of(rules.scrap.weaponWorth, tier);
+
+    // For the player on this machine
+    private void TakeWeapon(int index, WeaponTier tier)
+    {
+        if (PlayerWeapons.Local == null || index < 0 || index >= rooms.weapons.Length || !WeaponTiers.Exists((int)tier)) return;
+        Weapon weapon = rooms.weapons[index];
+        Hand? hand = PlayerWeapons.Local.Take(weapon, tier, out WeaponTier? leftOver);
+        string text = $"{NameOf(weapon, tier)}\n";
+        if (hand != null) text += hand == Hand.Left ? "In your left hand." : "In your right hand.";
+        else if (leftOver != null)
+        {
+            int worth = WorthOf(leftOver.Value);
+            ownPurse.Add(worth);
+            text += leftOver == tier ? $"Yours are as good or better: +{worth} scrap." : $"Takes the place of your {leftOver} one: +{worth} scrap.";
+        }
+        if (tier == WeaponTier.Legendary && leftOver != tier) text += $"\n{UpgradeTexts.SpecialOf(weapon.special)}.";
+        ObjectiveDisplay.ShowMessage(text, 5f);
+    }
+
+    public static string NameOf(Weapon weapon, WeaponTier tier) => $"{tier} {weapon.displayName}".ToUpperInvariant();
+
+    // The same number for everybody who comes from the same area
+    private int Shop => AreasCleared;
+
+    public (Weapon weapon, WeaponTier tier) ForSale
+    {
+        get
+        {
+            (int weapon, WeaponTier tier) = SaleIn(Shop);
+            return (rooms.weapons[weapon], tier);
+        }
+    }
+
+    private (int weapon, WeaponTier tier) SaleIn(int shop)
+    {
+        return WeaponLoot.ForSale(rules.scrap.SectorOf(shop), rooms.weapons.Length, new Dice(Current.Seed, shop, (int)Purpose.Shop));
+    }
+
+    // The first of which the player has two of the same tier, or null
+    public Weapon ToMerge => PlayerWeapons.Local == null ? null : rooms.weapons.FirstOrDefault(PlayerWeapons.Local.CanMerge);
+
+    public bool WasBoughtHere => boughtIn == Shop;
+
+    public int PriceOf(Ware ware)
+    {
+        PlayerWeapons weapons = PlayerWeapons.Local;
+        switch (ware)
+        {
+            case Ware.Weapon: return ScrapRules.Of(rules.scrap.weaponPrices, ForSale.tier);
+            case Ware.Blaster: return ScrapRules.Of(rules.scrap.blasterPrices, WeaponTiers.Better(weapons.BlasterTier));
+            default: return ToMerge == null ? 0 : ScrapRules.Of(rules.scrap.mergePrices, WeaponTiers.Better(weapons.BestOf(ToMerge)));
+        }
+    }
+
+    public bool IsOfUse(Ware ware)
+    {
+        PlayerWeapons weapons = PlayerWeapons.Local;
+        if (weapons == null) return false;
+        switch (ware)
+        {
+            case Ware.Weapon: return !WasBoughtHere && weapons.CanUse(ForSale.weapon, ForSale.tier);
+            case Ware.Blaster: return weapons.CanImproveBlaster;
+            default: return ToMerge != null;
+        }
+    }
+
+    // For the player on this machine
+    public void Buy(Ware ware)
+    {
+        if (IsBuying || !IsOfUse(ware) || Scrap < PriceOf(ware)) return;
+        IsBuying = true;
+        int toMerge = ware == Ware.Merge ? System.Array.IndexOf(rooms.weapons, ToMerge) : 0;
+        if (IsCoop) BuyWareRpc((int)ware, toMerge);
+        else
+        {
+            bool isSold = Sell(0, ware, toMerge, out int price);
+            TakeWare(ware, toMerge, isSold, price, Shop);
+        }
+    }
+
+    [Rpc(SendTo.Server)]
+    private void BuyWareRpc(int ware, int toMerge, RpcParams rpcParams = default)
+    {
+        ulong client = rpcParams.Receive.SenderClientId;
+        bool isSold = Sell(client, (Ware)ware, toMerge, out int price);
+        BoughtWareRpc(ware, toMerge, isSold, price, Shop, RpcTarget.Single(client, RpcTargetUse.Temp));
+    }
+
+    [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+    private void BoughtWareRpc(int ware, int toMerge, bool isSold, int price, int shop, RpcParams rpcParams)
+    {
+        TakeWare((Ware)ware, toMerge, isSold, price, shop);
+    }
+
+    // Server in coop, local in solo. Everything but the wish comes from its own books.
+    private bool Sell(ulong client, Ware ware, int toMerge, out int price)
+    {
+        price = 0;
+        Health player = PlayerOf(client);
+        if (!IsShopOpen || player == null || player.IsDead) return false;
+
+        EndlessArsenal arsenal = ArsenalOf(client);
+        ScrapRules scrap = rules.scrap;
+        switch (ware)
+        {
+            case Ware.Weapon:
+                (int weapon, WeaponTier tier) = SaleIn(Shop);
+                price = ScrapRules.Of(scrap.weaponPrices, tier);
+                if (arsenal.HasBoughtIn(Shop) || !arsenal.Stock.CanUse(weapon, tier) || !PurseOf(client).Pay(price, Current.Scrap)) return false;
+                arsenal.BoughtIn(Shop);
+                Give(client, weapon, tier);
+                return true;
+            case Ware.Blaster:
+                price = ScrapRules.Of(scrap.blasterPrices, WeaponTiers.Better(arsenal.Stock.Of(0)[0]));
+                if (!arsenal.Stock.CanImproveFirst || !PurseOf(client).Pay(price, Current.Scrap)) return false;
+                arsenal.Stock.ImproveFirst();
+                return true;
+            case Ware.Merge:
+                if (!arsenal.Stock.CanMerge(toMerge)) return false;
+                price = ScrapRules.Of(scrap.mergePrices, WeaponTiers.Better(arsenal.Stock.Of(toMerge)[0]));
+                if (!PurseOf(client).Pay(price, Current.Scrap)) return false;
+                arsenal.Stock.Merge(toMerge);
+                return true;
+            // It can come from another machine
+            default: return false;
+        }
+    }
+
+    private void TakeWare(Ware ware, int merged, bool isSold, int price, int shop)
+    {
+        IsBuying = false;
+        if (!isSold) return;
+        // The server has agreed. It may know about scrap that is still on its way here.
+        ownPurse.Pay(price, int.MaxValue / 2);
+        switch (ware)
+        {
+            case Ware.Weapon:
+                boughtIn = shop;
+                (int weapon, WeaponTier tier) = SaleIn(shop);
+                TakeWeapon(weapon, tier);
+                break;
+            case Ware.Blaster:
+                if (PlayerWeapons.Local != null) PlayerWeapons.Local.ImproveBlaster();
+                break;
+            case Ware.Merge:
+                if (PlayerWeapons.Local != null) PlayerWeapons.Local.Merge(rooms.weapons[merged]);
+                break;
+        }
+        Sounds.PlayHere(ware == Ware.Weapon ? "new-weapon" : "upgrade-taken", 0.5f);
+    }
+
+    // ---- What only legendary weapons do
+
+    // Server in coop, local in solo
+    public bool HasSpecial(ulong client, WeaponSpecial special)
+    {
+        if (special == WeaponSpecial.None || !arsenals.TryGetValue(client, out EndlessArsenal arsenal)) return false;
+        for (int i = 0; i < rooms.weapons.Length; i++)
+            if (rooms.weapons[i].special == special && arsenal.Stock.HasLegendary(i)) return true;
+        return false;
+    }
+
+    // Server in coop, local in solo. Ammo and heat are only known on the machine of the player.
+    public void RewardKill(ulong client, WeaponSpecial special)
+    {
+        if (special != WeaponSpecial.CoolsWithKills && special != WeaponSpecial.GivesShotsBack) return;
+        if (IsCoop) RewardKillRpc((byte)special, RpcTarget.Single(client, RpcTargetUse.Temp));
+        else if (PlayerWeapons.Local != null) PlayerWeapons.Local.RewardKill(special);
+    }
+
+    [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+    private void RewardKillRpc(byte special, RpcParams rpcParams)
+    {
+        if (PlayerWeapons.Local != null) PlayerWeapons.Local.RewardKill((WeaponSpecial)special);
+    }
+
+    // On the machine of the player who shot
+    public void ExplodeShot(Vector2 position)
+    {
+        if (IsCoop) ExplodeShotRpc(position);
+        else BlowUp(0, position);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void ExplodeShotRpc(Vector2 position, RpcParams rpcParams = default)
+    {
+        BlowUp(rpcParams.Receive.SenderClientId, position);
+    }
+
+    // Nobody can blow up what they want: only with the weapon, not too often, and not too far away
+    private void BlowUp(ulong client, Vector2 position)
+    {
+        Health player = PlayerOf(client);
+        if (player == null || !HasSpecial(client, WeaponSpecial.Explodes)) return;
+        if (nextBlast.TryGetValue(client, out float next) && Time.time < next) return;
+        // Written like this it is also false for something that is no number
+        if (!(((Vector2)player.transform.position - position).sqrMagnitude < FARTHEST_BLAST * FARTHEST_BLAST)) return;
+        nextBlast[client] = Time.time + SECONDS_BETWEEN_BLASTS;
+        NetworkGameManager.Instance.Explode(position, client, 0);
+    }
 
     // ---- Upgrades
 
+    // Server in coop, local in solo
+    public void FindRelic()
+    {
+        Status now = Current;
+        now.Relics++;
+        Tell(now);
+    }
+
+    // As if everybody had gone up a level for each relic
+    private int PointLevel => RunProgress.Level + Current.Relics;
+
     // Not while the door is about to shut, or behind it
     public bool IsShopOpen => Current.Phase == Phase.Explore || Current.Phase == Phase.Cleared;
-    public int Points => own.PointsAt(RunProgress.Level);
+    public int Points => own.PointsAt(PointLevel);
     public int Bought(UpgradeKind kind) => own.Bought(kind);
     // Waiting for the server
     public bool IsBuying { get; private set; }
@@ -862,7 +1134,7 @@ public class EndlessDirector : NetworkBehaviour
         if (!IsShopOpen || player == null || player.IsDead) return false;
 
         if (!upgrades.TryGetValue(client, out EndlessUpgrades of)) upgrades[client] = of = new EndlessUpgrades();
-        if (!of.Buy(kind, RunProgress.Level)) return false;
+        if (!of.Buy(kind, PointLevel)) return false;
         if (kind == UpgradeKind.MaxHealth) player.RaiseMaxHealth();
         return true;
     }
@@ -897,8 +1169,9 @@ public class EndlessDirector : NetworkBehaviour
         if (now.Phase != shown.Phase)
         {
             if (now.Phase == Phase.Warning) ObjectiveDisplay.ShowMessage("LOCKDOWN\nThe door is about to shut. Everybody is brought in.", rules.secondsBeforeLockdown);
-            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{rules.scrap.ForArea(now.Area)} scrap", 4f);
+            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{rules.scrap.ForArea(now.Area)} scrap. The chest is open.", 4f);
         }
+        if (now.Relics > shown.Relics) ObjectiveDisplay.ShowMessage("A RELIC\nIt gives everybody a point for an upgrade.", 5f);
         shown = now;
 
         EndlessRoom lockdown = LockdownRoom;

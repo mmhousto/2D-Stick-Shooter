@@ -18,6 +18,22 @@ public class EndlessRoom : MonoBehaviour
         public GameObject inner;
     }
 
+    // A hidden room and the way into it. Most runs have only a wall there.
+    [Serializable]
+    public class Secret
+    {
+        [Tooltip("Closes it when nothing is in there")]
+        public GameObject wall;
+        [Tooltip("The hidden or cracked piece of wall")]
+        public GameObject way;
+        public GameObject clue;
+        [Tooltip("Optional: the barrel that opens it, never left out then")]
+        public GameObject pile;
+        public SecretRoom room;
+        [Tooltip("Optional: behind furniture")]
+        public HiddenPassage passage;
+    }
+
     public string title;
     public RoomKind kind;
     public int width, height;
@@ -31,11 +47,21 @@ public class EndlessRoom : MonoBehaviour
     [Tooltip("Crates and barrels that touch. A run leaves some of them out.")]
     public GameObject[] piles = new GameObject[0];
 
+    [Tooltip("Only in a lockdown room")]
+    public Vector3[] chests = new Vector3[0];
+    [Tooltip("Its way is empty in rooms without one")]
+    public Secret secret = new Secret();
+
     private const float PILES_LEFT_OUT = 0.35f;
+    // Lots of it in a hidden room
+    private const int HIDDEN_AMMO = 3;
+    private const float APART = 1.1f;
+    // In each area. They decide which dice they get.
+    private const int FOUND = 0, OF_LOCKDOWN = 1, HIDDEN = 2;
 
     public RoomShape Shape() => new RoomShape
     {
-        Name = title, Kind = kind, Width = width, Height = height, Loot = loot.Length, Doors = doors.Select(d => d.place).ToArray()
+        Name = title, Kind = kind, Width = width, Height = height, Loot = loot.Length, HasSecret = secret.way != null, Doors = doors.Select(d => d.place).ToArray()
     };
 
     // With the outer wall
@@ -59,29 +85,59 @@ public class EndlessRoom : MonoBehaviour
     }
 
     // Runs on every machine with the same dice, so all of them get the same room
-    public void SetUp(PlannedRoom plan, EndlessRooms parts, Dice dice)
+    public void SetUp(PlannedRoom plan, int area, EndlessRooms parts, Dice dice)
     {
         for (int i = 0; i < doors.Length; i++)
             if (plan.Open.Contains(i)) doors[i].plug.SetActive(false);
 
         foreach (GameObject pile in piles)
-            if (dice.Value() < PILES_LEFT_OUT) pile.SetActive(false);
+            if (dice.Value() < PILES_LEFT_OUT && (plan.Secret == null || pile != secret.pile)) pile.SetActive(false);
 
         List<Vector3> places = loot.ToList();
         dice.Shuffle(places);
-        for (int i = 0; i < plan.Loot.Count && i < places.Count; i++) Place(plan.Loot[i], places[i], parts);
+        for (int i = 0; i < plan.Loot.Count && i < places.Count; i++) Place(plan.Loot[i], places[i], area, FOUND, parts);
+        foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, OF_LOCKDOWN, parts);
+        if (secret.way != null) SetUpSecret(plan.Secret, area, parts);
     }
 
-    private void Place(PlannedLoot what, Vector3 place, EndlessRooms parts)
+    private void SetUpSecret(LootKind? what, int area, EndlessRooms parts)
     {
-        GameObject prefab = what.Kind == LootKind.Ammo ? parts.ammoPickup : what.Kind == LootKind.Health ? parts.healthStation : parts.weaponPickup;
+        // These are places in the world, and the room was only put there now
+        secret.room.area.position += (Vector2)transform.position;
+        if (secret.passage != null) secret.passage.area.position += (Vector2)transform.position;
+
+        secret.wall.SetActive(what == null);
+        secret.way.SetActive(what != null);
+        secret.clue.SetActive(what != null);
+        if (what == null) return;
+
+        Rect inside = secret.room.area;
+        Vector3 along = inside.width > inside.height ? Vector3.right : Vector3.up;
+        int count = what == LootKind.Ammo ? HIDDEN_AMMO : 1;
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 place = transform.InverseTransformPoint(inside.center) + along * ((i - (count - 1) / 2f) * APART);
+            GameObject placed = Place(what.Value, new Vector3(place.x, place.y, 0f), area, HIDDEN, parts);
+            if (placed != null) secret.room.Hide(placed);
+        }
+    }
+
+    private GameObject Place(LootKind what, Vector3 place, int area, int number, EndlessRooms parts)
+    {
+        GameObject prefab = what == LootKind.Ammo ? parts.ammoPickup : what == LootKind.Health ? parts.healthStation
+            : what == LootKind.Chest ? parts.chest : parts.relic;
+        // Until the rooms are built again
+        if (prefab == null) return null;
         GameObject placed = Instantiate(prefab, transform);
         placed.transform.localPosition = place;
-        if (what.Kind != LootKind.Weapon) return;
-
-        Weapon weapon = parts.weapons[what.Weapon];
-        placed.GetComponent<WeaponPickup>().weapon = weapon;
-        placed.GetComponent<SpriteRenderer>().sprite = weapon.icon;
+        if (placed.TryGetComponent(out EndlessChest chest))
+        {
+            chest.area = area;
+            chest.number = number;
+            chest.better = number == HIDDEN ? 1 : 0;
+            chest.isOfLockdown = number == OF_LOCKDOWN;
+        }
+        return placed;
     }
 
     // Only for doors that have one. True if it was the other way before.

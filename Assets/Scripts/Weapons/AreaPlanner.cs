@@ -21,19 +21,14 @@ public class RoomShape
     public int Width, Height;
     // How many things can lie in it
     public int Loot;
+    // Whether it has a hidden room in it
+    public bool HasSecret;
     public RoomDoor[] Doors = new RoomDoor[0];
 
     public int DoorOn(Side side) => Array.FindIndex(Doors, door => door.side == side);
 }
 
-public enum LootKind { Ammo, Health, Weapon }
-
-public struct PlannedLoot
-{
-    public LootKind Kind;
-    // Its place in the list of all weapons
-    public int Weapon;
-}
+public enum LootKind { Ammo, Health, Chest, Relic }
 
 public class PlannedRoom
 {
@@ -43,7 +38,9 @@ public class PlannedRoom
     public int X, Y;
     // The doors that lead somewhere. A wall closes the others.
     public readonly List<int> Open = new List<int>();
-    public readonly List<PlannedLoot> Loot = new List<PlannedLoot>();
+    public readonly List<LootKind> Loot = new List<LootKind>();
+    // What is in its hidden room. Without anything nobody can find it.
+    public LootKind? Secret;
     // Not on the way to the lockdown
     public bool IsAside;
 }
@@ -66,29 +63,22 @@ public class PlannedArea
 public class AreaPlanner
 {
     private const int TRIES = 40;
-    private enum Purpose { Rooms, Weapons }
+    // The areas with a hidden room, in percent. Some have no place for one.
+    private const int SECRETS = 64;
+    // Own dice, so nothing else changes with them
+    private enum Purpose { Rooms, Secrets }
+    // A chest twice as often as the others
+    private static readonly LootKind[] IN_SECRETS = { LootKind.Chest, LootKind.Chest, LootKind.Ammo, LootKind.Health, LootKind.Relic };
 
     private readonly IReadOnlyList<RoomShape> shapes;
     private readonly int seed;
-    private readonly List<int> weapons;
     private PlannedArea last;
 
-    // The first weapon of the list is the one everybody has
-    public AreaPlanner(IReadOnlyList<RoomShape> shapes, int seed, int weaponCount)
+    public AreaPlanner(IReadOnlyList<RoomShape> shapes, int seed)
     {
         this.shapes = shapes;
         this.seed = seed;
         last = Start(shapes);
-
-        // One of each before the second ones
-        Dice dice = new Dice(seed, 0, (int)Purpose.Weapons);
-        weapons = new List<int>();
-        for (int copy = 0; copy < 2; copy++)
-        {
-            List<int> all = Enumerable.Range(1, Math.Max(0, weaponCount - 1)).ToList();
-            dice.Shuffle(all);
-            weapons.AddRange(all);
-        }
     }
 
     // Area 0 is only a safe room, the same one in each run
@@ -111,6 +101,7 @@ public class AreaPlanner
         area = area ?? Try(number, dice, true) ?? throw new InvalidOperationException("Endless needs rooms to explore, a lockdown room and a safe room, each with a door in the west and in the east");
 
         PlaceLoot(area, dice);
+        HideSomething(area, new Dice(seed, number, (int)Purpose.Secrets));
         last = area;
         return area;
     }
@@ -215,17 +206,24 @@ public class AreaPlanner
         List<PlannedRoom> aside = area.Explore.Where(r => r.IsAside).ToList();
         if (aside.Count == 0) aside = along;
 
-        if (area.Number <= weapons.Count) Add(area.Number == 1 ? along : aside, LootKind.Weapon, weapons[area.Number - 1]);
+        Add(area.Number == 1 ? along : aside, LootKind.Chest);
         Add(along, LootKind.Ammo);
         Add(aside, LootKind.Health);
         if (area.Number > 1) Add(aside, LootKind.Ammo);
 
-        void Add(List<PlannedRoom> rooms, LootKind kind, int weapon = 0)
+        void Add(List<PlannedRoom> rooms, LootKind kind)
         {
             List<PlannedRoom> free = rooms.Where(r => r.Loot.Count < shapes[r.Shape].Loot).ToList();
             if (free.Count == 0) free = area.Explore.Where(r => r.Loot.Count < shapes[r.Shape].Loot).ToList();
-            if (free.Count > 0) dice.Pick(free).Loot.Add(new PlannedLoot { Kind = kind, Weapon = weapon });
+            if (free.Count > 0) dice.Pick(free).Loot.Add(kind);
         }
+    }
+
+    // Never something a team needs, not everybody looks for it
+    private void HideSomething(PlannedArea area, Dice dice)
+    {
+        List<PlannedRoom> possible = area.Explore.Where(r => shapes[r.Shape].HasSecret).ToList();
+        if (possible.Count > 0 && dice.Range(0, 100) < SECRETS) dice.Pick(possible).Secret = dice.Pick(IN_SECRETS);
     }
 
     // The middle tile of a door
