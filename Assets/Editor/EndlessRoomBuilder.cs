@@ -158,6 +158,14 @@ public static partial class LevelBuilder
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.LockdownTerminal))
                 Usable<EndlessTerminal>("Lockdown Terminal", WorldOf(cell), "LockdownTerminal", LockdownDoorColor, "LockdownTerminalAlarm", AlarmColor);
             foreach (LevelLayout.Cell cell in layout.Find(EndlessRoomMap.Upgrades)) AddUpgrades(cell);
+            foreach (LevelLayout.Cell cell in layout.Find(EndlessRoomMap.Way))
+            {
+                EndlessWay way = Usable<EndlessWay>("Way Console", WorldOf(cell), "WayConsole", PowerDoorColor);
+                way.door = map.Doors().FindIndex(d => d.door.Equals(map.DoorAt(cell)));
+                way.usedGlow = PowerDoorColor;
+                way.openPicture = Picture("WayConsoleOpen");
+                way.shutPicture = Picture("WayConsoleShut");
+            }
             return Save(path).GetComponent<EndlessRoom>();
         }
 

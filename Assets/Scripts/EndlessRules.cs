@@ -12,7 +12,7 @@ public class EndlessRules : ScriptableObject
         public WaveEnemy wave = new WaveEnemy();
     }
 
-    // Said when the way into a sector opens
+    // Said when the way into a sector opens, and written on the door to it
     [Serializable]
     public class Look
     {
@@ -39,6 +39,8 @@ public class EndlessRules : ScriptableObject
     public BossSquare[] bosses = new BossSquare[0];
     [Tooltip("Times the scrap for clearing an area")]
     public int scrapForBoss = 3;
+    [Tooltip("The same for the first area behind a door that promises more scrap")]
+    public int scrapBehindDoor = 2;
 
     [Header("Lockdown")]
     [Tooltip("From using the terminal until the door shuts")]

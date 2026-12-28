@@ -12,6 +12,8 @@ public class EndlessDirector : NetworkBehaviour
     private const float TIP_SECONDS = 7f;
     private const float LEVEL_UP_SECONDS = 4f;
     private const int GROUP_SIZE = 5;
+    // Of a safe room
+    private const int MOST_DOORS = 3;
     // Room for four lines
     private static readonly Vector2 PANEL_SIZE = new Vector2(640f, 180f);
     private const int OFFERS = 4;
@@ -72,6 +74,12 @@ public class EndlessDirector : NetworkBehaviour
         public Challenge Challenge;
         public ChallengeState ChallengeState;
         public int ChallengeSeconds;
+        // How often the team has chosen between two doors, and which one it was: a bit for each, 0 for the first door
+        public int Choices;
+        public ulong Ways;
+        // Behind the two doors of this area, like Twist
+        public int FirstTwist;
+        public int SecondTwist;
     }
 
     private class Placed
@@ -79,8 +87,8 @@ public class EndlessDirector : NetworkBehaviour
         public int Area;
         public PlannedRoom Plan;
         public EndlessRoom Room;
-        // Of a safe room, west and east. Only used by the server or a solo player.
-        public readonly Mantrap[] Mantraps = new Mantrap[2];
+        // Of a safe room, one for each door. Only used by the server or a solo player.
+        public readonly Mantrap[] Mantraps = new Mantrap[MOST_DOORS];
     }
 
     public static EndlessDirector Instance { get; private set; }
@@ -90,7 +98,7 @@ public class EndlessDirector : NetworkBehaviour
     public EndlessRooms rooms;
 
     // Area 0 is the safe room everybody starts in, nothing was cleared there
-    private static readonly Status START = new Status { Phase = Phase.Cleared, Kind = -1, NewEnemy = -1, Twist = -1 };
+    private static readonly Status START = new Status { Phase = Phase.Cleared, Kind = -1, NewEnemy = -1, Twist = -1, FirstTwist = -1, SecondTwist = -1 };
     private readonly NetworkVariable<Status> status = new NetworkVariable<Status>(START);
     private Status soloStatus = START;
 
@@ -100,7 +108,7 @@ public class EndlessDirector : NetworkBehaviour
     private readonly List<PlannedArea> plans = new List<PlannedArea>();
     private readonly List<Placed> placed = new List<Placed>();
     private readonly List<Placed> toBuild = new List<Placed>();
-    private (int area, bool isLocked) arrangedFor = (-1, false);
+    private (int area, bool isLocked, int choices) arrangedFor = (-1, false, 0);
     private bool needsNavMesh;
     private int reportedArea;
     private Status shown = START;
@@ -219,7 +227,9 @@ public class EndlessDirector : NetworkBehaviour
     }
 
     // Null without one
-    private AreaTwist TwistOf(Status now) => now.Twist >= 0 && now.Twist < rules.waves.twists.Length ? rules.waves.twists[now.Twist] : null;
+    private AreaTwist TwistOf(Status now) => TwistAt(now.Twist);
+
+    private AreaTwist TwistAt(int twist) => twist >= 0 && twist < rules.waves.twists.Length ? rules.waves.twists[twist] : null;
 
     private float ScrapFactor(Status now) => TwistOf(now)?.scrap ?? 1f;
 
@@ -227,7 +237,8 @@ public class EndlessDirector : NetworkBehaviour
 
     private BossSquare BossOf(int area) => rules.bosses[(area / AreaPlanner.AreasInSector - 1) % rules.bosses.Length];
 
-    private int ScrapFor(Status now) => Mathf.RoundToInt(rules.scrap.ForArea(now.Area) * ScrapFactor(now) * (HasBoss(now.Area) ? rules.scrapForBoss : 1));
+    private int ScrapFor(Status now) => Mathf.RoundToInt(rules.scrap.ForArea(now.Area) * ScrapFactor(now) * (HasBoss(now.Area) ? rules.scrapForBoss : 1)
+        * (PlanOf(now.Area).Extra == WayExtra.MoreScrap ? rules.scrapBehindDoor : 1));
 
     // ---- What happens: server or solo
 
@@ -277,11 +288,9 @@ public class EndlessDirector : NetworkBehaviour
     }
 
     // At most two safe rooms are there at once, one after the other. Two bits for each of their mantraps.
-    private static int PlaceOf(int area, Side side) => (area % 2 * 2 + (side == Side.East ? 1 : 0)) * 2;
+    private static int PlaceOf(int area, int door) => (area % 2 * MOST_DOORS + door) * 2;
 
-    private static Mantrap.Door OpenDoor(Status now, int area, Side side) => (Mantrap.Door)(now.Mantraps >> PlaceOf(area, side) & 3);
-
-    private static readonly Side[] MANTRAP_SIDES = { Side.West, Side.East };
+    private static Mantrap.Door OpenDoor(Status now, int area, int door) => (Mantrap.Door)(now.Mantraps >> PlaceOf(area, door) & 3);
 
     private void RunMantraps(ref Status now)
     {
@@ -289,26 +298,94 @@ public class EndlessDirector : NetworkBehaviour
         foreach (Placed one in placed)
         {
             if (one.Room.kind != RoomKind.Safe) continue;
-            for (int i = 0; i < MANTRAP_SIDES.Length; i++)
+            for (int door = 0; door < one.Room.doors.Length; door++)
             {
-                Side side = MANTRAP_SIDES[i];
-                if (!one.Room.HasMantrap(side) || !IsWayOpen(now, one, side)) continue;
-                Vector2 outer = one.Room.GateAt(side);
-                Mantrap trap = one.Mantraps[i] = one.Mantraps[i] ?? new Mantrap(one.Room.InnerGateAt(side).x, outer.x, outer.y);
+                if (!one.Room.HasMantrap(door) || !IsWayOpen(now, one, door)) continue;
+                Vector2 outer = one.Room.GateAt(door);
+                Mantrap trap = one.Mantraps[door] = one.Mantraps[door] ?? new Mantrap(one.Room.InnerGateAt(door).x, outer.x, outer.y);
                 Mantrap.Door before = trap.Open;
                 Mantrap.Door open = trap.Step(Health.Players.Where(player => !player.IsDead).Select(player => (player.transform.position.x, player.transform.position.y)), Time.deltaTime);
-                if (before == Mantrap.Door.Outer && open != before) ClearDoorway(outer, side);
-                now.Mantraps |= (int)open << PlaceOf(one.Area, side);
+                if (before == Mantrap.Door.Outer && open != before) ClearDoorway(outer, one.Room.doors[door].place.side);
+                now.Mantraps |= (int)open << PlaceOf(one.Area, door);
             }
         }
     }
 
     // In the east once the next area is there, in the west once the lockdown in front of it is over
-    private static bool IsWayOpen(Status now, Placed safe, Side side)
+    private bool IsWayOpen(Status now, Placed safe, int door)
     {
-        if (safe.Area < now.Area) return side == Side.East || safe.Area > 0;
-        if (safe.Area > now.Area || now.Phase != Phase.Cleared) return false;
-        return side == Side.East ? now.IsOpen != 0 : safe.Area > 0;
+        bool isEast = safe.Room.doors[door].place.side == Side.East;
+        if (safe.Area > now.Area || (safe.Area == now.Area && now.Phase != Phase.Cleared)) return false;
+        if (!isEast) return safe.Area > 0;
+        return (safe.Area < now.Area || now.IsOpen != 0) && !IsOtherWay(safe.Area, door);
+    }
+
+    // ---- Two doors at the end of a sector
+
+    private List<WayOut> WaysOutOf(int area) => PlanOf(area).Ways;
+
+    // Whether the way into an area is decided, only then anybody knows its rooms
+    private bool IsKnown(int area) => area <= 1 || WaysOutOf(area - 1).Count == 0 || Current.Choices > AreaPlanner.ChoiceBefore(area);
+
+    // The choice that leads into an area, one bit for each. They start again after so many that nothing of the first ones is left.
+    private static ulong BitFor(int area) => 1ul << (AreaPlanner.ChoiceBefore(area) % 64);
+
+    private int WayInto(int area) => AreaPlanner.ChoiceBefore(area) >= 0 && (Current.Ways & BitFor(area)) != 0 ? 1 : 0;
+
+    // The door the team did not choose
+    private bool IsOtherWay(int area, int door) => WaysOutOf(area).Count > 0 && (!IsKnown(area + 1) || WaysOutOf(area)[WayInto(area + 1)].Door != door);
+
+    // Which of the two of this area it stands at, or -1
+    private int IndexOf(EndlessWay way)
+    {
+        if (Current.Seed == 0 || Current.Phase != Phase.Cleared || Current.Area == 0) return -1;
+        EndlessRoom safe = RoomOf(Current.Area, PlanOf(Current.Area).Safe);
+        return safe == null || way.GetComponentInParent<EndlessRoom>() != safe ? -1 : WaysOutOf(Current.Area).FindIndex(one => one.Door == way.door);
+    }
+
+    public bool CanChoose(EndlessWay way) => IndexOf(way) >= 0 && !IsKnown(Current.Area + 1);
+
+    // Any player can ask for it, also from another machine. Only the first one counts.
+    public void Choose(EndlessWay way)
+    {
+        if (!HasControl || !CanChoose(way)) return;
+        int index = IndexOf(way);
+        Status now = Current;
+        int next = now.Area + 1;
+        now.Ways = index == 1 ? now.Ways | BitFor(next) : now.Ways & ~BitFor(next);
+        now.Choices = AreaPlanner.ChoiceBefore(next) + 1;
+        run.ChooseTwist(next, index == 1 ? now.SecondTwist : now.FirstTwist);
+        // The rooms are only built now
+        clearedAt = Time.time;
+        Tell(now);
+    }
+
+    public EndlessWay.State StateOf(EndlessWay way)
+    {
+        return CanChoose(way) ? EndlessWay.State.Waiting : IsOtherWay(Current.Area, way.door) ? EndlessWay.State.Shut : EndlessWay.State.Open;
+    }
+
+    // Empty while there is nothing to choose
+    public string TextOn(EndlessWay way)
+    {
+        int index = IndexOf(way);
+        if (index < 0) return "";
+        WayOut one = WaysOutOf(Current.Area)[index];
+        AreaTwist twist = TwistAt(index == 1 ? Current.SecondTwist : Current.FirstTwist);
+        return $"{TitleOf(one.Look)}\n{(twist != null ? $"{twist.name}, scrap x{Number(twist.scrap)}" : "Nothing unusual")}\n{TextFor(one.Extra)}";
+    }
+
+    private string TitleOf(string look) => rules.looks.FirstOrDefault(one => one.look == look)?.title ?? look.ToUpperInvariant();
+
+    private string TextFor(WayExtra extra)
+    {
+        switch (extra)
+        {
+            case WayExtra.BetterChest: return "A better chest";
+            case WayExtra.MoreScrap: return $"Scrap x{rules.scrapBehindDoor} for clearing it";
+            case WayExtra.Supplies: return "More ammo and health";
+            default: return "";
+        }
     }
 
     // The door only waits for players. Zombies in it are put back in front of it, or they would be stuck in there.
@@ -593,16 +670,24 @@ public class EndlessDirector : NetworkBehaviour
         CollectScrap(ref now);
         now.Scrap += ScrapFor(now);
         clearedAt = Time.time;
+        List<WayOut> ways = WaysOutOf(now.Area);
+        if (ways.Count > 0)
+        {
+            (int hard, int other) = run.TwistsBehindDoors(now.Area + 1);
+            now.FirstTwist = ways[0].IsHard ? hard : other;
+            now.SecondTwist = ways[1].IsHard ? hard : other;
+        }
         foreach (Health player in Health.Players.ToArray())
             if (player.IsDead) player.GetFullHP();
     }
 
     // ---- The rooms: on every peer
 
+    // Only for areas that are known, see IsKnown
     private PlannedArea PlanOf(int area)
     {
         planner = planner ?? new AreaPlanner(shapes, Current.Seed);
-        while (plans.Count <= area) plans.Add(planner.Next());
+        while (plans.Count <= area) plans.Add(planner.Next(WayInto(plans.Count)));
         return plans[area];
     }
 
@@ -616,9 +701,9 @@ public class EndlessDirector : NetworkBehaviour
         Status now = Current;
         // From the moment the door shuts there is no way back, and the next area takes the place of this one
         bool isLocked = now.Phase == Phase.Lockdown || now.Phase == Phase.Cleared;
-        if (arrangedFor != (now.Area, isLocked))
+        if (arrangedFor != (now.Area, isLocked, now.Choices))
         {
-            arrangedFor = (now.Area, isLocked);
+            arrangedFor = (now.Area, isLocked, now.Choices);
             List<(int area, PlannedRoom plan)> wanted = Wanted(now.Area, isLocked);
             foreach (Placed old in placed.Where(p => !wanted.Contains((p.Area, p.Plan))).ToList())
             {
@@ -659,7 +744,8 @@ public class EndlessDirector : NetworkBehaviour
         int behind = isLocked ? area : area - 1;
         if (PlanOf(behind).Lockdown != null) wanted.Add((behind, PlanOf(behind).Lockdown));
         wanted.Add((behind, PlanOf(behind).Safe));
-        wanted.AddRange(PlanOf(behind + 1).Rooms.Select(plan => (behind + 1, plan)));
+        // After a boss only once the team has chosen a door
+        if (IsKnown(behind + 1)) wanted.AddRange(PlanOf(behind + 1).Rooms.Select(plan => (behind + 1, plan)));
         return wanted;
     }
 
@@ -685,22 +771,22 @@ public class EndlessDirector : NetworkBehaviour
                 MoveGate(one.Room, Side.East, !isOver);
             }
             else if (one.Room.kind == RoomKind.Safe)
-                foreach (Side side in MANTRAP_SIDES) MoveSafeGates(now, one, side);
+                for (int door = 0; door < one.Room.doors.Length; door++) MoveSafeGates(now, one, door);
         }
     }
 
-    private static void MoveSafeGates(Status now, Placed safe, Side side)
+    private void MoveSafeGates(Status now, Placed safe, int door)
     {
-        if (!safe.Room.HasMantrap(side))
+        if (!safe.Room.HasMantrap(door))
         {
-            MoveGate(safe.Room, side, !IsWayOpen(now, safe, side));
+            MoveGate(safe.Room, safe.Room.doors[door].place.side, !IsWayOpen(now, safe, door));
             return;
         }
-        Mantrap.Door open = OpenDoor(now, safe.Area, side);
+        Mantrap.Door open = OpenDoor(now, safe.Area, door);
         // Zombies cannot walk behind the inner one anyway
-        if (safe.Room.SetInnerGate(side, open != Mantrap.Door.Inner)) PlayDoor(safe.Room.InnerGateAt(side), open != Mantrap.Door.Inner, 0.5f);
-        if (!safe.Room.SetGate(side, open != Mantrap.Door.Outer)) return;
-        PlayDoor(safe.Room.GateAt(side), open != Mantrap.Door.Outer, 0.5f);
+        if (safe.Room.SetInnerGate(door, open != Mantrap.Door.Inner)) PlayDoor(safe.Room.InnerGateAt(door), open != Mantrap.Door.Inner, 0.5f);
+        if (!safe.Room.SetGate(door, open != Mantrap.Door.Outer)) return;
+        PlayDoor(safe.Room.GateAt(door), open != Mantrap.Door.Outer, 0.5f);
         LevelNavMesh.Rebuild();
     }
 
@@ -1299,7 +1385,7 @@ public class EndlessDirector : NetworkBehaviour
         {
             if (now.Phase == Phase.Warning) ObjectiveDisplay.ShowMessage(HasBoss(now.Area) ? $"{BossOf(now.Area).displayName} IS AWAKE\nThe door is about to shut. Everybody is brought in."
                 : $"LOCKDOWN\nThe door is about to shut. Everybody is brought in.{TextFor(now.Challenge, now.ChallengeSeconds)}", rules.secondsBeforeLockdown);
-            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{ScrapFor(now)} scrap. {(IsBonusEarned(now) ? "Two chests wait" : "A chest waits")} in the safe room.", 4f);
+            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{ScrapFor(now)} scrap. {(IsBonusEarned(now) ? "Two chests wait" : "A chest waits")} in the safe room.{(IsKnown(now.Area + 1) ? "" : "\nTwo doors lead on. The first one you open counts.")}", 4f);
         }
         if (now.ChallengeState == ChallengeState.Failed && shown.ChallengeState != ChallengeState.Failed && now.Challenge != Challenge.None)
             ObjectiveDisplay.ShowMessage("The second chest is gone. Nothing else is lost.", 3f);
@@ -1326,6 +1412,8 @@ public class EndlessDirector : NetworkBehaviour
         AreaTwist twist = TwistOf(now);
         string text = twist == null ? "" : $"\n{twist.name}: {twist.tip} {MoreScrap(now)}";
         EndlessRules.Look look = NewLookAfter(now.Area);
+        WayExtra extra = PlanOf(now.Area + 1).Extra;
+        if (extra != WayExtra.None) text += $"\n{TextFor(extra)}";
         if (look != null) text = $"\n{look.tip}{text}";
         if (text != "") ObjectiveDisplay.ShowMessage($"AREA {now.Area + 1}{(look != null ? $": {look.title}" : "")}{text}", TIP_SECONDS);
     }
@@ -1344,7 +1432,9 @@ public class EndlessDirector : NetworkBehaviour
 
     private static bool IsBonusEarned(Status now) => now.Challenge != Challenge.None && now.ChallengeState == ChallengeState.Done;
 
-    private string MoreScrap(Status now) => $"Scrap x{ScrapFactor(now).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)}";
+    private string MoreScrap(Status now) => $"Scrap x{Number(ScrapFactor(now))}";
+
+    private static string Number(float number) => number.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 
     private static string TextFor(Challenge challenge, int seconds)
     {
@@ -1410,7 +1500,7 @@ public class EndlessDirector : NetworkBehaviour
                 string kind = now.Kind >= 0 && now.Kind < rules.waves.kinds.Length ? $": {rules.waves.kinds[now.Kind].name}" : "";
                 return now.Left > 0 ? $"Wave {now.Wave} of {now.Waves}{kind}\nZombies left: {now.Left}{ShortTextFor(now)}" : $"Area {now.Area}\nLockdown";
             default:
-                string next = now.IsOpen != 0 ? $"The way to area {now.Area + 1} is open{(TwistOf(now) != null ? $": {TwistOf(now).name}" : "")}" : $"Area {now.Area + 1} opens in a moment";
+                string next = now.IsOpen != 0 ? $"The way to area {now.Area + 1} is open{(TwistOf(now) != null ? $": {TwistOf(now).name}" : "")}" : IsKnown(now.Area + 1) ? $"Area {now.Area + 1} opens in a moment" : "Choose a door in the safe room";
                 return now.Area > 0 ? $"Area {now.Area} cleared\n{next}" : next;
         }
     }

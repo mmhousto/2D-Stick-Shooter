@@ -99,6 +99,8 @@ public class WaveRules
     // For each area from there on, but never for one with a boss
     public float twistChance = 0.6f;
     public AreaTwist[] twists = new AreaTwist[0];
+    // After a boss there are two doors. One always has a twist, this is for the other one.
+    public float twistBehindOther = 0.35f;
 
     // Times the usual health of a boss, next to what the area adds
     public float bossHealth = 0.7f;
@@ -126,7 +128,7 @@ public class Wave
 // does not matter what was asked for before. Only the server or a solo player makes one, the others see what it does.
 public class EndlessRun
 {
-    private enum Purpose { Types = 100, Rooms, Lockdown, Twist, Challenge }
+    private enum Purpose { Types = 100, Rooms, Lockdown, Twist, Challenge, Ways }
     // More is no different for a player, and numbers have an end
     private const double UNBEATABLE = 1000000;
 
@@ -135,6 +137,8 @@ public class EndlessRun
     private readonly int seed;
     private readonly int[] joins;
     private readonly float[] weights;
+    // By area, from the doors the team went through
+    private readonly Dictionary<int, int> chosen = new Dictionary<int, int>();
     private Dice dice;
 
     public EndlessRun(WaveRules rules, IEnumerable<WaveEnemy> enemies, int seed)
@@ -176,18 +180,34 @@ public class EndlessRun
         int last = -1;
         for (int i = Math.Max(1, rules.firstTwistArea); i <= area; i++)
         {
-            int twist = RollTwist(i, last);
+            if (!chosen.TryGetValue(i, out int twist)) twist = RollTwist(i, last);
             if (i == area) return twist;
             if (twist >= 0) last = twist;
         }
         return -1;
     }
 
+    // Behind the two doors into an area, the harder one first. Never the same, and the other one often has none.
+    public (int hard, int other) TwistsBehindDoors(int area)
+    {
+        Dice own = new Dice(seed, area, (int)Purpose.Ways);
+        int last = Enumerable.Range(1, Math.Max(0, area - 1)).Select(TwistIn).Where(twist => twist >= 0).DefaultIfEmpty(-1).Last();
+        List<int> possible = area < rules.firstTwistArea ? new List<int>() : PossibleTwists(area, last);
+        if (possible.Count == 0) return (-1, -1);
+        int hard = own.Pick(possible);
+        possible.Remove(hard);
+        return (hard, possible.Count > 0 && own.Value() < rules.twistBehindOther ? own.Pick(possible) : -1);
+    }
+
+    public void ChooseTwist(int area, int twist) => chosen[area] = twist;
+
+    private List<int> PossibleTwists(int area, int last) => Enumerable.Range(0, rules.twists.Length).Where(i => i != last && IsPossible(rules.twists[i], area)).ToList();
+
     private int RollTwist(int area, int last)
     {
         Dice own = new Dice(seed, area, (int)Purpose.Twist);
         if (AreaPlanner.IsBossArea(area) || own.Value() >= rules.twistChance) return -1;
-        List<int> possible = Enumerable.Range(0, rules.twists.Length).Where(i => i != last && IsPossible(rules.twists[i], area)).ToList();
+        List<int> possible = PossibleTwists(area, last);
         return possible.Count == 0 ? -1 : own.Pick(possible);
     }
 

@@ -188,6 +188,7 @@ MonoBehaviour:
       size: 1
       isDark: 0
       scrap: 1.5
+    twistBehindOther: 0.35
     bossHealth: 0.7
     bossWaveSize: 0.6
     firstChallengeArea: 2
@@ -222,6 +223,7 @@ MonoBehaviour:
   - {fileID: 5521907730418300090, guid: 344924176e0f4a90b87255676304e52f, type: 3}
   - {fileID: 5521907730418300090, guid: 0b945ac6ce614cc28170bbad87d4aa91, type: 3}
   scrapForBoss: 3
+  scrapBehindDoor: 2
   secondsBeforeLockdown: 5
   secondsBetweenWaves: 3
   mostAlive: 40

@@ -12,7 +12,7 @@ public class EndlessAreaTests
     private static List<PlannedArea> Plan(int seed, List<RoomShape> shapes, int areas = AREAS)
     {
         AreaPlanner planner = new AreaPlanner(shapes, seed);
-        return new[] { AreaPlanner.Start(shapes) }.Concat(Enumerable.Range(0, areas).Select(i => planner.Next())).ToList();
+        return new[] { AreaPlanner.Start(shapes) }.Concat(Enumerable.Range(0, areas).Select(i => planner.Next((seed + i / 5) % 2))).ToList();
     }
 
     private static string Text(IEnumerable<PlannedArea> areas) => string.Join("|", areas.SelectMany(a => a.Rooms).Select(r =>
@@ -59,7 +59,8 @@ public class EndlessAreaTests
                     for (int y = 0; y < shapes[room.Shape].Height; y += 1)
                         if (!taken.Add((room.X + x, room.Y + y))) Assert.Fail($"run {seed}: two rooms at {room.X + x}, {room.Y + y}");
 
-            // Every open door has another one right behind it, only the last one waits for the next area
+            // Every open door has another one right behind it, only the last one waits for the next area.
+            // At the end of a sector there are two, and one of them leads nowhere.
             List<(int x, int y, Side side)> doors = rooms.SelectMany(r => r.Open.Select(d => At(shapes[r.Shape], r, d))).ToList();
             int lonely = 0;
             foreach ((int x, int y, Side side) in doors)
@@ -67,7 +68,7 @@ public class EndlessAreaTests
                 int right = side == Side.East ? 1 : side == Side.West ? -1 : 0, down = side == Side.South ? 1 : side == Side.North ? -1 : 0;
                 if (!doors.Contains((x + right, y + down, AreaPlanner.Opposite(side)))) lonely++;
             }
-            Assert.That(lonely, Is.EqualTo(1), $"run {seed}");
+            Assert.That(lonely, Is.EqualTo(1 + areas.Count(a => a.Ways.Count > 0)), $"run {seed}");
         }
     }
 
@@ -103,7 +104,7 @@ public class EndlessAreaTests
 
                 List<LootKind> loot = area.Rooms.SelectMany(r => r.Loot).ToList();
                 Assert.That(explore.Where(r => !r.IsAside).SelectMany(r => r.Loot).Contains(LootKind.Ammo), "ammo on the way");
-                Assert.That(loot.Count(l => l == LootKind.Health), Is.EqualTo(1));
+                Assert.That(loot.Count(l => l == LootKind.Health), Is.EqualTo(area.Extra == WayExtra.Supplies ? 2 : 1));
                 Assert.That(loot, Has.No.Member(LootKind.Chest), "only in hidden rooms and safe rooms");
                 Assert.That(loot, Has.No.Member(LootKind.Relic));
             }

@@ -1,6 +1,6 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 without the two doors and with three looks, the rest is a plan. Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 with three looks, the rest is a plan. Numbers are a first guess, to change in playtests.
 
 **To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`, `QuarantineRooms.cs` or `StreetsRooms.cs`.
 
@@ -149,7 +149,7 @@ Each one can be played:
 3. **Weapons** (built, to playtest): tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
 4. **Variety**, in two parts:
    - Bosses, twists, challenges (built, to playtest).
-   - More looks: the Quarantine and the Streets are built (to playtest). Next are the two doors, there are enough looks to choose from now. More looks follow in the order of the story levels.
+   - More looks: the Quarantine and the Streets are built, and the two doors (to playtest). More looks follow in the order of the story levels.
 5. **Daily run, records, start later, stop and go on**, then the numbers.
 
 ## What step 1 has
@@ -262,7 +262,21 @@ An area where a type is new only gets a twist that lets it in.
 
 The server watches all of them, and decides whether there is a second chest.
 
-**Looks:** each sector has one, and its safe rooms, lockdowns and arena, too. Areas 1 to 5 are the Lab, 6 to 10 the Quarantine, 11 to 15 the Streets, then the Lab again. A message says it when the way there opens.
+**Looks:** each sector has one, and its safe rooms, lockdowns and arena, too. Areas 1 to 5 are the Lab, after that the team chooses. A message says it when the way there opens.
+
+**Two doors:** the safe room behind a boss has two ways on. Next to each is a console that says where it leads. The first one somebody uses counts for the whole team, the other door stays shut for good.
+
+| On the door | What it means |
+|---|---|
+| The look | Where the next five areas are. Never where the team already is, and never the same behind both |
+| A twist | For the first area behind it. One of the doors always has one, the other in about 1 of 3 runs (`twistBehindOther`) |
+| An extra | Also for that first area: a chest with a tier more, scrap x2 for clearing it (`scrapBehindDoor`), or more ammo and health. The harder door never has the last one |
+
+- Walking up to a door does not choose it, so nobody does it by accident. It takes Interact at the console.
+- The server decides which one was first, and only takes one from the safe room the team is in. Everybody gets the choice as one bit, and builds the same rooms from it.
+- The next area is only built after the choice, that takes a moment. The door opens once all machines are done.
+- Its rooms are the Junction, the Transfer Hall and the Bus Terminal. Their mirrored version is upside down, or the doors would be in the west.
+- The same number of a run gives the same doors. What is behind them depends on what was chosen.
 
 | In the Quarantine | What it does |
 |---|---|
@@ -282,9 +296,9 @@ Its rooms: Main Street, Gas Station, Supermarket, Parking Garage, Back Alley, Ci
 
 Cars are not network objects here, like the crates and barrels: the server counts what is left of them, see `RoomProp`.
 
-**Another look** is a file like `QuarantineRooms.cs`, one line in `EndlessLooks.cs`, and its name and tip under **Looks** in `EndlessRules.asset`. The level tests check that it has everything: 8 rooms, 2 lockdowns, an arena and a safe room.
+**Another look** is a file like `QuarantineRooms.cs`, one line in `EndlessLooks.cs`, and its name and tip under **Looks** in `EndlessRules.asset`. The level tests check that it has everything: 8 rooms, 2 lockdowns, an arena, a safe room, and one with two ways on.
 
-**Until the rooms are built again** only the looks built before are there. Runs with the same number stay the same up to area 10, later ones come out differently.
+**Until the rooms are built again** only the looks built before are there, one after the other and without a choice. Runs with the same number come out differently from area 5 on.
 
 Where to change things:
 

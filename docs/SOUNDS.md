@@ -166,7 +166,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `lever` | It is pulled | Power switch, fuse box, side door of the Maglev (before it opens) |
 | `spark` | It is pulled, or about to go off | Power switch, fuse box, torn cable (warning) |
 | `zap` | The water is under current | Torn cable |
-| `beep` | It is used | Computers with a log, turret terminal, crane console, both terminals of Endless |
+| `beep` | It is used | Computers with a log, turret terminal, crane console, both terminals of Endless and the consoles at its two doors |
 | `paper` | It is read | Notes on desks. Also the panels of a comic that have no sound of their own |
 | `door` | A door opens. Lower when one shuts | All doors, both doors of a mantrap in Endless, the door behind the team at a lockdown, side doors of the Maglev |
 | `stone-door` | The hidden way opens | Hidden passage behind furniture |

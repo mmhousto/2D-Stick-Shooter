@@ -15,20 +15,21 @@ using System.Linq;
 //   v  a gas valve. The gas fills the part of the room it is in, see With. Nothing that is needed to go on can be in there.
 //   c  a car, 4x2 or 2x4. It burns when shot, and explodes.     f  fuel, a car has to be close enough to light it
 //   q  a dumpster, 2x3, rolls to the right and needs five free tiles there     l  a street lamp
+//   w  in a safe room with two ways on: the console next to each of them, that says where it leads
 //   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
 public class EndlessRoomMap
 {
-    public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Secret = '*';
+    public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Way = 'w', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfql";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlw";
     // What players can jump over
     private const string Low = "Cdsbr";
     private const string Walkable = ".DE$PV";
     private const string BossWouldIgnore = "CdsbrNMIJXOcfql";
     private const int FarthestValve = 6, WidestWayIntoGas = 4;
     private const int SecretWay = 2, SmallestSecret = 2;
-    private const int DoorLength = 3;
+    private const int DoorLength = 3, FarthestWay = 4;
     // So that a whole team fits between the doors
     private const int ShortestMantrap = 5;
     private const int FewestEnemies = 8, FewestWaveSpawns = 6, FewestLoot = 2;
@@ -73,7 +74,8 @@ public class EndlessRoomMap
         return this;
     }
 
-    public EndlessRoomMap Mirrored() => new EndlessRoomMap(Name, Kind, Floor, Layout.Map.Select(row => new string(row.Reverse().ToArray())).ToArray())
+    // Top and bottom are the other way round where two ways lead on, those have to stay in the east
+    public EndlessRoomMap Mirrored() => HasTwoWays ? new EndlessRoomMap(Name, Kind, Floor, Layout.Map.Reverse().ToArray()) { Look = Look } : new EndlessRoomMap(Name, Kind, Floor, Layout.Map.Select(row => new string(row.Reverse().ToArray())).ToArray())
     {
         Look = Look,
         isMirrored = !isMirrored,
@@ -106,6 +108,11 @@ public class EndlessRoomMap
         }
         return doors;
     }
+
+    private bool HasTwoWays => Doors().Count(d => d.door.side == Side.East) > 1;
+
+    // The door a console belongs to
+    public RoomDoor DoorAt(LevelLayout.Cell way) => Doors().Select(d => d.door).Where(d => d.side == Side.East).OrderBy(d => Math.Abs(d.at - way.Y)).First();
 
     public bool HasBoss => Layout.Find(LevelLayout.Boss).Count > 0;
 
@@ -155,7 +162,11 @@ public class EndlessRoomMap
             int length = door.side == Side.West || door.side == Side.East ? Layout.Height : Layout.Width;
             Check(door.at >= DoorLength && door.at < length - DoorLength, $"the door in the {door.side} is too close to a corner");
         }
-        Check(doors.Select(d => d.door.side).Distinct().Count() == doors.Count, "only one door on each side");
+        bool isFork = Kind == RoomKind.Safe && HasTwoWays;
+        Check(doors.Select(d => d.door.side).Distinct().Count() == doors.Count - (isFork ? 1 : 0), "only one door on each side, and two in the east of a safe room");
+        if (isFork) Check(parts.Length + swaps.Length + decorations.Length == 0, "a room with two ways on cannot have parts of its own, see Mirrored");
+        foreach ((RoomDoor door, List<LevelLayout.Cell> cells) in doors.Where(d => isFork && d.door.side == Side.East))
+            Check(Layout.Find(Way).Count(c => DoorAt(c).at == door.at && Math.Abs(c.Y - door.at) <= FarthestWay && InnerDoorOf(door)?.Any(i => i.X - c.X == 1 || i.X - c.X == 2) == true) == 1, $"the door at {cells[0]} needs one console next to it");
         foreach (Side side in new[] { Side.West, Side.East }) Check(doors.Any(d => d.door.side == side), $"it needs a door in the {side}");
         if (problems.Count > 0) return problems;
 
@@ -191,7 +202,7 @@ public class EndlessRoomMap
             if (!isRight) continue;
             innerDoors++;
             for (int x = Math.Min(inner[0].X, cells[0].X) + 1; x < Math.Max(inner[0].X, cells[0].X); x++)
-                Check(Enumerable.Range(0, Layout.Height).All(y => Layout.At(new LevelLayout.Cell(x, y)) == (Math.Abs(y - door.at) <= 1 ? LevelLayout.Floor : LevelLayout.Wall)), $"the mantrap in the {door.side} must be empty, with walls above and below");
+                Check(Enumerable.Range(0, Layout.Height).All(y => Layout.At(new LevelLayout.Cell(x, y)) == (doors.Any(d => d.door.side == door.side && Math.Abs(y - d.door.at) <= 1) ? LevelLayout.Floor : LevelLayout.Wall)), $"the mantrap in the {door.side} must be empty, with walls above and below");
         }
         Check(Layout.Groups(InnerDoor).Count == innerDoors, "it has an inner door that belongs to no way out");
 
@@ -208,6 +219,7 @@ public class EndlessRoomMap
         CheckCount(LevelLayout.PlayerSpawn, Kind != RoomKind.Explore, 4);
         CheckCount(LevelLayout.LockdownTerminal, Kind == RoomKind.Lockdown, 1);
         CheckCount(Upgrades, Kind == RoomKind.Safe, 1);
+        CheckCount(Way, isFork, 2);
         CheckCount(Chest, Kind == RoomKind.Safe, 1);
         CheckSecret();
         void CheckCount(char letter, bool isNeeded, int fewest)
@@ -216,7 +228,7 @@ public class EndlessRoomMap
             Check(isNeeded ? count >= fewest : count == 0, isNeeded ? $"it needs at least {fewest} of '{letter}'" : $"'{letter}' does not belong in there");
         }
         // Their other sides would never open
-        if (Kind != RoomKind.Explore) Check(doors.Count == 2, "it can only have doors in the west and in the east");
+        if (Kind != RoomKind.Explore) Check(doors.All(d => d.door.side == Side.West || d.door.side == Side.East), "it can only have doors in the west and in the east");
         foreach (LevelLayout.Cell enemy in Layout.Find(LevelLayout.Enemy))
             Check(doors.SelectMany(d => d.cells).All(c => (c.X - enemy.X) * (c.X - enemy.X) + (c.Y - enemy.Y) * (c.Y - enemy.Y) >= EnemiesFromDoor * EnemiesFromDoor), $"the zombie at {enemy} stands in a door");
 
@@ -293,7 +305,7 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvf")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfw")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }

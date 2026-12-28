@@ -134,19 +134,82 @@ public class EndlessVarietyTests
     }
 
     [Test]
-    public void EachSectorHasTheNextLook()
+    public void TheTeamChoosesWhereEachSectorIs()
     {
         List<RoomShape> shapes = Shapes();
+        HashSet<string> seen = new HashSet<string>();
         for (int seed = 1; seed <= RUNS; seed++)
         {
             AreaPlanner planner = new AreaPlanner(shapes, seed);
+            PlannedArea before = null;
             for (int number = 1; number <= AREAS; number++)
             {
-                PlannedArea area = planner.Next();
-                Assert.That(area.Look, Is.EqualTo(new[] { "Lab", "Quarantine", "Streets" }[(number - 1) / 5 % 3]));
+                int way = (seed + number / 5) % 2;
+                PlannedArea area = planner.Next(way);
+                bool isFirst = number > 1 && number % 5 == 1;
+                Assert.That(area.Look, Is.EqualTo(before == null ? "Lab" : isFirst ? before.Ways[way].Look : before.Look));
+                Assert.That(area.Extra, Is.EqualTo(isFirst ? before.Ways[way].Extra : WayExtra.None));
                 Assert.That(area.Rooms.All(r => shapes[r.Shape].Look == area.Look), $"run {seed}, area {number}");
+                Assert.That(shapes[area.Safe.Shape].HasTwoWays, Is.EqualTo(number % 5 == 0));
+                Assert.That(area.Ways.Count, Is.EqualTo(number % 5 == 0 ? 2 : 0));
+                before = area;
+                if (area.Ways.Count == 0) continue;
+
+                Assert.That(area.Ways.Select(w => w.Look).Append(area.Look).Distinct().Count(), Is.EqualTo(3), "somewhere else, and not the same twice");
+                Assert.That(area.Ways[0].Door, Is.Not.EqualTo(area.Ways[1].Door));
+                Assert.That(area.Ways[0].Extra, Is.Not.EqualTo(area.Ways[1].Extra));
+                WayOut hard = area.Ways.Single(w => w.IsHard);
+                Assert.That(hard.Extra, Is.EqualTo(WayExtra.BetterChest).Or.EqualTo(WayExtra.MoreScrap));
+                foreach (WayOut one in area.Ways) seen.Add($"{one.Look} {one.Extra} {one.IsHard}");
             }
         }
+        // Three looks, two extras for the hard one and three for the other
+        Assert.That(seen.Count, Is.EqualTo(15));
+    }
+
+    [Test]
+    public void WithoutARoomForItThereIsNoChoice()
+    {
+        List<RoomShape> old = Shapes().Where(s => !s.HasTwoWays).ToList();
+        AreaPlanner planner = new AreaPlanner(old, 4);
+        List<PlannedArea> areas = Enumerable.Range(0, 20).Select(i => planner.Next()).ToList();
+        Assert.That(areas.All(a => a.Ways.Count == 0));
+        Assert.That(areas.Where(a => a.Number % 5 == 1).Select(a => a.Look), Is.EqualTo(new[] { "Lab", "Quarantine", "Streets", "Lab" }));
+    }
+
+    [Test]
+    public void OneOfTheTwoDoorsAlwaysHasATwist()
+    {
+        int others = 0, all = 0;
+        for (int seed = 1; seed <= RUNS; seed++)
+        {
+            EndlessRun run = Run(seed);
+            for (int area = 6; area <= AREAS; area += 5)
+            {
+                int last = Enumerable.Range(1, area - 1).Select(run.TwistIn).LastOrDefault(t => t >= 0);
+                bool hadOne = Enumerable.Range(1, area - 1).Any(a => run.TwistIn(a) >= 0);
+                (int hard, int other) = run.TwistsBehindDoors(area);
+                Assert.That(hard, Is.GreaterThanOrEqualTo(0));
+                Assert.That(other, Is.Not.EqualTo(hard));
+                if (hadOne) Assert.That(new[] { hard, other }, Has.No.Member(last));
+                Assert.That(run.TwistsBehindDoors(area), Is.EqualTo((hard, other)), "the same when asked again");
+                all++;
+                if (other >= 0) others++;
+
+                int chosen = seed % 2 == 0 ? hard : other;
+                run.ChooseTwist(area, chosen);
+                Assert.That(run.TwistIn(area), Is.EqualTo(chosen));
+                if (chosen >= 0) Assert.That(run.TwistIn(area + 1), Is.Not.EqualTo(chosen));
+            }
+        }
+        Assert.That(others / (float)all, Is.InRange(0.27f, 0.43f));
+    }
+
+    // The numbers of rooms for the first look are the same without the others
+    [Test]
+    public void ANewLookChangesNothingBefore()
+    {
+        List<RoomShape> shapes = Shapes();
         // A new look changes nothing about the sectors before it
         List<RoomShape> lab = shapes.Where(s => s.Look == "Lab").ToList();
         AreaPlanner one = new AreaPlanner(lab, 9), both = new AreaPlanner(shapes, 9);
@@ -163,7 +226,8 @@ public class EndlessVarietyTests
             Assert.That(look.Count(m => m.Kind == RoomKind.Explore && m.SecretRoom() != null), Is.GreaterThanOrEqualTo(4), look.Key);
             Assert.That(look.Count(m => m.Kind == RoomKind.Lockdown && !m.HasBoss), Is.GreaterThanOrEqualTo(2), look.Key);
             Assert.That(look.Count(m => m.HasBoss), Is.EqualTo(1), look.Key);
-            Assert.That(look.Count(m => m.Kind == RoomKind.Safe), Is.EqualTo(1), look.Key);
+            Assert.That(look.Count(m => m.Kind == RoomKind.Safe && !m.Shape().HasTwoWays), Is.EqualTo(1), look.Key);
+            Assert.That(look.Count(m => m.Shape().HasTwoWays), Is.EqualTo(1), look.Key);
         }
         // They are files
         Assert.That(EndlessLooks.Create().Select(m => m.Name).Distinct().Count(), Is.EqualTo(EndlessLooks.Create().Length));

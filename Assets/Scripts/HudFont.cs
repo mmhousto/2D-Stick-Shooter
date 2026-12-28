@@ -12,7 +12,7 @@ public class HudFont : ScriptableObject
     private static HudFont chosen;
 
     // Without one the text keeps the font it has
-    public static void Use(TextMeshProUGUI text)
+    public static void Use(TMP_Text text)
     {
         if (chosen == null) chosen = Resources.Load<HudFont>(PLACE);
         if (chosen != null && chosen.font != null) text.font = chosen.font;

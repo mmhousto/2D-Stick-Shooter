@@ -307,7 +307,7 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 - [x] Step 4a, variety: a boss every fifth area, twists, challenges for a second chest. Still to do in Unity: build the rooms again for the arena, and playtest
 - [x] Step 4b, the Quarantine look for areas 6 to 10: sleepers, glass, gas, an arena and a safe room of its own. Still to do in Unity: build the rooms again, and playtest
 - [x] Step 4c, the Streets look for areas 11 to 15: cars, fuel, a dumpster, an arena and a safe room of its own. Still to do in Unity: build the rooms again, and playtest
-- [ ] Step 4d: two doors to choose from
+- [x] Step 4d: two doors to choose from after each boss. Still to do in Unity: build the rooms again, and playtest
 - [ ] Step 5: daily runs (one result per day and player, the day comes from the server), records, start later, stop and go on
 - [ ] Playtest solo and with 4 players after each step, then tune the numbers
 

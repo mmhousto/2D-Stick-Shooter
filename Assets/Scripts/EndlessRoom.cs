@@ -113,7 +113,7 @@ public class EndlessRoom : MonoBehaviour
         for (int i = 0; i < plan.Loot.Count && i < places.Count; i++) Place(plan.Loot[i], places[i], area, FOUND, parts);
         // For what the team did, so there is none where the run starts
         if (area > 0 && kind == RoomKind.Safe)
-            foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, FOR_LOCKDOWN, parts, of.HasBoss);
+            foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, FOR_LOCKDOWN, parts, of.HasBoss || of.Extra == WayExtra.BetterChest);
         if (secret.way != null) SetUpSecret(plan.Secret, area, parts);
     }
 
@@ -167,7 +167,9 @@ public class EndlessRoom : MonoBehaviour
 
     // Only for doors that have one. True if it was the other way before.
     public bool SetGate(Side side, bool isShut) => Set(DoorOn(side)?.gate, isShut);
-    public bool SetInnerGate(Side side, bool isShut) => Set(DoorOn(side)?.inner, isShut);
+    // By their place in the list: a safe room can have two doors in the east
+    public bool SetGate(int door, bool isShut) => Set(doors[door].gate, isShut);
+    public bool SetInnerGate(int door, bool isShut) => Set(doors[door].inner, isShut);
 
     private static bool Set(GameObject gate, bool isShut)
     {
@@ -179,8 +181,9 @@ public class EndlessRoom : MonoBehaviour
     private Door DoorOn(Side side) => doors.FirstOrDefault(d => d.place.side == side);
 
     // Rooms from before there were any have none
-    public bool HasMantrap(Side side) => DoorOn(side)?.inner != null;
-    public Vector3 InnerGateAt(Side side) => DoorOn(side).inner.transform.position;
+    public bool HasMantrap(int door) => doors[door].inner != null;
+    public Vector3 InnerGateAt(int door) => doors[door].inner.transform.position;
+    public Vector3 GateAt(int door) => doors[door].plug.transform.position;
 
     public Vector3 GateAt(Side side) => doors.First(d => d.place.side == side).plug.transform.position;
 }

@@ -307,6 +307,28 @@ public static class StreetsRooms
                 new LevelDefinition.Decoration("Crosswalk", 11, 12),
                 new LevelDefinition.Decoration("Manhole", 19, 9),
                 new LevelDefinition.Decoration("Crater", 20, 16),
-                new LevelDefinition.Decoration("Rubble", 28.5f, 5.5f))
+                new LevelDefinition.Decoration("Rubble", 28.5f, 5.5f)),
+
+        // At the end of a sector, with the two doors
+        new EndlessRoomMap("Bus Terminal", RoomKind.Safe, "FloorShop",
+            "##########################",
+            "######rrrr..ss.....#######",
+            "######.............#######",
+            "######.............R.....D",
+            "######.............R.....D",
+            "######..T..........R.....D",
+            "######............w#######",
+            "######.............#######",
+            "D....R....P..P.....#######",
+            "D....R.............#######",
+            "D....R....P..P.....#######",
+            "######.............#######",
+            "######............w#######",
+            "######.............R.....D",
+            "######..K..........R.....D",
+            "######.............R.....D",
+            "######.............#######",
+            "######rrrr...rrrr..#######",
+            "##########################")
     };
 }

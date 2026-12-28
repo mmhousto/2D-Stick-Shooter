@@ -30,9 +30,26 @@ public class RoomShape
     public RoomDoor[] Doors = new RoomDoor[0];
 
     public int DoorOn(Side side) => Array.FindIndex(Doors, door => door.side == side);
+    // A safe room where the team chooses where to go
+    public bool HasTwoWays => Doors.Count(door => door.side == Side.East) > 1;
 }
 
 public enum LootKind { Ammo, Health, Chest, Relic }
+
+// What a team gets in the first area behind a door it has chosen
+public enum WayExtra { None, BetterChest, MoreScrap, Supplies }
+
+// One of the two doors at the end of a sector
+public class WayOut
+{
+    // Its place in the doors of the safe room
+    public int Door;
+    // Of the whole next sector
+    public string Look = "";
+    public WayExtra Extra;
+    // That one always has a twist. Which one is up to the EndlessRun.
+    public bool IsHard;
+}
 
 public class PlannedRoom
 {
@@ -59,6 +76,10 @@ public class PlannedArea
     public PlannedRoom Safe => safe;
     // A boss instead of the usual lockdown
     public bool HasBoss;
+    // From the door the team came through
+    public WayExtra Extra;
+    // Empty where there is only one way on
+    public readonly List<WayOut> Ways = new List<WayOut>();
     public IEnumerable<PlannedRoom> Explore => Rooms.Where(r => r != lockdown && r != safe);
 
     internal PlannedRoom lockdown, safe;
@@ -76,7 +97,7 @@ public class AreaPlanner
     // The areas with a hidden room, in percent. Some have no place for one.
     private const int SECRETS = 64;
     // Own dice, so nothing else changes with them
-    private enum Purpose { Rooms, Secrets }
+    private enum Purpose { Rooms, Secrets, Ways }
     // A chest twice as often as the others
     private static readonly LootKind[] IN_SECRETS = { LootKind.Chest, LootKind.Chest, LootKind.Ammo, LootKind.Health, LootKind.Relic };
 
@@ -85,6 +106,7 @@ public class AreaPlanner
     private readonly List<string> looks;
     private readonly int seed;
     private PlannedArea last;
+    private WayOut chosen;
 
     public AreaPlanner(IReadOnlyList<RoomShape> shapes, int seed)
     {
@@ -96,21 +118,29 @@ public class AreaPlanner
 
     public static bool IsBossArea(int area) => area > 0 && area % AreasInSector == 0;
 
+    // Which choice between two doors leads into an area, counted from 0. -1 for the first sector.
+    public static int ChoiceBefore(int area) => (area - 1) / AreasInSector - 1;
+
+    private static bool StartsSector(int area) => (area - 1) % AreasInSector == 0;
+
+    // The order without a choice
     private string LookOf(int area) => looks[(area - 1) / AreasInSector % looks.Count];
 
     // Area 0 is only a safe room, the same one in each run
     public static PlannedArea Start(IReadOnlyList<RoomShape> shapes)
     {
         PlannedArea area = new PlannedArea();
-        area.safe = new PlannedRoom { Shape = IndicesOf(shapes, RoomKind.Safe).First() };
+        area.safe = new PlannedRoom { Shape = IndicesOf(shapes, RoomKind.Safe).OrderBy(i => shapes[i].HasTwoWays).First() };
         area.Look = shapes[area.safe.Shape].Look;
         area.safe.Open.Add(shapes[area.safe.Shape].DoorOn(Side.East));
         area.Rooms.Add(area.safe);
         return area;
     }
 
-    public PlannedArea Next()
+    // Way is the door the team has chosen, only used after an area with two of them
+    public PlannedArea Next(int way = 0)
     {
+        chosen = last.Ways.Count == 0 ? null : last.Ways[way];
         int number = last.Number + 1;
         Dice dice = new Dice(seed, number, (int)Purpose.Rooms);
         PlannedArea area = null;
@@ -120,14 +150,30 @@ public class AreaPlanner
 
         PlaceLoot(area, dice);
         HideSomething(area, new Dice(seed, number, (int)Purpose.Secrets));
+        if (shapes[area.Safe.Shape].HasTwoWays) AddWays(area, new Dice(seed, number, (int)Purpose.Ways));
         last = area;
         return area;
+    }
+
+    // Two other looks if there are that many, and never the same extra twice. The harder one pays more.
+    private void AddWays(PlannedArea area, Dice dice)
+    {
+        List<string> others = looks.Where(look => look != area.Look).ToList();
+        dice.Shuffle(others);
+        if (others.Count < 2) others.Add(area.Look);
+        if (others.Count < 2) others.Add(area.Look);
+        WayExtra high = dice.Range(0, 2) == 0 ? WayExtra.BetterChest : WayExtra.MoreScrap;
+        WayExtra other = dice.Range(0, 2) == 0 ? WayExtra.Supplies : high == WayExtra.BetterChest ? WayExtra.MoreScrap : WayExtra.BetterChest;
+        int hard = dice.Range(0, 2);
+        List<int> doors = area.Safe.Open.Where(door => shapes[area.Safe.Shape].Doors[door].side == Side.East).ToList();
+        for (int i = 0; i < 2; i++)
+            area.Ways.Add(new WayOut { Door = doors[i], Look = others[i], Extra = i == hard ? high : other, IsHard = i == hard });
     }
 
     private PlannedArea Try(int number, Dice dice, bool straight)
     {
         // Without a room for it there is a usual lockdown
-        PlannedArea area = new PlannedArea { Number = number, Look = LookOf(number), HasBoss = IsBossArea(number) && shapes.Any(s => s.HasBoss) };
+        PlannedArea area = new PlannedArea { Number = number, Look = chosen != null ? chosen.Look : StartsSector(number) ? LookOf(number) : last.Look, Extra = chosen?.Extra ?? WayExtra.None, HasBoss = IsBossArea(number) && shapes.Any(s => s.HasBoss) };
         // The first one is short, everybody wants to see how it works
         int along = number == 1 ? 2 : dice.Range(3, 5);
         int aside = number == 1 ? 1 : dice.Range(1, 6 - along);
@@ -157,8 +203,9 @@ public class AreaPlanner
         area.safe = Attach(area, area.lockdown, Side.East, RoomKind.Safe, dice, border);
         if (area.safe == null) return null;
         Connect(area.lockdown, Side.East, area.safe);
-        // On to the next area
-        area.safe.Open.Add(shapes[area.safe.Shape].DoorOn(Side.East));
+        // On to the next area. Behind the door that is not chosen is nothing, it stays shut.
+        RoomDoor[] doors = shapes[area.safe.Shape].Doors;
+        area.safe.Open.AddRange(Enumerable.Range(0, doors.Length).Where(i => doors[i].side == Side.East));
         area.Rooms.Add(area.safe);
 
         for (int i = 0; i < aside && !straight; i++) AddAside(area, dice, border);
@@ -189,6 +236,9 @@ public class AreaPlanner
     private PlannedRoom Attach(PlannedArea area, PlannedRoom from, Side side, RoomKind kind, Dice dice, int border)
     {
         List<int> possible = IndicesOf(shapes, kind).Where(i => shapes[i].DoorOn(Opposite(side)) >= 0 && (kind != RoomKind.Lockdown || shapes[i].HasBoss == area.HasBoss)).ToList();
+        // Two ways only at the end of a sector
+        if (kind == RoomKind.Safe && possible.Any(i => shapes[i].HasTwoWays == IsBossArea(area.Number)))
+            possible = possible.Where(i => shapes[i].HasTwoWays == IsBossArea(area.Number)).ToList();
         // Rather another look than nothing
         if (possible.Any(i => shapes[i].Look == area.Look)) possible = possible.Where(i => shapes[i].Look == area.Look).ToList();
         // Not the same twice in one area, also not mirrored
@@ -198,7 +248,7 @@ public class AreaPlanner
         foreach (int shape in possible)
         {
             PlannedRoom room = new PlannedRoom { Shape = shape };
-            (int x, int y) = DoorOf(from, side);
+            (int x, int y) = from == last.Safe && chosen != null ? DoorOf(from, chosen.Door) : DoorOf(from, side);
             (int right, int down) = Step(side);
             (int ownX, int ownY) = DoorOf(room, Opposite(side));
             room.X = x + right - ownX;
@@ -230,6 +280,11 @@ public class AreaPlanner
         Add(along, LootKind.Ammo);
         Add(aside, LootKind.Health);
         if (area.Number > 1) Add(aside, LootKind.Ammo);
+        if (area.Extra == WayExtra.Supplies)
+        {
+            Add(aside, LootKind.Health);
+            Add(along, LootKind.Ammo);
+        }
         // That one takes a lot of shots
         if (area.HasBoss) area.lockdown.Loot.AddRange(Enumerable.Repeat(LootKind.Ammo, AMMO_FOR_BOSS));
 
@@ -249,11 +304,13 @@ public class AreaPlanner
     }
 
     // The middle tile of a door
-    public (int x, int y) DoorOf(PlannedRoom room, Side side)
+    public (int x, int y) DoorOf(PlannedRoom room, Side side) => DoorOf(room, shapes[room.Shape].DoorOn(side));
+
+    private (int x, int y) DoorOf(PlannedRoom room, int door)
     {
         RoomShape shape = shapes[room.Shape];
-        int at = shape.Doors[shape.DoorOn(side)].at;
-        switch (side)
+        int at = shape.Doors[door].at;
+        switch (shape.Doors[door].side)
         {
             case Side.West: return (room.X, room.Y + at);
             case Side.East: return (room.X + shape.Width - 1, room.Y + at);
