@@ -10,6 +10,7 @@ public class HudPanel : MonoBehaviour
     // Keeps the text clear of the edge of a frame
     private static readonly Vector2 FRAME_PADDING = new Vector2(52f, 34f);
 
+    private static readonly Vector2 PICTURE_PADDING = new Vector2(56f, 30f);
     private static readonly Vector2 FIXED_PADDING = new Vector2(30f, 18f);
 
     // The objective or the wave. The team list goes below it.
@@ -20,6 +21,8 @@ public class HudPanel : MonoBehaviour
     private TextMeshProUGUI label;
     private float maxWidth;
     private float fontSize;
+    // Instead of plain gray, for text without a frame of its own
+    private Sprite picture;
     private Sprite shownFrame;
     private Color? shownColor;
     // Zero for one that is as big as its text
@@ -62,6 +65,14 @@ public class HudPanel : MonoBehaviour
         return panel;
     }
 
+    // Still as big as its text
+    public HudPanel WithPicture(string name)
+    {
+        MenuUI.Dress(background, name);
+        picture = background.sprite;
+        return this;
+    }
+
     // The size only changes with the text size in the options. Text that is too long for it gets smaller.
     public HudPanel WithFixedSize(Vector2 size, string picture)
     {
@@ -98,11 +109,12 @@ public class HudPanel : MonoBehaviour
             return;
         }
         label.fontSize = fontSize * GameSettings.TextScale;
-        background.sprite = frame;
+        Sprite back = frame != null ? frame : picture;
+        background.sprite = back;
         background.type = UnityEngine.UI.Image.Type.Sliced;
-        background.color = frame != null ? Color.white : BACKGROUND;
+        background.color = back != null ? Color.white : BACKGROUND;
 
-        Vector2 padding = frame != null ? FRAME_PADDING : PADDING;
+        Vector2 padding = frame != null ? FRAME_PADDING : picture != null ? PICTURE_PADDING : PADDING;
         label.rectTransform.offsetMin = padding;
         label.rectTransform.offsetMax = -padding;
         label.color = textColor ?? Color.white;

@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class UpgradeManager : MonoBehaviour
 {
     private const float TIME_TO_CHOOSE = 25f;
+    private static readonly Vector2 STATUS_AREA = new Vector2(1400f, 820f);
 
     private static UpgradeButtonManager upgradeMenu;
     private static int upgradesOwed;
@@ -90,10 +91,8 @@ public class UpgradeManager : MonoBehaviour
             Canvas canvas = upgradeMenu.GetComponentInParent<Canvas>(true).rootCanvas;
             statusLabel = new GameObject("Upgrade Status").AddComponent<TextMeshProUGUI>();
             statusLabel.transform.SetParent(canvas.transform, false);
-            statusLabel.rectTransform.anchorMin = Vector2.zero;
-            statusLabel.rectTransform.anchorMax = Vector2.one;
-            statusLabel.rectTransform.sizeDelta = Vector2.zero;
-            statusLabel.margin = new Vector4(0, 40, 0, 40);
+            // The bottom of it is just above the bottom of the menu
+            statusLabel.rectTransform.sizeDelta = STATUS_AREA;
             statusLabel.font = upgradeMenu.GetComponentInChildren<TextMeshProUGUI>(true).font;
             statusLabel.raycastTarget = false;
         }

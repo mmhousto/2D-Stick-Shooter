@@ -11,6 +11,7 @@ public static class MenuUI
     public static readonly Color SELECTED = new Color(0.75f, 0.08f, 0.08f, 1f);
     // Text on a panel, brighter than the buttons so it stays readable
     public static readonly Color RED = new Color(1f, 0.25f, 0.2f, 1f);
+    public static readonly Color YELLOW = new Color(1f, 0.85f, 0.29f);
     private static readonly Color PANEL = new Color(0.12f, 0.12f, 0.12f, 0.97f);
 
     private static TMP_FontAsset font;
@@ -64,6 +65,31 @@ public static class MenuUI
         Image panel = Box("Panel", parent, position, size, PANEL);
         if (picture != null) Dress(panel, picture);
         return panel;
+    }
+
+    // Only to look at, clicks go through it. Nothing is there when the picture is missing.
+    public static Image Picture(Transform parent, Vector2 position, Vector2 size, string picture)
+    {
+        Image image = HudPanel.Add<Image>(picture, parent, position, size);
+        image.color = Color.clear;
+        image.raycastTarget = false;
+        Dress(image, picture);
+        return image;
+    }
+
+    // Red names cannot be read on the red that marks a button elsewhere, so this one gets a frame while it is selected
+    public static Image Frame(Button button, string picture)
+    {
+        Image frame = Picture(button.transform, Vector2.zero, Vector2.zero, picture);
+        frame.rectTransform.anchorMin = Vector2.zero;
+        frame.rectTransform.anchorMax = Vector2.one;
+        button.targetGraphic = frame;
+        ColorBlock colors = button.colors;
+        colors.normalColor = colors.disabledColor = Color.clear;
+        colors.highlightedColor = colors.selectedColor = Color.white;
+        colors.pressedColor = YELLOW;
+        button.colors = colors;
+        return frame;
     }
 
     // A drawn frame that is stretched around what is in it, see Tools/Art/Hud

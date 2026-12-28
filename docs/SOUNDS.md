@@ -153,7 +153,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `new-weapon` | A weapon is taken | Weapon on the floor, also the hidden ones |
 | `keycard` | The keycard is taken | Keycard |
 | `heal` | Somebody heals | Health station, shop in Endless |
-| `secret` | Something hidden is found | Hidden research data, relic, a secret room when it lights up, the cure |
+| `secret` | Something hidden is found | Hidden research data, relic, the cure. Not when somebody only walks into a secret room |
 | `upgrade` | A new level. In the story the upgrades open | Only for that player |
 | `upgrade-taken` | An upgrade is chosen, or armor bought | Only for that player |
 | `objective` | The objective changes. Not for the first one of a level | Everywhere |

@@ -986,7 +986,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7182522823235458135, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_Spacing
-      value: 10
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 7182522823235458135, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_Padding.m_Top
@@ -1010,7 +1010,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7212627488536498096, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_Color.a
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7212627488536498096, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_Color.b
@@ -1046,7 +1046,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8921970955352438057, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 8921970955352438057, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_AnchorMin.x
@@ -1054,7 +1054,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8921970955352438057, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 8921970955352438057, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1062,7 +1062,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8921970955352438057, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 900
       objectReference: {fileID: 0}
     - target: {fileID: 8921970955352438057, guid: deb7159887567ce40a608aaa240ce090, type: 3}
       propertyPath: m_LocalPosition.x

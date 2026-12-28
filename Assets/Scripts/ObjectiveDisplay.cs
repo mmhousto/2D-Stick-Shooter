@@ -30,7 +30,8 @@ public class ObjectiveDisplay : MonoBehaviour
         objectivePanel = HudPanel.Create(canvas.transform, "Objective", Vector2.up, Vector2.up, new Vector2(30f, -30f), 600f, 24f)
             .WithFixedSize(OBJECTIVE_SIZE, "ObjectivePanel");
         // Hangs down from a quarter of the screen height. The interact prompt goes below it, the player's bars to the left.
-        messagePanel = HudPanel.Create(canvas.transform, "Story Message", new Vector2(0.5f, 0.25f), new Vector2(0.5f, 1f), Vector2.zero, 840f, 24f);
+        messagePanel = HudPanel.Create(canvas.transform, "Story Message", new Vector2(0.5f, 0.25f), new Vector2(0.5f, 1f), Vector2.zero, 840f, 24f)
+            .WithPicture("MessagePanel");
 
         SetObjective(firstObjective);
         // Once is enough, trying again goes straight into the level
@@ -47,7 +48,7 @@ public class ObjectiveDisplay : MonoBehaviour
         instance.objectivePanel.Show(string.IsNullOrEmpty(objective) ? "" : $"Objective: {objective}");
     }
 
-    // Without a frame it goes on the plain gray panel
+    // Without a frame it goes on the panel for messages
     public static void ShowMessage(string message, float seconds, Sprite frame = null, Color? textColor = null)
     {
         if (instance == null || instance.messagePanel == null) return;

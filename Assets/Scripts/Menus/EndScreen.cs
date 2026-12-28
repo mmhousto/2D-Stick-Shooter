@@ -14,6 +14,8 @@ public class EndScreen : MonoBehaviour
     {
         public string title, text;
         public Color titleColor = Color.white;
+        // What its pictures in Tools/Art/Hud start with: the panel, the emblem and what is behind it all
+        public string look = "Results";
         public LevelStats stats;
         // Which of the players is on this machine
         public ulong you;
@@ -37,6 +39,11 @@ public class EndScreen : MonoBehaviour
     private const float MAX_LINE = 52f;
     private const float TEXT_SIZE = 25f;
     private const float LEFT = -430f;
+    // The picture behind the panel stays in the background
+    private static readonly Color DIMMED = new Color(0.65f, 0.65f, 0.65f);
+    // Behind every other line, to follow it from the name to the number
+    private static readonly Color STRIPE = new Color(1f, 1f, 1f, 0.06f);
+    private static readonly Vector2 EMBLEM = new Vector2(120f, 120f);
 
     private static EndScreen instance;
 
@@ -59,10 +66,25 @@ public class EndScreen : MonoBehaviour
         instance = root.gameObject.AddComponent<EndScreen>();
         instance.root = root;
         instance.content = content;
-        MenuUI.Panel(root, Vector2.zero, new Vector2(1100f, 960f));
-        MenuUI.Label(content.title, root, new Vector2(0f, 415f), new Vector2(1000f, 80f), 58f).color = content.titleColor;
+        AddScenery(root, content.look + "Screen");
+        MenuUI.Panel(root, Vector2.zero, new Vector2(1100f, 960f), content.look + "Panel");
+        MenuUI.Picture(root, new Vector2(0f, 415f), new Vector2(800f, 96f), "TitlePlate");
+        MenuUI.Picture(root, new Vector2(-460f, 405f), EMBLEM, content.look + "Emblem");
+        MenuUI.Picture(root, new Vector2(460f, 405f), EMBLEM, content.look + "Emblem");
+        MenuUI.Label(content.title, root, new Vector2(0f, 415f), new Vector2(690f, 80f), 48f).color = content.titleColor;
         instance.ShowStats();
         instance.WaitForButtons(SECONDS_BEFORE_BUTTONS);
+    }
+
+    // Fills the whole screen, whatever shape that has. What does not fit is cut off, not squeezed.
+    private static void AddScenery(Transform root, string picture)
+    {
+        Image scenery = MenuUI.Picture(root, Vector2.zero, Vector2.zero, picture);
+        if (scenery.sprite == null) return;
+        scenery.color = DIMMED;
+        AspectRatioFitter fitter = scenery.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fitter.aspectRatio = scenery.sprite.rect.width / scenery.sprite.rect.height;
     }
 
     private void ShowStats()
@@ -142,6 +164,7 @@ public class EndScreen : MonoBehaviour
         for (int i = 0; i < lines.Count; i++)
         {
             float y = TOP - (i + 0.5f) * height;
+            if (i % 2 == 0) HudPanel.Add<Image>("Stripe", page, new Vector2(0f, y), new Vector2(920f, height)).color = STRIPE;
             Color color = i == yours ? MenuUI.RED : Color.white;
             MenuUI.Label(lines[i][0], page, new Vector2(LEFT + 260f, y), new Vector2(520f, height), size, TextAlignmentOptions.Left).color = color;
             MenuUI.Label(lines[i][1], page, new Vector2(170f, y), new Vector2(160f, height), size, TextAlignmentOptions.Right).color = color;

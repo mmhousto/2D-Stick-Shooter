@@ -313,6 +313,7 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 - [ ] Art: final tilesets, enemy and player sprites and animations, VFX (muzzle flash, hits, deaths, dupe splits)
 - [ ] Audio: music and most effects are in, [SOUNDS.md](SOUNDS.md) lists what is missing, and when and on what each one plays. New effects are played with `Sounds` and `SoundLoop`
 - [x] Comic cutscenes for the story, panel by panel with captions and sounds
+- [x] Art for story messages, the upgrade menu, Game Over and Results. The upgrade cards say what they do, with the same words as the shop of Endless (`UpgradeTexts.cs`)
 - [ ] Juice: screen shake, hit-stop, damage numbers (optional)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
 - [x] Aim assist and stick dead zones for controllers (`StickRules.cs`)

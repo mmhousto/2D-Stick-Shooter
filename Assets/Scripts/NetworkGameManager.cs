@@ -225,6 +225,7 @@ public class NetworkGameManager : NetworkBehaviour
         {
             title = "GAME OVER",
             titleColor = MenuUI.RED,
+            look = "GameOver",
             text = IsCoop ? "Nobody is left standing." : "The virus got you.",
             stats = result,
             you = LocalPlayer,
