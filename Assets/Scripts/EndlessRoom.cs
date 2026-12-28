@@ -49,6 +49,8 @@ public class EndlessRoom : MonoBehaviour
 
     [Tooltip("Only in a safe room")]
     public Vector3[] chests = new Vector3[0];
+    [Tooltip("Only in the arena of a boss: where it wakes up")]
+    public Vector3[] boss = new Vector3[0];
     [Tooltip("Its way is empty in rooms without one")]
     public Secret secret = new Secret();
 
@@ -57,11 +59,13 @@ public class EndlessRoom : MonoBehaviour
     private const int HIDDEN_AMMO = 3;
     private const float APART = 1.1f;
     // In each area. They decide which dice they get.
-    private const int FOUND = 0, FOR_LOCKDOWN = 1, HIDDEN = 2;
+    private const int FOUND = 0, FOR_LOCKDOWN = 1, HIDDEN = 2, BONUS = 3;
+    // The second chest, next to the first one
+    private const float TO_BONUS = 3f;
 
     public RoomShape Shape() => new RoomShape
     {
-        Name = title, Kind = kind, Width = width, Height = height, Loot = loot.Length, HasSecret = secret.way != null, Doors = doors.Select(d => d.place).ToArray()
+        Name = title, Kind = kind, Width = width, Height = height, Loot = loot.Length, HasSecret = secret.way != null, HasBoss = boss.Length > 0, Doors = doors.Select(d => d.place).ToArray()
     };
 
     // With the outer wall
@@ -84,9 +88,12 @@ public class EndlessRoom : MonoBehaviour
         transform.position = new Vector3(plan.X + 0.5f - corner.x, -plan.Y - 0.5f - corner.y, 0f);
     }
 
+    private bool hasBonus;
+
     // Runs on every machine with the same dice, so all of them get the same room
-    public void SetUp(PlannedRoom plan, int area, EndlessRooms parts, Dice dice)
+    public void SetUp(PlannedRoom plan, PlannedArea of, EndlessRooms parts, Dice dice)
     {
+        int area = of.Number;
         for (int i = 0; i < doors.Length; i++)
             if (plan.Open.Contains(i)) doors[i].plug.SetActive(false);
 
@@ -98,8 +105,16 @@ public class EndlessRoom : MonoBehaviour
         for (int i = 0; i < plan.Loot.Count && i < places.Count; i++) Place(plan.Loot[i], places[i], area, FOUND, parts);
         // For what the team did, so there is none where the run starts
         if (area > 0 && kind == RoomKind.Safe)
-            foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, FOR_LOCKDOWN, parts);
+            foreach (Vector3 place in chests) Place(LootKind.Chest, place, area, FOR_LOCKDOWN, parts, of.HasBoss);
         if (secret.way != null) SetUpSecret(plan.Secret, area, parts);
+    }
+
+    // On every machine, once the team has done something extra in the lockdown
+    public void AddBonus(int area, EndlessRooms parts)
+    {
+        if (hasBonus || chests.Length == 0) return;
+        hasBonus = true;
+        Place(LootKind.Chest, chests[0] + Vector3.right * TO_BONUS, area, BONUS, parts);
     }
 
     private void SetUpSecret(LootKind? what, int area, EndlessRooms parts)
@@ -124,7 +139,7 @@ public class EndlessRoom : MonoBehaviour
         }
     }
 
-    private GameObject Place(LootKind what, Vector3 place, int area, int number, EndlessRooms parts)
+    private GameObject Place(LootKind what, Vector3 place, int area, int number, EndlessRooms parts, bool isBetter = false)
     {
         GameObject prefab = what == LootKind.Ammo ? parts.ammoPickup : what == LootKind.Health ? parts.healthStation
             : what == LootKind.Chest ? parts.chest : parts.relic;
@@ -136,8 +151,8 @@ public class EndlessRoom : MonoBehaviour
         {
             chest.area = area;
             chest.number = number;
-            chest.better = number == HIDDEN ? 1 : 0;
-            chest.isForLockdown = number == FOR_LOCKDOWN;
+            chest.better = isBetter || number == HIDDEN ? 1 : 0;
+            chest.isForLockdown = number == FOR_LOCKDOWN || number == BONUS;
         }
         return placed;
     }

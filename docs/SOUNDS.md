@@ -11,8 +11,8 @@ Which piece plays when, and how loud, is set in `Assets/Resources/Music.asset`. 
 | Main menu | `robot-laser-carnage-113855` | 0.6 | [DSTechnician](https://pixabay.com/users/dstechnician-26430546/) |
 | Lockdowns, also in Endless | the same | 0.4 | |
 | Story levels, Endless outside of lockdowns | [`2090 (loop)`](https://pixabay.com/music/beats-2090-cyberpunk-warrior-action-adventure-loop-104bpm-122325/) | 0.6 | producedg in the file name, Giazalea on the page |
-| Boss, level 5 | `halodrome-120606` | 0.35 | DSTechnician |
-| Final boss, level 10 | [`cyberpunk-futuristic-cyberpunk-industrial-music-474697`](https://pixabay.com/music/rock-cyberpunk-futuristic-cyberpunk-industrial-music-474697/) | 0.4 | HitsLab |
+| Boss, level 5, and area 5, 15... in Endless | `halodrome-120606` | 0.35 | DSTechnician |
+| Final boss, level 10, and area 10, 20... in Endless | [`cyberpunk-futuristic-cyberpunk-industrial-music-474697`](https://pixabay.com/music/rock-cyberpunk-futuristic-cyberpunk-industrial-music-474697/) | 0.4 | HitsLab |
 | Ending | [`sad-ambient-piano-the-last-tears-117405`](https://pixabay.com/music/ambient-sad-ambient-piano-the-last-tears-117405/) | 1 | Ashot_Danielyan |
 
 ## Still missing
@@ -229,11 +229,11 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `boss-shot` | Each round of its bullets | BossSquare |
 | `boss-charge` | It charges | BossSquare |
 | `boss-falls` | It is beaten | Everywhere |
-| `boss-leap` | It leaps, only in level 10 | BossSquare |
-| `boss-lands` | It lands with a shock wave, only in level 10 | Where it lands |
-| `boss-beams-charge` | The beams are about to come, only in level 10 | BossSquare |
-| `boss-beams` | As long as they turn (loop), only in level 10 | BossSquare |
-| `boss-rain` | The red circles show up, only in level 10 | Everywhere |
+| `boss-leap` | It leaps, only the final boss | BossSquare |
+| `boss-lands` | It lands with a shock wave, only the final boss | Where it lands |
+| `boss-beams-charge` | The beams are about to come, only the final boss | BossSquare |
+| `boss-beams` | As long as they turn (loop), only the final boss | BossSquare |
+| `boss-rain` | The red circles show up, only the final boss | Everywhere |
 
 ### Menus
 

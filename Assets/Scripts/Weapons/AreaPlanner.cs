@@ -23,6 +23,8 @@ public class RoomShape
     public int Loot;
     // Whether it has a hidden room in it
     public bool HasSecret;
+    // Whether it is made for a fight against a boss
+    public bool HasBoss;
     public RoomDoor[] Doors = new RoomDoor[0];
 
     public int DoorOn(Side side) => Array.FindIndex(Doors, door => door.side == side);
@@ -52,6 +54,8 @@ public class PlannedArea
     public readonly List<PlannedRoom> Rooms = new List<PlannedRoom>();
     public PlannedRoom Lockdown => lockdown;
     public PlannedRoom Safe => safe;
+    // A boss instead of the usual lockdown
+    public bool HasBoss;
     public IEnumerable<PlannedRoom> Explore => Rooms.Where(r => r != lockdown && r != safe);
 
     internal PlannedRoom lockdown, safe;
@@ -62,7 +66,10 @@ public class PlannedArea
 // anywhere but at the door between them.
 public class AreaPlanner
 {
+    // Each sector ends with a boss
+    public const int AreasInSector = 5;
     private const int TRIES = 40;
+    private const int AMMO_FOR_BOSS = 2;
     // The areas with a hidden room, in percent. Some have no place for one.
     private const int SECRETS = 64;
     // Own dice, so nothing else changes with them
@@ -80,6 +87,8 @@ public class AreaPlanner
         this.seed = seed;
         last = Start(shapes);
     }
+
+    public static bool IsBossArea(int area) => area > 0 && area % AreasInSector == 0;
 
     // Area 0 is only a safe room, the same one in each run
     public static PlannedArea Start(IReadOnlyList<RoomShape> shapes)
@@ -108,7 +117,8 @@ public class AreaPlanner
 
     private PlannedArea Try(int number, Dice dice, bool straight)
     {
-        PlannedArea area = new PlannedArea { Number = number };
+        // Without a room for it there is a usual lockdown
+        PlannedArea area = new PlannedArea { Number = number, HasBoss = IsBossArea(number) && shapes.Any(s => s.HasBoss) };
         // The first one is short, everybody wants to see how it works
         int along = number == 1 ? 2 : dice.Range(3, 5);
         int aside = number == 1 ? 1 : dice.Range(1, 6 - along);
@@ -169,7 +179,7 @@ public class AreaPlanner
     // Null where nothing fits
     private PlannedRoom Attach(PlannedArea area, PlannedRoom from, Side side, RoomKind kind, Dice dice, int border)
     {
-        List<int> possible = IndicesOf(shapes, kind).Where(i => shapes[i].DoorOn(Opposite(side)) >= 0).ToList();
+        List<int> possible = IndicesOf(shapes, kind).Where(i => shapes[i].DoorOn(Opposite(side)) >= 0 && (kind != RoomKind.Lockdown || shapes[i].HasBoss == area.HasBoss)).ToList();
         // Not the same twice in one area, also not mirrored
         List<int> fresh = possible.Where(i => area.Rooms.All(r => shapes[r.Shape].Name != shapes[i].Name)).ToList();
         if (fresh.Count > 0) possible = fresh;
@@ -209,6 +219,8 @@ public class AreaPlanner
         Add(along, LootKind.Ammo);
         Add(aside, LootKind.Health);
         if (area.Number > 1) Add(aside, LootKind.Ammo);
+        // That one takes a lot of shots
+        if (area.HasBoss) area.lockdown.Loot.AddRange(Enumerable.Repeat(LootKind.Ammo, AMMO_FOR_BOSS));
 
         void Add(List<PlannedRoom> rooms, LootKind kind)
         {

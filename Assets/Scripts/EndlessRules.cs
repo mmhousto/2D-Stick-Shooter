@@ -22,6 +22,12 @@ public class EndlessRules : ScriptableObject
     public Sprite scrapPicture;
     public ScrapRules scrap = new ScrapRules();
 
+    [Header("Bosses")]
+    [Tooltip("At the end of each sector, one after the other, then from the start again")]
+    public BossSquare[] bosses = new BossSquare[0];
+    [Tooltip("Times the scrap for clearing an area")]
+    public int scrapForBoss = 3;
+
     [Header("Lockdown")]
     [Tooltip("From using the terminal until the door shuts")]
     public float secondsBeforeLockdown = 5f;

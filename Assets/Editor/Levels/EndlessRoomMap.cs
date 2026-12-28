@@ -11,14 +11,16 @@ using System.Linq;
 //      In most runs that way is only a wall.
 //   R  the inner door of a mantrap: a safe room has one behind each way out, with a few tiles between them
 //   P  where players come in               Z  the lockdown terminal     T  the upgrade terminal
+//   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
 public class EndlessRoomMap
 {
     public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hW";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm";
     // What players can jump over
     private const string Low = "Cdsbr";
+    private const string BossWouldIgnore = "CdsbrNMIJXO";
     private const int SecretWay = 2, SmallestSecret = 2;
     private const int DoorLength = 3;
     // So that a whole team fits between the doors
@@ -63,6 +65,8 @@ public class EndlessRoomMap
         return doors;
     }
 
+    public bool HasBoss => Layout.Find(LevelLayout.Boss).Count > 0;
+
     // The tiles of the hidden room and of the way into it. Null without one.
     public (List<LevelLayout.Cell> room, List<LevelLayout.Cell> way)? SecretRoom()
     {
@@ -80,7 +84,7 @@ public class EndlessRoomMap
     public RoomShape Shape() => new RoomShape
     {
         Name = Name, Kind = Kind, Width = Layout.Width, Height = Layout.Height,
-        Loot = Layout.Find(Loot).Count, HasSecret = SecretRoom() != null, Doors = Doors().Select(d => d.door).ToArray()
+        Loot = Layout.Find(Loot).Count, HasSecret = SecretRoom() != null, HasBoss = HasBoss, Doors = Doors().Select(d => d.door).ToArray()
     };
 
     // Every problem found, empty when the room is fine
@@ -142,7 +146,14 @@ public class EndlessRoomMap
         Check(Layout.Groups(InnerDoor).Count == innerDoors, "it has an inner door that belongs to no way out");
 
         CheckCount(LevelLayout.Enemy, Kind == RoomKind.Explore, FewestEnemies);
-        CheckCount(Loot, Kind == RoomKind.Explore, FewestLoot);
+        CheckCount(Loot, Kind == RoomKind.Explore || HasBoss, FewestLoot);
+        if (HasBoss) CheckBoss();
+        void CheckBoss()
+        {
+            Check(Kind == RoomKind.Lockdown && Layout.Find(LevelLayout.Boss).Count == 1, "only a lockdown room can have a boss, and only one");
+            // It walks through everything but walls and pillars
+            Check(Layout.FindAny(BossWouldIgnore).Count == 0, "with a boss in it only pillars can stand in the way");
+        }
         CheckCount(LevelLayout.LockdownSpawn, Kind == RoomKind.Lockdown, FewestWaveSpawns);
         CheckCount(LevelLayout.PlayerSpawn, Kind != RoomKind.Explore, 4);
         CheckCount(LevelLayout.LockdownTerminal, Kind == RoomKind.Lockdown, 1);
@@ -194,7 +205,7 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRK")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKm")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }

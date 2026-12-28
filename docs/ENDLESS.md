@@ -1,6 +1,6 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, the rest is a plan. Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) and the first half of step 4 are built, the rest is a plan. Numbers are a first guess, to change in playtests.
 
 **To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`.
 
@@ -147,7 +147,9 @@ Each one can be played:
 1. **Areas** (built, to playtest): one look (the Lab) with 8 rooms, explore, lockdown, safe room, next area, and all of it in coop. Level ups give points, with a simple shop for them. This shows whether the idea is fun, before there is much of it.
 2. **Scrap** (built, to playtest): drops, props, supplies, armor, new upgrades for scrap.
 3. **Weapons** (built, to playtest): tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
-4. **Variety:** more looks, bosses, twists, two doors, challenges.
+4. **Variety**, in two parts:
+   - Bosses, twists, challenges (built, to playtest).
+   - More looks, then the two doors. What is written on a door needs looks to choose from.
 5. **Daily run, records, start later, stop and go on**, then the numbers.
 
 ## What step 1 has
@@ -224,11 +226,50 @@ All prices go up by a fifth of these every five areas.
 
 **The server** throws the dice for chests, keeps its own list of what everybody owns, and takes the scrap for what is bought. It also checks that a player owns the weapon before something burns or explodes.
 
+## What step 4 has
+
+**Every fifth area ends with a boss** instead of the lockdown, in an arena of its own with six pillars.
+
+| Area | Boss | Health alone |
+|---|---|---|
+| 5, 15, 25... | The first one, 3 phases | About 6,000 in area 5 |
+| 10, 20, 30... | The final one, 5 phases | About 20,000 in area 10 |
+
+- One smaller wave comes with each phase. Once the boss is down no more come, but those that are there have to go, too.
+- It breaks the pillars it runs into. Two ammo boxes lie in the arena.
+- It pays 3 times the scrap for the area, and the chest is one tier better.
+- Its body stays until the next lockdown.
+
+**Twists** come from area 6 on, in about 6 of 10 areas, never with a boss and never the same twice in a row. The name is shown when the way there opens. Zombies and the cleared area bring half as much scrap again.
+
+| Twist | What is different |
+|---|---|
+| Blackout | The rooms before the lockdown are dark. Zombies only notice who comes close, or shoots |
+| Fast ones only | Only FastSquares, later also those with armor |
+| Crowded | Half as many zombies again |
+| Short fuses | Only BlastSquares and DupeSquares |
+| Armored | Everything wears plates |
+
+An area where a type is new only gets a twist that lets it in.
+
+**Challenges** come from area 2 on, in about half of the lockdowns, never with a boss. The message at the terminal says it, and the panel in the top left shows it. Who does it gets a second chest in the safe room. Nothing is lost when it fails.
+
+| Challenge | Who gets it |
+|---|---|
+| Over within a time, by the number of zombies | Everybody |
+| Nobody goes down | Teams |
+| Never below half health | Those who play alone |
+
+The server watches all of them, and decides whether there is a second chest.
+
+**Until the rooms are built again** there is no arena, and every fifth area has a usual lockdown. Runs with the same number come out differently than before.
+
 Where to change things:
 
 | What | Where |
 |---|---|
 | Zombies, waves, health, when a type joins | `Assets/Endless/EndlessRules.asset` |
+| Bosses, twists, challenges | **Bosses**, and **Waves** in `Assets/Endless/EndlessRules.asset` |
 | Rooms | `Assets/Editor/Levels/LabRooms.cs`, the letters are explained in `EndlessRoomMap.cs` |
 | How many rooms, what lies in them | `AreaPlanner.cs` |
 | Scrap and prices | **Scrap** in `Assets/Endless/EndlessRules.asset` |

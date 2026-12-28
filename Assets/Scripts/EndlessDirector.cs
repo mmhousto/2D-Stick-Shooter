@@ -30,6 +30,10 @@ public class EndlessDirector : NetworkBehaviour
     private const float SECONDS_BETWEEN_BLASTS = 0.25f;
     // From the player who shot. Bullets do not live longer than that.
     private const float FARTHEST_BLAST = 80f;
+    // Below this part of the health a careful lockdown has failed. It is not asked for from somebody who is almost there.
+    private const float CAREFUL = 0.5f, HEALTHY = 0.75f;
+
+    public enum ChallengeState { Running, Done, Failed }
 
     public enum Phase
     {
@@ -62,6 +66,12 @@ public class EndlessDirector : NetworkBehaviour
         public int Mantraps;
         // Each one is a point for everybody
         public int Relics;
+        // A place in the list of the rules, or -1. Of the next area as soon as the way there is open.
+        public int Twist;
+        // The extra of this lockdown. The seconds are only for a quick one.
+        public Challenge Challenge;
+        public ChallengeState ChallengeState;
+        public int ChallengeSeconds;
     }
 
     private class Placed
@@ -80,7 +90,7 @@ public class EndlessDirector : NetworkBehaviour
     public EndlessRooms rooms;
 
     // Area 0 is the safe room everybody starts in, nothing was cleared there
-    private static readonly Status START = new Status { Phase = Phase.Cleared, Kind = -1, NewEnemy = -1 };
+    private static readonly Status START = new Status { Phase = Phase.Cleared, Kind = -1, NewEnemy = -1, Twist = -1 };
     private readonly NetworkVariable<Status> status = new NetworkVariable<Status>(START);
     private Status soloStatus = START;
 
@@ -122,6 +132,8 @@ public class EndlessDirector : NetworkBehaviour
     private readonly List<EnemyAI> toSpawn = new List<EnemyAI>();
     private List<Wave> waves;
     private int waveIndex;
+    private BossSquare boss;
+    private float challengeEnds;
     // Until the door shuts, or the next wave
     private float countdown;
     private float untilNext;
@@ -193,6 +205,29 @@ public class EndlessDirector : NetworkBehaviour
 
     // Whether the lockdown of an area is behind the team
     public bool IsOver(int area) => area <= AreasCleared;
+
+    // The rooms of an area without light, see FuseBox. Not the lockdown.
+    public static bool IsDark(Vector2 position)
+    {
+        EndlessDirector director = Instance;
+        if (director == null || !(director.TwistOf(director.Current)?.isDark ?? false)) return false;
+        Status now = director.Current;
+        int area = now.Phase == Phase.Cleared ? now.Area + 1 : now.Area;
+        foreach (Placed one in director.placed)
+            if (one.Area == area && one.Room.kind == RoomKind.Explore && one.Room.Area.Contains(position)) return true;
+        return false;
+    }
+
+    // Null without one
+    private AreaTwist TwistOf(Status now) => now.Twist >= 0 && now.Twist < rules.waves.twists.Length ? rules.waves.twists[now.Twist] : null;
+
+    private float ScrapFactor(Status now) => TwistOf(now)?.scrap ?? 1f;
+
+    private bool HasBoss(int area) => Current.Seed != 0 && area > 0 && PlanOf(area).HasBoss && rules.bosses.Length > 0;
+
+    private BossSquare BossOf(int area) => rules.bosses[(area / AreaPlanner.AreasInSector - 1) % rules.bosses.Length];
+
+    private int ScrapFor(Status now) => Mathf.RoundToInt(rules.scrap.ForArea(now.Area) * ScrapFactor(now) * (HasBoss(now.Area) ? rules.scrapForBoss : 1));
 
     // ---- What happens: server or solo
 
@@ -302,6 +337,7 @@ public class EndlessDirector : NetworkBehaviour
         now.IsOpen = 1;
         int area = now.Area + 1;
         EnemyPool.instance.healthScale = run.HealthIn(area);
+        now.Twist = run.TwistIn(area);
 
         List<Placed> explore = PlanOf(area).Explore.Select(plan => placed.First(p => p.Plan == plan)).ToList();
         List<int>[] zombies = run.Rooms(area, explore.Count);
@@ -335,6 +371,7 @@ public class EndlessDirector : NetworkBehaviour
         now.Phase = Phase.Explore;
         now.IsOpen = 0;
         now.NewEnemy = run.NewIn(now.Area);
+        now.Challenge = Challenge.None;
     }
 
     public bool CanStartLockdown(EndlessTerminal terminal) => Current.Phase == Phase.Explore && RoomOf(terminal) != null;
@@ -352,13 +389,45 @@ public class EndlessDirector : NetworkBehaviour
         if (!HasControl || !CanStartLockdown(terminal)) return;
         countdown = rules.secondsBeforeLockdown;
         Status now = Current;
+        int team = Health.Players.Count;
+        waves = HasBoss(now.Area) ? run.WithBoss(now.Area, team, BossOf(now.Area).Phases) : run.Lockdown(now.Area, team);
+        PickChallenge(ref now, team);
         now.Phase = Phase.Warning;
         now.Seconds = Mathf.CeilToInt(countdown);
         Tell(now);
     }
 
+    private void PickChallenge(ref Status now, int team)
+    {
+        now.Challenge = run.ChallengeIn(now.Area, team);
+        // Nobody is asked for what has already failed
+        if (now.Challenge == Challenge.NobodyDown && Health.Players.Any(player => player.IsDead)) now.Challenge = Challenge.Quick;
+        if (now.Challenge == Challenge.Careful && Health.Players.Any(player => player.PartLeft < HEALTHY)) now.Challenge = Challenge.Quick;
+        now.ChallengeState = ChallengeState.Running;
+        now.ChallengeSeconds = now.Challenge == Challenge.Quick ? run.QuickSeconds(waves) : 0;
+    }
+
+    private void WatchChallenge(ref Status now)
+    {
+        if (now.Challenge == Challenge.None || now.ChallengeState != ChallengeState.Running) return;
+        bool hasFailed = false;
+        switch (now.Challenge)
+        {
+            case Challenge.Quick:
+                now.ChallengeSeconds = Mathf.Max(0, Mathf.CeilToInt(challengeEnds - Time.time));
+                hasFailed = now.ChallengeSeconds == 0;
+                break;
+            case Challenge.NobodyDown: hasFailed = Health.Players.Any(player => player.IsDead); break;
+            case Challenge.Careful: hasFailed = Health.Players.Any(player => player.PartLeft < CAREFUL); break;
+        }
+        if (hasFailed) now.ChallengeState = ChallengeState.Failed;
+    }
+
     private void ShutDoor(ref Status now)
     {
+        // Its room goes now, too
+        RemoveBoss();
+
         // Those who are behind the team stay out, their rooms are about to go
         Rect inside = LockdownRoom.Inside;
         foreach (EnemyAI enemy in EnemyPool.instance.Active.ToArray())
@@ -367,9 +436,9 @@ public class EndlessDirector : NetworkBehaviour
         // Nobody can go back for it
         CollectScrap(ref now);
 
-        waves = run.Lockdown(now.Area, Health.Players.Count);
-        waveIndex = 0;
+        waveIndex = HasBoss(now.Area) ? -1 : 0;
         countdown = rules.secondsBetweenWaves;
+        challengeEnds = Time.time + countdown + now.ChallengeSeconds;
         toSpawn.Clear();
         now.Phase = Phase.Lockdown;
         now.Seconds = 0;
@@ -385,9 +454,16 @@ public class EndlessDirector : NetworkBehaviour
         {
             countdown -= Time.deltaTime;
             if (countdown > 0f) return;
-            StartWave(ref now);
+            if (HasBoss(now.Area)) WakeBoss(now.Area);
+            else StartWave(ref now);
         }
 
+        WatchChallenge(ref now);
+        if (HasBoss(now.Area))
+        {
+            RunBoss(ref now);
+            return;
+        }
         SpawnNext();
         if (Time.time >= nextLostCheck) BringBackLost();
         now.Left = toSpawn.Count + EnemyPool.instance.CountActive;
@@ -396,6 +472,43 @@ public class EndlessDirector : NetworkBehaviour
         waveIndex++;
         countdown = rules.secondsBetweenWaves;
         if (waveIndex >= waves.Count) Clear(ref now);
+    }
+
+    private void WakeBoss(int area)
+    {
+        EndlessRoom room = LockdownRoom;
+        EnemyPool pool = EnemyPool.instance;
+        // It gets its health the moment it is there
+        float usual = pool.healthScale;
+        pool.healthScale = usual * rules.waves.bossHealth;
+        boss = pool.Spawn(BossOf(area).GetComponent<EnemyAI>(), room.InWorld(room.boss[0])).GetComponent<BossSquare>();
+        pool.healthScale = usual;
+        boss.Begin(room.Inside);
+    }
+
+    // A wave comes with each phase. Once it is down no more of them come, but those that are here go on.
+    private void RunBoss(ref Status now)
+    {
+        bool isOver = boss == null || boss.IsDown;
+        if (isOver) toSpawn.Clear();
+        else if (waveIndex < boss.Phase && waveIndex + 1 < waves.Count)
+        {
+            waveIndex++;
+            StartWave(ref now);
+        }
+        if (waveIndex >= 0) SpawnNext();
+        if (Time.time >= nextLostCheck) BringBackLost();
+        now.Left = toSpawn.Count + EnemyPool.instance.CountActive;
+        if (isOver && now.Left == 0) Clear(ref now);
+    }
+
+    // It stays where it fell until its room goes
+    private void RemoveBoss()
+    {
+        if (boss == null) return;
+        if (IsCoop) boss.NetworkObject.Despawn(true);
+        else Destroy(boss.gameObject);
+        boss = null;
     }
 
     private void StartWave(ref Status now)
@@ -452,6 +565,8 @@ public class EndlessDirector : NetworkBehaviour
         Rect inside = LockdownRoom.Inside;
         foreach (EnemyAI enemy in EnemyPool.instance.Active.ToArray())
         {
+            // That one has its own way to walk
+            if (boss != null && enemy.gameObject == boss.gameObject) continue;
             if (enemy.agent.isOnNavMesh && inside.Contains((Vector2)enemy.transform.position)) continue;
             toSpawn.Add(enemy.sourcePrefab);
             EnemyPool.instance.Release(enemy);
@@ -461,13 +576,14 @@ public class EndlessDirector : NetworkBehaviour
     // The only moment that brings back who is down
     private void Clear(ref Status now)
     {
+        if (now.Challenge != Challenge.None && now.ChallengeState == ChallengeState.Running) now.ChallengeState = ChallengeState.Done;
         now.Phase = Phase.Cleared;
         now.IsOpen = 0;
         now.Left = 0;
         now.Kind = -1;
         now.NewEnemy = -1;
         CollectScrap(ref now);
-        now.Scrap += rules.scrap.ForArea(now.Area);
+        now.Scrap += ScrapFor(now);
         clearedAt = Time.time;
         foreach (Health player in Health.Players.ToArray())
             if (player.IsDead) player.GetFullHP();
@@ -515,6 +631,11 @@ public class EndlessDirector : NetworkBehaviour
             toBuild.RemoveAt(0);
         }
         MoveGates(now);
+        if (now.Phase == Phase.Cleared && now.Challenge != Challenge.None && now.ChallengeState == ChallengeState.Done)
+        {
+            EndlessRoom safe = RoomOf(now.Area, PlanOf(now.Area).Safe);
+            if (safe != null) safe.AddBonus(now.Area, rooms);
+        }
         if (toBuild.Count > 0 || !needsNavMesh) return;
 
         needsNavMesh = false;
@@ -540,7 +661,7 @@ public class EndlessDirector : NetworkBehaviour
         what.Room = Instantiate(rooms.rooms[what.Plan.Shape], transform);
         what.Room.MoveTo(what.Plan);
         int index = plans[what.Area].Rooms.IndexOf(what.Plan);
-        what.Room.SetUp(what.Plan, what.Area, rooms, new Dice(Current.Seed, what.Area, (int)Purpose.Room + index));
+        what.Room.SetUp(what.Plan, plans[what.Area], rooms, new Dice(Current.Seed, what.Area, (int)Purpose.Room + index));
         placed.Add(what);
         needsNavMesh = true;
     }
@@ -663,7 +784,7 @@ public class EndlessDirector : NetworkBehaviour
     public void DropScrap(Vector2 position, int xp)
     {
         // A team meets more zombies, but should not be richer than somebody alone
-        AddDrop(position, xp * rules.scrap.perXP / Encounter.TeamFactor);
+        AddDrop(position, xp * rules.scrap.perXP * ScrapFactor(Current) / Encounter.TeamFactor);
     }
 
     private void AddDrop(Vector2 position, float worth)
@@ -1168,15 +1289,20 @@ public class EndlessDirector : NetworkBehaviour
         Status now = Current;
         if (now.Phase != shown.Phase)
         {
-            if (now.Phase == Phase.Warning) ObjectiveDisplay.ShowMessage("LOCKDOWN\nThe door is about to shut. Everybody is brought in.", rules.secondsBeforeLockdown);
-            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{rules.scrap.ForArea(now.Area)} scrap. A chest waits in the safe room.", 4f);
+            if (now.Phase == Phase.Warning) ObjectiveDisplay.ShowMessage(HasBoss(now.Area) ? $"{BossOf(now.Area).displayName} IS AWAKE\nThe door is about to shut. Everybody is brought in."
+                : $"LOCKDOWN\nThe door is about to shut. Everybody is brought in.{TextFor(now.Challenge, now.ChallengeSeconds)}", rules.secondsBeforeLockdown);
+            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{ScrapFor(now)} scrap. {(IsBonusEarned(now) ? "Two chests wait" : "A chest waits")} in the safe room.", 4f);
         }
+        if (now.ChallengeState == ChallengeState.Failed && shown.ChallengeState != ChallengeState.Failed && now.Challenge != Challenge.None)
+            ObjectiveDisplay.ShowMessage("The second chest is gone. Nothing else is lost.", 3f);
+        if (now.Phase == Phase.Cleared && now.IsOpen != 0 && shown.IsOpen == 0 && TwistOf(now) != null)
+            ObjectiveDisplay.ShowMessage($"AREA {now.Area + 1}: {TwistOf(now).name}\n{TwistOf(now).tip}\n{MoreScrap(now)}", TIP_SECONDS);
         if (now.Relics > shown.Relics) ObjectiveDisplay.ShowMessage("A RELIC\nIt gives everybody a point for an upgrade.", 5f);
         shown = now;
 
         EndlessRoom lockdown = LockdownRoom;
         bool isLoud = lockdown != null && (now.Phase == Phase.Warning || now.Phase == Phase.Lockdown);
-        if (isLoud && alarm == null) alarm = LockdownAlarm.Sound(lockdown.transform, lockdown.Inside);
+        if (isLoud && alarm == null) alarm = LockdownAlarm.Sound(lockdown.transform, lockdown.Inside, MusicFor(now.Area));
         else if (!isLoud && alarm != null)
         {
             alarm.Stop();
@@ -1186,6 +1312,38 @@ public class EndlessDirector : NetworkBehaviour
         if (now.Phase != Phase.Explore || now.NewEnemy < 0 || now.NewEnemy >= rules.enemies.Length || tipShownIn == now.Area) return;
         tipShownIn = now.Area;
         ObjectiveDisplay.ShowMessage(rules.enemies[now.NewEnemy].wave.tip, TIP_SECONDS);
+    }
+
+    private AudioManager.Moment MusicFor(int area)
+    {
+        return !HasBoss(area) ? AudioManager.Moment.Fight : BossOf(area).isFinal ? AudioManager.Moment.FinalBoss : AudioManager.Moment.Boss;
+    }
+
+    private static bool IsBonusEarned(Status now) => now.Challenge != Challenge.None && now.ChallengeState == ChallengeState.Done;
+
+    private string MoreScrap(Status now) => $"Scrap x{ScrapFactor(now).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)}";
+
+    private static string TextFor(Challenge challenge, int seconds)
+    {
+        switch (challenge)
+        {
+            case Challenge.Quick: return $"\nA second chest if it is over within {seconds} seconds.";
+            case Challenge.NobodyDown: return "\nA second chest if nobody goes down.";
+            case Challenge.Careful: return "\nA second chest if you stay above half health.";
+            default: return "";
+        }
+    }
+
+    // Behind the number of zombies
+    private static string ShortTextFor(Status now)
+    {
+        if (now.Challenge == Challenge.None || now.ChallengeState != ChallengeState.Running) return "";
+        switch (now.Challenge)
+        {
+            case Challenge.Quick: return $"   Bonus: {now.ChallengeSeconds} s";
+            case Challenge.NobodyDown: return "   Bonus: nobody down";
+            default: return "   Bonus: above half health";
+        }
     }
 
     // The menu comes when a player wants it, so this has to tell about it
@@ -1220,13 +1378,16 @@ public class EndlessDirector : NetworkBehaviour
         if (now.Seed == 0) return "";
         switch (now.Phase)
         {
-            case Phase.Explore: return $"Area {now.Area}\nFind the lockdown terminal in the east";
+            case Phase.Explore: 
+                string twist = TwistOf(now) != null ? $": {TwistOf(now).name}" : "";
+                return HasBoss(now.Area) ? $"Area {now.Area}\nSomething big waits in the east" : $"Area {now.Area}{twist}\nFind the lockdown terminal in the east";
             case Phase.Warning: return $"Area {now.Area}\nLockdown in {now.Seconds}";
+            case Phase.Lockdown when HasBoss(now.Area): return now.Left > 0 ? $"{BossOf(now.Area).displayName}\nZombies left: {now.Left}" : $"Area {now.Area}\nLockdown";
             case Phase.Lockdown:
                 string kind = now.Kind >= 0 && now.Kind < rules.waves.kinds.Length ? $": {rules.waves.kinds[now.Kind].name}" : "";
-                return now.Left > 0 ? $"Wave {now.Wave} of {now.Waves}{kind}\nZombies left: {now.Left}" : $"Area {now.Area}\nLockdown";
+                return now.Left > 0 ? $"Wave {now.Wave} of {now.Waves}{kind}\nZombies left: {now.Left}{ShortTextFor(now)}" : $"Area {now.Area}\nLockdown";
             default:
-                string next = now.IsOpen != 0 ? $"The way to area {now.Area + 1} is open" : $"Area {now.Area + 1} opens in a moment";
+                string next = now.IsOpen != 0 ? $"The way to area {now.Area + 1} is open{(TwistOf(now) != null ? $": {TwistOf(now).name}" : "")}" : $"Area {now.Area + 1} opens in a moment";
                 return now.Area > 0 ? $"Area {now.Area} cleared\n{next}" : next;
         }
     }

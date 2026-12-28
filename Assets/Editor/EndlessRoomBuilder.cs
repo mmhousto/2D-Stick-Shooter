@@ -140,6 +140,8 @@ public static partial class LevelBuilder
             room.waveSpawns = PlacesOf(LevelLayout.LockdownSpawn);
             room.players = PlacesOf(LevelLayout.PlayerSpawn);
             room.chests = PlacesOf(EndlessRoomMap.Chest);
+            room.boss = PlacesOf(LevelLayout.Boss);
+            if (map.HasBoss) MakePillarsBreakable(new Rect(room.corner.x - 0.5f, room.corner.y + 0.5f - room.height, room.width, room.height));
             if (map.SecretRoom() != null) room.secret = AddSecret(map, room);
 
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.LockdownTerminal))

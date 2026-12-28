@@ -14,14 +14,19 @@ public class BossCover : MonoBehaviour
     [Tooltip("Draws the rubble below everybody who walks over it")]
     public int rubbleOrder = -4;
 
-    public Bounds Area { get; private set; }
+    // In Endless a room is only moved to its place once it is there, so not in the world
+    private Vector3 middle, size;
+
+    public Bounds Area => new Bounds(transform.position + middle, size);
 
     private Sprite whole;
     private int wholeOrder;
 
     private void OnEnable()
     {
-        Area = GetComponent<Collider2D>().bounds;
+        Bounds area = GetComponent<Collider2D>().bounds;
+        middle = area.center - transform.position;
+        size = area.size;
         All.Add(this);
     }
 

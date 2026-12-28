@@ -35,6 +35,34 @@ public class WaveKind
     public WavePattern pattern;
 }
 
+// What makes a whole area different from the others. It is said at the door, and pays more.
+[Serializable]
+public class AreaTwist
+{
+    public string name = "";
+    public string tip = "";
+    // Names of the only types that come. Empty: all types. It waits until one of them has joined.
+    public string[] only = new string[0];
+    // Times the points of its rooms and waves
+    public float size = 1f;
+    // In the rooms before the lockdown
+    public bool isDark;
+    // Times the scrap from zombies and for clearing it
+    public float scrap = 1.5f;
+}
+
+// Something extra to do in a lockdown, for a second chest
+public enum Challenge
+{
+    None,
+    // Every wave within a time
+    Quick,
+    // Nobody of the team goes down
+    NobodyDown,
+    // For those who play alone: never below half of their health
+    Careful
+}
+
 // What every run has in common. The numbers in use are in Assets/Endless/EndlessRules.asset.
 [Serializable]
 public class WaveRules
@@ -66,6 +94,22 @@ public class WaveRules
     // Enemies get this much more health with every area, on top of the one before and without a limit
     public float healthPerArea = 0.1f;
     public WaveKind[] kinds = new WaveKind[0];
+
+    public int firstTwistArea = 6;
+    // For each area from there on, but never for one with a boss
+    public float twistChance = 0.6f;
+    public AreaTwist[] twists = new AreaTwist[0];
+
+    // Times the usual health of a boss, next to what the area adds
+    public float bossHealth = 0.7f;
+    // One wave comes with each phase of a boss, smaller than the usual ones
+    public float bossWaveSize = 0.6f;
+
+    public int firstChallengeArea = 2;
+    public float challengeChance = 0.5f;
+    // How long a quick lockdown can take: for each wave, and for each point of its zombies
+    public float quickSecondsPerWave = 10f;
+    public float quickSecondsPerPoint = 1.1f;
 }
 
 public class Wave
@@ -82,7 +126,7 @@ public class Wave
 // does not matter what was asked for before. Only the server or a solo player makes one, the others see what it does.
 public class EndlessRun
 {
-    private enum Purpose { Types = 100, Rooms, Lockdown }
+    private enum Purpose { Types = 100, Rooms, Lockdown, Twist, Challenge }
     // More is no different for a player, and numbers have an end
     private const double UNBEATABLE = 1000000;
 
@@ -126,17 +170,69 @@ public class EndlessRun
         return (float)Math.Min(UNBEATABLE, Math.Pow(1.0 + Math.Max(0f, rules.healthPerArea), Math.Max(0, area - 1)));
     }
 
+    // Its place in the list of the rules, or -1. Never the same twice in a row.
+    public int TwistIn(int area)
+    {
+        int last = -1;
+        for (int i = Math.Max(1, rules.firstTwistArea); i <= area; i++)
+        {
+            int twist = RollTwist(i, last);
+            if (i == area) return twist;
+            if (twist >= 0) last = twist;
+        }
+        return -1;
+    }
+
+    private int RollTwist(int area, int last)
+    {
+        Dice own = new Dice(seed, area, (int)Purpose.Twist);
+        if (AreaPlanner.IsBossArea(area) || own.Value() >= rules.twistChance) return -1;
+        List<int> possible = Enumerable.Range(0, rules.twists.Length).Where(i => i != last && IsPossible(rules.twists[i], area)).ToList();
+        return possible.Count == 0 ? -1 : own.Pick(possible);
+    }
+
+    // Where a type is new it has to be allowed in
+    private bool IsPossible(AreaTwist twist, int area)
+    {
+        if (twist.only.Length == 0) return true;
+        int newest = NewIn(area);
+        return newest >= 0 ? twist.only.Contains(enemies[newest].name) : JoinedBy(area).Any(i => twist.only.Contains(enemies[i].name));
+    }
+
+    // Everybody alone gets Careful instead of NobodyDown, going down ends the run anyway
+    public Challenge ChallengeIn(int area, int players)
+    {
+        Dice own = new Dice(seed, area, (int)Purpose.Challenge);
+        if (area < rules.firstChallengeArea || AreaPlanner.IsBossArea(area) || own.Value() >= rules.challengeChance) return Challenge.None;
+        if (own.Range(0, 2) == 0) return Challenge.Quick;
+        return players > 1 ? Challenge.NobodyDown : Challenge.Careful;
+    }
+
+    public int QuickSeconds(List<Wave> waves)
+    {
+        return (int)Math.Ceiling(waves.Sum(wave => rules.quickSecondsPerWave + rules.quickSecondsPerPoint * wave.Enemies.Sum(Cost)));
+    }
+
+    private float SizeOf(int twist) => twist < 0 ? 1f : rules.twists[twist].size;
+
+    private List<int> TypesIn(int area, int twist)
+    {
+        List<int> joined = JoinedBy(area);
+        return twist < 0 || rules.twists[twist].only.Length == 0 ? joined : joined.Where(i => rules.twists[twist].only.Contains(enemies[i].name)).ToList();
+    }
+
     // Who waits in each of the rooms, for one player. The first room is where everybody meets the new type.
     public List<int>[] Rooms(int area, int count)
     {
         dice = new Dice(seed, area, (int)Purpose.Rooms);
-        List<int> joined = JoinedBy(area);
+        int twist = TwistIn(area);
+        List<int> joined = TypesIn(area, twist);
         List<int>[] rooms = new List<int>[count];
         for (int i = 0; i < count; i++)
         {
             rooms[i] = new List<int>();
             // Not all of them the same
-            float points = (rules.roomPoints + rules.roomPointsPerArea * (area - 1)) * (0.75f + 0.5f * dice.Value());
+            float points = (rules.roomPoints + rules.roomPointsPerArea * (area - 1)) * (0.75f + 0.5f * dice.Value()) * SizeOf(twist);
             if (i == 0 && NewIn(area) >= 0) points -= Fill(rooms[i], new List<int> { NewIn(area) }, points * rules.newTypeShare, rules.mostInRoom, true);
             Fill(rooms[i], joined, points, rules.mostInRoom, rooms[i].Count == 0);
         }
@@ -145,10 +241,19 @@ public class EndlessRun
 
     public List<Wave> Lockdown(int area, int players)
     {
+        return Waves(area, players, Math.Max(1, rules.lockdownWaves + (rules.bigAreaEvery > 0 && area % rules.bigAreaEvery == 0 ? 1 : 0)), 1f);
+    }
+
+    // One for each phase of the boss
+    public List<Wave> WithBoss(int area, int players, int phases) => Waves(area, players, phases, rules.bossWaveSize);
+
+    private List<Wave> Waves(int area, int players, int count, float size)
+    {
         dice = new Dice(seed, area, (int)Purpose.Lockdown);
-        List<int> joined = JoinedBy(area);
-        float first = (rules.firstWavePoints + rules.wavePointsPerArea * (area - 1)) * (1f + rules.pointsPerExtraPlayer * Math.Max(0, players - 1));
-        int count = Math.Max(1, rules.lockdownWaves + (rules.bigAreaEvery > 0 && area % rules.bigAreaEvery == 0 ? 1 : 0));
+        int twist = TwistIn(area);
+        List<int> joined = TypesIn(area, twist);
+        float first = (rules.firstWavePoints + rules.wavePointsPerArea * (area - 1)) * (1f + rules.pointsPerExtraPlayer * Math.Max(0, players - 1)) * size * SizeOf(twist);
+        int most = (int)(rules.mostEnemies * SizeOf(twist));
 
         List<Wave> waves = new List<Wave>();
         int lastKind = -1;
@@ -164,11 +269,11 @@ public class EndlessRun
                 wave.Pattern = kind.pattern;
                 wave.SecondsBetweenEnemies = kind.secondsBetweenEnemies;
                 List<int> main = MainTypes(kind, joined);
-                if (main.Count > 0) points -= Fill(wave.Enemies, main, points * rules.mostlyShare, rules.mostEnemies, true);
+                if (main.Count > 0) points -= Fill(wave.Enemies, main, points * rules.mostlyShare, most, true);
             }
 
             // The rest of the points go to whatever has joined
-            Fill(wave.Enemies, joined, points, rules.mostEnemies, wave.Enemies.Count == 0);
+            Fill(wave.Enemies, joined, points, most, wave.Enemies.Count == 0);
             dice.Shuffle(wave.Enemies);
             waves.Add(wave);
         }

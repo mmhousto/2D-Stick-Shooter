@@ -1021,10 +1021,15 @@ public static partial class LevelBuilder
             }
             if (terminal.boss == null) return;
 
-            // It comes through the pillars of its room
+            MakePillarsBreakable(terminal.room);
+        }
+
+        // A boss comes through the pillars of its room
+        private void MakePillarsBreakable(Rect room)
+        {
             foreach (GameObject pillar in FindAll<BoxCollider2D>().Select(c => c.gameObject).Where(g => g.name == "Pillar"))
             {
-                if (!terminal.room.Contains((Vector2)pillar.transform.position)) continue;
+                if (!room.Contains((Vector2)pillar.transform.position)) continue;
                 BossCover cover = pillar.AddComponent<BossCover>();
                 cover.rubble = Picture("PillarBroken");
                 cover.rubbleOrder = order - 1;

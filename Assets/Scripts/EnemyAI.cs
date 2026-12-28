@@ -119,10 +119,10 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    // What blows up does not need one, and a boss never gets here
+    // What blows up does not need one, and a boss was down long before it goes
     private void PlayDeath()
     {
-        if (TryGetComponent(out BlastSquare _)) return;
+        if (TryGetComponent(out BlastSquare _) || TryGetComponent(out BossSquare _)) return;
         Sounds.Play("zombie-dies", transform.position, 0.45f);
         if (TryGetComponent(out SplitOnDeath _)) Sounds.Play("split", transform.position, 0.6f);
     }
