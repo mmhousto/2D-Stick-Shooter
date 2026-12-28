@@ -164,8 +164,8 @@ public class EndlessVarietyTests
                 foreach (WayOut one in area.Ways) seen.Add($"{one.Look} {one.Extra} {one.IsHard}");
             }
         }
-        // Three looks, two extras for the hard one and three for the other
-        Assert.That(seen.Count, Is.EqualTo(15));
+        // Two extras for the hard one and three for the other, in each look but the first
+        Assert.That(seen.Count, Is.EqualTo(5 * (AreaPlanner.LooksOf(shapes).Count - 1)));
     }
 
     [Test]
@@ -176,6 +176,21 @@ public class EndlessVarietyTests
         List<PlannedArea> areas = Enumerable.Range(0, 20).Select(i => planner.Next()).ToList();
         Assert.That(areas.All(a => a.Ways.Count == 0));
         Assert.That(areas.Where(a => a.Number % 5 == 1).Select(a => a.Look), Is.EqualTo(new[] { "Lab", "Quarantine", "Streets", "Subway" }));
+    }
+
+    // For playtests, see EndlessTestWindow
+    [Test]
+    public void ATestCanStartInEachLook()
+    {
+        List<RoomShape> shapes = Shapes();
+        List<string> looks = AreaPlanner.LooksOf(shapes);
+        for (int first = 0; first < looks.Count; first++)
+        {
+            AreaPlanner planner = new AreaPlanner(shapes, 11, first);
+            List<PlannedArea> areas = Enumerable.Range(0, 6).Select(i => planner.Next()).ToList();
+            Assert.That(areas.Take(5).All(a => a.Look == looks[first] && a.Rooms.All(r => shapes[r.Shape].Look == a.Look)), looks[first]);
+            Assert.That(areas[5].Look, Is.Not.EqualTo(looks[first]).And.Not.EqualTo("Lab"));
+        }
     }
 
     // Until all looks are built
@@ -307,6 +322,24 @@ public class EndlessVarietyTests
         rows.RemoveAt(13);
         rows.Insert(17, free);
         Assert.That(new EndlessRoomMap("Close", line.Kind, line.Floor, rows.ToArray()).Validate(), Has.Some.Contains("too close to a door"));
+    }
+
+    [Test]
+    public void TurretsAndLasersNeedTheirPlace()
+    {
+        List<string> ProblemsWith(string name, int row, string from, string to)
+        {
+            EndlessRoomMap room = EndlessLooks.Create().First(m => m.Name == name);
+            string[] map = room.Layout.Map.ToArray();
+            Assert.That(map[row], Does.Contain(from));
+            map[row] = map[row].Replace(from, to);
+            return new EndlessRoomMap("Changed", room.Kind, room.Floor, map).Validate();
+        }
+        Assert.That(ProblemsWith("Security Hall", 2, "j", "."), Has.Some.Contains("exactly one terminal"));
+        Assert.That(ProblemsWith("Decontamination", 1, "e", "."), Has.Some.Contains("need an emitter"));
+        Assert.That(ProblemsWith("Decontamination", 2, "g", "."), Is.Not.Empty, "a hole in the lasers");
+        Assert.That(ProblemsWith("Decontamination", 3, "g.", "gE"), Has.Some.Contains("behind the lasers"));
+        Assert.That(ProblemsWith("Guard Post", 1, "e", "j"), Is.Not.Empty, "nobody gets to the terminal");
     }
 
     // Until the rooms are built again

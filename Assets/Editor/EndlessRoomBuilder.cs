@@ -134,6 +134,10 @@ public static partial class LevelBuilder
             PlaceTracks();
             PlaceSteamPipes();
             PlaceFuseBoxes();
+            PlaceTurrets();
+            PlaceLasers();
+            foreach (LaserGrid grid in root.GetComponentsInChildren<LaserGrid>(true))
+                foreach (GameObject emitter in grid.emitters) AddProp(emitter, EmitterHealth);
             PlaceCars();
             foreach (Car car in root.GetComponentsInChildren<Car>(true)) AddProp(car.gameObject, CarHealth);
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Window)) PlaceWindow(group);

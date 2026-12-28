@@ -10,7 +10,7 @@ Tick what works. Write what does not below its section, with the area, the room,
 | Quarantine | Yes | Yes | | |
 | Streets | Yes | | | |
 | Subway | Yes | | | |
-| Cure Facility | | | | |
+| Cure Facility | Yes | | | |
 | Harbor | | | | |
 | Exclusion Zone | | | | |
 | Blockade | | | | |
@@ -24,7 +24,9 @@ Tick what works. Write what does not below its section, with the area, the room,
 
 **The same run again:** the number of a run is in the console. Put it into **Same Run** in `Assets/Endless/EndlessRules.asset`, and choose the same doors. Set it back to 0 afterwards, or everybody gets the same run.
 
-**To see all looks:** the doors never lead to the Lab, and never where you already are. Each boss shows two of the others, so it takes more than one run. Fill in the table above.
+**To go straight to a look:** choose it in `ZombSquare > Endless Test Settings`, then play. The first five areas are in that look, with the zombies of area 1. It only works in the editor. In coop the host plays in the editor and sets it, the others need nothing. Set it back to Lab for the sections about a whole run.
+
+**To see all looks in usual runs:** the doors never lead to the Lab, and never where you already are. Each boss shows two of the others, so it takes more than one run.
 
 ## A run alone
 
@@ -96,12 +98,24 @@ A good run should be about 30 to 45 minutes.
 - [ ] The fuse box in the Old Line is on the other side of the track, and can still be found
 - [ ] Lockdowns: Grand Station, Pump Station. Boss: Turntable
 
+## Cure Facility
+
+- [ ] Turrets warn before they fire, and there is cover on the way to their terminal
+- [ ] After the terminal the turrets shoot at zombies, and no longer at players
+- [ ] No turret shoots at somebody who only comes through the door
+- [ ] Lasers stop players and zombies, and go off when the emitter behind them is shot
+- [ ] It is clear that the emitter has to be shot, and what lies behind is worth it
+- [ ] Cold Storage is dark until somebody uses the fuse box
+- [ ] Test Wards: gas, glass and sleepers work like in the Quarantine
+- [ ] The crates on rails roll the way the arrow shows, also in the mirrored rooms
+- [ ] Lockdowns: Containment, Loading Bay. Boss: Subject Zero
+
 ## Coop
 
 With two machines first, then with four. At least one player should not be the host, and one on another platform.
 
 - [ ] Everybody sees the same rooms, doors, crates and chests
-- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes
+- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes, turrets, lasers
 - [ ] Zombies scale with the team, and nobody waits for the others for long
 - [ ] The lockdown brings in who is still shopping or far away, and closes their shop
 - [ ] Who is down comes back after the lockdown, and not after a level up
@@ -129,6 +143,7 @@ With two machines first, then with four. At least one player should not be the h
 - [ ] Level 2: glass, gas and sleepers
 - [ ] Level 3: cars, fuel, dumpsters
 - [ ] Level 4: trains, pipes, and both dark rooms with their fuse boxes
+- [ ] Level 5: turrets, lasers and the plates
 
 ## What was found
 

@@ -324,7 +324,7 @@ public class LevelLayout
     }
 
     // In a straight line from where somebody can stand. Lasers do not stop bullets.
-    private bool CanBeShot(Cell target, HashSet<Cell> reached, bool onlyFromTheRight = false)
+    public bool CanBeShot(Cell target, HashSet<Cell> reached, bool onlyFromTheRight = false)
     {
         foreach ((int x, int y) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Take(onlyFromTheRight ? 1 : 4))
             for (Cell c = new Cell(target.X + x, target.Y + y); ShotOver.IndexOf(At(c)) >= 0 || At(c) != Nothing && Solid.IndexOf(At(c)) < 0; c = new Cell(c.X + x, c.Y + y))

@@ -7,7 +7,8 @@ public static class EndlessLooks
     public static EndlessRoomMap[] Create() => In(LabRooms.Look, LabRooms.Create())
         .Concat(In(QuarantineRooms.Look, QuarantineRooms.Create()))
         .Concat(In(StreetsRooms.Look, StreetsRooms.Create()))
-        .Concat(In(SubwayRooms.Look, SubwayRooms.Create())).ToArray();
+        .Concat(In(SubwayRooms.Look, SubwayRooms.Create()))
+        .Concat(In(CureFacilityRooms.Look, CureFacilityRooms.Create())).ToArray();
 
     private static EndlessRoomMap[] In(string look, EndlessRoomMap[] maps)
     {

@@ -18,6 +18,9 @@ using System.Linq;
 //   t  a track, four tiles high from wall to wall. Trains kill everybody on it, so nothing is on it, and no door is close to it.
 //   p  a pipe on a wall, once shot it fills the way across with steam
 //   u  a fuse box. The part of the room it is in is dark until it is used, see With, or all of the room without one. Its lamps (l) go on then.
+//   i  a turret, 2x2, with one terminal (j) in the same part of the room that turns it against the zombies. Never close to a door.
+//   g  lasers from wall to wall. They go off once the emitters (e) closest to them are shot, which works through them.
+//      Nothing that is needed to go on can be behind them.
 //   w  in a safe room with two ways on: the console next to each of them, that says where it leads
 //   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
@@ -25,11 +28,13 @@ public class EndlessRoomMap
 {
     public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Way = 'w', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpu";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpuijge";
     // What players can jump over
     private const string Low = "Cdsbr";
-    private const string Walkable = ".DE$PVut";
-    private const string BossWouldIgnore = "CdsbrNMIJXOcfqltpu";
+    private const string Walkable = ".DE$PVutj";
+    private const string BossWouldIgnore = "CdsbrNMIJXOcfqltpuijge";
+    // They should not shoot at somebody who only looks into the room
+    private const int TurretFromDoor = 5;
     // Rows between a track and a door
     private const int TrackFromDoor = 2;
     private const int FarthestValve = 6, WidestWayIntoGas = 4;
@@ -181,6 +186,7 @@ public class EndlessRoomMap
         CheckShape(LevelLayout.MedicalCabinet, 1, 3);
         CheckShape(LevelLayout.FuseCabinet, 1, 3);
         CheckShape(LevelLayout.Dumpster, 2, 3);
+        CheckShape(LevelLayout.Turret, 2, 2);
         CheckStreet();
         void CheckShape(char letter, int width, int height)
         {
@@ -197,6 +203,7 @@ public class EndlessRoomMap
         if (Kind != RoomKind.Explore) Check(Layout.FindAny("=vz").Count == 0, "glass, sleepers and gas are only for rooms to explore");
         CheckGas();
         CheckSubway();
+        CheckGuards();
 
         // Nobody can shoot out of a safe room
         int innerDoors = 0;
@@ -272,6 +279,30 @@ public class EndlessRoomMap
             }
         }
 
+        void CheckGuards()
+        {
+            if (Kind == RoomKind.Safe) Check(Layout.FindAny("ijge").Count == 0, "turrets and lasers do not belong in there");
+            List<LevelLayout.Cell> turrets = Layout.Find(LevelLayout.Turret), terminals = Layout.Find(LevelLayout.TurretTerminal);
+            Check(turrets.Count > 0 ? terminals.Count == 1 : terminals.Count == 0, "turrets need exactly one terminal, and it needs turrets");
+            foreach (LevelLayout.Cell terminal in terminals)
+                Check(turrets.All(AsLevel().FloorAt(terminal).Area.Contains), $"the terminal at {terminal} is not in the same part of the room as all turrets");
+            foreach (LevelLayout.Cell turret in turrets)
+                Check(doors.SelectMany(d => d.cells).All(c => (c.X - turret.X) * (c.X - turret.X) + (c.Y - turret.Y) * (c.Y - turret.Y) >= TurretFromDoor * TurretFromDoor), $"the turret at {turret} is too close to a door");
+
+            List<List<LevelLayout.Cell>> lasers = Layout.Groups(LevelLayout.Laser);
+            Check(lasers.Count > 0 || Layout.Find(LevelLayout.Emitter).Count == 0, "an emitter without lasers does nothing");
+            if (lasers.Count == 0) return;
+            HashSet<LevelLayout.Cell> reached = WalkFrom(Layout, doors[0].cells[1], null, "ge");
+            Check(Layout.FindAny("DEVPZju").All(reached.Contains), "something that is needed is behind the lasers");
+            Check(Kind != RoomKind.Explore || Layout.Find(Loot).Any(reached.Contains), "there must also be a place for ammo in front of the lasers");
+            foreach (List<LevelLayout.Cell> laser in lasers)
+            {
+                Check(IsStraight(laser) && laser.SelectMany(Neighbours).Count(c => Layout.At(c) == LevelLayout.Wall) >= 2, $"the lasers at {laser[0]} must go straight from wall to wall");
+                List<LevelLayout.Cell> emitters = Layout.EmittersOf(laser);
+                Check(emitters.Count > 0 && emitters.All(e => Layout.CanBeShot(e, reached)), $"the lasers at {laser[0]} need an emitter that can be shot from in front of them");
+            }
+        }
+
         void CheckGas()
         {
             foreach (LevelLayout.Cell valve in Layout.Find(LevelLayout.GasValve))
@@ -332,7 +363,7 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfwtu")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfwtuj")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }
@@ -363,16 +394,16 @@ public class EndlessRoomMap
         return new LevelLayout(Layout.Map.Select((row, y) => new string(row.Select((old, x) => instead != null && instead.Contains(new LevelLayout.Cell(x, y)) ? letter : gone.Contains(new LevelLayout.Cell(x, y)) ? LevelLayout.Floor : old).ToArray())).ToArray());
     }
 
-    private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start, LevelLayout.Rect? without = null)
+    private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start, LevelLayout.Rect? without = null, string alsoInTheWay = "")
     {
-        const string InTheWay = "# CdsbrNMYIJXOhW=zcqlp";
+        const string InTheWay = "# CdsbrNMYIJXOhW=zcqlpi";
         HashSet<LevelLayout.Cell> reached = new HashSet<LevelLayout.Cell> { start };
         Queue<LevelLayout.Cell> open = new Queue<LevelLayout.Cell>(reached);
         while (open.Count > 0)
         {
             LevelLayout.Cell c = open.Dequeue();
             foreach (LevelLayout.Cell next in Neighbours(c))
-                if (InTheWay.IndexOf(layout.At(next)) < 0 && !(without?.Contains(next) ?? false) && reached.Add(next)) open.Enqueue(next);
+                if (InTheWay.IndexOf(layout.At(next)) < 0 && alsoInTheWay.IndexOf(layout.At(next)) < 0 && !(without?.Contains(next) ?? false) && reached.Add(next)) open.Enqueue(next);
         }
         return reached;
     }

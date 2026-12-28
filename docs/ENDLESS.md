@@ -1,6 +1,6 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 with four looks, the rest is a plan. What to look at in a playtest is in [PLAYTEST.md](PLAYTEST.md). Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 with five looks, the rest is a plan. What to look at in a playtest is in [PLAYTEST.md](PLAYTEST.md). Numbers are a first guess, to change in playtests.
 
 **To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`, `QuarantineRooms.cs` or `StreetsRooms.cs`.
 
@@ -149,7 +149,7 @@ Each one can be played:
 3. **Weapons** (built, to playtest): tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
 4. **Variety**, in two parts:
    - Bosses, twists, challenges (built, to playtest).
-   - More looks: the Quarantine, the Streets and the Subway are built, and the two doors (to playtest). More looks follow in the order of the story levels.
+   - More looks: the Quarantine, the Streets, the Subway and the Cure Facility are built, and the two doors (to playtest). More looks follow in the order of the story levels.
 5. **Daily run, records, start later, stop and go on**, then the numbers.
 
 ## What step 1 has
@@ -275,7 +275,7 @@ The server watches all of them, and decides whether there is a second chest.
 - Walking up to a door does not choose it, so nobody does it by accident. It takes Interact at the console.
 - The server decides which one was first, and only takes one from the safe room the team is in. Everybody gets the choice as one bit, and builds the same rooms from it.
 - The next area is only built after the choice, that takes a moment. The door opens once all machines are done.
-- Its rooms are the Junction, the Transfer Hall, the Bus Terminal and the Interchange. Their mirrored version is upside down, or the doors would be in the west.
+- Its rooms are the Junction, the Transfer Hall, the Bus Terminal, the Interchange and the Lift Lobby. Their mirrored version is upside down, or the doors would be in the west.
 - The same number of a run gives the same doors. What is behind them depends on what was chosen.
 
 | In the Quarantine | What it does |
@@ -304,6 +304,16 @@ Its rooms: Green Line, Crossing, Ticket Hall, Maintenance, Steam Tunnel, Signal 
 
 No door is close to a track, and an arena should have none: a train would kill the boss at once.
 
+| In the Cure Facility | What it does |
+|---|---|
+| Turrets | Shoot at players they can see within 13 tiles, in the Security Hall, the Guard Post and the Containment. The terminal in the room turns them against the zombies. No door is within 5 tiles of one |
+| Lasers, in the Decontamination and the Guard Post | Nobody gets through until the emitter behind them is shot, which works through them. Behind them is only something extra |
+| From the looks before it | Sleepers, glass and gas in the Test Wards, a dark Cold Storage with a fuse box, steam pipes, crates on rails |
+
+Its rooms: Decontamination, Security Hall, Archive, Cold Storage, Test Wards, Loading Hall, Main Laboratory and Guard Post. Lockdowns in the Containment and the Loading Bay, the boss in Subject Zero, the safe room is the Vault. Four have a hidden room: the Archive, the Cold Storage, the Loading Hall and the Guard Post.
+
+The pressure plates of the story are not used, somebody alone would need a crate on rails for each of them.
+
 Cars are not network objects here, like the crates and barrels: the server counts what is left of them, see `RoomProp`.
 
 **Another look** is a file like `QuarantineRooms.cs`, one line in `EndlessLooks.cs`, and its name and tip under **Looks** in `EndlessRules.asset`. The level tests check that it has everything: 8 rooms, 2 lockdowns, an arena, a safe room, and one with two ways on.
@@ -316,7 +326,7 @@ Where to change things:
 |---|---|
 | Zombies, waves, health, when a type joins | `Assets/Endless/EndlessRules.asset` |
 | Bosses, twists, challenges | **Bosses**, and **Waves** in `Assets/Endless/EndlessRules.asset` |
-| Rooms | `LabRooms.cs`, `QuarantineRooms.cs`, `StreetsRooms.cs` and `SubwayRooms.cs` in `Assets/Editor/Levels`, the letters are explained in `EndlessRoomMap.cs` |
+| Rooms | `LabRooms.cs`, `QuarantineRooms.cs`, `StreetsRooms.cs`, `SubwayRooms.cs` and `CureFacilityRooms.cs` in `Assets/Editor/Levels`, the letters are explained in `EndlessRoomMap.cs` |
 | How many rooms, what lies in them | `AreaPlanner.cs` |
 | Scrap and prices | **Scrap** in `Assets/Endless/EndlessRules.asset` |
 | Damage and ammo of the tiers | `WeaponTier.cs` |
@@ -326,3 +336,5 @@ Where to change things:
 | XP for a level | `RunProgress.XpNeeded` |
 
 Each run has a number, it is in the console. **Same Run** in the rules plays that one again.
+
+**To test a look:** `ZombSquare > Endless Test Settings` starts the runs in it, with the zombies of area 1. The first safe room is still the one of the Lab. It only works in the editor and is forgotten when it closes. In coop the host sets it, everybody else gets it from there.

@@ -67,7 +67,7 @@ public class RoomProp : MonoBehaviour
         if (!IsBroken || car != null) return;
 
         // Barrels have a sound of their own
-        if (!isBarrel) Sounds.Play("crate-breaks", transform.position, 0.7f);
+        if (!isBarrel) Sounds.Play(name.StartsWith("Laser Emitter") ? "armor-breaks" : "crate-breaks", transform.position, 0.7f);
         Destroy(gameObject);
         LevelNavMesh.Rebuild();
     }

@@ -80,6 +80,8 @@ public class EndlessDirector : NetworkBehaviour
         // Behind the two doors of this area, like Twist
         public int FirstTwist;
         public int SecondTwist;
+        // Where the first sector is. Always 0, but while testing.
+        public int FirstLook;
     }
 
     private class Placed
@@ -284,8 +286,27 @@ public class EndlessDirector : NetworkBehaviour
         clearedAt = Time.time;
         Status now = Current;
         now.Seed = seed;
+        // Everybody else gets it from here, so only the host needs to set it
+        now.FirstLook = LookToTest();
         Tell(now);
     }
+
+    // Set in ZombSquare > Endless Test Settings. Only in the editor, no build can start anywhere else than all others.
+#if UNITY_EDITOR
+    public const string TEST_LOOK = "ZombSquare.EndlessTestLook";
+
+    private int LookToTest()
+    {
+        string wanted = UnityEditor.SessionState.GetString(TEST_LOOK, "");
+        if (wanted == "") return 0;
+        int look = AreaPlanner.LooksOf(shapes).IndexOf(wanted);
+        if (look < 0) Debug.LogWarning($"There are no rooms for {wanted} yet, so the run starts as usual. Run ZombSquare > Build Endless Rooms.");
+        else Debug.Log($"Test: this run starts in {wanted}, see ZombSquare > Endless Test Settings.");
+        return Mathf.Max(0, look);
+    }
+#else
+    private int LookToTest() => 0;
+#endif
 
     // At most two safe rooms are there at once, one after the other. Two bits for each of their mantraps.
     private static int PlaceOf(int area, int door) => (area % 2 * MOST_DOORS + door) * 2;
@@ -686,7 +707,7 @@ public class EndlessDirector : NetworkBehaviour
     // Only for areas that are known, see IsKnown
     private PlannedArea PlanOf(int area)
     {
-        planner = planner ?? new AreaPlanner(shapes, Current.Seed);
+        planner = planner ?? new AreaPlanner(shapes, Current.Seed, Current.FirstLook);
         while (plans.Count <= area) plans.Add(planner.Next(WayInto(plans.Count)));
         return plans[area];
     }
@@ -1422,7 +1443,7 @@ public class EndlessDirector : NetworkBehaviour
     private EndlessRules.Look NewLookAfter(int area)
     {
         string next = PlanOf(area + 1).Look;
-        return area == 0 || next == PlanOf(area).Look ? null : rules.looks.FirstOrDefault(look => look.look == next);
+        return next == PlanOf(area).Look ? null : rules.looks.FirstOrDefault(look => look.look == next);
     }
 
     private AudioManager.Moment MusicFor(int area)

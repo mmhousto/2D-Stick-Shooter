@@ -105,16 +105,22 @@ public class AreaPlanner
     // In the order they come
     private readonly List<string> looks;
     private readonly int seed;
+    // Where the first sector is, a place in the looks
+    private readonly int firstLook;
     private PlannedArea last;
     private WayOut chosen;
 
-    public AreaPlanner(IReadOnlyList<RoomShape> shapes, int seed)
+    // Only tests start in another look than the first one, see EndlessDirector.TEST_LOOK
+    public AreaPlanner(IReadOnlyList<RoomShape> shapes, int seed, int firstLook = 0)
     {
         this.shapes = shapes;
         this.seed = seed;
-        looks = shapes.Select(s => s.Look).Distinct().ToList();
+        looks = LooksOf(shapes);
+        this.firstLook = firstLook;
         last = Start(shapes);
     }
+
+    public static List<string> LooksOf(IEnumerable<RoomShape> shapes) => shapes.Select(s => s.Look).Distinct().ToList();
 
     public static bool IsBossArea(int area) => area > 0 && area % AreasInSector == 0;
 
@@ -124,7 +130,7 @@ public class AreaPlanner
     private static bool StartsSector(int area) => (area - 1) % AreasInSector == 0;
 
     // The order without a choice
-    private string LookOf(int area) => looks[(area - 1) / AreasInSector % looks.Count];
+    private string LookOf(int area) => looks[(firstLook + (area - 1) / AreasInSector) % looks.Count];
 
     // Area 0 is only a safe room, the same one in each run
     public static PlannedArea Start(IReadOnlyList<RoomShape> shapes)
