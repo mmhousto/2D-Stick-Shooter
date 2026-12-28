@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 
 // Turns a LevelDefinition into a graybox scene, using GameScene as the template.
 // To change a level edit its definition (Assets/Editor/Levels) and run its menu item again.
-public static class LevelBuilder
+public static partial class LevelBuilder
 {
     private const string TemplatePath = "Assets/Scenes/GameScene.unity";
     private const string Environment = "Assets/Prefabs/Environment/";
@@ -165,7 +165,7 @@ public static class LevelBuilder
     }
 
     // One build, so the helpers can share the scene and the prefabs
-    private class Run
+    private partial class Run
     {
         private readonly LevelDefinition level;
         private readonly LevelLayout layout;
@@ -184,15 +184,19 @@ public static class LevelBuilder
             layout = level.Layout;
         }
 
-        public void Build()
+        private void LoadShared()
         {
             cratePrefab = Load<GameObject>(Environment + "Crate.prefab");
             breakablePrefab = Load<GameObject>(Environment + "Crate Breakable.prefab");
-            GameObject buttonPrefab = Load<GameObject>(Environment + "Button.prefab");
             lit = cratePrefab.GetComponent<SpriteRenderer>().sharedMaterial;
             order = cratePrefab.GetComponent<SpriteRenderer>().sortingOrder;
-
             unlit = Load<Material>("Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat");
+        }
+
+        public void Build()
+        {
+            LoadShared();
+            GameObject buttonPrefab = Load<GameObject>(Environment + "Button.prefab");
 
             // Before replacing the scene, so a missing prefab cannot leave a half built level
             GameObject weaponPrefab = Load<GameObject>(WeaponPickupPath);

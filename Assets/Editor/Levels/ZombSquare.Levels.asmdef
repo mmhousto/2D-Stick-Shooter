@@ -1,6 +1,8 @@
 {
     "name": "ZombSquare.Levels",
-    "references": [],
+    "references": [
+        "ZombSquare.Weapons"
+    ],
     "includePlatforms": [
         "Editor"
     ],

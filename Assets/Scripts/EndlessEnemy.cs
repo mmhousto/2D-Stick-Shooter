@@ -1,8 +1,4 @@
+// The ZombSquare of Endless, faster than the one of the story
 public class EndlessEnemy : EnemyAI
 {
-    // Endless enemies chase from the moment they spawn
-    private void Start()
-    {
-        canFollow = true;
-    }
 }

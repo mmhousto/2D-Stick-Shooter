@@ -1,6 +1,8 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Nothing of it is built yet. Numbers are a first guess, to change in playtests.
+The design for v0.11. Step 1 of the [steps](#steps) is built, the rest is a plan. Numbers are a first guess, to change in playtests.
+
+**To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`.
 
 **The rule above all others: the game never stops for a player who is not in a menu of their own.** No frozen time, no waiting for a choice, no timer that has to run out.
 
@@ -49,7 +51,7 @@ Two things to spend, and each buys something different:
 | **Scrap** | Zombies, props, clearing an area | What gets used up, and weapons | Yes |
 
 - **XP:** the next level costs almost twice as much as the last one today. Level 9 to 10 needs 17,000 XP, about 1,000 zombies or more. Endless gets a line of its own, for about one point in each area.
-- **A level up heals everybody and brings back who is down today.** Without the menu that would happen in the middle of a fight, for no reason that players see. In Endless a level up heals 25, and only a cleared lockdown brings people back.
+- **A level up heals everybody and brings back who is down today.** Without the menu that would happen in the middle of a fight, for no reason that players see. In Endless a level up heals everybody who is still standing to full, and only a cleared lockdown brings people back. Health stations do not either.
 - **Scrap is for everybody.** When one player picks it up, each gets the full amount, in a purse of their own. Nobody races for it.
 - Scrap flies to players who are close. About 60% comes from zombies, 25% from clearing an area and 15% from props. Props are a bonus, not a chore: whoever breaks every crate should not be far ahead.
 
@@ -87,7 +89,7 @@ A better number is nice, but a new way to play is what people tell each other ab
 | Weapon | Idea |
 |---|---|
 | Blaster | Cools down with each kill |
-| Shotblaster | Pushes back what it hits |
+| Shotblaster | Shoots fire, what it hits goes on burning |
 | Submachine | Every tenth shot hits three in a row |
 | Sniper | A kill gives the shot back |
 | Assault | The last shot of ten explodes, without hurting players |
@@ -142,8 +144,38 @@ For the code:
 
 Each one can be played:
 
-1. **Areas:** one look (the Lab) with 8 rooms, explore, lockdown, safe room, next area, and all of it in coop. Level ups give points, with a simple shop for them. This shows whether the idea is fun, before there is much of it.
+1. **Areas** (built, to playtest): one look (the Lab) with 8 rooms, explore, lockdown, safe room, next area, and all of it in coop. Level ups give points, with a simple shop for them. This shows whether the idea is fun, before there is much of it.
 2. **Scrap:** drops, props, supplies, armor, the whole shop.
 3. **Weapons:** tiers, chests, hidden rooms.
 4. **Variety:** more looks, bosses, twists, two doors, challenges.
 5. **Daily run, records, start later, stop and go on**, then the numbers.
+
+## What step 1 has
+
+- **Areas:** 3 to 5 rooms, then the lockdown in the east, then the safe room. The first area is shorter. Dead ends have the better things in them.
+- **Rooms:** 8 to explore, 2 for the lockdown and a safe room, each also mirrored. A run leaves out about a third of the crates and barrels.
+- **Lockdown:** 5 seconds from the terminal until the door shuts, then 3 waves, 4 in every fifth area. Its new type is met in the first room, with a tip.
+- **Loot:** an ammo box in the open in each area, a second one from area 2 on, a health station, and in the first 8 areas a weapon, until everybody has two of each.
+- **Points:** one from each level up, about one in each area. The terminal in the safe room sells 4 random upgrades.
+
+| Upgrade | Limit |
+|---|---|
+| Fire rate | 6 |
+| Movement speed | 4 |
+| Max health | 15 |
+| Slow motion | 8 |
+| Heat capacity | 5 |
+| Cooling | 5 |
+| Ammo reserve | 6 |
+
+Where to change things:
+
+| What | Where |
+|---|---|
+| Zombies, waves, health, when a type joins | `Assets/Endless/EndlessRules.asset` |
+| Rooms | `Assets/Editor/Levels/LabRooms.cs`, the letters are explained in `EndlessRoomMap.cs` |
+| How many rooms, what lies in them | `AreaPlanner.cs` |
+| Limits of the upgrades | `EndlessUpgrades.cs` |
+| XP for a level | `RunProgress.XpNeeded` |
+
+Each run has a number, it is in the console. **Same Run** in the rules plays that one again.

@@ -1,12 +1,12 @@
 using UnityEngine;
 
-// Heals the whole team once, and brings back teammates who are down
+// Heals the whole team once, and brings back teammates who are down. In Endless only the end of a lockdown does that.
 public class HealthStation : InteractableObject
 {
     protected override bool CanInteract()
     {
         foreach (Health player in Health.Players)
-            if (player.IsHurt) return true;
+            if (player.IsHurt && Heals(player)) return true;
         return false;
     }
 
@@ -14,6 +14,9 @@ public class HealthStation : InteractableObject
     {
         Sounds.Play("heal", transform.position, 0.6f);
         if (!HasControl) return;
-        foreach (Health player in Health.Players) player.GetFullHP();
+        foreach (Health player in Health.Players)
+            if (Heals(player)) player.GetFullHP();
     }
+
+    private static bool Heals(Health player) => EndlessDirector.Instance == null || !player.IsDead;
 }

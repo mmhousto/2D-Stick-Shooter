@@ -67,6 +67,7 @@ public class Bullet : MonoBehaviour
         }
         if (dealsDamage)
         {
+            if (collision.gameObject.TryGetComponent(out RoomProp prop)) prop.Strike(damage);
             GlassWindow window = collision.gameObject.GetComponentInParent<GlassWindow>();
             if (window != null) window.Shatter();
             if (collision.gameObject.TryGetComponent(out SteamPipe pipe)) pipe.Burst();

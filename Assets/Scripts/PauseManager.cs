@@ -37,6 +37,7 @@ public class PauseManager : MonoBehaviour
             playerInput.isPausing = false;
             // From the options this goes back to the pause menu, one step at a time
             if (OptionsMenu.IsOpen) OptionsMenu.Close();
+            else if (UpgradeShop.IsOpen) UpgradeShop.Close();
             else if (!EndScreen.IsOpen && !StoryCard.IsOpen) PauseResume();
         }
     }

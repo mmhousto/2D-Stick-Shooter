@@ -106,13 +106,19 @@ public class SlowMo : NetworkBehaviour
     // Hooked to the upgrade menu, whose buttons reference the disabled scene player
     public void IncreaseMaxSlowMo()
     {
-        if (local != null) local.ApplyUpgrade();
+        Improve();
         UpgradeManager.UpgradeChosen();
     }
 
-    private void ApplyUpgrade()
+    // For the player on this machine
+    public static void Improve()
     {
         RunProgress.ImproveSlowMo();
+        if (local != null) local.FillUp();
+    }
+
+    private void FillUp()
+    {
         slowMoValue = maxSlowMo;
         slowMoMeter.maxValue = maxSlowMo;
         slowMoMeter.value = slowMoValue;

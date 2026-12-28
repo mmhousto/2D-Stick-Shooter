@@ -41,6 +41,7 @@ public class Explosion : MonoBehaviour
             if (window != null) window.Shatter();
             if (found.TryGetComponent(out SteamPipe pipe)) pipe.Burst();
             if (found.TryGetComponent(out Mine mine)) mine.Strike();
+            if (found.TryGetComponent(out RoomProp prop) && EndlessDirector.Instance != null) EndlessDirector.Instance.HurtProp(prop, ENEMY_DAMAGE, by);
 
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !found.TryGetComponent(out Health health) || !hit.Add(health)) continue;

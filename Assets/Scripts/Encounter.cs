@@ -17,6 +17,9 @@ public class Encounter : MonoBehaviour
     private const float CHECK_INTERVAL = 0.25f;
     // With this many around, noise brings no further rooms. Coming close to one always does.
     private const int ENOUGH = 50;
+    // Appear in any case
+    private const int FEWEST = 3;
+    private const float PER_EXTRA_PLAYER = 0.5f;
 
     // Those whose enemies have not appeared yet
     private static readonly List<Encounter> waiting = new List<Encounter>();
@@ -25,6 +28,8 @@ public class Encounter : MonoBehaviour
     [Tooltip("How close a player has to come, in tiles")]
     public float margin = 3f;
     public Spawn[] spawns = new Spawn[0];
+    [Tooltip("Fewer of them appear while this many are around already")]
+    public int mostAround = int.MaxValue;
 
     private float nextCheck;
 
@@ -55,8 +60,10 @@ public class Encounter : MonoBehaviour
     // Extra enemies per player after the first
     public static int ForTeam(int enemies)
     {
-        return Mathf.CeilToInt(enemies * (1f + 0.5f * Mathf.Max(0, Health.Players.Count - 1)));
+        return Mathf.CeilToInt(enemies * TeamFactor);
     }
+
+    public static float TeamFactor => 1f + PER_EXTRA_PLAYER * Mathf.Max(0, Health.Players.Count - 1);
 
     private void Update()
     {
@@ -89,7 +96,7 @@ public class Encounter : MonoBehaviour
     {
         if (spawns.Length == 0) return;
 
-        int count = ForTeam(spawns.Length);
+        int count = Mathf.Min(ForTeam(spawns.Length), Mathf.Max(FEWEST, mostAround - EnemyPool.instance.CountActive));
         for (int i = 0; i < count; i++)
         {
             Spawn spawn = spawns[i % spawns.Length];

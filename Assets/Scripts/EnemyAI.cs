@@ -97,6 +97,8 @@ public class EnemyAI : MonoBehaviour
         Lives++;
         GivesXP = true;
         hasLostPlayer = false;
+        // The next room of an area does not know about anybody yet
+        if (EndlessDirector.Instance != null) canFollow = false;
         flash = null;
         nextGrowl = 0f;
         // On every peer. Not when the whole level goes.

@@ -317,7 +317,7 @@ public class LevelDefinition
     }
 
     // Gaps a player would have to squeeze or jump through
-    private List<string> Squeezes()
+    public List<string> Squeezes()
     {
         List<string> found = new List<string>();
         List<Block> blocks = Blocks();

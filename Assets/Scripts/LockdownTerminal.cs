@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
 // Using it sets off the alarm: the way in shuts, and both doors open once every wave is dead, or the boss is down
 public class LockdownTerminal : InteractableObject
@@ -12,10 +11,7 @@ public class LockdownTerminal : InteractableObject
     private const int SPECIAL_EVERY = 4;
     // A big wave of a full team comes in as fast as room is made, so it stays playable and smooth
     private const int MOST_ALIVE = 40;
-    private const float ALARM_SPEED = 2.5f;
     private const float SECONDS_AFTER_BOSS = 3f;
-    // The light goes on until the end, nobody wants to hear a siren for that long
-    private const float SECONDS_OF_SIREN = 9f;
 
     public RemoteDoor exit;
     [Tooltip("The door that shuts behind the team. Inactive until the lockdown starts, the exit opens it again.")]
@@ -41,7 +37,7 @@ public class LockdownTerminal : InteractableObject
             Sounds.Play("door", Sounds.MiddleOf(entrance), 0.8f, 0.7f);
             LevelNavMesh.Rebuild();
         }
-        StartCoroutine(FlashAlarm());
+        StartCoroutine(SoundAlarm());
         if (HasControl) StartCoroutine(boss != null ? RunBoss() : RunWaves());
     }
 
@@ -68,28 +64,12 @@ public class LockdownTerminal : InteractableObject
     }
 
     // Runs on every peer, until the doors open again
-    private IEnumerator FlashAlarm()
+    private IEnumerator SoundAlarm()
     {
-        Light2D alarm = new GameObject("Alarm").AddComponent<Light2D>();
-        alarm.transform.SetParent(transform, false);
-        alarm.transform.position = new Vector3(room.center.x, room.center.y, transform.position.z);
-        alarm.lightType = Light2D.LightType.Point;
-        alarm.color = new Color(1f, 0.1f, 0.05f);
-        alarm.pointLightOuterRadius = room.size.magnitude * 0.6f;
-        SoundLoop siren = SoundLoop.On(alarm, "alarm", 0.4f, 20f, ear => Sounds.Closest(room, ear));
-        AudioManager.Play(boss == null ? AudioManager.Moment.Fight : boss.isFinal ? AudioManager.Moment.FinalBoss : AudioManager.Moment.Boss);
-        float quietFrom = Time.time + SECONDS_OF_SIREN;
-
-        while (exit != null && !exit.WasUsed)
-        {
-            // Swells slowly, far from what is a risk for people who react to flashing lights
-            float swell = GameSettings.ReduceFlashes.IsOn ? 0.5f : (1f - Mathf.Cos(Time.time * ALARM_SPEED)) / 2f;
-            alarm.intensity = Mathf.Lerp(0.1f, 0.7f, swell);
-            siren.IsOn = Time.time < quietFrom;
-            yield return null;
-        }
-        Destroy(alarm.gameObject);
-        AudioManager.Play(AudioManager.Moment.Usual);
+        LockdownAlarm alarm = LockdownAlarm.Sound(transform, room,
+            boss == null ? AudioManager.Moment.Fight : boss.isFinal ? AudioManager.Moment.FinalBoss : AudioManager.Moment.Boss);
+        while (exit != null && !exit.WasUsed) yield return null;
+        alarm.Stop();
     }
 
     private IEnumerator RunWaves()

@@ -286,23 +286,25 @@ public class Health : NetworkBehaviour
 
     private void ApplyMaxHPUpgrade()
     {
-        if (IsCoop)
-        {
-            if (IsSpawned) IncreaseMaxHPRpc();
-            return;
-        }
-
-        maxHealth += (int)(maxHealth * 0.1f);
-        RunProgress.SetMaxHealth(0, maxHealth);
-        GetFullHP();
+        if (!IsCoop) RaiseMaxHealth();
+        else if (IsSpawned) IncreaseMaxHPRpc();
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
     private void IncreaseMaxHPRpc()
     {
-        if (HealthAmount.Value <= 0) return;
-        maxHealthAmount.Value += (int)(maxHealthAmount.Value * 0.1f);
-        RunProgress.SetMaxHealth(OwnerClientId, maxHealthAmount.Value);
-        HealthAmount.Value = maxHealthAmount.Value;
+        // Costs a point there, see EndlessDirector.Buy
+        if (EndlessDirector.Instance == null) RaiseMaxHealth();
+    }
+
+    // Server in coop, local in solo. Also heals, but brings nobody back.
+    public void RaiseMaxHealth()
+    {
+        if (IsDead) return;
+        int raised = CurrentMaxHealth + (int)(CurrentMaxHealth * 0.1f);
+        if (IsCoop) maxHealthAmount.Value = raised;
+        else maxHealth = raised;
+        RunProgress.SetMaxHealth(IsCoop ? OwnerClientId : 0, raised);
+        GetFullHP();
     }
 }

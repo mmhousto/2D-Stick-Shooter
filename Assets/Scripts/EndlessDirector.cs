@@ -2,45 +2,105 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.AI;
 
-// Runs Endless: a break, a wave, and again, until everybody is down. What is in the waves comes from EndlessRun.
-// The server decides in coop, the others only get to see the wave they are in.
+// Runs Endless: rooms to explore, a lockdown, a safe room, and again, until everybody is down.
+// The server decides what happens and sends one number for the whole run. Every machine builds the same rooms from it (AreaPlanner),
+// so nothing about the rooms has to be sent. Who is in them comes from EndlessRun, only on the server.
 public class EndlessDirector : NetworkBehaviour
 {
-    private const float LOST_CHECK_SECONDS = 2f;
+    private const float LOST_CHECK_SECONDS = 1f;
     private const float TIP_SECONDS = 7f;
-    private const int TRIES = 12;
+    private const float LEVEL_UP_SECONDS = 4f;
     private const int GROUP_SIZE = 5;
+    private const int OFFERS = 4;
+    // Not for a machine that never answers
+    private const float MOST_SECONDS_TO_WAIT = 20f;
+    // Zombies come in at least this far from a player, where the room allows it
+    private const float CLOSEST = 4f;
+    // Nothing a player has does more with one shot
+    private const int MOST_DAMAGE = 500;
 
-    // Everything on the wave panel. Kind and new enemy are places in the lists of the rules, or -1.
+    // Own dice for each of them, see Dice
+    private enum Purpose { Offers = 300, Room = 1000 }
+
+    public enum Phase
+    {
+        Explore,
+        // Somebody used the terminal, the door shuts in a moment
+        Warning,
+        Lockdown,
+        // The doors to the safe room are open. The next area is built behind it.
+        Cleared
+    }
+
+    // All that the server has to tell. Kind and new enemy are places in the lists of the rules, or -1.
     public struct Status : INetworkSerializeByMemcpy
     {
+        // 0 until the server is there
+        public int Seed;
+        public int Area;
+        public Phase Phase;
+        // The gate to the next area
+        public int IsOpen;
         public int Wave;
-        // How many are still to beat, 0 in a break
+        public int Waves;
         public int Left;
-        public int SecondsToNext;
+        public int Seconds;
         public int Kind;
         public int NewEnemy;
-        public int IsBig;
+    }
+
+    private class Placed
+    {
+        public int Area;
+        public PlannedRoom Plan;
+        public EndlessRoom Room;
     }
 
     public static EndlessDirector Instance { get; private set; }
 
     public EndlessRules rules;
+    [Tooltip("Made by ZombSquare > Build Endless Rooms")]
+    public EndlessRooms rooms;
 
-    private readonly NetworkVariable<Status> status = new NetworkVariable<Status>();
-    private Status soloStatus;
-    private int tipShownIn;
+    // Area 0 is the safe room everybody starts in, nothing was cleared there
+    private static readonly Status START = new Status { Phase = Phase.Cleared, Kind = -1, NewEnemy = -1 };
+    private readonly NetworkVariable<Status> status = new NetworkVariable<Status>(START);
+    private Status soloStatus = START;
+
+    // On every peer
+    private List<RoomShape> shapes;
+    private AreaPlanner planner;
+    private readonly List<PlannedArea> plans = new List<PlannedArea>();
+    private readonly List<Placed> placed = new List<Placed>();
+    private readonly List<Placed> toBuild = new List<Placed>();
+    private (int area, bool isLocked) arrangedFor = (-1, false);
+    private bool needsNavMesh;
+    private int reportedArea;
+    private Status shown = START;
+    private LockdownAlarm alarm;
     private HudPanel panel;
     private string shownText;
+    private int tipShownIn;
+    private int shownLevel;
+
+    // Of the player on this machine
+    private readonly EndlessUpgrades own = new EndlessUpgrades();
+    private readonly List<UpgradeKind> offers = new List<UpgradeKind>();
+    private Dice offerDice;
 
     // Only used by the server or a solo player
     private EndlessRun run;
-    private Wave wave;
+    private readonly Dictionary<ulong, EndlessUpgrades> upgrades = new Dictionary<ulong, EndlessUpgrades>();
+    private readonly Dictionary<ulong, int> builtBy = new Dictionary<ulong, int>();
     private readonly List<EnemyAI> toSpawn = new List<EnemyAI>();
+    private List<Wave> waves;
+    private int waveIndex;
+    // Until the door shuts, or the next wave
+    private float countdown;
     private float untilNext;
     private float nextLostCheck;
+    private float clearedAt;
     private float side;
     private int spawned;
 
@@ -48,14 +108,39 @@ public class EndlessDirector : NetworkBehaviour
     private bool HasControl => IsCoop ? IsSpawned && IsServer : true;
     private Status Current => IsCoop ? status.Value : soloStatus;
 
-    // The one that is going on, or the last one that was beaten
-    public int WaveNumber => Current.Wave;
+    public int AreasCleared => Current.Phase == Phase.Cleared ? Current.Area : Mathf.Max(0, Current.Area - 1);
 
     private void Awake()
     {
         Instance = this;
+        RunProgress.IsEndless = true;
         // For the messages, story levels have one of their own
         gameObject.AddComponent<ObjectiveDisplay>();
+
+        if (rooms == null || rooms.rooms.Length == 0)
+        {
+            Debug.LogError("Endless has no rooms yet. Run ZombSquare > Build Endless Rooms.");
+            enabled = false;
+            return;
+        }
+        shapes = rooms.rooms.Select(room => room.Shape()).ToList();
+        plans.Add(AreaPlanner.Start(shapes));
+        BuildStart();
+    }
+
+    // The first safe room is the same in each run. It is there before anybody needs a place to stand.
+    private void BuildStart()
+    {
+        Placed start = new Placed { Area = 0, Plan = plans[0].Safe };
+        Build(start);
+        Transform[] spawnPoints = FindFirstObjectByType<NetworkGameManager>().spawnPoints;
+        for (int i = 0; i < spawnPoints.Length; i++)
+            spawnPoints[i].position = start.Room.InWorld(start.Room.players[i % start.Room.players.Length]);
+    }
+
+    private void Start()
+    {
+        shownLevel = RunProgress.Level;
     }
 
     public override void OnDestroy()
@@ -64,179 +149,552 @@ public class EndlessDirector : NetworkBehaviour
         base.OnDestroy();
     }
 
-    private void Start()
-    {
-        untilNext = rules.secondsBeforeFirstWave;
-    }
-
     private void Update()
     {
         if (HasControl) Direct();
-        Show();
+        if (Current.Seed != 0)
+        {
+            Arrange();
+            Report();
+        }
+        ShowChanges();
+        BringInside();
+        ShowPanel();
+        ShowLevelUp();
     }
+
+    // ---- What happens: server or solo
 
     private void Direct()
     {
         // Nobody is here yet, or it is over
         if (EnemyPool.instance == null || !Health.Players.Any(player => !player.IsDead)) return;
+        if (run == null) Begin();
 
-        if (wave == null)
+        Status now = Current;
+        switch (now.Phase)
         {
-            untilNext -= Time.deltaTime;
-            if (untilNext <= 0f) StartWave();
+            case Phase.Warning:
+                countdown -= Time.deltaTime;
+                now.Seconds = Mathf.Max(0, Mathf.CeilToInt(countdown));
+                if (countdown <= 0f) ShutDoor(ref now);
+                break;
+            case Phase.Lockdown:
+                RunLockdown(ref now);
+                break;
+            case Phase.Cleared:
+                if (now.IsOpen == 0 && IsNextAreaReady(now)) OpenGate(ref now);
+                else if (now.IsOpen != 0 && IsSomebodyBehind(now)) Enter(ref now);
+                break;
         }
-        else
-        {
-            SpawnNext();
-            if (Time.time >= nextLostCheck) BringBackLost();
-            if (toSpawn.Count + EnemyPool.instance.CountActive == 0)
-            {
-                wave = null;
-                untilNext = rules.secondsBetweenWaves;
-            }
-        }
-        Tell();
+        Tell(now);
     }
 
-    private void StartWave()
+    // Only writes what changed, or it would be sent every time
+    private void Tell(Status now)
     {
-        if (run == null)
+        if (now.Equals(Current)) return;
+        if (IsCoop) status.Value = now;
+        else soloStatus = now;
+    }
+
+    private void Begin()
+    {
+        int seed = rules.sameRun != 0 ? rules.sameRun : Random.Range(1, int.MaxValue);
+        Debug.Log($"Endless run {seed}. Set Same Run in the Endless rules to this to play it again.");
+        run = new EndlessRun(rules.waves, rules.enemies.Select(enemy => enemy.wave), seed);
+        clearedAt = Time.time;
+        Status now = Current;
+        now.Seed = seed;
+        Tell(now);
+    }
+
+    // On all machines, or somebody would run into a room that is not there
+    private bool IsNextAreaReady(Status now)
+    {
+        if (reportedArea <= now.Area) return false;
+        if (!IsCoop || Time.time - clearedAt > MOST_SECONDS_TO_WAIT) return true;
+        return NetworkManager.ConnectedClientsIds.All(client => client == NetworkManager.LocalClientId
+            || (builtBy.TryGetValue(client, out int area) && area > now.Area));
+    }
+
+    private void OpenGate(ref Status now)
+    {
+        now.IsOpen = 1;
+        int area = now.Area + 1;
+        EnemyPool.instance.healthScale = run.HealthIn(area);
+
+        List<Placed> explore = PlanOf(area).Explore.Select(plan => placed.First(p => p.Plan == plan)).ToList();
+        List<int>[] zombies = run.Rooms(area, explore.Count);
+        for (int i = 0; i < explore.Count; i++) AddEncounter(explore[i].Room, zombies[i]);
+    }
+
+    private void AddEncounter(EndlessRoom room, List<int> zombies)
+    {
+        List<Vector3> places = room.enemies.OrderBy(place => Random.value).ToList();
+        GameObject holder = new GameObject("Encounter");
+        holder.transform.SetParent(room.transform, false);
+        Encounter encounter = holder.AddComponent<Encounter>();
+        encounter.room = room.Inside;
+        encounter.mostAround = rules.mostAlive;
+        encounter.spawns = zombies.Select((enemy, i) => new Encounter.Spawn
         {
-            int seed = rules.sameRun != 0 ? rules.sameRun : Random.Range(1, int.MaxValue);
-            Debug.Log($"Endless run {seed}. Set Same Run in the Endless rules to this to play it again.");
-            run = new EndlessRun(rules.waves, rules.enemies.Select(enemy => enemy.wave), seed);
+            position = room.InWorld(places[i % places.Count]),
+            enemy = rules.enemies[enemy].prefab
+        }).ToArray();
+    }
+
+    private bool IsSomebodyBehind(Status now)
+    {
+        float border = RoomOf(now.Area, PlanOf(now.Area).Safe).Area.xMax;
+        return Health.Players.Any(player => !player.IsDead && player.transform.position.x > border);
+    }
+
+    private void Enter(ref Status now)
+    {
+        now.Area++;
+        now.Phase = Phase.Explore;
+        now.IsOpen = 0;
+        now.NewEnemy = run.NewIn(now.Area);
+    }
+
+    public bool CanStartLockdown(EndlessTerminal terminal) => Current.Phase == Phase.Explore && RoomOf(terminal) != null;
+
+    // Null unless it is the one of this area
+    private EndlessRoom RoomOf(EndlessTerminal terminal)
+    {
+        EndlessRoom room = LockdownRoom;
+        return room != null && terminal.GetComponentInParent<EndlessRoom>() == room ? room : null;
+    }
+
+    // Any player can ask for it, also from another machine. Only once in each area, and only at the right terminal.
+    public void StartLockdown(EndlessTerminal terminal)
+    {
+        if (!HasControl || !CanStartLockdown(terminal)) return;
+        countdown = rules.secondsBeforeLockdown;
+        Status now = Current;
+        now.Phase = Phase.Warning;
+        now.Seconds = Mathf.CeilToInt(countdown);
+        Tell(now);
+    }
+
+    private void ShutDoor(ref Status now)
+    {
+        // Those who are behind the team stay out, their rooms are about to go
+        Rect inside = LockdownRoom.Inside;
+        foreach (EnemyAI enemy in EnemyPool.instance.Active.ToArray())
+            if (!inside.Contains((Vector2)enemy.transform.position)) EnemyPool.instance.Release(enemy);
+
+        waves = run.Lockdown(now.Area, Health.Players.Count);
+        waveIndex = 0;
+        countdown = rules.secondsBetweenWaves;
+        toSpawn.Clear();
+        now.Phase = Phase.Lockdown;
+        now.Seconds = 0;
+        now.Wave = 0;
+        now.Waves = waves.Count;
+        now.Kind = -1;
+        now.Left = 0;
+    }
+
+    private void RunLockdown(ref Status now)
+    {
+        if (countdown > 0f)
+        {
+            countdown -= Time.deltaTime;
+            if (countdown > 0f) return;
+            StartWave(ref now);
         }
 
-        wave = run.Next(Health.Players.Count);
-        EnemyPool.instance.healthScale = wave.Health;
-        toSpawn.AddRange(wave.Enemies.Select(enemy => rules.enemies[enemy].prefab));
+        SpawnNext();
+        if (Time.time >= nextLostCheck) BringBackLost();
+        now.Left = toSpawn.Count + EnemyPool.instance.CountActive;
+        if (now.Left > 0) return;
+
+        waveIndex++;
+        countdown = rules.secondsBetweenWaves;
+        if (waveIndex >= waves.Count) Clear(ref now);
+    }
+
+    private void StartWave(ref Status now)
+    {
+        toSpawn.AddRange(waves[waveIndex].Enemies.Select(enemy => rules.enemies[enemy].prefab));
         side = Random.Range(0f, 360f);
         spawned = 0;
         untilNext = 0f;
+        now.Wave = waveIndex + 1;
+        now.Kind = waves[waveIndex].Kind;
     }
 
     private void SpawnNext()
     {
         untilNext -= Time.deltaTime;
-        if (toSpawn.Count == 0 || untilNext > 0f || EnemyPool.instance.CountActive >= MostAlive()) return;
-        // Tried again in the next frame
-        if (!TryFindPlace(out Vector3 position)) return;
+        if (toSpawn.Count == 0 || untilNext > 0f || EnemyPool.instance.CountActive >= Mathf.Max(1, rules.mostAlive)) return;
 
-        EnemyPool.instance.Spawn(toSpawn[0], position).Chase();
+        Wave wave = waves[waveIndex];
+        EnemyPool.instance.Spawn(toSpawn[0], FindPlace(wave.Pattern)).Chase();
         toSpawn.RemoveAt(0);
         spawned++;
         if (wave.Pattern == WavePattern.Groups && spawned % GROUP_SIZE == 0) side = Random.Range(0f, 360f);
         untilNext = wave.SecondsBetweenEnemies;
     }
 
-    private int MostAlive()
+    // One of the places along the walls, on the side the wave comes from, and not right on top of somebody
+    private Vector3 FindPlace(WavePattern pattern)
     {
-        return Mathf.Max(1, Mathf.Min(rules.mostAlive, Mathf.RoundToInt(rules.aliveAtFirst + rules.alivePerWave * (wave.Number - 1))));
+        EndlessRoom room = LockdownRoom;
+        List<Vector3> places = room.waveSpawns.Select(room.InWorld).ToList();
+        List<Vector3> away = places.Where(place => Health.Players.All(player => player.IsDead || Vector2.Distance(player.transform.position, place) > CLOSEST)).ToList();
+        if (away.Count > 0) places = away;
+
+        Vector2 center = room.Inside.center;
+        float angle = Direction(pattern);
+        return places.OrderBy(place => Vector2.Angle((Vector2)place - center, Quaternion.Euler(0f, 0f, angle) * Vector2.right)).First();
     }
 
-    private float Direction()
+    private float Direction(WavePattern pattern)
     {
-        switch (wave.Pattern)
+        switch (pattern)
         {
             case WavePattern.OneSide: return side + Random.Range(-35f, 35f);
             case WavePattern.TwoSides: return side + 180f * Random.Range(0, 2) + Random.Range(-25f, 25f);
-            case WavePattern.Groups: return side + Random.Range(-12f, 12f);
+            case WavePattern.Groups: return side;
             default: return Random.Range(0f, 360f);
         }
     }
 
-    // Around one of the players, out of sight of all of them, and with a way to get there
-    private bool TryFindPlace(out Vector3 position)
-    {
-        List<Health> living = Health.Players.Where(player => !player.IsDead).ToList();
-        Vector3 center = living[Random.Range(0, living.Count)].transform.position;
-        position = default;
-        // Somebody who hugs a wall stands a bit outside of where enemies can walk
-        if (!NavMesh.SamplePosition(center, out NavMeshHit goal, 2f, NavMesh.AllAreas)) return false;
-
-        for (int i = 0; i < TRIES; i++)
-        {
-            // With a wall on that side any other side will do
-            float angle = (i < TRIES / 3 ? Direction() : Random.Range(0f, 360f)) * Mathf.Deg2Rad;
-            position = center + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * Random.Range(rules.closest, rules.farthest);
-            if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 1f, NavMesh.AllAreas)) continue;
-
-            position = new Vector3(hit.position.x, hit.position.y, center.z);
-            if (Nearest(living, position) < rules.closest - 1f) continue;
-
-            NavMeshPath path = new NavMeshPath();
-            if (NavMesh.CalculatePath(hit.position, goal.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete) return true;
-        }
-        return false;
-    }
-
-    private static float Nearest(List<Health> players, Vector3 position)
-    {
-        return players.Min(player => Vector2.Distance(player.transform.position, position));
-    }
-
-    // Nobody should have to search the whole arena for the last one, and none can get stuck forever
+    // A lockdown could never end with one that got pushed out of the room
     private void BringBackLost()
     {
         nextLostCheck = Time.time + LOST_CHECK_SECONDS;
-        List<Health> living = Health.Players.Where(player => !player.IsDead).ToList();
+        Rect inside = LockdownRoom.Inside;
         foreach (EnemyAI enemy in EnemyPool.instance.Active.ToArray())
         {
-            if (enemy.agent.isOnNavMesh && Nearest(living, enemy.transform.position) < rules.lost) continue;
+            if (enemy.agent.isOnNavMesh && inside.Contains((Vector2)enemy.transform.position)) continue;
             toSpawn.Add(enemy.sourcePrefab);
             EnemyPool.instance.Release(enemy);
         }
     }
 
-    // Only writes what changed, or it would be sent every time
-    private void Tell()
+    // The only moment that brings back who is down
+    private void Clear(ref Status now)
     {
-        Status now = Current;
-        if (wave != null)
-        {
-            now.Wave = wave.Number;
-            now.Kind = wave.Kind;
-            now.NewEnemy = wave.NewEnemy;
-            now.IsBig = wave.IsBig ? 1 : 0;
-        }
-        now.Left = wave != null ? toSpawn.Count + EnemyPool.instance.CountActive : 0;
-        now.SecondsToNext = wave == null ? Mathf.Max(1, Mathf.CeilToInt(untilNext)) : 0;
-
-        if (now.Equals(Current)) return;
-        if (IsCoop) status.Value = now;
-        else soloStatus = now;
+        now.Phase = Phase.Cleared;
+        now.IsOpen = 0;
+        now.Left = 0;
+        now.Kind = -1;
+        now.NewEnemy = -1;
+        clearedAt = Time.time;
+        foreach (Health player in Health.Players.ToArray())
+            if (player.IsDead) player.GetFullHP();
     }
 
-    // Runs on every peer
-    private void Show()
+    // ---- The rooms: on every peer
+
+    private PlannedArea PlanOf(int area)
+    {
+        planner = planner ?? new AreaPlanner(shapes, Current.Seed, rooms.weapons.Length);
+        while (plans.Count <= area) plans.Add(planner.Next());
+        return plans[area];
+    }
+
+    private EndlessRoom RoomOf(int area, PlannedRoom plan) => placed.FirstOrDefault(p => p.Area == area && p.Plan == plan)?.Room;
+
+    private EndlessRoom LockdownRoom => Current.Area > 0 && Current.Seed != 0 ? RoomOf(Current.Area, PlanOf(Current.Area).Lockdown) : null;
+
+    // Only follows the status, so it also comes out right on a machine that was slow
+    private void Arrange()
+    {
+        Status now = Current;
+        // From the moment the door shuts there is no way back, and the next area takes the place of this one
+        bool isLocked = now.Phase == Phase.Lockdown || now.Phase == Phase.Cleared;
+        if (arrangedFor != (now.Area, isLocked))
+        {
+            arrangedFor = (now.Area, isLocked);
+            List<(int area, PlannedRoom plan)> wanted = Wanted(now.Area, isLocked);
+            foreach (Placed old in placed.Where(p => !wanted.Contains((p.Area, p.Plan))).ToList())
+            {
+                placed.Remove(old);
+                // Also out of the way of the navigation right now, destroying waits for the end of the frame
+                old.Room.gameObject.SetActive(false);
+                Destroy(old.Room.gameObject);
+                needsNavMesh = true;
+            }
+            toBuild.Clear();
+            toBuild.AddRange(wanted.Where(w => RoomOf(w.area, w.plan) == null).Select(w => new Placed { Area = w.area, Plan = w.plan }));
+        }
+
+        // One in each frame, so nobody notices in the middle of a fight
+        if (toBuild.Count > 0)
+        {
+            Build(toBuild[0]);
+            toBuild.RemoveAt(0);
+        }
+        MoveGates(now);
+        if (toBuild.Count > 0 || !needsNavMesh) return;
+
+        needsNavMesh = false;
+        Rect all = placed[0].Room.Area;
+        foreach (Rect room in placed.Select(p => p.Room.Area))
+            all = Rect.MinMaxRect(Mathf.Min(all.xMin, room.xMin), Mathf.Min(all.yMin, room.yMin), Mathf.Max(all.xMax, room.xMax), Mathf.Max(all.yMax, room.yMax));
+        LevelNavMesh.Cover(all);
+    }
+
+    private List<(int, PlannedRoom)> Wanted(int area, bool isLocked)
+    {
+        List<(int, PlannedRoom)> wanted = new List<(int, PlannedRoom)>();
+        int behind = isLocked ? area : area - 1;
+        if (PlanOf(behind).Lockdown != null) wanted.Add((behind, PlanOf(behind).Lockdown));
+        wanted.Add((behind, PlanOf(behind).Safe));
+        wanted.AddRange(PlanOf(behind + 1).Rooms.Select(plan => (behind + 1, plan)));
+        return wanted;
+    }
+
+    private void Build(Placed what)
+    {
+        // Below this, so it is in the right scene also while that one is still loading
+        what.Room = Instantiate(rooms.rooms[what.Plan.Shape], transform);
+        what.Room.MoveTo(what.Plan);
+        int index = plans[what.Area].Rooms.IndexOf(what.Plan);
+        what.Room.SetUp(what.Plan, rooms, new Dice(Current.Seed, what.Area, (int)Purpose.Room + index));
+        placed.Add(what);
+        needsNavMesh = true;
+    }
+
+    private void MoveGates(Status now)
+    {
+        foreach (Placed one in placed)
+        {
+            bool isOver = one.Area < now.Area || (one.Area == now.Area && now.Phase == Phase.Cleared);
+            if (one.Room.kind == RoomKind.Lockdown)
+            {
+                MoveGate(one.Room, Side.West, isOver || (one.Area == now.Area && now.Phase == Phase.Lockdown));
+                MoveGate(one.Room, Side.East, !isOver);
+            }
+            else if (one.Room.kind == RoomKind.Safe)
+                MoveGate(one.Room, Side.East, !(one.Area < now.Area || (isOver && now.IsOpen != 0)));
+        }
+    }
+
+    private static void MoveGate(EndlessRoom room, Side side, bool isShut)
+    {
+        if (!room.SetGate(side, isShut)) return;
+        Sounds.Play("door", room.GateAt(side), 0.8f, isShut ? 0.7f : 1f);
+        LevelNavMesh.Rebuild();
+    }
+
+    // Tells the server once this machine has the next area
+    private void Report()
+    {
+        Status now = Current;
+        int newest = placed.Max(p => p.Area);
+        if (toBuild.Count > 0 || needsNavMesh || newest <= reportedArea || !LevelNavMesh.IsReady) return;
+        reportedArea = newest;
+        if (IsCoop && !IsServer) AreaBuiltRpc(newest);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void AreaBuiltRpc(int area, RpcParams rpcParams = default)
+    {
+        builtBy[rpcParams.Receive.SenderClientId] = area;
+    }
+
+    // Nobody can be left where there is no room anymore, or outside of the fight. Each machine moves its own player.
+    private void BringInside()
+    {
+        Health player = Health.Local;
+        EndlessRoom lockdown = LockdownRoom;
+        if (player == null || player.IsDead || lockdown == null) return;
+
+        Phase phase = Current.Phase;
+        Vector3 position = player.transform.position;
+        if (phase == Phase.Lockdown ? lockdown.Inside.Contains((Vector2)position)
+            : phase != Phase.Cleared || placed.Any(p => p.Room.Area.Contains((Vector2)position))) return;
+
+        // One tile away from the walls, the closest spot to where the player was
+        Rect inside = lockdown.Inside;
+        player.transform.position = new Vector3(
+            Mathf.Clamp(position.x, inside.xMin + 1f, inside.xMax - 1f),
+            Mathf.Clamp(position.y, inside.yMin + 1f, inside.yMax - 1f),
+            position.z);
+    }
+
+    // ---- Crates and barrels
+
+    // On the machine of the player who shot it
+    public void StrikeProp(RoomProp prop, int damage)
+    {
+        if (IsCoop) StrikePropRpc(prop.transform.position, damage);
+        else HurtProp(prop, damage, 0);
+    }
+
+    [Rpc(SendTo.Server)]
+    private void StrikePropRpc(Vector2 position, int damage, RpcParams rpcParams = default)
+    {
+        RoomProp prop = RoomProp.At(position);
+        if (prop != null) HurtProp(prop, Mathf.Min(damage, MOST_DAMAGE), rpcParams.Receive.SenderClientId);
+        // Somebody missed that it is gone
+        else ShowPropRpc(position, 0);
+    }
+
+    // Server in coop, local in solo. By is the player who gets the kills of a barrel.
+    public void HurtProp(RoomProp prop, int damage, ulong by)
+    {
+        if (damage <= 0 || prop.IsBroken) return;
+        Vector3 position = prop.transform.position;
+        prop.Show(prop.Left - damage);
+        if (IsCoop) ShowPropRpc(position, prop.Left);
+        if (prop.IsBroken && prop.isBarrel) NetworkGameManager.Instance.Explode(position, by);
+    }
+
+    [Rpc(SendTo.NotServer, InvokePermission = RpcInvokePermission.Server)]
+    private void ShowPropRpc(Vector2 position, int left)
+    {
+        RoomProp prop = RoomProp.At(position);
+        if (prop != null) prop.Show(left);
+    }
+
+    // ---- Upgrades
+
+    // Not while the door is about to shut, or behind it
+    public bool IsShopOpen => Current.Phase == Phase.Explore || Current.Phase == Phase.Cleared;
+    public int Points => own.PointsAt(RunProgress.Level);
+    public int Bought(UpgradeKind kind) => own.Bought(kind);
+    // Waiting for the server
+    public bool IsBuying { get; private set; }
+
+    public IReadOnlyList<UpgradeKind> Offers
+    {
+        get
+        {
+            offerDice = offerDice ?? new Dice(Current.Seed, IsCoop ? (int)NetworkManager.LocalClientId : 0, (int)Purpose.Offers);
+            own.Refill(offers, OFFERS, PlayerWeapons.Local != null && PlayerWeapons.Local.UsesAmmo, offerDice);
+            return offers;
+        }
+    }
+
+    // For the player on this machine
+    public void Buy(UpgradeKind kind)
+    {
+        if (IsBuying || Points == 0 || !own.IsLeft(kind)) return;
+        IsBuying = true;
+        if (IsCoop) BuyRpc((int)kind);
+        else TakeUpgrade(kind, Sell(0, kind));
+    }
+
+    [Rpc(SendTo.Server)]
+    private void BuyRpc(int kind, RpcParams rpcParams = default)
+    {
+        ulong client = rpcParams.Receive.SenderClientId;
+        BoughtRpc(kind, Sell(client, (UpgradeKind)kind), RpcTarget.Single(client, RpcTargetUse.Temp));
+    }
+
+    [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+    private void BoughtRpc(int kind, bool isSold, RpcParams rpcParams)
+    {
+        TakeUpgrade((UpgradeKind)kind, isSold);
+    }
+
+    // Server in coop, local in solo. It counts the points itself, whatever the other machine thinks it has.
+    private bool Sell(ulong client, UpgradeKind kind)
+    {
+        Health player = Health.Players.FirstOrDefault(p => !IsCoop || p.OwnerClientId == client);
+        if (player == null || player.IsDead) return false;
+
+        if (!upgrades.TryGetValue(client, out EndlessUpgrades of)) upgrades[client] = of = new EndlessUpgrades();
+        if (!of.Buy(kind, RunProgress.Level)) return false;
+        if (kind == UpgradeKind.MaxHealth) player.RaiseMaxHealth();
+        return true;
+    }
+
+    private void TakeUpgrade(UpgradeKind kind, bool isSold)
+    {
+        IsBuying = false;
+        // The server may know about a level up that is still on its way here, so the level does not matter anymore
+        if (isSold && own.Buy(kind, int.MaxValue))
+        {
+            offers.Remove(kind);
+            Sounds.PlayHere("upgrade-taken", 0.5f);
+            switch (kind)
+            {
+                case UpgradeKind.FireRate: RunProgress.ImproveFireRate(); break;
+                case UpgradeKind.MoveSpeed: RunProgress.ImproveMoveSpeed(); break;
+                case UpgradeKind.SlowMo: SlowMo.Improve(); break;
+                case UpgradeKind.HeatCapacity: RunProgress.ImproveHeatCapacity(); break;
+                case UpgradeKind.Cooling: RunProgress.ImproveCooling(); break;
+                case UpgradeKind.AmmoReserve: if (PlayerWeapons.Local != null) PlayerWeapons.Local.ImproveAmmoReserve(); break;
+                // The server did it
+                case UpgradeKind.MaxHealth: break;
+            }
+        }
+        UpgradeShop.Refresh();
+    }
+
+    // ---- What players see: on every peer
+
+    private void ShowChanges()
+    {
+        Status now = Current;
+        if (now.Phase != shown.Phase)
+        {
+            if (now.Phase == Phase.Warning) ObjectiveDisplay.ShowMessage("LOCKDOWN\nThe door is about to shut. Everybody is brought in.", rules.secondsBeforeLockdown);
+            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED", 4f);
+        }
+        shown = now;
+
+        EndlessRoom lockdown = LockdownRoom;
+        bool isLoud = lockdown != null && (now.Phase == Phase.Warning || now.Phase == Phase.Lockdown);
+        if (isLoud && alarm == null) alarm = LockdownAlarm.Sound(lockdown.transform, lockdown.Inside);
+        else if (!isLoud && alarm != null)
+        {
+            alarm.Stop();
+            alarm = null;
+        }
+
+        if (now.Phase != Phase.Explore || now.NewEnemy < 0 || now.NewEnemy >= rules.enemies.Length || tipShownIn == now.Area) return;
+        tipShownIn = now.Area;
+        ObjectiveDisplay.ShowMessage(rules.enemies[now.NewEnemy].wave.tip, TIP_SECONDS);
+    }
+
+    // The menu comes when a player wants it, so this has to tell about it
+    private void ShowLevelUp()
+    {
+        if (RunProgress.Level <= shownLevel) return;
+        shownLevel = RunProgress.Level;
+        Sounds.PlayHere("upgrade", 0.7f);
+        ObjectiveDisplay.ShowMessage($"LEVEL {shownLevel}: full health and a point.\nSpend it in a safe room.", LEVEL_UP_SECONDS);
+    }
+
+    private void ShowPanel()
     {
         if (panel == null)
         {
             Canvas canvas = ObjectiveDisplay.FindHud();
             if (canvas == null) return;
-            panel = HudPanel.Create(canvas.transform, "Wave", Vector2.up, Vector2.up, new Vector2(30f, -30f), 700f, 30f,
+            panel = HudPanel.Create(canvas.transform, "Area", Vector2.up, Vector2.up, new Vector2(30f, -30f), 700f, 30f,
                 canvas.GetComponentInChildren<TMPro.TextMeshProUGUI>(true)?.font);
         }
 
-        Status now = Current;
-        string text = "";
-        if (now.Left > 0) text = $"{TitleOf(now)}\nZombies left: {now.Left}";
-        else if (now.SecondsToNext > 0) text = (now.Wave > 0 ? $"Wave {now.Wave} cleared\n" : "") + $"Next wave in {now.SecondsToNext}";
-        if (text != shownText)
-        {
-            shownText = text;
-            panel.Show(text);
-        }
-
-        if (now.Left == 0 || now.NewEnemy < 0 || now.NewEnemy >= rules.enemies.Length || tipShownIn == now.Wave) return;
-        tipShownIn = now.Wave;
-        ObjectiveDisplay.ShowMessage(rules.enemies[now.NewEnemy].wave.tip, TIP_SECONDS);
+        string text = TextFor(Current);
+        if (text != "" && Points > 0) text += $"\n{Points} {(Points == 1 ? "point" : "points")} to spend";
+        if (text == shownText) return;
+        shownText = text;
+        panel.Show(text);
     }
 
-    private string TitleOf(Status now)
+    private string TextFor(Status now)
     {
-        string title = $"Wave {now.Wave}";
-        if (now.IsBig != 0) title = "Big " + title;
-        return now.Kind >= 0 && now.Kind < rules.waves.kinds.Length ? $"{title}: {rules.waves.kinds[now.Kind].name}" : title;
+        if (now.Seed == 0) return "";
+        switch (now.Phase)
+        {
+            case Phase.Explore: return $"Area {now.Area}\nFind the lockdown terminal in the east";
+            case Phase.Warning: return $"Area {now.Area}\nLockdown in {now.Seconds}";
+            case Phase.Lockdown:
+                string kind = now.Kind >= 0 && now.Kind < rules.waves.kinds.Length ? $": {rules.waves.kinds[now.Kind].name}" : "";
+                return now.Left > 0 ? $"Wave {now.Wave} of {now.Waves}{kind}\nZombies left: {now.Left}" : $"Area {now.Area}\nLockdown";
+            default:
+                string next = now.IsOpen != 0 ? $"The way to area {now.Area + 1} is open" : $"Area {now.Area + 1} opens in a moment";
+                return now.Area > 0 ? $"Area {now.Area} cleared\n{next}" : next;
+        }
     }
 }

@@ -154,7 +154,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `keycard` | The keycard is taken | Keycard |
 | `heal` | Somebody heals | Health station |
 | `secret` | Something hidden is found | Hidden research data, relic, a secret room when it lights up, the cure |
-| `upgrade` | A new level, the upgrades open | Only for that player |
+| `upgrade` | A new level. In the story the upgrades open | Only for that player |
 | `upgrade-taken` | An upgrade is chosen | Only for that player |
 | `objective` | The objective changes. Not for the first one of a level | Everywhere |
 
@@ -166,7 +166,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `lever` | It is pulled | Power switch, fuse box, side door of the Maglev (before it opens) |
 | `spark` | It is pulled, or about to go off | Power switch, fuse box, torn cable (warning) |
 | `zap` | The water is under current | Torn cable |
-| `beep` | It is used | Computers with a log, turret terminal, crane console |
+| `beep` | It is used | Computers with a log, turret terminal, crane console, both terminals of Endless |
 | `paper` | It is read | Notes on desks. Also the panels of a comic that have no sound of their own |
 | `door` | A door opens. Lower when one shuts | All doors, the door behind the team at a lockdown, side doors of the Maglev |
 | `stone-door` | The hidden way opens | Hidden passage behind furniture |

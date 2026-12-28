@@ -1,0 +1,268 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public enum RoomKind { Explore, Lockdown, Safe }
+public enum Side { West, East, North, South }
+
+// A way through the outer wall of a room, always three tiles wide. At is its middle tile, counted from the left or from the top.
+[Serializable]
+public struct RoomDoor
+{
+    public Side side;
+    public int at;
+}
+
+// What the planner has to know about a room that was made by hand. Rows are counted from the top, like in the maps.
+public class RoomShape
+{
+    public string Name = "";
+    public RoomKind Kind;
+    public int Width, Height;
+    // How many things can lie in it
+    public int Loot;
+    public RoomDoor[] Doors = new RoomDoor[0];
+
+    public int DoorOn(Side side) => Array.FindIndex(Doors, door => door.side == side);
+}
+
+public enum LootKind { Ammo, Health, Weapon }
+
+public struct PlannedLoot
+{
+    public LootKind Kind;
+    // Its place in the list of all weapons
+    public int Weapon;
+}
+
+public class PlannedRoom
+{
+    // Its place in the list of shapes
+    public int Shape;
+    // The tile in its top left corner
+    public int X, Y;
+    // The doors that lead somewhere. A wall closes the others.
+    public readonly List<int> Open = new List<int>();
+    public readonly List<PlannedLoot> Loot = new List<PlannedLoot>();
+    // Not on the way to the lockdown
+    public bool IsAside;
+}
+
+// Rooms to explore, then the room of the lockdown, then the safe room
+public class PlannedArea
+{
+    public int Number;
+    public readonly List<PlannedRoom> Rooms = new List<PlannedRoom>();
+    public PlannedRoom Lockdown => lockdown;
+    public PlannedRoom Safe => safe;
+    public IEnumerable<PlannedRoom> Explore => Rooms.Where(r => r != lockdown && r != safe);
+
+    internal PlannedRoom lockdown, safe;
+}
+
+// Puts the rooms of Endless next to each other, one area after the other. Every machine does it for itself and gets
+// the same areas from the same number. Each area lies completely to the right of the one before, so they never meet
+// anywhere but at the door between them.
+public class AreaPlanner
+{
+    private const int TRIES = 40;
+    private enum Purpose { Rooms, Weapons }
+
+    private readonly IReadOnlyList<RoomShape> shapes;
+    private readonly int seed;
+    private readonly List<int> weapons;
+    private PlannedArea last;
+
+    // The first weapon of the list is the one everybody has
+    public AreaPlanner(IReadOnlyList<RoomShape> shapes, int seed, int weaponCount)
+    {
+        this.shapes = shapes;
+        this.seed = seed;
+        last = Start(shapes);
+
+        // One of each before the second ones
+        Dice dice = new Dice(seed, 0, (int)Purpose.Weapons);
+        weapons = new List<int>();
+        for (int copy = 0; copy < 2; copy++)
+        {
+            List<int> all = Enumerable.Range(1, Math.Max(0, weaponCount - 1)).ToList();
+            dice.Shuffle(all);
+            weapons.AddRange(all);
+        }
+    }
+
+    // Area 0 is only a safe room, the same one in each run
+    public static PlannedArea Start(IReadOnlyList<RoomShape> shapes)
+    {
+        PlannedArea area = new PlannedArea();
+        area.safe = new PlannedRoom { Shape = IndicesOf(shapes, RoomKind.Safe).First() };
+        area.safe.Open.Add(shapes[area.safe.Shape].DoorOn(Side.East));
+        area.Rooms.Add(area.safe);
+        return area;
+    }
+
+    public PlannedArea Next()
+    {
+        int number = last.Number + 1;
+        Dice dice = new Dice(seed, number, (int)Purpose.Rooms);
+        PlannedArea area = null;
+        for (int i = 0; i < TRIES && area == null; i++) area = Try(number, dice, false);
+        // In a straight line there is always room
+        area = area ?? Try(number, dice, true) ?? throw new InvalidOperationException("Endless needs rooms to explore, a lockdown room and a safe room, each with a door in the west and in the east");
+
+        PlaceLoot(area, dice);
+        last = area;
+        return area;
+    }
+
+    private PlannedArea Try(int number, Dice dice, bool straight)
+    {
+        PlannedArea area = new PlannedArea { Number = number };
+        // The first one is short, everybody wants to see how it works
+        int along = number == 1 ? 2 : dice.Range(3, 5);
+        int aside = number == 1 ? 1 : dice.Range(1, 6 - along);
+        int border = last.Safe.X + shapes[last.Safe.Shape].Width;
+
+        PlannedRoom from = last.Safe;
+        Side side = Side.East;
+        for (int i = 0; i < along; i++)
+        {
+            PlannedRoom room = Attach(area, from, side, RoomKind.Explore, dice, border);
+            if (room == null) return null;
+            if (from != last.Safe) Connect(from, side, room);
+            else room.Open.Add(shapes[room.Shape].DoorOn(Side.West));
+            area.Rooms.Add(room);
+
+            // Never back to where it came from. The room of the lockdown is always in the east.
+            Side back = Opposite(side);
+            List<Side> sides = new List<Side> { Side.East, Side.North, Side.South }.Where(s => s != back && shapes[room.Shape].DoorOn(s) >= 0).ToList();
+            side = straight || i == along - 1 ? Side.East : dice.Pick(sides);
+            from = room;
+        }
+
+        area.lockdown = Attach(area, from, Side.East, RoomKind.Lockdown, dice, border);
+        if (area.lockdown == null) return null;
+        Connect(from, Side.East, area.lockdown);
+        area.Rooms.Add(area.lockdown);
+        area.safe = Attach(area, area.lockdown, Side.East, RoomKind.Safe, dice, border);
+        if (area.safe == null) return null;
+        Connect(area.lockdown, Side.East, area.safe);
+        // On to the next area
+        area.safe.Open.Add(shapes[area.safe.Shape].DoorOn(Side.East));
+        area.Rooms.Add(area.safe);
+
+        for (int i = 0; i < aside && !straight; i++) AddAside(area, dice, border);
+        // The next area starts there
+        int end = area.safe.X + shapes[area.safe.Shape].Width;
+        return area.Rooms.All(r => r.X + shapes[r.Shape].Width <= end) ? area : null;
+    }
+
+    // A dead end with something in it. Left out where there is no room for one.
+    private void AddAside(PlannedArea area, Dice dice, int border)
+    {
+        List<(PlannedRoom room, Side side)> places = area.Explore
+            .SelectMany(r => shapes[r.Shape].Doors.Select((door, i) => (r, door.side, i)))
+            .Where(p => !p.r.IsAside && !p.r.Open.Contains(p.i)).Select(p => (p.r, p.side)).ToList();
+        dice.Shuffle(places);
+        foreach ((PlannedRoom from, Side side) in places)
+        {
+            PlannedRoom room = Attach(area, from, side, RoomKind.Explore, dice, border);
+            if (room == null) continue;
+            room.IsAside = true;
+            Connect(from, side, room);
+            area.Rooms.Add(room);
+            return;
+        }
+    }
+
+    // Null where nothing fits
+    private PlannedRoom Attach(PlannedArea area, PlannedRoom from, Side side, RoomKind kind, Dice dice, int border)
+    {
+        List<int> possible = IndicesOf(shapes, kind).Where(i => shapes[i].DoorOn(Opposite(side)) >= 0).ToList();
+        // Not the same twice in one area, also not mirrored
+        List<int> fresh = possible.Where(i => area.Rooms.All(r => shapes[r.Shape].Name != shapes[i].Name)).ToList();
+        if (fresh.Count > 0) possible = fresh;
+        dice.Shuffle(possible);
+        foreach (int shape in possible)
+        {
+            PlannedRoom room = new PlannedRoom { Shape = shape };
+            (int x, int y) = DoorOf(from, side);
+            (int right, int down) = Step(side);
+            (int ownX, int ownY) = DoorOf(room, Opposite(side));
+            room.X = x + right - ownX;
+            room.Y = y + down - ownY;
+            if (room.X >= border && area.Rooms.All(other => !Overlap(room, other))) return room;
+        }
+        return null;
+    }
+
+    private void Connect(PlannedRoom from, Side side, PlannedRoom to)
+    {
+        from.Open.Add(shapes[from.Shape].DoorOn(side));
+        to.Open.Add(shapes[to.Shape].DoorOn(Opposite(side)));
+    }
+
+    private bool Overlap(PlannedRoom a, PlannedRoom b)
+    {
+        RoomShape sizeA = shapes[a.Shape], sizeB = shapes[b.Shape];
+        return a.X < b.X + sizeB.Width && b.X < a.X + sizeA.Width && a.Y < b.Y + sizeB.Height && b.Y < a.Y + sizeA.Height;
+    }
+
+    // Nobody runs dry on the way: there is always ammo in the open. The best things are in the rooms aside.
+    private void PlaceLoot(PlannedArea area, Dice dice)
+    {
+        List<PlannedRoom> along = area.Explore.Where(r => !r.IsAside).ToList();
+        List<PlannedRoom> aside = area.Explore.Where(r => r.IsAside).ToList();
+        if (aside.Count == 0) aside = along;
+
+        if (area.Number <= weapons.Count) Add(area.Number == 1 ? along : aside, LootKind.Weapon, weapons[area.Number - 1]);
+        Add(along, LootKind.Ammo);
+        Add(aside, LootKind.Health);
+        if (area.Number > 1) Add(aside, LootKind.Ammo);
+
+        void Add(List<PlannedRoom> rooms, LootKind kind, int weapon = 0)
+        {
+            List<PlannedRoom> free = rooms.Where(r => r.Loot.Count < shapes[r.Shape].Loot).ToList();
+            if (free.Count == 0) free = area.Explore.Where(r => r.Loot.Count < shapes[r.Shape].Loot).ToList();
+            if (free.Count > 0) dice.Pick(free).Loot.Add(new PlannedLoot { Kind = kind, Weapon = weapon });
+        }
+    }
+
+    // The middle tile of a door
+    public (int x, int y) DoorOf(PlannedRoom room, Side side)
+    {
+        RoomShape shape = shapes[room.Shape];
+        int at = shape.Doors[shape.DoorOn(side)].at;
+        switch (side)
+        {
+            case Side.West: return (room.X, room.Y + at);
+            case Side.East: return (room.X + shape.Width - 1, room.Y + at);
+            case Side.North: return (room.X + at, room.Y);
+            default: return (room.X + at, room.Y + shape.Height - 1);
+        }
+    }
+
+    private static IEnumerable<int> IndicesOf(IReadOnlyList<RoomShape> shapes, RoomKind kind) => Enumerable.Range(0, shapes.Count).Where(i => shapes[i].Kind == kind);
+
+    public static Side Opposite(Side side)
+    {
+        switch (side)
+        {
+            case Side.West: return Side.East;
+            case Side.East: return Side.West;
+            case Side.North: return Side.South;
+            default: return Side.North;
+        }
+    }
+
+    private static (int, int) Step(Side side)
+    {
+        switch (side)
+        {
+            case Side.West: return (-1, 0);
+            case Side.East: return (1, 0);
+            case Side.North: return (0, -1);
+            default: return (0, 1);
+        }
+    }
+}

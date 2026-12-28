@@ -110,9 +110,20 @@ public class NetworkGameManager : NetworkBehaviour
     // Kills give XP to the whole team
     public void AwardXP(int amount)
     {
+        bool isEndless = EndlessDirector.Instance != null;
+        // A team meets more zombies there, but should not have more points in each area than somebody alone
+        if (isEndless) amount = Mathf.Max(1, Mathf.RoundToInt(amount / Encounter.TeamFactor));
         bool leveledUp = RunProgress.AddXP(amount);
         if (IsCoop) ShowXPRpc(RunProgress.Level, RunProgress.Xp);
         if (!leveledUp) return;
+
+        // A point to spend later instead of a menu now. Nobody comes back to life in the middle of a fight.
+        if (isEndless)
+        {
+            foreach (Health player in Health.Players)
+                if (!player.IsDead) player.GetFullHP();
+            return;
+        }
 
         if (IsCoop)
         {
@@ -209,7 +220,7 @@ public class NetworkGameManager : NetworkBehaviour
     {
         isGameOver = true;
         List<(string, string)> more = new List<(string, string)> { ("Team level", RunProgress.Level.ToString()) };
-        if (EndlessDirector.Instance != null) more.Insert(0, ("Wave", EndlessDirector.Instance.WaveNumber.ToString()));
+        if (EndlessDirector.Instance != null) more.Insert(0, ("Areas cleared", EndlessDirector.Instance.AreasCleared.ToString()));
         EndScreen.Show(new EndScreen.Content
         {
             title = "GAME OVER",

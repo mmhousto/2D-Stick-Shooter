@@ -30,7 +30,7 @@ public class EnemyPool : NetworkBehaviour
     // For each player after the first. There are also more enemies then, see Encounter.ForTeam.
     private const float HEALTH_PER_EXTRA_PLAYER = 0.2f;
 
-    // Endless raises it over time
+    // Endless raises it with each area
     [NonSerialized] public float healthScale = 1f;
 
     // Every living enemy. Filled where enemies are spawned: on the server, or in solo.
@@ -68,9 +68,6 @@ public class EnemyPool : NetworkBehaviour
         // Spawned after positioning so clients never see it at its old spot
         if (MainManager.players == MainManager.Players.Coop)
             enemy.GetComponent<NetworkObject>().Spawn(true);
-
-        // Special types adopt the mode's behaviour: in Endless everything chases from the start
-        if (enemyPrefab is EndlessEnemy) enemy.Chase();
 
         return enemy;
     }

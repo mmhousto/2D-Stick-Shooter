@@ -18,19 +18,10 @@ public class EndlessRules : ScriptableObject
     public Enemy[] enemies = new Enemy[0];
     public WaveRules waves = new WaveRules();
 
-    [Header("Breaks")]
-    public float secondsBeforeFirstWave = 6f;
-    public float secondsBetweenWaves = 8f;
-
-    [Header("Enemies at the same time")]
-    public int aliveAtFirst = 10;
-    public float alivePerWave = 1f;
-    public int mostAlive = 35;
-
-    [Header("Distance to the players, in tiles")]
-    [Tooltip("Has to be out of sight")]
-    public float closest = 13f;
-    public float farthest = 16f;
-    [Tooltip("Enemies that are farther behind come back in close by")]
-    public float lost = 35f;
+    [Header("Lockdown")]
+    [Tooltip("From using the terminal until the door shuts")]
+    public float secondsBeforeLockdown = 5f;
+    public float secondsBetweenWaves = 3f;
+    [Tooltip("Zombies at the same time, also in the rooms before")]
+    public int mostAlive = 40;
 }

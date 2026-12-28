@@ -85,8 +85,10 @@ public class ContextPrompt : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
-        if (input == null) return;
-        if (collision.TryGetComponent(out IInteractable interactable) && (input.isInteracting || !interactable.NeedsButton))
+        if (input == null || !collision.TryGetComponent(out IInteractable interactable)) return;
+        // What can be used again, like the upgrades after closing them
+        if (context != null && interactable.NeedsButton && interactable.Interactable && !context.gameObject.activeSelf) ShowPrompt(true);
+        if (input.isInteracting || !interactable.NeedsButton)
         {
             if (interactable.Interactable)
             {

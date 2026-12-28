@@ -19,86 +19,88 @@ MonoBehaviour:
       name: ZombSquare
       cost: 1
       weight: 3
-      firstWaveEarliest: 1
-      firstWaveLatest: 1
+      firstAreaEarliest: 1
+      firstAreaLatest: 1
       tip: ""
   - prefab: {fileID: 5104134243172304380, guid: 96780298696dd3647ba209491f551599, type: 3}
     wave:
       name: FastSquare
       cost: 1.5
       weight: 2
-      firstWaveEarliest: 2
-      firstWaveLatest: 3
+      firstAreaEarliest: 2
+      firstAreaLatest: 2
       tip: "New: FastSquare, the green ones.\nQuick, but they go down sooner."
   - prefab: {fileID: 1884876168844645557, guid: 4d79313daa495d74ea10febd691e321f, type: 3}
     wave:
       name: DupeSquare
       cost: 2
       weight: 1.5
-      firstWaveEarliest: 4
-      firstWaveLatest: 5
+      firstAreaEarliest: 3
+      firstAreaLatest: 3
       tip: "New: DupeSquare, glowing red.\nIt splits into two small ones when it goes down."
   - prefab: {fileID: 150242801324518239, guid: ce2b0ff5d2df469e893a300f1b1ca5f6, type: 3}
     wave:
       name: BlastSquare
       cost: 2
       weight: 0.9
-      firstWaveEarliest: 6
-      firstWaveLatest: 7
+      firstAreaEarliest: 4
+      firstAreaLatest: 4
       tip: "New: BlastSquare, with the warning stripes.\nWhen it beeps, run, or shoot it while it is among the others."
   - prefab: {fileID: 2915421640322188687, guid: 1871da0129f84dbda9dfd8c3ca706946, type: 3}
     wave:
       name: ArmorSquare
       cost: 2.5
       weight: 1.2
-      firstWaveEarliest: 8
-      firstWaveLatest: 9
+      firstAreaEarliest: 5
+      firstAreaLatest: 6
       tip: "New: ArmorSquare.\nShoot off its armor first, then the zombie."
   - prefab: {fileID: 7245448110675117595, guid: 1450ddfa203543caafccb036e1d7c63e, type: 3}
     wave:
       name: ShieldedSquare
       cost: 2.5
       weight: 1.2
-      firstWaveEarliest: 10
-      firstWaveLatest: 12
+      firstAreaEarliest: 6
+      firstAreaLatest: 8
       tip: "New: ShieldedSquare.\nShoot the small one on top first. Nothing hurts the big one before that."
   - prefab: {fileID: 7907625937770206615, guid: 8e341a48373846e5bb3af7794fe829bc, type: 3}
     wave:
       name: FastArmorSquare
       cost: 2.75
       weight: 1
-      firstWaveEarliest: 13
-      firstWaveLatest: 14
+      firstAreaEarliest: 8
+      firstAreaLatest: 10
       tip: "New: FastArmorSquare, the green ones with plates.\nThe plates hardly slow them down."
   - prefab: {fileID: 5011020991016038702, guid: 1a5bd18d2a4c4200818aabe9bd29d9ad, type: 3}
     wave:
       name: DupeArmorSquare
       cost: 3.25
       weight: 0.9
-      firstWaveEarliest: 15
-      firstWaveLatest: 17
+      firstAreaEarliest: 10
+      firstAreaLatest: 12
       tip: "New: DupeArmorSquare, glowing red behind plates.\nThe two small ones come without armor."
   - prefab: {fileID: 8879286515642798702, guid: c534cbd937914c3e8c41ab11c3a5e4c0, type: 3}
     wave:
       name: ShieldedArmorSquare
       cost: 4
       weight: 0.8
-      firstWaveEarliest: 18
-      firstWaveLatest: 20
+      firstAreaEarliest: 12
+      firstAreaLatest: 14
       tip: "New: ShieldedArmorSquare.\nFirst the small one on top, then the plates, then the zombie."
   waves:
-    firstWavePoints: 6
-    pointsPerWave: 2.5
+    roomPoints: 5
+    roomPointsPerArea: 0.8
+    mostInRoom: 14
+    lockdownWaves: 3
+    firstWavePoints: 8
+    wavePointsPerArea: 2
+    growthInLockdown: 0.25
     pointsPerExtraPlayer: 0.5
-    mostEnemies: 80
-    bigWaveEvery: 5
-    bigWaveSize: 1.5
+    mostEnemies: 60
+    bigAreaEvery: 5
     variety: 0.6
     mostlyShare: 0.7
     newTypeShare: 0.4
-    tougherAfterWave: 10
-    healthPerWave: 0.04
-    mostHealth: 4
+    healthPerArea: 0.1
     kinds:
     - name: Horde
       mostly: []
@@ -145,11 +147,6 @@ MonoBehaviour:
       size: 1
       secondsBetweenEnemies: 0.8
       pattern: 2
-  secondsBeforeFirstWave: 6
-  secondsBetweenWaves: 8
-  aliveAtFirst: 10
-  alivePerWave: 1
-  mostAlive: 35
-  closest: 13
-  farthest: 16
-  lost: 35
+  secondsBeforeLockdown: 5
+  secondsBetweenWaves: 3
+  mostAlive: 40

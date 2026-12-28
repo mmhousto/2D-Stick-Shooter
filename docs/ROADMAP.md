@@ -300,7 +300,7 @@ The story is decided. How the levels play, their objects and their weapons are s
 
 From waves to areas: rooms put together anew in every run, a lockdown in each area, and a shop that never stops the game for the others. The design and the reasons are in [ENDLESS.md](ENDLESS.md).
 
-- [ ] Step 1, areas: rooms from text maps, explore, lockdown, safe room, also in coop. One look (the Lab). Level ups give points instead of a menu
+- [x] Step 1, areas: rooms from text maps (`LabRooms.cs`, `ZombSquare > Build Endless Rooms`), explore, lockdown, safe room, also in coop. One look (the Lab). Level ups give points instead of a menu. Still to do in Unity: build the rooms once, and playtest
 - [ ] Step 2, scrap: drops, props, ammo, health and armor in the shop
 - [ ] Step 3, weapons: five tiers, chests, hidden rooms
 - [ ] Step 4, variety: more looks, a boss every fifth area, twists, two doors, challenges
@@ -324,10 +324,10 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 ## v0.13: Steam integration
 
 - [ ] Steamworks.NET (ZombCube already uses it) with the new App ID
-- [ ] Achievements: level completion, no-death runs, Endless wave milestones (ZombCube's "Stayin' Alive" at wave 50 is a good model), enemy-type kills
+- [ ] Achievements: level completion, no-death runs, Endless area milestones (ZombCube's "Stayin' Alive" at wave 50 is a good model), enemy-type kills
 - [ ] Stats and Endless leaderboards
 - [ ] Steam Cloud saves
-- [ ] Rich presence ("Story: The Lab", "Endless: Wave 12")
+- [ ] Rich presence ("Story: The Lab", "Endless: Area 12")
 - [ ] **Decision: co-op networking**
   - **Unity Relay** (current, client-server on Unity Transport, `CoopConnection.cs`): works over the internet and between all platforms, hides addresses, but has usage costs at scale.
   - **Steam lobbies and Steam Networking Sockets transport for NGO**: free relay, friend invites and Join Game from the Steam overlay, but Steam-only.

@@ -8,7 +8,10 @@ public static class RunProgress
 {
     public static int Level { get; private set; }
     public static int Xp { get; private set; }
-    public static int XpNeeded => (int)(100 * (float)Math.Pow(1.9f, Level - 1));
+    // In Endless about one level for each area, for as long as somebody lasts
+    public static int XpNeeded => IsEndless ? 300 + 75 * (Level - 1) : (int)(100 * (float)Math.Pow(1.9f, Level - 1));
+    // Set by the scene, on every machine
+    public static bool IsEndless { get; set; }
 
     // The upgrades, as factors of what the player prefab starts with
     public static float FireInterval { get; private set; }
@@ -40,6 +43,7 @@ public static class RunProgress
 
     public static void Reset()
     {
+        IsEndless = false;
         Level = 1;
         Xp = 0;
         FireInterval = MoveSpeed = SlowMo = HeatPerShot = Cooling = 1f;
