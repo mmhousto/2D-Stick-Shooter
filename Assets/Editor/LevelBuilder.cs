@@ -720,10 +720,11 @@ public static partial class LevelBuilder
                 Vector2 size = Size(cells);
                 Dumpster logic = Child("Dumpster").AddComponent<Dumpster>();
                 logic.transform.position = Center(cells);
-                // Can only be shoved from the left
+                logic.rollsLeft = level.DumpstersRollLeft;
+                // Can only be shoved from the other side
                 BoxCollider2D reach = logic.gameObject.AddComponent<BoxCollider2D>();
                 reach.isTrigger = true;
-                reach.offset = new Vector2(-size.x / 2f - 0.5f, 0f);
+                reach.offset = new Vector2((size.x / 2f + 0.5f) * (logic.rollsLeft ? 1f : -1f), 0f);
                 reach.size = new Vector2(1.4f, size.y);
 
                 // Apart from the logic, which has to stay where it is: coop finds interactables by their position

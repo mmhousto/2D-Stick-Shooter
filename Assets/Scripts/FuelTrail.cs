@@ -46,6 +46,13 @@ public class FuelTrail : MonoBehaviour
         all.Remove(this);
     }
 
+    // Endless takes rooms away, also while they burn
+    private void OnDestroy()
+    {
+        foreach (Puddle puddle in puddles)
+            if (puddle.fire != null) Destroy(puddle.fire.gameObject);
+    }
+
     // Runs on every peer, with every explosion
     public static void LightNear(Vector3 position, float radius)
     {
@@ -94,6 +101,7 @@ public class FuelTrail : MonoBehaviour
         bool hits = InteractableObject.HasControl && time >= nextHit;
         if (hits) nextHit = time + SECONDS_BETWEEN_HITS;
         HashSet<Health> burning = hits ? new HashSet<Health>() : null;
+        HashSet<RoomProp> props = hits ? new HashSet<RoomProp>() : null;
 
         for (int i = puddles.Count - 1; i >= 0; i--)
         {
@@ -109,13 +117,15 @@ public class FuelTrail : MonoBehaviour
             if (puddle.fire == null) StartFire(puddle, i % PUDDLES_PER_LIGHT == 0);
             float flicker = GameSettings.ReduceFlashes.IsOn ? 0f : 0.1f * Mathf.Sin(time * 11f + i * 1.7f);
             puddle.fire.transform.localScale = new Vector3(1f - flicker / 2f, 1f + flicker, 1f);
-            if (hits) FindBurning(puddle.picture.transform.position, burning);
+            if (hits) FindBurning(puddle.picture.transform.position, burning, props);
         }
 
         // Once each, however many puddles somebody touches
-        if (hits)
-            foreach (Health health in burning)
-                health.TakeDamage(health.CompareTag("Player") ? PLAYER_DAMAGE : health.CompareTag("Enemy") ? ENEMY_DAMAGE : OBJECT_DAMAGE, LevelStats.NOBODY);
+        if (!hits) return;
+        foreach (RoomProp prop in props)
+            if (EndlessDirector.Instance != null) EndlessDirector.Instance.HurtProp(prop, OBJECT_DAMAGE, LevelStats.NOBODY);
+        foreach (Health health in burning)
+            health.TakeDamage(health.CompareTag("Player") ? PLAYER_DAMAGE : health.CompareTag("Enemy") ? ENEMY_DAMAGE : OBJECT_DAMAGE, LevelStats.NOBODY);
     }
 
     private void StartFire(Puddle puddle, bool hasLight)
@@ -135,10 +145,11 @@ public class FuelTrail : MonoBehaviour
         glow.pointLightOuterRadius = 4f;
     }
 
-    private static void FindBurning(Vector2 puddle, HashSet<Health> burning)
+    private static void FindBurning(Vector2 puddle, HashSet<Health> burning, HashSet<RoomProp> props)
     {
         foreach (Collider2D found in Physics2D.OverlapBoxAll(puddle, Vector2.one * TOUCHES, 0f))
         {
+            if (found.TryGetComponent(out RoomProp prop)) props.Add(prop);
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !found.TryGetComponent(out Health health)) continue;
             // Players and enemies have to stand in it, not only touch it

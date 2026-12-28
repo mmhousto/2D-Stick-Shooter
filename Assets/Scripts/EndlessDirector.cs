@@ -749,7 +749,7 @@ public class EndlessDirector : NetworkBehaviour
             position.z);
     }
 
-    // ---- Crates and barrels
+    // ---- Crates, barrels and cars
 
     // On the machine of the player who shot it
     public void StrikeProp(RoomProp prop, int damage)
@@ -774,7 +774,7 @@ public class EndlessDirector : NetworkBehaviour
         Vector3 position = prop.transform.position;
         prop.Show(prop.Left - damage);
         if (IsCoop) ShowPropRpc(position, prop.Left);
-        if (!prop.IsBroken) return;
+        if (!prop.IsBroken || prop.CatchFire(by)) return;
         if (prop.isBarrel) NetworkGameManager.Instance.Explode(position, by);
         else AddDrop(position, rules.scrap.perCrate);
     }

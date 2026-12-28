@@ -143,7 +143,7 @@ public class EndlessVarietyTests
             for (int number = 1; number <= AREAS; number++)
             {
                 PlannedArea area = planner.Next();
-                Assert.That(area.Look, Is.EqualTo((number - 1) / 5 % 2 == 0 ? "Lab" : "Quarantine"));
+                Assert.That(area.Look, Is.EqualTo(new[] { "Lab", "Quarantine", "Streets" }[(number - 1) / 5 % 3]));
                 Assert.That(area.Rooms.All(r => shapes[r.Shape].Look == area.Look), $"run {seed}, area {number}");
             }
         }
@@ -186,6 +186,25 @@ public class EndlessVarietyTests
         map[2] = old;
         map[1] = map[1].Substring(0, 24) + "v#";
         Assert.That(Triage().Validate(), Is.Not.Empty, "too far away");
+    }
+
+    [Test]
+    public void CarsAndDumpstersNeedTheirPlace()
+    {
+        string[] map = EndlessLooks.Create().First(m => m.Name == "Back Alley").Layout.Map.ToArray();
+        List<string> ProblemsWith(int row, string from, string to)
+        {
+            string[] changed = map.ToArray();
+            Assert.That(changed[row], Does.Contain(from));
+            changed[row] = changed[row].Replace(from, to);
+            EndlessRoomMap room = new EndlessRoomMap("Alley", RoomKind.Explore, "FloorSidewalk", changed);
+            // The other way round it rolls the other way, so both have the same problems
+            Assert.That(room.Mirrored().Validate().Count > 0, Is.EqualTo(room.Validate().Count > 0));
+            return room.Validate();
+        }
+        Assert.That(ProblemsWith(4, "qq.....", "qq....."), Is.Empty);
+        Assert.That(ProblemsWith(4, "qq.....", "qq...E."), Has.Some.Contains("free tiles to roll"));
+        Assert.That(ProblemsWith(9, "E", "f"), Has.Some.Contains("no car can light"));
     }
 
     // Until the rooms are built again

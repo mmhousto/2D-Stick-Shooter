@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Blocks a gap until somebody shoves it. Then it rolls to the right, over every zombie in its way, and stays there as cover.
+// Blocks a gap until somebody shoves it. Then it rolls away, over every zombie in its way, and stays there as cover.
 // Always the same distance, so every peer can move its own copy.
 public class Dumpster : InteractableObject
 {
@@ -11,6 +11,8 @@ public class Dumpster : InteractableObject
     private const float SECONDS = 0.9f;
     private const int DAMAGE = 200;
 
+    [Tooltip("Shoved from the right. Only in mirrored rooms of Endless.")]
+    public bool rollsLeft;
     [Tooltip("The part that rolls: the picture and the collider")]
     public Rigidbody2D body;
 
@@ -24,17 +26,17 @@ public class Dumpster : InteractableObject
     {
         BoxCollider2D box = body.GetComponent<BoxCollider2D>();
         HashSet<Health> hit = new HashSet<Health>();
-        Vector2 start = body.position;
+        Vector2 start = body.position, way = (rollsLeft ? Vector2.left : Vector2.right) * ROLL;
 
         for (float time = 0f; time < SECONDS; time += Time.fixedDeltaTime)
         {
             // Fast at first, then it runs out
             float progress = 1f - time / SECONDS;
-            body.MovePosition(start + Vector2.right * (ROLL * (1f - progress * progress)));
+            body.MovePosition(start + way * (1f - progress * progress));
             if (HasControl) RunOver(box, hit);
             yield return new WaitForFixedUpdate();
         }
-        body.MovePosition(start + Vector2.right * ROLL);
+        body.MovePosition(start + way);
         yield return new WaitForFixedUpdate();
         LevelNavMesh.Rebuild();
     }

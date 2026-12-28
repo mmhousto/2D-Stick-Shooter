@@ -12,7 +12,7 @@ using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
 
 // Turns the maps of Endless rooms into prefabs, with the same parts the levels are made of, and gives them to the Endless scene.
-// To change a room edit its map (LabRooms and QuarantineRooms in Assets/Editor/Levels) and run the menu item again.
+// To change a room edit its map (LabRooms and its likes in Assets/Editor/Levels) and run the menu item again.
 public static partial class LevelBuilder
 {
     private const string EndlessScene = "Assets/Scenes/Endless.unity";
@@ -128,6 +128,11 @@ public static partial class LevelBuilder
             PlaceDesks();
             PlaceMachines();
             PlaceDecorations();
+            PlaceFuel();
+            PlaceDumpsters();
+            PlaceStreetLamps();
+            PlaceCars();
+            foreach (Car car in root.GetComponentsInChildren<Car>(true)) AddProp(car.gameObject, CarHealth);
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Window)) PlaceWindow(group);
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.GasValve)) PlaceGasValve(cell);
 
@@ -283,13 +288,13 @@ public static partial class LevelBuilder
                 if (isBarrel) PlaceBarrel(cell);
                 else PlaceBreakable("Breakable Crate", cell, BreakableHealth, "CrateBreakable");
                 // Whatever was placed last
-                AddProp(root.GetChild(root.childCount - 1).gameObject, isBarrel).SetParent(pile, true);
+                AddProp(root.GetChild(root.childCount - 1).gameObject, isBarrel ? BarrelHealth : BreakableHealth, isBarrel).SetParent(pile, true);
             }
             return pile.gameObject;
         }
 
         // Without what makes it a network object, see RoomProp
-        private static Transform AddProp(GameObject placed, bool isBarrel)
+        private static Transform AddProp(GameObject placed, int health, bool isBarrel = false)
         {
             PrefabUtility.UnpackPrefabInstance(placed, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             // In this order, they need each other
@@ -299,7 +304,7 @@ public static partial class LevelBuilder
 
             RoomProp prop = placed.AddComponent<RoomProp>();
             prop.isBarrel = isBarrel;
-            prop.maxHealth = isBarrel ? BarrelHealth : BreakableHealth;
+            prop.maxHealth = health;
             return placed.transform;
         }
 

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// One room of Endless as a text map. Edit the maps in LabRooms or QuarantineRooms, then run ZombSquare > Build Endless Rooms.
+// One room of Endless as a text map. Edit the maps in LabRooms and its likes, then run ZombSquare > Build Endless Rooms.
 // The letters are those of the story levels, with these on top:
 //   D  a way out, three tiles in the outer wall. A room next to it opens it, or a wall closes it.
 //   E  a place where a zombie can wait     V  where the waves of the lockdown come in
@@ -13,17 +13,19 @@ using System.Linq;
 //   P  where players come in               Z  the lockdown terminal     T  the upgrade terminal
 //   =  glass, a shot breaks it     z  a sleeper, in place of one b
 //   v  a gas valve. The gas fills the part of the room it is in, see With. Nothing that is needed to go on can be in there.
+//   c  a car, 4x2 or 2x4. It burns when shot, and explodes.     f  fuel, a car has to be close enough to light it
+//   q  a dumpster, 2x3, rolls to the right and needs five free tiles there     l  a street lamp
 //   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
 public class EndlessRoomMap
 {
     public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vz";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfql";
     // What players can jump over
     private const string Low = "Cdsbr";
     private const string Walkable = ".DE$PV";
-    private const string BossWouldIgnore = "CdsbrNMIJXO";
+    private const string BossWouldIgnore = "CdsbrNMIJXOcfql";
     private const int FarthestValve = 6, WidestWayIntoGas = 4;
     private const int SecretWay = 2, SmallestSecret = 2;
     private const int DoorLength = 3;
@@ -39,6 +41,7 @@ public class EndlessRoomMap
     public readonly LevelLayout Layout;
     // Set in EndlessLooks
     public string Look = "";
+    private bool isMirrored;
     // Parts with a floor of their own, other pictures for some things, and what is only there to look at
     private LevelDefinition.Floor[] parts = new LevelDefinition.Floor[0];
     private LevelDefinition.Swap[] swaps = new LevelDefinition.Swap[0];
@@ -73,6 +76,7 @@ public class EndlessRoomMap
     public EndlessRoomMap Mirrored() => new EndlessRoomMap(Name, Kind, Floor, Layout.Map.Select(row => new string(row.Reverse().ToArray())).ToArray())
     {
         Look = Look,
+        isMirrored = !isMirrored,
         parts = parts.Select(p => new LevelDefinition.Floor(p.Picture, Layout.Width - p.Area.X - p.Area.Width, p.Area.Y, p.Area.Width, p.Area.Height)).ToArray(),
         swaps = swaps.Select(s => new LevelDefinition.Swap(s.From, s.To, Layout.Width - s.Area.X - s.Area.Width, s.Area.Y, s.Area.Width, s.Area.Height)).ToArray(),
         decorations = decorations.Select(d => new LevelDefinition.Decoration(d.Picture, Layout.Width - 1 - d.X, d.Y, d.Upright)).ToArray()
@@ -85,6 +89,7 @@ public class EndlessRoomMap
         Layout = Layout,
         // The smaller ones first, the first one with something in it counts
         Floors = parts.Append(new LevelDefinition.Floor(Floor, 1, 1, Layout.Width - 2, Layout.Height - 2, hasWalls: true)).ToArray(),
+        DumpstersRollLeft = isMirrored,
         Swaps = swaps,
         Decorations = decorations
     };
@@ -159,6 +164,8 @@ public class EndlessRoomMap
         CheckShape(LevelLayout.Pillar, 2, 2);
         CheckShape(LevelLayout.MedicalCabinet, 1, 3);
         CheckShape(LevelLayout.FuseCabinet, 1, 3);
+        CheckShape(LevelLayout.Dumpster, 2, 3);
+        CheckStreet();
         void CheckShape(char letter, int width, int height)
         {
             foreach (List<LevelLayout.Cell> group in Layout.Groups(letter))
@@ -213,6 +220,19 @@ public class EndlessRoomMap
         foreach (LevelLayout.Cell enemy in Layout.Find(LevelLayout.Enemy))
             Check(doors.SelectMany(d => d.cells).All(c => (c.X - enemy.X) * (c.X - enemy.X) + (c.Y - enemy.Y) * (c.Y - enemy.Y) >= EnemiesFromDoor * EnemiesFromDoor), $"the zombie at {enemy} stands in a door");
 
+        void CheckStreet()
+        {
+            if (Kind == RoomKind.Safe) Check(Layout.FindAny("cfq").Count == 0, "nothing in a safe room can burn or roll over somebody");
+            List<List<LevelLayout.Cell>> cars = Layout.Groups(LevelLayout.Car);
+            foreach (List<LevelLayout.Cell> car in cars)
+                Check(car.Count == 8 && (car.All(new LevelLayout.Rect(car[0].X, car[0].Y, 4, 2).Contains) || car.All(new LevelLayout.Rect(car[0].X, car[0].Y, 2, 4).Contains)), $"the car at {car[0]} must be 4x2 or 2x4 tiles");
+            // From the middle of the car. A barrel may be left out.
+            foreach (List<LevelLayout.Cell> fuel in Layout.Groups(LevelLayout.Fuel))
+                Check(cars.Any(car => fuel.Any(f => Math.Pow(f.X - car.Average(c => c.X), 2) + Math.Pow(f.Y - car.Average(c => c.Y), 2) <= LevelLayout.BlastRadius * LevelLayout.BlastRadius)), $"no car can light the fuel at {fuel[0]}");
+            foreach (List<LevelLayout.Cell> dumpster in Layout.Groups(LevelLayout.Dumpster))
+                Check(AfterRolling(dumpster).All(c => dumpster.Contains(c) || Layout.At(c) == LevelLayout.Floor) && RollsOver(dumpster).All(c => Layout.At(c) == LevelLayout.Floor), $"the dumpster at {dumpster[0]} needs {LevelLayout.DumpsterRoll} free tiles to roll");
+        }
+
         void CheckGas()
         {
             foreach (LevelLayout.Cell valve in Layout.Find(LevelLayout.GasValve))
@@ -264,11 +284,16 @@ public class EndlessRoomMap
         CheckWalking(Layout, "");
         if (piles.Count > 0) CheckWalking(Without(piles.SelectMany(p => p)), " without its piles");
         foreach (List<LevelLayout.Cell> pile in piles) CheckWalking(Without(pile), $" without the pile at {pile[0]}");
+        foreach (List<LevelLayout.Cell> dumpster in Layout.Groups(LevelLayout.Dumpster))
+        {
+            LevelLayout rolled = Without(dumpster, AfterRolling(dumpster), LevelLayout.Dumpster);
+            CheckWalking(rolled, $" once the dumpster at {dumpster[0]} has rolled");
+        }
         void CheckWalking(LevelLayout layout, string when)
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmv")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvf")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }
@@ -288,15 +313,20 @@ public class EndlessRoomMap
         yield return new LevelLayout.Cell(c.X, c.Y - 1);
     }
 
-    private LevelLayout Without(IEnumerable<LevelLayout.Cell> cells)
+    // Where a dumpster stops, and all it goes over on the way
+    private List<LevelLayout.Cell> AfterRolling(List<LevelLayout.Cell> dumpster) => Moved(dumpster, LevelLayout.DumpsterRoll);
+    private IEnumerable<LevelLayout.Cell> RollsOver(List<LevelLayout.Cell> dumpster) => Enumerable.Range(1, LevelLayout.DumpsterRoll).SelectMany(i => Moved(dumpster, i)).Where(c => !dumpster.Contains(c));
+    private List<LevelLayout.Cell> Moved(List<LevelLayout.Cell> cells, int tiles) => cells.Select(c => new LevelLayout.Cell(c.X + (isMirrored ? -tiles : tiles), c.Y)).ToList();
+
+    private LevelLayout Without(IEnumerable<LevelLayout.Cell> cells, List<LevelLayout.Cell> instead = null, char letter = LevelLayout.Floor)
     {
         HashSet<LevelLayout.Cell> gone = new HashSet<LevelLayout.Cell>(cells);
-        return new LevelLayout(Layout.Map.Select((row, y) => new string(row.Select((letter, x) => gone.Contains(new LevelLayout.Cell(x, y)) ? LevelLayout.Floor : letter).ToArray())).ToArray());
+        return new LevelLayout(Layout.Map.Select((row, y) => new string(row.Select((old, x) => instead != null && instead.Contains(new LevelLayout.Cell(x, y)) ? letter : gone.Contains(new LevelLayout.Cell(x, y)) ? LevelLayout.Floor : old).ToArray())).ToArray());
     }
 
     private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start, LevelLayout.Rect? without = null)
     {
-        const string InTheWay = "# CdsbrNMYIJXOhW=z";
+        const string InTheWay = "# CdsbrNMYIJXOhW=zcql";
         HashSet<LevelLayout.Cell> reached = new HashSet<LevelLayout.Cell> { start };
         Queue<LevelLayout.Cell> open = new Queue<LevelLayout.Cell>(reached);
         while (open.Count > 0)

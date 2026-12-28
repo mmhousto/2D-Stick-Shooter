@@ -5,7 +5,8 @@ using System.Linq;
 public static class EndlessLooks
 {
     public static EndlessRoomMap[] Create() => In(LabRooms.Look, LabRooms.Create())
-        .Concat(In(QuarantineRooms.Look, QuarantineRooms.Create())).ToArray();
+        .Concat(In(QuarantineRooms.Look, QuarantineRooms.Create()))
+        .Concat(In(StreetsRooms.Look, StreetsRooms.Create())).ToArray();
 
     private static EndlessRoomMap[] In(string look, EndlessRoomMap[] maps)
     {

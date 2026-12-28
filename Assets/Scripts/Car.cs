@@ -3,8 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // Shoot it until it burns: the alarm draws the zombies around it, then it explodes. The wreck stays as cover.
-// Health decides when it catches fire.
-[RequireComponent(typeof(Health))]
+// Health decides when it catches fire, in Endless RoomProp does.
 public class Car : InteractableObject
 {
     private const float SECONDS_TO_EXPLODE = 3f;

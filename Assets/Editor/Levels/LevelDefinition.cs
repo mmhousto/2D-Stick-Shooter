@@ -57,6 +57,8 @@ public class LevelDefinition
     public LevelLayout.Rect[] SecretRooms = new LevelLayout.Rect[0];
 
     // Only to look at, players walk over it
+    // In mirrored rooms of Endless
+    public bool DumpstersRollLeft;
     public Decoration[] Decorations = new Decoration[0];
 
     // Where the wind blows, on a train without a roof for example. What stops a bullet gives shelter from it.
