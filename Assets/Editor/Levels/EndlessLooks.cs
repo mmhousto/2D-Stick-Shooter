@@ -1,12 +1,13 @@
 using System.Linq;
 
-// All rooms of Endless. Each sector has the next look, after the last one it starts again. New ones go at the end, so a run
+// All rooms of Endless. A run starts in the first look, after that the team chooses, see AreaPlanner. New ones go at the end, so a run
 // with the same number stays the same for as long as it can.
 public static class EndlessLooks
 {
     public static EndlessRoomMap[] Create() => In(LabRooms.Look, LabRooms.Create())
         .Concat(In(QuarantineRooms.Look, QuarantineRooms.Create()))
-        .Concat(In(StreetsRooms.Look, StreetsRooms.Create())).ToArray();
+        .Concat(In(StreetsRooms.Look, StreetsRooms.Create()))
+        .Concat(In(SubwayRooms.Look, SubwayRooms.Create())).ToArray();
 
     private static EndlessRoomMap[] In(string look, EndlessRoomMap[] maps)
     {

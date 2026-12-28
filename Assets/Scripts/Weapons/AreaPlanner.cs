@@ -155,13 +155,14 @@ public class AreaPlanner
         return area;
     }
 
-    // Two other looks if there are that many, and never the same extra twice. The harder one pays more.
+    // Two other looks if there are that many, but not the first one, and never the same extra twice. The harder one pays more.
     private void AddWays(PlannedArea area, Dice dice)
     {
-        List<string> others = looks.Where(look => look != area.Look).ToList();
+        // Everybody has seen enough of the first look, each run starts there
+        List<string> others = looks.Skip(1).Where(look => look != area.Look).ToList();
         dice.Shuffle(others);
-        if (others.Count < 2) others.Add(area.Look);
-        if (others.Count < 2) others.Add(area.Look);
+        if (others.Count == 0) others.Add(area.Look);
+        if (others.Count == 1) others.Add(area.Look == looks[0] ? others[0] : area.Look);
         WayExtra high = dice.Range(0, 2) == 0 ? WayExtra.BetterChest : WayExtra.MoreScrap;
         WayExtra other = dice.Range(0, 2) == 0 ? WayExtra.Supplies : high == WayExtra.BetterChest ? WayExtra.MoreScrap : WayExtra.BetterChest;
         int hard = dice.Range(0, 2);

@@ -11,7 +11,7 @@ public class FuseBox : InteractableObject
     public const float LOST_BEYOND = 8f;
     private const float GUNFIRE = 8f;
 
-    private static readonly List<FuseBox> dark = new List<FuseBox>();
+    private static readonly List<FuseBox> dark = new List<FuseBox>(), lit = new List<FuseBox>();
 
     public Rect room;
     [Tooltip("Off until this is used")]
@@ -26,13 +26,18 @@ public class FuseBox : InteractableObject
     private void OnDisable()
     {
         dark.Remove(this);
+        lit.Remove(this);
     }
 
     public static bool IsDark(Vector2 position)
     {
         foreach (FuseBox box in dark)
             if (box.room.Contains(position)) return true;
-        return SecretRoom.IsIn(position) || EndlessDirector.IsDark(position);
+        if (SecretRoom.IsIn(position)) return true;
+        // Also helps when the whole area has no light
+        foreach (FuseBox box in lit)
+            if (box.room.Contains(position)) return false;
+        return EndlessDirector.IsDark(position);
     }
 
     // Server in coop, local in solo. Shots in the dark give away where they came from.
@@ -48,6 +53,7 @@ public class FuseBox : InteractableObject
         Sounds.Play("lever", transform.position, 0.6f);
         Sounds.Play("spark", transform.position, 0.4f);
         dark.Remove(this);
+        lit.Add(this);
         foreach (Light2D lamp in lamps) lamp.enabled = true;
         ObjectiveDisplay.ShowMessage("The lights are on.\nNow they see you too.", 4f);
         if (!HasControl) return;

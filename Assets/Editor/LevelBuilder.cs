@@ -8,6 +8,7 @@ using Unity.Netcode;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
@@ -788,6 +789,13 @@ public static partial class LevelBuilder
                 mask.transform.SetParent(train.transform, true);
 
                 PlaceTrain(train);
+                // Or it would also show on another track in the same rows, like in the next room of Endless
+                SortingGroup own = Child("Only This Track").AddComponent<SortingGroup>();
+                own.transform.position = center;
+                own.sortingOrder = order + 4;
+                own.transform.SetParent(train.transform, true);
+                mask.transform.SetParent(own.transform, true);
+                train.body.SetParent(own.transform, true);
             }
         }
 

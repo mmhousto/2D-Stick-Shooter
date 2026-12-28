@@ -1,0 +1,137 @@
+# Playtest checklist for Endless
+
+To go through once all looks are made. None of the looks after the Lab has been played yet, and neither have the two doors or coop.
+
+Tick what works. Write what does not below its section, with the area, the room, and the number of the run.
+
+| Look | Rooms made | Built in Unity | Played alone | Played in coop |
+|---|---|---|---|---|
+| Lab | Yes | Yes | | |
+| Quarantine | Yes | Yes | | |
+| Streets | Yes | | | |
+| Subway | Yes | | | |
+| Cure Facility | | | | |
+| Harbor | | | | |
+| Exclusion Zone | | | | |
+| Blockade | | | | |
+
+## Before you start
+
+- [ ] Pull, run `ZombSquare > Build Endless Rooms`, and look for red errors in the console
+- [ ] Every look has a folder with 26 prefabs in `Assets/Endless/Rooms`
+- [ ] No picture is missing (pink or white squares) in one room of each look
+- [ ] Push the rooms, and make the builds for coop from the same commit
+
+**The same run again:** the number of a run is in the console. Put it into **Same Run** in `Assets/Endless/EndlessRules.asset`, and choose the same doors. Set it back to 0 afterwards, or everybody gets the same run.
+
+**To see all looks:** the doors never lead to the Lab, and never where you already are. Each boss shows two of the others, so it takes more than one run. Fill in the table above.
+
+## A run alone
+
+- [ ] It starts in the Lab with two common Blasters, and there is no chest in the first safe room
+- [ ] The way on is always clear, also without the text in the top left
+- [ ] Nobody gets stuck between two things, or behind a door
+- [ ] Zombies find their way in every room, and do not stand still at walls
+- [ ] The lockdown shuts both doors, and opens the next one once all are dead
+- [ ] The chest is in the safe room after it, and opens once
+- [ ] The mantrap lets you through, and nobody can shoot out of the safe room
+- [ ] The shop is quick to understand, and there is always something worth its price
+- [ ] Ammo is short sometimes, but never gone for a whole area
+- [ ] Calm music while exploring, fight music in the lockdown, and no hard cut between them
+- [ ] A hidden room can be found by its scratches and light
+- [ ] No long stutter when an area is built
+- [ ] Game Over shows the right numbers, and Restart starts a new run
+
+Write down:
+
+| Run | Reached area | Minutes | What ended it | Too easy or too hard from area |
+|---|---|---|---|---|
+| | | | | |
+
+A good run should be about 30 to 45 minutes.
+
+## Bosses, twists and challenges
+
+- [ ] The boss in area 5 is hard, but can be beaten the first time
+- [ ] The final one in area 10 is harder, and does not take too long
+- [ ] It breaks pillars, and the rubble looks right in every arena
+- [ ] Blackout: dark is exciting, not annoying
+- [ ] Fast ones only, Crowded, Short fuses, Armored: each feels different
+- [ ] Challenges can be done, and the second chest is there afterwards
+
+## The two doors
+
+- [ ] After each boss both doors are shut, and each console says what is behind its door
+- [ ] The text on the floor can be read from a few steps away, and does not lie below something
+- [ ] Interact at a console opens that door, the other one says SHUT and stays shut
+- [ ] The door opens within a few seconds
+- [ ] Behind it is the look, the twist and the extra that were promised
+- [ ] Neither door ever leads to the Lab
+- [ ] Both doors are a real choice. If everybody always takes the same kind, change `twistBehindOther` or `scrapBehindDoor` in `EndlessRules.asset`
+
+## Quarantine
+
+- [ ] Sleepers wake up from shots close by, and it is possible to sneak past them
+- [ ] Glass breaks with one shot, and zombies come through afterwards
+- [ ] Gas hurts, the valve can be reached, and the gas goes away in the whole part
+- [ ] Nobody has to go through the gas
+- [ ] Lockdowns: Isolation Hall, Ambulance Bay. Boss: Atrium
+
+## Streets
+
+- [ ] Cars burn, sound the alarm and explode, and the wreck stays
+- [ ] Fuel catches fire from explosions, and hurts zombies
+- [ ] The dumpster in the Back Alley rolls the way it should, also in the mirrored room
+- [ ] Rubble, crosswalks and lines lie below players and zombies
+- [ ] Lockdowns: City Square, Army Camp. Boss: Crossroads
+
+## Subway
+
+- [ ] The red edges and the horn are enough warning to get off the track
+- [ ] A train only shows on its own track, not in the room next to it
+- [ ] Trains kill zombies in the lockdown, and that feels good and not like cheating
+- [ ] **To decide:** a train kills at once, also in area 14 of a good run. Is that fair, or should it only hurt a lot in Endless?
+- [ ] One shot bursts a pipe, and the steam goes all the way across
+- [ ] Maintenance and Old Line are dark until somebody uses the fuse box, then the lamps go on
+- [ ] The fuse box in the Old Line is on the other side of the track, and can still be found
+- [ ] Lockdowns: Grand Station, Pump Station. Boss: Turntable
+
+## Coop
+
+With two machines first, then with four. At least one player should not be the host, and one on another platform.
+
+- [ ] Everybody sees the same rooms, doors, crates and chests
+- [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes
+- [ ] Zombies scale with the team, and nobody waits for the others for long
+- [ ] The lockdown brings in who is still shopping or far away, and closes their shop
+- [ ] Who is down comes back after the lockdown, and not after a level up
+- [ ] Everybody gets their own weapon from a chest, and all of the scrap
+- [ ] The mantrap works with players on both sides
+- [ ] **Two doors:** a player who is not the host can choose
+- [ ] **Two doors:** two players choose at the same moment. Everybody sees the same door open
+- [ ] The next area opens for everybody, also for the slowest machine
+- [ ] A train kills who is on the track on their own screen, and nobody else
+- [ ] Spectating works, and the panel shows the health of everybody
+- [ ] A player leaves: the run goes on for the others
+- [ ] The host leaves: the others get back to the menu without an error
+- [ ] Voice chat works during a run
+
+## Controller, options and speed
+
+- [ ] A whole run with only a controller, with the shop and the two doors
+- [ ] Prompts show the right button after switching between keyboard and controller
+- [ ] Text size and **Reduce Flashes** also work for trains, consoles and the shop
+- [ ] No drop in frames in the biggest lockdown, also with four players
+- [ ] The Web build: the same, with one full run
+
+## Story, because it uses the same parts
+
+- [ ] Level 2: glass, gas and sleepers
+- [ ] Level 3: cars, fuel, dumpsters
+- [ ] Level 4: trains, pipes, and both dark rooms with their fuse boxes
+
+## What was found
+
+| Run | Area and room | What happened | Alone or coop | Fixed |
+|---|---|---|---|---|
+| | | | | |

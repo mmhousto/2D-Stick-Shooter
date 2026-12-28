@@ -1,6 +1,6 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 with three looks, the rest is a plan. Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 with four looks, the rest is a plan. What to look at in a playtest is in [PLAYTEST.md](PLAYTEST.md). Numbers are a first guess, to change in playtests.
 
 **To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`, `QuarantineRooms.cs` or `StreetsRooms.cs`.
 
@@ -149,7 +149,7 @@ Each one can be played:
 3. **Weapons** (built, to playtest): tiers, chests, hidden rooms, and weapons and the better Blaster in the shop.
 4. **Variety**, in two parts:
    - Bosses, twists, challenges (built, to playtest).
-   - More looks: the Quarantine and the Streets are built, and the two doors (to playtest). More looks follow in the order of the story levels.
+   - More looks: the Quarantine, the Streets and the Subway are built, and the two doors (to playtest). More looks follow in the order of the story levels.
 5. **Daily run, records, start later, stop and go on**, then the numbers.
 
 ## What step 1 has
@@ -268,14 +268,14 @@ The server watches all of them, and decides whether there is a second chest.
 
 | On the door | What it means |
 |---|---|
-| The look | Where the next five areas are. Never where the team already is, and never the same behind both |
+| The look | Where the next five areas are. Never the Lab, never where the team already is, and never the same behind both |
 | A twist | For the first area behind it. One of the doors always has one, the other in about 1 of 3 runs (`twistBehindOther`) |
 | An extra | Also for that first area: a chest with a tier more, scrap x2 for clearing it (`scrapBehindDoor`), or more ammo and health. The harder door never has the last one |
 
 - Walking up to a door does not choose it, so nobody does it by accident. It takes Interact at the console.
 - The server decides which one was first, and only takes one from the safe room the team is in. Everybody gets the choice as one bit, and builds the same rooms from it.
 - The next area is only built after the choice, that takes a moment. The door opens once all machines are done.
-- Its rooms are the Junction, the Transfer Hall and the Bus Terminal. Their mirrored version is upside down, or the doors would be in the west.
+- Its rooms are the Junction, the Transfer Hall, the Bus Terminal and the Interchange. Their mirrored version is upside down, or the doors would be in the west.
 - The same number of a run gives the same doors. What is behind them depends on what was chosen.
 
 | In the Quarantine | What it does |
@@ -294,6 +294,16 @@ Its rooms: Patient Ward, Triage, Waiting Room, Pharmacy, Operating Theatre, Reco
 
 Its rooms: Main Street, Gas Station, Supermarket, Parking Garage, Back Alley, City Park, Police Station and Roadblock. Lockdowns in the City Square and the Army Camp, the boss at the Crossroads, the safe room is the Market Hall. Four have a hidden room: the Supermarket, the Parking Garage, the Back Alley and the Police Station.
 
+| In the Subway | What it does |
+|---|---|
+| Trains | Kill everybody on their track, zombies and players. The edges turn red and the horn sounds 3 seconds before. One comes every 15 seconds on each track |
+| Steam pipes | One shot fills the way across with steam for 14 seconds. It hurts zombies a lot and players a little, and works once |
+| Dark rooms, the Maintenance and the Old Line | Zombies only notice who comes close, or shoots. The fuse box switches the lamps on, then they all come. It also works in a blackout |
+
+Its rooms: Green Line, Crossing, Ticket Hall, Maintenance, Steam Tunnel, Signal Room, Night Shelter (with sleepers) and Old Line. Lockdowns in the Grand Station between two tracks and in the Pump Station, the boss at the Turntable, the safe room is the Break Room. Five have a hidden room: the Ticket Hall, the Maintenance, the Signal Room, the Night Shelter and the Old Line.
+
+No door is close to a track, and an arena should have none: a train would kill the boss at once.
+
 Cars are not network objects here, like the crates and barrels: the server counts what is left of them, see `RoomProp`.
 
 **Another look** is a file like `QuarantineRooms.cs`, one line in `EndlessLooks.cs`, and its name and tip under **Looks** in `EndlessRules.asset`. The level tests check that it has everything: 8 rooms, 2 lockdowns, an arena, a safe room, and one with two ways on.
@@ -306,7 +316,7 @@ Where to change things:
 |---|---|
 | Zombies, waves, health, when a type joins | `Assets/Endless/EndlessRules.asset` |
 | Bosses, twists, challenges | **Bosses**, and **Waves** in `Assets/Endless/EndlessRules.asset` |
-| Rooms | `LabRooms.cs`, `QuarantineRooms.cs` and `StreetsRooms.cs` in `Assets/Editor/Levels`, the letters are explained in `EndlessRoomMap.cs` |
+| Rooms | `LabRooms.cs`, `QuarantineRooms.cs`, `StreetsRooms.cs` and `SubwayRooms.cs` in `Assets/Editor/Levels`, the letters are explained in `EndlessRoomMap.cs` |
 | How many rooms, what lies in them | `AreaPlanner.cs` |
 | Scrap and prices | **Scrap** in `Assets/Endless/EndlessRules.asset` |
 | Damage and ammo of the tiers | `WeaponTier.cs` |

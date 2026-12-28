@@ -155,6 +155,7 @@ public class EndlessVarietyTests
                 before = area;
                 if (area.Ways.Count == 0) continue;
 
+                Assert.That(area.Ways.All(w => w.Look != "Lab"), "that is only where a run starts");
                 Assert.That(area.Ways.Select(w => w.Look).Append(area.Look).Distinct().Count(), Is.EqualTo(3), "somewhere else, and not the same twice");
                 Assert.That(area.Ways[0].Door, Is.Not.EqualTo(area.Ways[1].Door));
                 Assert.That(area.Ways[0].Extra, Is.Not.EqualTo(area.Ways[1].Extra));
@@ -174,7 +175,19 @@ public class EndlessVarietyTests
         AreaPlanner planner = new AreaPlanner(old, 4);
         List<PlannedArea> areas = Enumerable.Range(0, 20).Select(i => planner.Next()).ToList();
         Assert.That(areas.All(a => a.Ways.Count == 0));
-        Assert.That(areas.Where(a => a.Number % 5 == 1).Select(a => a.Look), Is.EqualTo(new[] { "Lab", "Quarantine", "Streets", "Lab" }));
+        Assert.That(areas.Where(a => a.Number % 5 == 1).Select(a => a.Look), Is.EqualTo(new[] { "Lab", "Quarantine", "Streets", "Subway" }));
+    }
+
+    // Until all looks are built
+    [Test]
+    public void WithFewLooksTheDoorsStillNeverLeadToTheLab()
+    {
+        foreach (string[] looks in new[] { new[] { "Lab", "Quarantine" }, new[] { "Lab", "Quarantine", "Streets" } })
+        {
+            AreaPlanner planner = new AreaPlanner(Shapes().Where(s => looks.Contains(s.Look)).ToList(), 2);
+            foreach (PlannedArea area in Enumerable.Range(0, 20).Select(i => planner.Next(i % 2)).ToList().Where(a => a.Ways.Count > 0))
+                Assert.That(area.Ways.Count == 2 && area.Ways.All(w => looks.Skip(1).Contains(w.Look)), $"area {area.Number}");
+        }
     }
 
     [Test]
@@ -269,6 +282,31 @@ public class EndlessVarietyTests
         Assert.That(ProblemsWith(4, "qq.....", "qq....."), Is.Empty);
         Assert.That(ProblemsWith(4, "qq.....", "qq...E."), Has.Some.Contains("free tiles to roll"));
         Assert.That(ProblemsWith(9, "E", "f"), Has.Some.Contains("no car can light"));
+    }
+
+    [Test]
+    public void TracksPipesAndFuseBoxesNeedTheirPlace()
+    {
+        List<string> ProblemsWith(string name, int row, string from, string to)
+        {
+            EndlessRoomMap room = EndlessLooks.Create().First(m => m.Name == name);
+            string[] map = room.Layout.Map.ToArray();
+            Assert.That(map[row], Does.Contain(from));
+            map[row] = map[row].Replace(from, to);
+            return new EndlessRoomMap("Changed", room.Kind, room.Floor, map).Validate();
+        }
+        Assert.That(ProblemsWith("Crossing", 4, "tttt#", "ttt.#"), Has.Some.Contains("from wall to wall"));
+        Assert.That(ProblemsWith("Steam Tunnel", 7, "D.", "Dp"), Has.Some.Contains("must hang on exactly one wall"));
+        Assert.That(ProblemsWith("Maintenance", 8, "u", "."), Is.Empty);
+        Assert.That(ProblemsWith("Ticket Hall", 8, "D.", "Du"), Has.Some.Contains("needs a lamp"));
+
+        // One row lower, right behind the doors in the west and in the east
+        EndlessRoomMap line = EndlessLooks.Create().First(m => m.Name == "Green Line");
+        List<string> rows = line.Layout.Map.ToList();
+        string free = rows[13];
+        rows.RemoveAt(13);
+        rows.Insert(17, free);
+        Assert.That(new EndlessRoomMap("Close", line.Kind, line.Floor, rows.ToArray()).Validate(), Has.Some.Contains("too close to a door"));
     }
 
     // Until the rooms are built again

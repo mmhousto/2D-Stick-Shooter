@@ -219,6 +219,9 @@ MonoBehaviour:
   - look: Streets
     title: THE CITY STREETS
     tip: "Cars burn when shot, then they explode and light the fuel. Shove a dumpster at a crowd."
+  - look: Subway
+    title: THE OLD SUBWAY
+    tip: "Off the tracks when the edges turn red. Shoot a pipe to fill the way with steam."
   bosses:
   - {fileID: 5521907730418300090, guid: 344924176e0f4a90b87255676304e52f, type: 3}
   - {fileID: 5521907730418300090, guid: 0b945ac6ce614cc28170bbad87d4aa91, type: 3}

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 // Comes along its track again and again, and kills everybody who stands on it. The edges of the track light up before it does.
 // The server decides when, every peer then moves its own copy, see NetworkGameManager.SendTrain.
@@ -30,10 +31,12 @@ public class Train : MonoBehaviour
 
     private float wait;
     private bool isComing;
+    private Light2D[] lights;
 
     private void Start()
     {
         wait = firstAfter;
+        lights = body.GetComponentsInChildren<Light2D>(true);
         body.gameObject.SetActive(false);
         ShowEdges(SAFE);
     }
@@ -90,6 +93,8 @@ public class Train : MonoBehaviour
     private void MoveTo(float front)
     {
         body.position = new Vector3(toLeft ? track.xMax - front : track.xMin + front, track.center.y, body.position.z);
+        // The tunnel is dark. What is behind it can be another room.
+        foreach (Light2D light in lights) light.enabled = light.transform.position.x > track.xMin - 1f && light.transform.position.x < track.xMax + 1f;
     }
 
     private void Hit(float front)

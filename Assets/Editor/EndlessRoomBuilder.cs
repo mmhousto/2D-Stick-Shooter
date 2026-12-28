@@ -131,6 +131,9 @@ public static partial class LevelBuilder
             PlaceFuel();
             PlaceDumpsters();
             PlaceStreetLamps();
+            PlaceTracks();
+            PlaceSteamPipes();
+            PlaceFuseBoxes();
             PlaceCars();
             foreach (Car car in root.GetComponentsInChildren<Car>(true)) AddProp(car.gameObject, CarHealth);
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Window)) PlaceWindow(group);

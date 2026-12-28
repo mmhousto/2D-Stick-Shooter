@@ -15,6 +15,9 @@ using System.Linq;
 //   v  a gas valve. The gas fills the part of the room it is in, see With. Nothing that is needed to go on can be in there.
 //   c  a car, 4x2 or 2x4. It burns when shot, and explodes.     f  fuel, a car has to be close enough to light it
 //   q  a dumpster, 2x3, rolls to the right and needs five free tiles there     l  a street lamp
+//   t  a track, four tiles high from wall to wall. Trains kill everybody on it, so nothing is on it, and no door is close to it.
+//   p  a pipe on a wall, once shot it fills the way across with steam
+//   u  a fuse box. The part of the room it is in is dark until it is used, see With, or all of the room without one. Its lamps (l) go on then.
 //   w  in a safe room with two ways on: the console next to each of them, that says where it leads
 //   m  where the boss wakes up. A lockdown room with it is only used at the end of a sector, and the boss breaks its pillars (Y).
 //   X and O that touch are one pile. A run leaves some of the piles out.
@@ -22,11 +25,13 @@ public class EndlessRoomMap
 {
     public const char Door = 'D', Loot = '$', Upgrades = 'T', InnerDoor = 'R', Chest = 'K', Way = 'w', Secret = '*';
     public const string Piles = "XO";
-    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlw";
+    private const string Known = "#.DCdsbrNMYIJXOEV$PZTRK*hWm=vzcfqlwtpu";
     // What players can jump over
     private const string Low = "Cdsbr";
-    private const string Walkable = ".DE$PV";
-    private const string BossWouldIgnore = "CdsbrNMIJXOcfql";
+    private const string Walkable = ".DE$PVut";
+    private const string BossWouldIgnore = "CdsbrNMIJXOcfqltpu";
+    // Rows between a track and a door
+    private const int TrackFromDoor = 2;
     private const int FarthestValve = 6, WidestWayIntoGas = 4;
     private const int SecretWay = 2, SmallestSecret = 2;
     private const int DoorLength = 3, FarthestWay = 4;
@@ -191,6 +196,7 @@ public class EndlessRoomMap
             Check(IsStraight(group) && group.SelectMany(Neighbours).Count(c => Layout.At(c) == LevelLayout.Wall) >= 2, $"the glass at {group[0]} must be a straight piece of a wall");
         if (Kind != RoomKind.Explore) Check(Layout.FindAny("=vz").Count == 0, "glass, sleepers and gas are only for rooms to explore");
         CheckGas();
+        CheckSubway();
 
         // Nobody can shoot out of a safe room
         int innerDoors = 0;
@@ -243,6 +249,27 @@ public class EndlessRoomMap
                 Check(cars.Any(car => fuel.Any(f => Math.Pow(f.X - car.Average(c => c.X), 2) + Math.Pow(f.Y - car.Average(c => c.Y), 2) <= LevelLayout.BlastRadius * LevelLayout.BlastRadius)), $"no car can light the fuel at {fuel[0]}");
             foreach (List<LevelLayout.Cell> dumpster in Layout.Groups(LevelLayout.Dumpster))
                 Check(AfterRolling(dumpster).All(c => dumpster.Contains(c) || Layout.At(c) == LevelLayout.Floor) && RollsOver(dumpster).All(c => Layout.At(c) == LevelLayout.Floor), $"the dumpster at {dumpster[0]} needs {LevelLayout.DumpsterRoll} free tiles to roll");
+        }
+
+        void CheckSubway()
+        {
+            if (Kind == RoomKind.Safe) Check(Layout.FindAny("tpu").Count == 0, "nothing in a safe room can hurt somebody, and it is never dark");
+            foreach (List<LevelLayout.Cell> track in Layout.Groups(LevelLayout.Track))
+            {
+                LevelLayout.Rect area = new LevelLayout.Rect(1, track[0].Y, Layout.Width - 2, LevelLayout.TrackHeight);
+                Check(track.Count == area.Width * area.Height && track.All(area.Contains), $"the track at {track[0]} must be {LevelLayout.TrackHeight} rows from wall to wall");
+                Check(doors.SelectMany(d => d.cells).All(c => c.Y < area.Y - TrackFromDoor || c.Y >= area.Y + area.Height + TrackFromDoor), $"the track at {track[0]} is too close to a door");
+            }
+            foreach (LevelLayout.Cell pipe in Layout.Find(LevelLayout.SteamPipe))
+                Check(Layout.SteamFrom(pipe) != null, $"the pipe at {pipe} must hang on exactly one wall, with a way {LevelLayout.SteamWidth} tiles wide to the next one");
+            List<LevelLayout.Cell> boxes = Layout.Find(LevelLayout.FuseBox);
+            Check(boxes.Count <= 1, "one fuse box is enough");
+            Check(boxes.Count == 0 || Kind == RoomKind.Explore, "a fuse box does not belong in there");
+            foreach (LevelLayout.Cell box in boxes)
+            {
+                LevelLayout.Rect dark = AsLevel().FloorAt(box).Area;
+                Check(Layout.Find(LevelLayout.StreetLamp).Any(dark.Contains), $"the fuse box at {box} needs a lamp to switch on");
+            }
         }
 
         void CheckGas()
@@ -305,7 +332,7 @@ public class EndlessRoomMap
         {
             foreach (string squeeze in new LevelDefinition { Layout = layout }.Squeezes()) Check(false, squeeze + when);
             HashSet<LevelLayout.Cell> reached = WalkFrom(layout, doors[0].cells[1]);
-            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfw")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
+            foreach (LevelLayout.Cell cell in layout.FindAny(".DEV$PZTRKmvfwtu")) Check(reached.Contains(cell), $"{cell} cannot be reached without breaking or jumping over something{when}");
         }
         return problems.Distinct().ToList();
     }
@@ -338,7 +365,7 @@ public class EndlessRoomMap
 
     private static HashSet<LevelLayout.Cell> WalkFrom(LevelLayout layout, LevelLayout.Cell start, LevelLayout.Rect? without = null)
     {
-        const string InTheWay = "# CdsbrNMYIJXOhW=zcql";
+        const string InTheWay = "# CdsbrNMYIJXOhW=zcqlp";
         HashSet<LevelLayout.Cell> reached = new HashSet<LevelLayout.Cell> { start };
         Queue<LevelLayout.Cell> open = new Queue<LevelLayout.Cell>(reached);
         while (open.Count > 0)

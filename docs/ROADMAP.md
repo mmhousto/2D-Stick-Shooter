@@ -308,8 +308,10 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 - [x] Step 4b, the Quarantine look for areas 6 to 10: sleepers, glass, gas, an arena and a safe room of its own. Still to do in Unity: build the rooms again, and playtest
 - [x] Step 4c, the Streets look for areas 11 to 15: cars, fuel, a dumpster, an arena and a safe room of its own. Still to do in Unity: build the rooms again, and playtest
 - [x] Step 4d: two doors to choose from after each boss. Still to do in Unity: build the rooms again, and playtest
+- [x] Step 4e, the Subway look: trains, steam pipes, dark rooms with a fuse box, an arena and a safe room of its own. The doors never lead back to the Lab. Still to do in Unity: build the rooms again
+- [ ] Step 4f, the looks after it in story order: Cure Facility, Harbor, Exclusion Zone, Blockade
 - [ ] Step 5: daily runs (one result per day and player, the day comes from the server), records, start later, stop and go on
-- [ ] Playtest solo and with 4 players after each step, then tune the numbers
+- [ ] Once all looks are made: playtest solo and in coop with [PLAYTEST.md](PLAYTEST.md), then tune the numbers
 
 ## v0.12: Polish and options
 

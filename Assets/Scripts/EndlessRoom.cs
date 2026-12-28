@@ -99,6 +99,10 @@ public class EndlessRoom : MonoBehaviour
     public void SetUp(PlannedRoom plan, PlannedArea of, EndlessRooms parts, Dice dice)
     {
         int area = of.Number;
+        // These are places in the world, and the room was only put there now
+        foreach (Train train in GetComponentsInChildren<Train>(true)) train.track.position += (Vector2)transform.position;
+        foreach (FuseBox box in GetComponentsInChildren<FuseBox>(true)) box.room.position += (Vector2)transform.position;
+
         for (int i = 0; i < doors.Length; i++)
             if (plan.Open.Contains(i)) doors[i].plug.SetActive(false);
 
@@ -127,7 +131,7 @@ public class EndlessRoom : MonoBehaviour
 
     private void SetUpSecret(LootKind? what, int area, EndlessRooms parts)
     {
-        // These are places in the world, and the room was only put there now
+        // Places in the world, too
         secret.room.area.position += (Vector2)transform.position;
         if (secret.passage != null) secret.passage.area.position += (Vector2)transform.position;
 
