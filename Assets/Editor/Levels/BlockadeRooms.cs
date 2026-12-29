@@ -1,5 +1,5 @@
 // The rooms of Endless that look like the Blockade. The same rules as in LabRooms, and one thing of its own: searchlights.
-// The guns shoot at whatever the lights show them, players and zombies, until somebody gets to their terminal.
+// The guns shoot at whatever the lights show them, players and zombies. Nobody can take them over.
 public static class BlockadeRooms
 {
     public const string Look = "Blockade";
@@ -46,7 +46,7 @@ public static class BlockadeRooms
             "#XX..........................#",
             "#.......rrr........CCC.......#",
             "#............................#",
-            "#$.........................j.#",
+            "#$...........................#",
             "##############DDD#############")
             .With(new LevelDefinition.Decoration("Crater", 4.5f, 10.5f),
                 new LevelDefinition.Decoration("Crater", 24, 14),
@@ -116,7 +116,7 @@ public static class BlockadeRooms
             "#...4444..E...........cccc...#",
             "#.....................cccc...#",
             "#............................#",
-            "#j.........XX...............$#",
+            "#..........XX...............$#",
             "##############DDD#############")
             .With(new LevelDefinition.Swap("Car", "Truck", 1, 1, 28, 17))
             .With(new LevelDefinition.Decoration("TireTracks", 10.5f, 2.5f),
@@ -148,7 +148,7 @@ public static class BlockadeRooms
 
         new EndlessRoomMap("Kill Zone", RoomKind.Explore, "FloorMud",
             "##############DDD#############",
-            "#$..........................j#",
+            "#$...........................#",
             "#........:...........:.......#",
             "#..ii.....................$..#",
             "#..ii........................#",
@@ -206,7 +206,7 @@ public static class BlockadeRooms
             "#..44....0..........cccc......O#",
             "#.V.................cccc.......#",
             "D............P....P............D",
-            "D........j.....Z...............D",
+            "D..............Z...............D",
             "D............P....P............D",
             "#.......cccc.................V.#",
             "#O......cccc..........0....44..#",

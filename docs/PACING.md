@@ -228,7 +228,7 @@ Ideas for it, none of them is done:
 | # | Area | Beat | Enemies | New | Health, ammo | What it is for |
 |---|---|---|---|---|---|---|
 | 1 | Culvert | start | - |  | -, 1 | Quiet start, crates in the way out |
-| 2 | No man's land | fight | 43, 2 turrets | Searchlights | 1, 2 | Two guns, two lights, a lot of cover. The terminal is at the far end |
+| 2 | No man's land | fight | 43, 2 turrets | Searchlights | 1, 2 | Two guns, two lights, a lot of cover |
 | 3 | Watchpost | side room | 10 |  | 1, 1 | Not needed to finish: a hidden way behind the shelf in the east |
 | 4 | Hidden room | secret | - |  | - | A relic |
 | 5 | Trench | side room | 11, 1 nest |  | 1, 1 | Not needed to finish: health, ammo and a nest |
@@ -242,7 +242,7 @@ Ideas for it, none of them is done:
 | 13 | Command post | fight | 12 |  | 1, 1 | The keycard, and a hidden way to research data |
 | 14 | Motor pool | side room | 12, 1 nest |  | 1, 1 | Not needed to finish: a nest and a lot of cars |
 | 15 | Decontamination | break | - |  | 2, 2 | Keycard door in. Health and ammo before the yard |
-| 16 | The yard | **lockdown** | 46 + 54 + 62, 2 turrets |  | 2, 8 | The lockdown. Its guns help who takes them first |
+| 16 | The yard | **lockdown** | 46 + 54 + 62, 2 turrets |  | 2, 8 | The lockdown, between two guns |
 | 17 | The gate | exit | - |  | - | The way out |
 
 ### 10. Government Lab
@@ -250,7 +250,7 @@ Ideas for it, none of them is done:
 | # | Area | Beat | Enemies | New | Health, ammo | What it is for |
 |---|---|---|---|---|---|---|
 | 1 | The handover | start | - |  | -, 1 | Quiet start: the table, and the hole the boss came through |
-| 2 | Great hall | fight | 47, 4 turrets |  | 1, 2 | Four turrets, their terminal is at the far end (level 5) |
+| 2 | Great hall | fight | 47, 4 turrets |  | 1, 2 | Four turrets, pillars to hide behind (level 5) |
 | 3 | Press office | side room | 12 |  | 1, 1 | Not needed to finish: a hidden way behind the shelf |
 | 4 | Hidden room | secret | - |  | - | A relic |
 | 5 | Canteen | side room | 12, 1 nest |  | 1, 1 | Not needed to finish: steam pipes and a nest (level 4) |

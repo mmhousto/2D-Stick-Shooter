@@ -189,6 +189,10 @@ public class LevelDefinition
         return Cells().Where(c => IsInStorm(c) && CanWalk(c) && !safe.Contains(c)).ToList();
     }
 
+    // Nobody takes over the turrets of the army. Also for the rooms of Endless that look like these levels.
+    private static readonly string[] OF_THE_ARMY = { "Blockade", "GovernmentLab" };
+    public bool KeepsItsTurrets => OF_THE_ARMY.Contains(Name);
+
     public string PictureAt(LevelLayout.Cell cell, string picture)
     {
         return Swaps.FirstOrDefault(s => s.From == picture && s.Area.Contains(cell))?.To ?? picture;
@@ -390,8 +394,9 @@ public class LevelDefinition
         foreach (LevelLayout.Cell turret in Layout.Find(LevelLayout.Turret))
         {
             Floor room = FloorAt(turret);
-            if (room == null || Layout.Find(LevelLayout.TurretTerminal).Count(room.Area.Contains) != 1)
-                problems.Add($"The turret at {turret} needs exactly one terminal (j) in its room");
+            int terminals = KeepsItsTurrets ? 0 : 1;
+            if (room == null || Layout.Find(LevelLayout.TurretTerminal).Count(room.Area.Contains) != terminals)
+                problems.Add($"The turret at {turret} needs a room with {(terminals == 0 ? "no terminal" : "exactly one terminal")} (j)");
         }
         foreach (LevelLayout.Cell terminal in Layout.Find(LevelLayout.TurretTerminal))
             if (FloorAt(terminal) == null || !Layout.Find(LevelLayout.Turret).Any(FloorAt(terminal).Area.Contains))

@@ -381,7 +381,8 @@ public class LevelLayout
         CheckPair(LockdownTerminal, LockdownDoor);
         CheckPair(Plate, PlateDoor);
         CheckPair(Emitter, Laser);
-        CheckPair(Turret, TurretTerminal);
+        // The other way round depends on the level, see LevelDefinition.KeepsItsTurrets
+        Check(Find(TurretTerminal).Count == 0 || Find(Turret).Count > 0, $"'{TurretTerminal}' needs a '{Turret}'");
         CheckPair(Coupling, CouplingDoor);
         CheckPair(SideLever, SideDoor);
         void CheckPair(char key, char door) => Check(Find(key).Count > 0 == Find(door).Count > 0, $"'{key}' and '{door}' only work together");

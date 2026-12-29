@@ -7,6 +7,11 @@ using UnityEngine.AI;
 public class EnemyAI : MonoBehaviour
 {
     private const float RETARGET_INTERVAL = 0.5f;
+    // Looking for a way takes a while in a crowd. Asking again each frame starts it anew, and some would never get one.
+    private const float SHORTEST_PATH_INTERVAL = 0.12f, LONGEST_PATH_INTERVAL = 0.22f;
+    private const float KNOCKBACK_SECONDS = 0.15f;
+    // The most that wind takes from its own speed. It blows faster than they walk, and would hold them at a wall.
+    private const float LOST_TO_THE_WIND = 0.3f;
     // How long a noise in the dark keeps it interested
     private const float ALERT_SECONDS = 4f;
     // The size of its trigger
@@ -42,6 +47,8 @@ public class EnemyAI : MonoBehaviour
     protected SpriteRenderer spriteRenderer;
     protected Color originalColor;
     private float nextRetarget;
+    private float nextPath;
+    private float stoppedUntil;
     private float alertUntil;
     private float nextGrowl;
     private bool hasLostPlayer;
@@ -147,17 +154,24 @@ public class EnemyAI : MonoBehaviour
             if (player != null) LookInTheDark();
         }
 
-        if (player != null && canFollow && agent.isOnNavMesh)
+        if (!agent.isOnNavMesh) return;
+
+        // Enemies are reused, and it may have been killed while it was knocked back
+        if (agent.isStopped && Time.time > stoppedUntil) agent.isStopped = false;
+        if (player != null && canFollow && Time.time >= nextPath && !agent.pathPending)
+        {
+            // Not all in the same frame
+            nextPath = Time.time + Random.Range(SHORTEST_PATH_INTERVAL, LONGEST_PATH_INTERVAL);
             // Not to where somebody is in a jump, that goes towards the camera
             agent.SetDestination((Vector2)player.position);
+        }
 
-        // Not by its speed, that one belongs to whoever set it
-        float wading = Water.SpeedAt(transform.position);
-        if (wading < 1f && agent.isOnNavMesh) agent.velocity = Vector3.ClampMagnitude(agent.velocity, agent.speed * wading);
-
-        // On top of where it wants to go
-        Vector2 draft = Draft.At(transform.position, body, true);
-        if (draft != Vector2.zero && agent.isOnNavMesh) agent.Move(draft * Time.deltaTime);
+        // On top of where it wants to go. Wind does not carry away who waits, they would be at the wall before anybody comes.
+        Vector2 push = Draft.At(transform.position, body, true, IsFollowing ? agent.speed * LOST_TO_THE_WIND : 0f);
+        // Water takes back a part of each step. Its speed belongs to whoever set it, and setting its velocity can keep it from starting to walk.
+        float wading = Water.SpeedAt(transform.position, true);
+        if (wading < 1f) push -= (Vector2)agent.velocity * (1f - wading);
+        if (push != Vector2.zero) agent.Move(push * Time.deltaTime);
     }
 
     // After the navigation moved it. That one also knows heights, and could leave it on another one than everybody else:
@@ -240,10 +254,11 @@ public class EnemyAI : MonoBehaviour
     private IEnumerator KnockbackCoroutine()
     {
         Vector3 velocity = agent.velocity;
+        stoppedUntil = Time.time + KNOCKBACK_SECONDS + 0.1f;
         agent.isStopped = true;
         transform.Translate(-((Vector2)velocity).normalized * .1f);
 
-        yield return new WaitForSeconds(0.15f);
+        yield return new WaitForSeconds(KNOCKBACK_SECONDS);
 
         if (agent.isOnNavMesh) agent.isStopped = false;
     }

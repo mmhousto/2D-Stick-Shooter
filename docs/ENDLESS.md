@@ -335,8 +335,8 @@ Its rooms: Train Wreck, Highway, Motel, Minefield, Radar Station, Field Hospital
 
 | In the Blockade | What it does |
 |---|---|
-| Searchlights, in No Man's Land, the Vehicle Park, the Kill Zone and the Yard | Wander over the room, always the same way. The guns shoot at whatever they show, players and zombies, and are blind everywhere else |
-| The terminal of the guns | Turns guns and lights to the side of the team. It is never in the light |
+| Searchlights, in No Man's Land, the Vehicle Park, the Kill Zone and the Yard | Wander over the room, always the same way. When one finds a player it follows them, a bit slower than they walk, until they are out of it |
+| Guns | Only see what the lights show, zombies too, but go for players first. They fire 6 shots in a row and keep aiming. Nobody can take them over |
 | From the looks before it | Mines, lasers in front of extra loot, containers, trucks that burn and explode |
 
 No light shines right behind a door, or where the waves of a lockdown come in.
@@ -347,7 +347,7 @@ Its rooms: Culvert, No Man's Land, Watchpost, Trench, Vehicle Park, Ammunition D
 
 | Room | What is in it |
 |---|---|
-| Great Hall | Turrets, two pools with torn cables |
+| Great Hall | Turrets without a terminal, two pools with torn cables |
 | Press Office | Mines, extra loot behind lasers, hidden room |
 | Cold Store | Dark, sleepers, mines, hidden room |
 | Flooded Pumps | Water, a cable, steam, hidden room |

@@ -2,7 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 // Turns toward the nearest player it can see, warns, and fires a burst. Cannot be destroyed, but its terminal makes it fight for the team.
-// With searchlights it only sees what they show, but shoots at zombies, too.
+// The guns of a field with searchlights only see what the lights show, zombies too, but nobody walks around in there for free:
+// they are quick, keep aiming while they fire, and go for players first. The Blockade and the Government Lab have no terminals.
 // Every peer aims and fires on its own: players and enemies stand at the same place everywhere.
 public class Turret : MonoBehaviour
 {
@@ -13,12 +14,19 @@ public class Turret : MonoBehaviour
     // How well it has to aim before it starts
     private const float AIMED = 5f;
     // Five degrees are two tiles at the other end of a field
-    private const float AIMED_FAR = 1f;
+    private const float AIMED_FAR = 1.5f;
     private const float SECONDS_OF_WARNING = 0.6f;
     private const float SECONDS_BETWEEN_SHOTS = 0.16f;
     private const float SECONDS_BETWEEN_BURSTS = 1.4f;
     private const float SECONDS_BETWEEN_LOOKS = 0.25f;
     private const int BURST = 3;
+    // The same for the guns of a field
+    private const float DEGREES_PER_SECOND_IN_THE_LIGHT = 260f;
+    private const float SECONDS_OF_WARNING_IN_THE_LIGHT = 0.35f;
+    private const float SECONDS_BETWEEN_SHOTS_IN_THE_LIGHT = 0.11f;
+    private const float SECONDS_BETWEEN_BURSTS_IN_THE_LIGHT = 0.5f;
+    private const float SECONDS_BETWEEN_LOOKS_IN_THE_LIGHT = 0.1f;
+    private const int BURST_IN_THE_LIGHT = 6;
     // From the middle to the end of the barrel
     private const float MUZZLE = 1.4f;
 
@@ -41,7 +49,10 @@ public class Turret : MonoBehaviour
     private Vector2 velocity;
     private float nextLook;
     private bool isFiring;
+    private float nextBurst;
     private float eyeIntensity;
+
+    private bool HasLights => lights.Length > 0;
 
     private void Awake()
     {
@@ -63,31 +74,30 @@ public class Turret : MonoBehaviour
     {
         if (Time.time >= nextLook)
         {
-            nextLook = Time.time + SECONDS_BETWEEN_LOOKS;
-            target = lights.Length > 0 ? NearestInTheLight() : isOurs ? NearestEnemy() : NearestPlayer();
-            // On our side it also sees what is close to it
-            if (target == null && isOurs) target = NearestEnemy();
+            nextLook = Time.time + (HasLights ? SECONDS_BETWEEN_LOOKS_IN_THE_LIGHT : SECONDS_BETWEEN_LOOKS);
+            target = HasLights ? NearestInTheLight() : isOurs ? NearestEnemy() : NearestPlayer();
         }
-        // Holds still while it fires, so stepping aside after the warning works
-        if (isFiring || target == null) return;
-        if (TurnToTarget() <= (lights.Length > 0 ? AIMED_FAR : AIMED)) StartCoroutine(FireBurst());
+        // Holds still while it fires, so stepping aside after the warning works. Not on a field, there it takes getting out of the light.
+        if (target == null || (isFiring && !HasLights)) return;
+        float left = TurnToTarget();
+        if (!isFiring && Time.time >= nextBurst && left <= (HasLights ? AIMED_FAR : AIMED)) StartCoroutine(FireBurst());
     }
 
     // Returns how many degrees are left
     private float TurnToTarget()
     {
         Vector2 position = target.position, aim = position - (Vector2)transform.position;
-        if (lights.Length > 0)
+        if (HasLights)
         {
-            // Its shots are on their way for a while, so it aims at where the target will be. Changing direction works.
+            // Its shots are on their way for a while, so it aims at where the target will be. Changing direction helps a little.
             if (followed == target && Time.deltaTime > 0f) velocity = Vector2.Lerp(velocity, (position - lastPosition) / Time.deltaTime, 10f * Time.deltaTime);
             else if (followed != target) velocity = Vector2.zero;
             followed = target;
             lastPosition = position;
-            aim += velocity * (aim.magnitude / (isOurs ? ownShot : shot).speed);
+            aim += velocity * (aim.magnitude / shot.speed);
         }
         Quaternion wanted = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
-        barrel.transform.rotation = Quaternion.RotateTowards(barrel.transform.rotation, wanted, DEGREES_PER_SECOND * Time.deltaTime);
+        barrel.transform.rotation = Quaternion.RotateTowards(barrel.transform.rotation, wanted, (HasLights ? DEGREES_PER_SECOND_IN_THE_LIGHT : DEGREES_PER_SECOND) * Time.deltaTime);
         return Quaternion.Angle(barrel.transform.rotation, wanted);
     }
 
@@ -97,23 +107,25 @@ public class Turret : MonoBehaviour
         if (!isOurs)
         {
             // Lights up before it fires
-            for (float time = 0f; time < SECONDS_OF_WARNING; time += Time.deltaTime)
+            float warning = HasLights ? SECONDS_OF_WARNING_IN_THE_LIGHT : SECONDS_OF_WARNING;
+            for (float time = 0f; time < warning; time += Time.deltaTime)
             {
-                eye.intensity = eyeIntensity * Mathf.Lerp(1f, 3f, time / SECONDS_OF_WARNING);
-                // Out of the light is out of sight
-                if (target != null && target.gameObject.activeInHierarchy && IsShown(target.position)) TurnToTarget();
+                eye.intensity = eyeIntensity * Mathf.Lerp(1f, 3f, time / warning);
                 yield return null;
             }
         }
-        for (int i = 0; i < BURST; i++)
+        for (int i = 0; i < (HasLights ? BURST_IN_THE_LIGHT : BURST); i++)
         {
             Vector2 direction = barrel.transform.right;
             Sounds.Play("turret-shot", transform.position, 0.45f);
             Shot.Fire(isOurs ? ownShot : shot, (Vector2)transform.position + direction * MUZZLE, direction, isOurs, ownCollider);
-            yield return new WaitForSeconds(SECONDS_BETWEEN_SHOTS);
+            yield return new WaitForSeconds(HasLights ? SECONDS_BETWEEN_SHOTS_IN_THE_LIGHT : SECONDS_BETWEEN_SHOTS);
         }
         eye.intensity = eyeIntensity;
         isFiring = false;
+        nextBurst = Time.time + (HasLights ? SECONDS_BETWEEN_BURSTS_IN_THE_LIGHT : SECONDS_BETWEEN_BURSTS);
+        // It has to see its target anew
+        if (HasLights) yield break;
         // Turns with its target again, but waits with the next burst
         nextLook = Time.time + SECONDS_BETWEEN_BURSTS;
         target = null;
@@ -138,25 +150,19 @@ public class Turret : MonoBehaviour
         return nearest;
     }
 
-    private bool IsShown(Vector2 position)
-    {
-        foreach (Searchlight light in lights)
-            if (light.Shows(position)) return true;
-        return false;
-    }
-
+    // Players first, or a zombie next to them would draw the fire
     private Transform NearestInTheLight()
     {
         Transform nearest = null;
         float closest = RANGE_IN_THE_LIGHT;
         foreach (Searchlight light in lights)
-        {
-            if (!isOurs)
-                foreach (Health player in Health.Players)
-                    if (!player.IsDead && light.Shows(player.transform.position)) Consider(player.transform, ref nearest, ref closest);
+            foreach (Health player in Health.Players)
+                if (!player.IsDead && light.Shows(player.transform.position)) Consider(player.transform, ref nearest, ref closest);
+        if (nearest != null) return nearest;
+
+        foreach (Searchlight light in lights)
             foreach (Collider2D found in Physics2D.OverlapCircleAll(light.Spot, Searchlight.RADIUS, LayerMask.GetMask("Enemy")))
                 if (!found.isTrigger && found.TryGetComponent(out EnemyAI _) && light.Shows(found.transform.position)) Consider(found.transform, ref nearest, ref closest);
-        }
         return nearest;
     }
 

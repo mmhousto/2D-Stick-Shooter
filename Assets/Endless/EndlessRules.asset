@@ -233,7 +233,7 @@ MonoBehaviour:
     tip: "Under a roof when the siren starts, zombies do not mind the storm. Lead them over the mines."
   - look: Blockade
     title: THE BLOCKADE
-    tip: "The guns only see what the lights show, zombies too. Their terminal turns both to your side."
+    tip: "The guns only see what the lights show, zombies too. If a light finds you it follows you, so get out of it fast."
   - look: GovernmentLab
     title: THE GOVERNMENT LAB
     tip: "Everything you have met so far, all at once. Look twice before you walk into a room."

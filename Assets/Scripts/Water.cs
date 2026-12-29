@@ -7,6 +7,8 @@ public class Water : MonoBehaviour
 {
     // What is left of the speed of those who wade through it
     private const float SPEED = 0.55f;
+    // Zombies are slow already, with less they seem to stand still
+    private const float ENEMY_SPEED = 0.75f;
     private const float TILES_PER_RIPPLE = 9f;
     private const int MOST_RIPPLES = 30;
     private const float SECONDS_BETWEEN_STEPS = 0.35f;
@@ -48,10 +50,10 @@ public class Water : MonoBehaviour
     }
 
     // 1 on dry land
-    public static float SpeedAt(Vector2 position)
+    public static float SpeedAt(Vector2 position, bool isEnemy = false)
     {
         foreach (Water pool in shallow)
-            if (pool.Contains(position)) return SPEED;
+            if (pool.Contains(position)) return isEnemy ? ENEMY_SPEED : SPEED;
         return 1f;
     }
 

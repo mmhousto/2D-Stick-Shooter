@@ -2,11 +2,11 @@
 // See LabLevel for how changes made by hand get in here.
 //
 // Its pictures are in Assets/Sprites/Blockade. New here are searchlights. The guns only see what the lights show them, players and
-// zombies, until somebody gets to their terminal.
+// zombies, and nobody can take them over. A light that finds a player stays on them.
 //
 // The way through, and what each part is for:
 //  1. Culvert             quiet start, crates in the way out
-//  2. No man's land       two guns, two lights, a lot of cover. The terminal is at the far end
+//  2. No man's land       two guns, two lights, a lot of cover
 //  3. Watchpost           not needed to finish: a hidden way behind the shelf in the east
 //  4. Hidden room         a relic
 //  5. Trench              not needed to finish: health, ammo and a nest
@@ -20,7 +20,7 @@
 // 13. Command post        the keycard, and a hidden way to research data
 // 14. Motor pool          not needed to finish: a nest and a lot of cars
 // 15. Decontamination     keycard door in. Health and ammo before the yard
-// 16. The yard            the lockdown. Its guns help who takes them first
+// 16. The yard            the lockdown, between two guns
 // 17. The gate            the way out
 public static class BlockadeLevel
 {
@@ -193,7 +193,7 @@ public static class BlockadeLevel
         FirstObjective = "Cross no man's land. Stay out of the lights",
         AfterPower = "The gate in the east of the vehicle park has power. Go through position 7",
         AfterKeycard = "Use the keycard at the east end of the kill zone",
-        AfterKeycardDoor = "Take the guns of the yard, then call for the gate",
+        AfterKeycardDoor = "Call for the gate. Stay out of the lights",
         DuringLockdown = "Hold the yard until the gate opens",
         AfterLockdown = "Get everyone through the gate",
 
@@ -204,9 +204,9 @@ public static class BlockadeLevel
         {
             LevelDefinition.Log.Screen("WATCHPOST: Automatic mode. Orders: nobody leaves the city.\nWATCHPOST: Operators on duty: 0. Rounds fired today: 41,300."),
             LevelDefinition.Log.Screen("COMMAND: Every gun of the blockade reports: online. Every soldier of the blockade reports: nothing.\nCOMMAND: The laboratory still answers. It asks only about the sample."),
-            LevelDefinition.Log.Note("CORPORAL: Rule one, stay out of the light. Rule two, the light does not know who you are.\nRule three, whoever holds the terminal is the army."),
+            LevelDefinition.Log.Note("CORPORAL: Rule one, stay out of the light. Rule two, the light does not know who you are.\nRule three, once it has found you it does not let go. Run sideways."),
             LevelDefinition.Log.Screen("BUNKER 2: Perimeter breach at position 7. Weapon destroyed. Not by an explosion. It was bent.\nBUNKER 2: Position 7 does not answer. Skipping position 7."),
-            LevelDefinition.Log.Note("SMUGGLER: The culvert comes out right under the lights. They turn slowly, and always the same way around.\nCount to ten and run. I counted to nine."),
+            LevelDefinition.Log.Note("SMUGGLER: The culvert comes out right under the lights. They turn slowly, and always the same way around, until they see you.\nCount to ten and run. I counted to nine."),
             LevelDefinition.Log.Note("SERGEANT: It walked through the light. The gun fired until it was empty, and it did not even turn around.\nThen it did. I am glad I was under the table."),
             LevelDefinition.Log.Screen("DEPOT: Request from the Government Laboratory, priority one: let nobody pass. Exception: persons with a sample.\nDEPOT: The exception was not given to the guns."),
             LevelDefinition.Log.Note("PRIVATE: They turned our guns on the bridge first, and told us it was the infected.\nThen they left, and nobody turned them off.")
@@ -219,13 +219,13 @@ public static class BlockadeLevel
             "A draft, and it smells of old paper.",
             "This shelf has wheels.",
             "The guns only see what the lights show them, and they do not care what it is. Let the zombies walk in first.",
-            "Nobody sits in those guns. The terminal behind them makes them work for you.",
+            "Nobody sits in those guns, and nobody can turn them off. If a light finds you, run out of it or get behind something.",
             "They closed the door behind them for good. A barrel opens it again.",
             "The gate in the east has no power. One switch is in the barracks in the north, one in the ammunition depot in the south.",
             "The gate at the far end needs a keycard. The command post is in the north. And watch your feet.",
             "Something out there shoots at everything that moves. Shoot the crates and take a look.",
             "This gun is quiet. Look what is left of it.",
-            "The yard behind this has guns of its own. Take them before you call for the gate.",
+            "The yard behind this has guns of its own. Look where their lights go before you call for the gate.",
             "The gate of the laboratory. Get everyone together.",
             "Shots fly right through a laser. The boxes next to it are what keeps it on.",
             "So much ammunition, and nobody left to carry it. Help yourself."
@@ -262,12 +262,12 @@ public static class BlockadeLevel
         "             #......YY.........YY.....................YY........#....E..........&....#.............x..F.............F...........:.........#.....YY.................#....YY....E.......................E.YY................##############........YY................YY........################",
         "             #.................YY...........0..4444...YY....F...#.......@.....E......#......YY..E...YY...................:................#.............r..........#...E...................:...................YY.........#H.......l..H#........YY................YY........#l...CC........#",
         "##############...............F..U..............4444.....x.......#...dT...............#......YY......YY........E.............@........E....#.............r.E.......e#.&.....:..........................E..:.....YY.......F.#............#..................0.................#..............#",
-        "#A....dT...CC#A..........E...........E....U...E...............j.#...@.....F..........#A...........................U...cccc..YY............#.............r..........#A...................cccc....................x.......j.#.....bb.....#l..................................l#..............#",
+        "#A....dT...CC#A..........E...........E....U...E.................#...@.....F..........#A...........................U...cccc..YY............#.............r..........#A...................cccc....................x.........#.....bb.....#l..................................l#..............#",
         "#............#..................................................#..........CC........#............2...........E.......cccc.xYY........E...#.................F......#.U........4444......cccc.......:......................#............#......................O.............#..............#",
         "#............#..................................................#..............U....O#.......................................E............#.....F..................#..........4444........................44..............#............#....................................#........GGG...#",
-        "#............X....................E...................@.E............................#................................................j...Q........................g.........................ii.....l.....44....:.........L.................................................R........GGG...#",
+        "#............X....................E...................@.E............................#....................................................Q........................g.........................ii.....l.....44....:.........L.................................................R........GGG...#",
         "#..P.P.......X............4444.......4444.......4444....................r............W..........l..........44.....F.....4444......:.......Q....................E...g......U...E..E...0.......ii...U.......44.........3....L.................................................R........GGG...#",
-        "#............X...?........4444.......4444.......4444....?...............r..x....?....W...?............0....44.....ii....4444.:............Q........................g...?..................................44..............L........................YY....Z....YY.........j..R........GGG...#",
+        "#............X...?........4444.......4444.......4444....?...............r..x....?....W...?............0....44.....ii....4444.:............Q........................g...?..................................44..............L........................YY....Z....YY............R........GGG...#",
         "#..P.P...?...X.........rrr..............................................r......F.....W.....................44.....ii......................Q....?...................g.......l...........................:........0...44....L..?..............l......YY.........YY.....l......R....?...GGG...#",
         "#............X...................rrr........rrr......................................W.....................44...................l.........Q...................?3...g...................:.........:..................44....L.................................................R........GGG...#",
         "#............#.................E................................#....................#.....@...2.4444..........................&..........Q........................g..............YY.......F........................44....L.................................................R........GGG...#",

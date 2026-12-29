@@ -1,3 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768">
-<circle cx="384" cy="384" r="372" fill="#fff" fill-opacity=".75"/><circle cx="384" cy="384" r="372" fill="none" stroke="#fff" stroke-width="16"/><circle cx="384" cy="384" r="250" fill="#fff" fill-opacity=".5"/><circle cx="384" cy="384" r="330" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="60 44"/>
+<defs><radialGradient id="pool"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#fff" stop-opacity=".72"/><stop offset=".7" stop-color="#fff" stop-opacity=".48"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></radialGradient></defs>
+<circle cx="384" cy="384" r="382" fill="#fff" fill-opacity=".1"/>
+<circle cx="384" cy="384" r="372" fill="url(#pool)"/>
+<circle cx="384" cy="384" r="369" fill="none" stroke="#fff" stroke-width="6" stroke-opacity=".75"/>
+<circle cx="384" cy="384" r="215" fill="#fff" fill-opacity=".14"/>
 </svg>

@@ -44,7 +44,7 @@ public class EndlessPicturesTests
         [LevelLayout.Crane] = new[] { "CraneConsole", "CraneConsoleUsed", "DropZone", "CraneContainer" },
         [LevelLayout.Container] = new[] { "ContainerBlue", "ContainerOrange", "ContainerGray" },
         [LevelLayout.Mine] = new[] { "Mine", "MineHole" },
-        [LevelLayout.SearchLamp] = new[] { "SearchLamp", "SearchSpot", "SearchBeam" },
+        [LevelLayout.SearchLamp] = new[] { "SearchLamp", "SearchHead", "SearchSpot", "SearchBeam" },
         [LevelLayout.LockdownTerminal] = new[] { "LockdownTerminal", "LockdownTerminalAlarm" },
         [EndlessRoomMap.Upgrades] = new[] { "UpgradeTerminal" },
         [EndlessRoomMap.Way] = new[] { "WayConsole", "WayConsoleOpen", "WayConsoleShut" },

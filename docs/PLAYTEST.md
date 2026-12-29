@@ -115,7 +115,8 @@ A good run should be about 30 to 45 minutes.
 
 - [ ] Shallow water slows players, zombies and the boss
 - [ ] The pool of a torn cable sparks before it hurts, and there is time to get out
-- [ ] A shot at the cable sets it off, and it kills zombies in the water
+- [ ] A shot at the cable always sets it off, half a second later, and it kills zombies in the water
+- [ ] Zombies in the water keep coming, a bit slower than on land. Also in story Level 6, with a crowd
 - [ ] Waiting zombies stand where they should, none in deep water
 - [ ] The container of a crane falls inside its marked area, also in rooms far from the start
 - [ ] Nobody is stuck in or behind a container that is on the ground
@@ -139,8 +140,10 @@ A good run should be about 30 to 45 minutes.
 
 - [ ] The lights stay in their room and never go up a wall, also in rooms far from the start
 - [ ] The guns shoot at what is in the light, zombies too, and at nobody outside of it
-- [ ] There is a way to the terminal past the lights, and time to get out of one
-- [ ] After the terminal guns and lights are green and only shoot at zombies
+- [ ] A light that finds you follows you, and lets go when you run straight out of it
+- [ ] Staying in the light kills in a few seconds, and running out of it at once does not
+- [ ] There is no terminal for the guns, here and in the Government Lab
+- [ ] The lamp turns to where its light is
 - [ ] The guns do not kill so many zombies that the room is boring
 - [ ] The trucks look right next to walls, burn and explode
 - [ ] Lockdowns: The Yard, Position 7. Boss: The Gate
@@ -192,6 +195,8 @@ With two machines first, then with four. At least one player should not be the h
 - [ ] Level 4: trains, pipes, and both dark rooms with their fuse boxes
 - [ ] Level 5: turrets, lasers and the plates
 - [ ] Level 6: water, cables, cranes and the bridge
+- [ ] Level 7: zombies on the flat car walk against the wind, and none are at the wall before you come
+- [ ] Level 9 and 10: the lights and the guns, also in the lockdown of the yard
 - [ ] Level 8: the storms, their sound and the shelters. The code of the storm changed for Endless
 
 ## What was found

@@ -306,6 +306,20 @@ public class NetworkGameManager : NetworkBehaviour
         }
     }
 
+    // Call on the machine that detected the hit
+    public static void StrikeCable(TornCable cable)
+    {
+        if (MainManager.players == MainManager.Players.Coop) Instance.StrikeCableRpc(cable.transform.position);
+        else cable.GoOff();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void StrikeCableRpc(Vector3 position)
+    {
+        foreach (TornCable cable in FindObjectsByType<TornCable>(FindObjectsSortMode.None))
+            if ((cable.transform.position - position).sqrMagnitude < 0.01f) cable.GoOff();
+    }
+
     // Server in coop, local in solo
     public void SendTrain(Vector3 position)
     {

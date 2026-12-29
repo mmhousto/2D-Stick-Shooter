@@ -330,7 +330,7 @@ public class EndlessRoomMap
         {
             if (Kind == RoomKind.Safe) Check(Layout.FindAny("ijge").Count == 0, "turrets and lasers do not belong in there");
             List<LevelLayout.Cell> turrets = Layout.Find(LevelLayout.Turret), terminals = Layout.Find(LevelLayout.TurretTerminal);
-            Check(turrets.Count > 0 ? terminals.Count == 1 : terminals.Count == 0, "turrets need exactly one terminal, and it needs turrets");
+            Check(terminals.Count == (turrets.Count > 0 && !AsLevel().KeepsItsTurrets ? 1 : 0), "turrets need exactly one terminal, but none in the looks of the army, and it needs turrets");
             foreach (LevelLayout.Cell terminal in terminals)
                 Check(turrets.All(AsLevel().FloorAt(terminal).Area.Contains), $"the terminal at {terminal} is not in the same part of the room as all turrets");
             foreach (LevelLayout.Cell turret in turrets)

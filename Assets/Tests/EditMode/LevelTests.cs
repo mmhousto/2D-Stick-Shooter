@@ -259,9 +259,22 @@ public class LevelTests
     public void EveryLightOfTheBlockadeHasGuns()
     {
         LevelDefinition level = BlockadeLevel.Create();
-        Assert.That(level.Searchlights.Length, Is.GreaterThanOrEqualTo(level.Layout.Groups(LevelLayout.TurretTerminal).Count));
+        Assert.That(level.Searchlights.Length, Is.GreaterThan(0));
         foreach (LevelDefinition.Searchlight light in level.Searchlights)
             Assert.That(light.DistanceTo(light.Way[0]), Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void NobodyTakesOverTheTurretsOfTheArmy()
+    {
+        foreach (LevelDefinition level in new[] { BlockadeLevel.Create(), GovernmentLabLevel.Create() })
+        {
+            Assert.That(level.Layout.Groups(LevelLayout.Turret), Is.Not.Empty, level.Name);
+            Assert.That(level.Layout.Find(LevelLayout.TurretTerminal), Is.Empty, level.Name);
+        }
+        Assert.That(CureFacilityLevel.Create().Layout.Find(LevelLayout.TurretTerminal), Is.Not.Empty);
+        foreach (EndlessRoomMap room in EndlessLooks.Create().Where(r => r.Look == BlockadeRooms.Look || r.Look == GovernmentLabRooms.Look))
+            Assert.That(room.Layout.Find(LevelLayout.TurretTerminal), Is.Empty, room.Name);
     }
 
     [Test]

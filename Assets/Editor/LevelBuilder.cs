@@ -65,8 +65,10 @@ public static partial class LevelBuilder
     private static readonly Color NestColor = new Color(1f, 0.2f, 0.25f);
     private static readonly Color SideDoorColor = new Color(0.45f, 0.9f, 1f);
     private static readonly Color CouplingColor = new Color(1f, 0.6f, 0.2f);
-    // More than what they do to players: zombies are what they are there for
-    private const int GunDamageToEnemies = 45;
+    // More than what they do to players, but they fire a lot
+    private const int GunDamageToEnemies = 25;
+    // Less than other turrets for each shot: they hit with most of them, and up to three fire at once
+    private const int GunDamageToPlayers = 5;
     // They shoot across the whole field
     private const float GunSpeedOnAField = 26f;
     private static readonly Color ShelterColor = new Color(0.9f, 0.95f, 1f);
@@ -1073,15 +1075,15 @@ public static partial class LevelBuilder
                 Rect field = level.Floors.Select(f => InWorld(f.Area)).First(area => area.Contains((Vector2)turret.transform.position));
                 turret.lights = lights.Where(l => field.Contains((Vector2)l.transform.position)).ToArray();
                 if (turret.lights.Length == 0) continue;
-                turret.shot.enemyDamage = turret.ownShot.damage = GunDamageToEnemies;
-                turret.shot.speed = turret.ownShot.speed = GunSpeedOnAField;
+                turret.shot.damage = GunDamageToPlayers;
+                turret.shot.enemyDamage = GunDamageToEnemies;
+                turret.shot.speed = GunSpeedOnAField;
             }
             foreach (LevelLayout.Cell cell in layout.Find(LevelLayout.TurretTerminal))
             {
                 TurretTerminal terminal = Usable<TurretTerminal>("Turret Terminal", PlaceOf(cell), "TurretTerminal", HostileColor, "TurretTerminalOurs", FriendlyColor);
                 Rect room = InWorld(level.FloorAt(cell).Area);
                 terminal.turrets = turrets.Where(t => room.Contains((Vector2)t.transform.position)).ToArray();
-                terminal.lights = lights.Where(l => room.Contains((Vector2)l.transform.position)).ToArray();
             }
         }
 
@@ -1097,6 +1099,9 @@ public static partial class LevelBuilder
             Glow(spot, Color.white, Searchlight.RADIUS * 1.4f);
             GameObject beam = Picture("Beam", lamp.transform.position, Picture("SearchBeam"), 5);
             beam.transform.SetParent(lamp.transform, true);
+            // Over its beam, and turns with it
+            GameObject head = Picture("Head", lamp.transform.position, Picture("SearchHead"), 6);
+            head.transform.SetParent(lamp.transform, true);
 
             Searchlight logic = lamp.AddComponent<Searchlight>();
             logic.way = light.Way.Select(cell => (Vector2)WorldOf(cell)).ToArray();
@@ -1104,12 +1109,12 @@ public static partial class LevelBuilder
             logic.glow = spot.GetComponent<Light2D>();
             logic.glow.intensity = 1.2f;
             logic.beam = beam.GetComponent<SpriteRenderer>();
+            logic.head = head.transform;
             logic.spot.sharedMaterial = unlit;
             logic.beam.sharedMaterial = unlit;
             // Until the first frame
             logic.spot.color = Color.clear;
             logic.beam.color = Color.clear;
-            logic.ownColor = FriendlyColor;
             return logic;
         }
 

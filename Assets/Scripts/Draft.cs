@@ -57,12 +57,12 @@ public class Draft : MonoBehaviour
             if (air.Look != null) air.Look.color = Color.clear;
     }
 
-    // In tiles per second
-    public static Vector2 At(Vector2 position, Collider2D body, bool isEnemy)
+    // In tiles per second. Wind without an opening never does more than mostWind.
+    public static Vector2 At(Vector2 position, Collider2D body, bool isEnemy, float mostWind = float.MaxValue)
     {
         Vector2 sum = Vector2.zero;
         foreach (Draft draft in blowing)
-            if (draft.area.Contains(position)) sum += draft.opening.width > 0f ? draft.TowardsOpening(position, isEnemy) : draft.Wind(position, body);
+            if (draft.area.Contains(position)) sum += draft.opening.width > 0f ? draft.TowardsOpening(position, isEnemy) : mostWind > 0f ? Vector2.ClampMagnitude(draft.Wind(position, body), mostWind) : Vector2.zero;
         return sum;
     }
 

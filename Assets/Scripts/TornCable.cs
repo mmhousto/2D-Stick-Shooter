@@ -2,17 +2,19 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Hangs into a pool. Now and then the whole pool is under current, it lights up before. A shot at the cable sets it off
-// right away, which is good when the zombies are in the water and nobody else is.
+// Hangs into a pool. Now and then the whole pool is under current, it lights up before. A shot at the cable always sets it off,
+// almost right away, which is good when the zombies are in the water and nobody else is.
 public class TornCable : InteractableObject
 {
     // Counted from when it can go off again
-    private const float SECONDS_BETWEEN = 4f;
+    private const float SECONDS_BETWEEN = 6f;
     private const float SECONDS_OF_WARNING = 1.3f;
+    // Whoever shoots at it knows what comes
+    private const float SECONDS_AFTER_A_SHOT = 0.4f;
     private const float SECONDS_LIVE = 1.4f;
     private const float SECONDS_BETWEEN_HITS = 0.35f;
     // Until it can go off again
-    private const float SECONDS_TO_CHARGE = 3f;
+    private const float SECONDS_TO_CHARGE = 1f;
     private const int PLAYER_DAMAGE = 8;
     private const int ENEMY_DAMAGE = 40;
     // Rests while nobody is around, in tiles
@@ -27,6 +29,10 @@ public class TornCable : InteractableObject
     public SpriteRenderer[] sparks = new SpriteRenderer[0];
 
     private float wait;
+    // Shot at while it charged, only known where the shot came from. While the water is live one more changes nothing.
+    private bool isWaitingToGoOff;
+    private bool wasStruck;
+    private bool isCharging;
 
     private void Start()
     {
@@ -41,12 +47,29 @@ public class TornCable : InteractableObject
     // Call on the machine that detected the hit
     public void Strike()
     {
-        if (!WasUsed) ActivateForEveryone();
+        Sounds.Play("spark", transform.position, 0.4f);
+        if (WasUsed)
+        {
+            isWaitingToGoOff = isCharging;
+            return;
+        }
+        isWaitingToGoOff = false;
+        NetworkGameManager.StrikeCable(this);
+    }
+
+    // Runs on every peer
+    public void GoOff()
+    {
+        if (WasUsed) return;
+        wasStruck = true;
+        Activate();
     }
 
     // The server decides when, like for the trains
     private void Update()
     {
+        if (WasUsed) return;
+        if (isWaitingToGoOff) Strike();
         if (!HasControl || WasUsed) return;
         wait -= Time.deltaTime;
         if (wait > 0f) return;
@@ -64,14 +87,15 @@ public class TornCable : InteractableObject
     protected override void OnActivated()
     {
         wait = SECONDS_BETWEEN;
-        StartCoroutine(Pulse());
+        StartCoroutine(Pulse(wasStruck ? SECONDS_AFTER_A_SHOT : SECONDS_OF_WARNING));
+        wasStruck = false;
         Sounds.Play("spark", transform.position, 0.6f);
     }
 
-    private IEnumerator Pulse()
+    private IEnumerator Pulse(float warning)
     {
         bool isSteady = GameSettings.ReduceFlashes.IsOn;
-        for (float time = 0f; time < SECONDS_OF_WARNING; time += Time.deltaTime)
+        for (float time = 0f; time < warning; time += Time.deltaTime)
         {
             float swell = isSteady ? 1f : 0.55f + 0.45f * Mathf.Sin(time * 12f);
             Show(new Color(WARNING.r, WARNING.g, WARNING.b, WARNING.a * swell));
@@ -95,7 +119,9 @@ public class TornCable : InteractableObject
         }
         Show(Color.clear);
 
+        isCharging = true;
         yield return new WaitForSeconds(SECONDS_TO_CHARGE);
+        isCharging = false;
         MakeUsableAgain();
     }
 

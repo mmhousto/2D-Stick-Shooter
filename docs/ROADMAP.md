@@ -155,7 +155,7 @@ The rest of v0.4:
 | Ash storm | Hurts every player without a roof and hides what is far away. Zombies do not mind | 8 Exclusion Zone |
 | Shelter | A roof. Its white lights get brighter before a storm | 8 Exclusion Zone |
 | Mine | Clicks, then explodes below whoever steps on it, also zombies. Can be shot or jumped over | 8 Exclusion Zone |
-| Searchlight | Goes its way over a field. The guns shoot at everything it shows, also zombies. Changes sides with the guns | 9 The Blockade |
+| Searchlight | Goes its way over a field, and follows a player it finds. The guns shoot at everything it shows, also zombies | 9 The Blockade |
 
 - [ ] Pickups: health packs, temporary power-ups (ZombCube has HandlePowerups and HealthPack to port)
 
@@ -237,7 +237,7 @@ The story is decided. How the levels play, their objects and their weapons are s
 | v0.6 | 6 | Flooded Harbor | Narrow walkways over water, long sight lines | Crane that drops a container where it is called. Water slows everybody and carries current from a torn cable |
 | v0.7 | 7 | Maglev | One long line of train cars, no way around anything | Couplings: shoot one to leave a full car behind. Doors that open to the outside pull everything out |
 | v0.8 | 8 | Exclusion Zone | Open and poisoned, from shelter to shelter | Ash storms on a timer, mines that do not care who steps on them |
-| v0.9 | 9 | The Blockade | Taking ground from machines, gun by gun | Searchlights: what they see gets shot, zombies too. Guns that can be taken over |
+| v0.9 | 9 | The Blockade | Getting past machines that nobody can turn off | Searchlights: what they see gets shot, zombies too |
 | v0.10 | 10 | Government Lab | Everything learned so far, then the final battle | None. Everything comes back |
 
 - [ ] v0.6: Flooded Harbor
@@ -274,8 +274,8 @@ The story is decided. How the levels play, their objects and their weapons are s
 - [ ] v0.9: The Blockade
   - [x] First playable map with 17 areas on 284x60 tiles (`BlockadeLevel.cs`), 244 enemies for one player. Waves of 46, 54 and 62
   - [x] Its scene is built, and the Exclusion Zone leads into it
-  - [x] Searchlights (`0`, their ways are in `Searchlights` in the level file): 11 circles of light that always go the same way around, slower than a player. The guns of that field only see what they show, and shoot at zombies, too
-  - [x] The terminal of a field takes over its guns and its lights. The guns of the yard can be taken before the lockdown
+  - [x] Searchlights (`0`, their ways are in `Searchlights` in the level file): 11 circles of light that go the same way around until they find a player. Then they follow, slower than a player runs. The guns of that field only see what they show, and shoot at zombies, too
+  - [x] Nobody can take over the guns here and in the Government Lab. They fire fast and aim well
   - [x] The level tests make sure that no light shines right behind a door, on a terminal or on the start
   - [x] A relic and research data in three hidden rooms
   - [x] Its own look (`Tools/Art/Blockade`)
