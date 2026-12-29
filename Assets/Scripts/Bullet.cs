@@ -22,6 +22,7 @@ public class Bullet : MonoBehaviour
 
     private SpriteRenderer look;
     private Color usualColor;
+    // Only for how loud it is. Sounds plays them, the pellets of a shotgun would take the place of all others here.
     private AudioSource hitSource;
     private ParticleSystem bulletHitEffect;
 
@@ -33,7 +34,6 @@ public class Bullet : MonoBehaviour
         if (look != null) usualColor = look.color;
         bulletHitEffect = GameObject.FindWithTag("BulletHitEffect").GetComponent<ParticleSystem>();
         hitSource = bulletHitEffect.GetComponent<AudioSource>();
-        SoundVolume.Follow(hitSource, GameSettings.Weapons);
     }
 
     private void OnEnable()
@@ -100,14 +100,8 @@ public class Bullet : MonoBehaviour
             if (special == WeaponSpecial.Explodes && EndlessDirector.Instance != null) EndlessDirector.Instance.ExplodeShot(hitSpot);
         }
 
-        if (collision.transform.CompareTag("Enemy"))
-        {
-            hitSource.PlayOneShot(zombieHitSound);
-        }
-        else
-        {
-            hitSource.PlayOneShot(hitSound);
-        }
+        AudioClip sound = collision.transform.CompareTag("Enemy") ? zombieHitSound : hitSound;
+        if (sound != null) Sounds.Play(sound, hitSpot, hitSource.volume);
 
         if (!fliesOn) DisableObject();
     }

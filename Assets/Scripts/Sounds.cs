@@ -9,7 +9,12 @@ using UnityEngine.UI;
 public class Sounds : MonoBehaviour
 {
     private const string FOLDER = "Sounds";
-    private const int VOICES = 32;
+    private const int VOICES = 24;
+    // Shots and what they hit have their own, or fast weapons take all of them. The oldest one makes room for the next.
+    private const int VOICES_FOR_SHOTS = 8;
+    // What the machine drops last when there are too many at once: music, then what goes on and on, then effects, then shots
+    public const int PRIORITY_OF_MUSIC = 0, PRIORITY_OF_LOOPS = 32;
+    private const int PRIORITY = 100, PRIORITY_OF_SHOTS = 200;
     // Below that nobody hears it
     private const float SILENT = 0.01f;
     // Never sounds quite the same twice
@@ -32,7 +37,8 @@ public class Sounds : MonoBehaviour
     private static readonly Dictionary<string, List<AudioClip>> clips = new Dictionary<string, List<AudioClip>>();
     private static readonly Dictionary<string, float> nextAllowed = new Dictionary<string, float>();
 
-    private AudioSource[] voices;
+    private AudioSource[] voices, voicesForShots;
+    private int nextShot;
     private GameObject selected;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -59,12 +65,20 @@ public class Sounds : MonoBehaviour
 
     private void Awake()
     {
-        voices = new AudioSource[VOICES];
-        for (int i = 0; i < VOICES; i++)
+        voices = CreateVoices(VOICES, PRIORITY);
+        voicesForShots = CreateVoices(VOICES_FOR_SHOTS, PRIORITY_OF_SHOTS);
+    }
+
+    private AudioSource[] CreateVoices(int count, int priority)
+    {
+        AudioSource[] created = new AudioSource[count];
+        for (int i = 0; i < count; i++)
         {
-            voices[i] = gameObject.AddComponent<AudioSource>();
-            voices[i].playOnAwake = false;
+            created[i] = gameObject.AddComponent<AudioSource>();
+            created[i].playOnAwake = false;
+            created[i].priority = priority;
         }
+        return created;
     }
 
     // Null when there is none with this name
@@ -82,11 +96,11 @@ public class Sounds : MonoBehaviour
         if (volume >= SILENT) Play(name, Find(name), volume, pitch * Random.Range(1f - PITCH_SPREAD, 1f + PITCH_SPREAD), PartOf(name));
     }
 
-    // A shot
+    // A shot, or what it hits
     public static void Play(AudioClip clip, Vector2 position, float volume)
     {
         volume *= SoundVolume.At(position);
-        if (volume >= SILENT) Play(clip.name, clip, volume, Random.Range(1f - PITCH_SPREAD, 1f + PITCH_SPREAD), GameSettings.Weapons);
+        if (volume >= SILENT) Play(clip.name, clip, volume, Random.Range(1f - PITCH_SPREAD, 1f + PITCH_SPREAD), GameSettings.Weapons, true);
     }
 
     // Only for the player on this machine, wherever the camera is
@@ -100,21 +114,18 @@ public class Sounds : MonoBehaviour
         return OF_ZOMBIES.Contains(kind) || kind.StartsWith(BOSS) ? GameSettings.Zombies : null;
     }
 
-    private static void Play(string kind, AudioClip clip, float volume, float pitch, GameSettings.Setting part)
+    private static void Play(string kind, AudioClip clip, float volume, float pitch, GameSettings.Setting part, bool isShot = false)
     {
         // Real time, menus stop the other one
         if (instance == null || clip == null || (nextAllowed.TryGetValue(kind, out float next) && Time.unscaledTime < next)) return;
 
-        foreach (AudioSource voice in instance.voices)
-        {
-            if (voice.isPlaying) continue;
-            nextAllowed[kind] = Time.unscaledTime + (GAPS.TryGetValue(kind, out float gap) ? gap : SHORTEST_GAP);
-            voice.clip = clip;
-            voice.volume = volume * GameSettings.EffectLoudness(part);
-            voice.pitch = pitch;
-            voice.Play();
-            return;
-        }
+        AudioSource voice = isShot ? instance.voicesForShots[instance.nextShot++ % VOICES_FOR_SHOTS] : System.Array.Find(instance.voices, v => !v.isPlaying);
+        if (voice == null) return;
+        nextAllowed[kind] = Time.unscaledTime + (GAPS.TryGetValue(kind, out float gap) ? gap : SHORTEST_GAP);
+        voice.clip = clip;
+        voice.volume = volume * GameSettings.EffectLoudness(part);
+        voice.pitch = pitch;
+        voice.Play();
     }
 
     // Where somebody sees it. Doors and walls are made of pieces, and lie at the origin themselves.

@@ -76,7 +76,7 @@ public class BlastSquare : NetworkBehaviour
         if (isLit && enemy.agent != null)
         {
             enemy.agent.updatePosition = true;
-            enemy.agent.speed = walkSpeed;
+            enemy.Speed = enemy.agent.speed = walkSpeed;
             enemy.agent.acceleration = walkAcceleration;
         }
         isLit = false;
@@ -107,9 +107,9 @@ public class BlastSquare : NetworkBehaviour
     {
         if (isLit || !gameObject.activeInHierarchy) return;
         isLit = true;
-        walkSpeed = enemy.agent.speed;
+        walkSpeed = enemy.Speed;
         walkAcceleration = enemy.agent.acceleration;
-        enemy.agent.speed = Mathf.Max(CHARGE_SPEED, walkSpeed);
+        enemy.Speed = Mathf.Max(CHARGE_SPEED, walkSpeed);
         enemy.agent.acceleration = CHARGE_ACCELERATION;
         StartCoroutine(BurnDown());
     }
@@ -155,6 +155,7 @@ public class BlastSquare : NetworkBehaviour
     {
         NavMeshAgent agent = enemy.agent;
         agent.updatePosition = false;
+        enemy.Speed = 0f;
         agent.speed = 0f;
         agent.velocity = Vector3.zero;
 

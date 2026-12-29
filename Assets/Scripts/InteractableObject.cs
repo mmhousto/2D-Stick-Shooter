@@ -29,13 +29,17 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
 
     public virtual bool NeedsButton => true;
 
+    // True for what every player gets for themselves: used here, it is still there for the others
+    protected virtual bool IsForEachPlayer => false;
+
     protected virtual bool CanInteract() => true;
 
     public void Interact()
     {
         if (!Interactable) return;
         requested = true;
-        ActivateForEveryone();
+        if (IsForEachPlayer) UseAlone();
+        else ActivateForEveryone();
     }
 
     public void ActivateForEveryone()
@@ -46,7 +50,10 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
             Activate();
     }
 
-    // Runs on every peer
+    // Only on the machine of who uses it
+    protected virtual void UseAlone() => Activate();
+
+    // Runs on every peer, for what is there for each player only on theirs
     public void Activate()
     {
         if (activated) return;

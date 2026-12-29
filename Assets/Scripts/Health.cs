@@ -8,6 +8,8 @@ using UnityEngine.UI;
 public class Health : NetworkBehaviour
 {
     private const float CONTACT_INTERVAL = 0.5f;
+    // Of all the health a player can have
+    private const float LEVEL_UP_HEALS = 0.1f, AFTER_GETTING_UP = 0.5f;
 
     // Health of the player controlled on this machine
     public static Health Local { get; private set; }
@@ -142,7 +144,7 @@ public class Health : NetworkBehaviour
         if (healthBar == null) return;
 
         int armorLeft = playerArmor != null ? playerArmor.Amount : 0;
-        healthBar.maxValue = CurrentMaxHealth + armorLeft;
+        healthBar.maxValue = CurrentMaxHealth;
         healthBar.value = CurrentHealth;
         if (IsPlayer) ShowArmor(armorLeft);
 
@@ -150,7 +152,7 @@ public class Health : NetworkBehaviour
             healthBar.gameObject.SetActive(CurrentHealth > 0 && CurrentHealth < CurrentMaxHealth);
     }
 
-    // Goes on where the health ends
+    // Lies over the health, and covers all of the bar when it is full
     private void ShowArmor(int armorLeft)
     {
         if (armorPart == null)
@@ -161,8 +163,8 @@ public class Health : NetworkBehaviour
             armorPart.GetComponent<Image>().color = PlayerArmor.COLOR;
         }
         armorPart.gameObject.SetActive(armorLeft > 0);
-        armorPart.anchorMin = new Vector2(CurrentHealth / healthBar.maxValue, 0f);
-        armorPart.anchorMax = new Vector2((CurrentHealth + armorLeft) / healthBar.maxValue, 1f);
+        armorPart.anchorMin = Vector2.zero;
+        armorPart.anchorMax = new Vector2((float)armorLeft / PlayerArmor.MOST, 1f);
     }
 
     // For what the local player does or notices. Call once per hit, on the machine that detected it.
@@ -320,17 +322,26 @@ public class Health : NetworkBehaviour
     }
 
     // Server only in coop. Brings a dead player back where they died.
-    public void GetFullHP()
+    public void GetFullHP() => SetHealth(CurrentMaxHealth);
+
+    // Server only in coop, for a new level. Whoever is down gets up again, but with more than that: they would be down at once.
+    public void HealForLevelUp()
+    {
+        float part = IsDead ? AFTER_GETTING_UP : LEVEL_UP_HEALS;
+        SetHealth(Mathf.Min(CurrentMaxHealth, CurrentHealth + Mathf.CeilToInt(CurrentMaxHealth * part)));
+    }
+
+    private void SetHealth(int now)
     {
         if (!IsCoop)
         {
             int previous = soloHealth;
-            soloHealth = maxHealth;
+            soloHealth = now;
             OnHealthChanged(previous, soloHealth);
         }
         else if (IsServer)
         {
-            HealthAmount.Value = maxHealthAmount.Value;
+            HealthAmount.Value = now;
         }
     }
 

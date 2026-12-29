@@ -51,7 +51,7 @@ Two things to spend, and each buys something different:
 | **Scrap** | Zombies, props, clearing an area | What gets used up, and weapons | Yes |
 
 - **XP:** the next level costs almost twice as much as the last one today. Level 9 to 10 needs 17,000 XP, about 1,000 zombies or more. Endless gets a line of its own, for about one point in each area.
-- **A level up heals everybody and brings back who is down today.** Without the menu that would happen in the middle of a fight, for no reason that players see. In Endless a level up heals everybody who is still standing to full, and only a cleared lockdown brings people back. Health stations do not either.
+- **A level up heals everybody and brings back who is down today.** Without the menu that would happen in the middle of a fight, for no reason that players see. In Endless a level up heals everybody who is still standing by 10% of their health, and only a cleared lockdown brings people back. Health stations do not either. Ammo boxes and health stations work once for each player.
 - **Scrap is for everybody.** When one player picks it up, each gets the full amount, in a purse of their own. Nobody races for it.
 - Scrap flies to players who are close. About 60% comes from zombies, 25% from clearing an area and 15% from props. Props are a bonus, not a chore: whoever breaks every crate should not be far ahead.
 
@@ -181,7 +181,7 @@ Each one can be played:
 |---|---|---|
 | Ammo | 30 | One box for all weapons |
 | Health | 40 | Heals the player to full |
-| Armor | 50 | 50 more, up to 100. Takes the damage first, shown in blue behind the health, in the same bar |
+| Armor | 50 | 50 more, up to 100. Takes the damage first, shown in blue over the health. At 100 it covers the whole bar |
 | Other upgrades | 20, then 40, 60... | New ones on the right. Starts at 20 again in the next area |
 
 All prices go up by a fifth of these every five areas.

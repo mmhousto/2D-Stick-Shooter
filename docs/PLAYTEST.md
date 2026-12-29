@@ -169,6 +169,7 @@ With two machines first, then with four. At least one player should not be the h
 - [ ] Zombies scale with the team, and nobody waits for the others for long
 - [ ] The lockdown brings in who is still shopping or far away, and closes their shop
 - [ ] Who is down comes back after the lockdown, and not after a level up
+- [ ] Each player can use every ammo box and health station once, also when another one already did
 - [ ] Everybody gets their own weapon from a chest, and all of the scrap
 - [ ] The mantrap works with players on both sides
 - [ ] **Two doors:** a player who is not the host can choose
@@ -184,6 +185,8 @@ With two machines first, then with four. At least one player should not be the h
 
 - [ ] A whole run with only a controller, with the shop and the two doors
 - [ ] Prompts show the right button after switching between keyboard and controller
+- [ ] Nobody walks, jumps or shoots while paused
+- [ ] The lists of sessions and players in the menu look right, also with more sessions than fit
 - [ ] Text size and **Reduce Flashes** also work for trains, consoles and the shop
 - [ ] No drop in frames in the biggest lockdown, also with four players
 - [ ] The Web build: the same, with one full run
@@ -195,7 +198,14 @@ With two machines first, then with four. At least one player should not be the h
 - [ ] Level 4: trains, pipes, and both dark rooms with their fuse boxes
 - [ ] Level 5: turrets, lasers and the plates
 - [ ] Level 6: water, cables, cranes and the bridge
-- [ ] Level 7: zombies on the flat car walk against the wind, and none are at the wall before you come
+- [ ] Level 6: zombies walk into and out of the water at every side, slower inside, and never slide along it
+- [ ] Level 7: the wind slows zombies down, and none are stuck at the top of the screen
+- [ ] Level 7: a side door pulls zombies out through itself, the one at the bottom too
+- [ ] Zombies of the next room appear just before you walk in, not while you are behind its wall
+- [ ] Beds, seats, shelves and tables are as big as they look, also those that stand upright
+- [ ] What casts a shadow cannot be jumped over, and the other way round
+- [ ] Jumping on a zombie does not change its height. Write down which zombie and level if it does
+- [ ] Two fast weapons at once: the music and the other sounds go on
 - [ ] Level 9 and 10: the lights and the guns, also in the lockdown of the yard
 - [ ] Level 8: the storms, their sound and the shelters. The code of the storm changed for Endless
 

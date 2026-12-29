@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Air that carries everybody along: out through an open side door, or against you where the train has no roof.
-// Players and enemies ask what it does to them and add it to how they walk.
+// Players and enemies ask what it does to them.
 public class Draft : MonoBehaviour
 {
     // Tiles per second towards an opening, close to it and far away. Players walk 5, so they can always get away.
     private const float NEAR = 4.2f, FAR = 1.8f;
     private const float FAR_AWAY = 16f;
-    // They do not hold on to anything
-    private const float ENEMIES = 1.9f;
+    // How much more it pulls zombies, they do not hold on to anything
+    public const float ENEMIES = 1.9f;
     // How far something that stops the wind shelters who is behind it
     private const float SHELTER = 4f;
 
@@ -57,22 +57,34 @@ public class Draft : MonoBehaviour
             if (air.Look != null) air.Look.color = Color.clear;
     }
 
-    // In tiles per second. Wind without an opening never does more than mostWind.
-    public static Vector2 At(Vector2 position, Collider2D body, bool isEnemy, float mostWind = float.MaxValue)
+    // Everything that carries a player, in tiles per second
+    public static Vector2 At(Vector2 position, Collider2D body) => WindAt(position, body) + PullAt(position);
+
+    // What blows the same everywhere, but not behind something that stops it
+    public static Vector2 WindAt(Vector2 position, Collider2D body)
     {
         Vector2 sum = Vector2.zero;
         foreach (Draft draft in blowing)
-            if (draft.area.Contains(position)) sum += draft.opening.width > 0f ? draft.TowardsOpening(position, isEnemy) : mostWind > 0f ? Vector2.ClampMagnitude(draft.Wind(position, body), mostWind) : Vector2.zero;
+            if (draft.opening.width <= 0f && draft.area.Contains(position)) sum += draft.Wind(position, body);
         return sum;
     }
 
-    private Vector2 TowardsOpening(Vector2 position, bool isEnemy)
+    // Towards an open side door
+    public static Vector2 PullAt(Vector2 position)
+    {
+        Vector2 sum = Vector2.zero;
+        foreach (Draft draft in blowing)
+            if (draft.opening.width > 0f && draft.area.Contains(position)) sum += draft.TowardsOpening(position);
+        return sum;
+    }
+
+    private Vector2 TowardsOpening(Vector2 position)
     {
         // The closest part of it, so nobody is dragged along it
         Vector2 way = new Vector2(Mathf.Clamp(position.x, opening.xMin + 0.6f, opening.xMax - 0.6f), opening.center.y) - position;
         float distance = way.magnitude;
         if (distance < 0.1f) return Vector2.zero;
-        return way / distance * (Mathf.Lerp(NEAR, FAR, distance / FAR_AWAY) * (isEnemy ? ENEMIES : 1f));
+        return way / distance * Mathf.Lerp(NEAR, FAR, distance / FAR_AWAY);
     }
 
     private Vector2 Wind(Vector2 position, Collider2D body)

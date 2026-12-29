@@ -121,7 +121,8 @@ public class EnemyPool : NetworkBehaviour
     {
         EnemyAI enemy = Instantiate(prefab);
         enemy.sourcePrefab = prefab;
-        enemy.agent.speed = enemyPrefab.GetComponent<UnityEngine.AI.NavMeshAgent>().speed * prefab.data.speed;
+        enemy.Speed = enemyPrefab.GetComponent<UnityEngine.AI.NavMeshAgent>().speed * prefab.data.speed;
+        enemy.agent.speed = enemy.Speed;
         return enemy;
     }
 

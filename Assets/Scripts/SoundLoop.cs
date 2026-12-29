@@ -33,6 +33,7 @@ public class SoundLoop : MonoBehaviour
         loop.source = place.AddComponent<AudioSource>();
         loop.source.playOnAwake = false;
         loop.source.loop = true;
+        loop.source.priority = Sounds.PRIORITY_OF_LOOPS;
         loop.source.volume = 0f;
         loop.source.clip = Sounds.Find(name);
         // Two of the same next to each other

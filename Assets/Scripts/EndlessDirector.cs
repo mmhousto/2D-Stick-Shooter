@@ -1487,7 +1487,7 @@ public class EndlessDirector : NetworkBehaviour
         if (RunProgress.Level <= shownLevel) return;
         shownLevel = RunProgress.Level;
         Sounds.PlayHere("upgrade", 0.7f);
-        ObjectiveDisplay.ShowMessage($"LEVEL {shownLevel}: full health and a point.\nSpend it in a safe room.", LEVEL_UP_SECONDS);
+        ObjectiveDisplay.ShowMessage($"LEVEL {shownLevel}: 10% health and a point.\nSpend it in a safe room.", LEVEL_UP_SECONDS);
     }
 
     private void ShowPanel()

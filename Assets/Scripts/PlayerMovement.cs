@@ -24,6 +24,9 @@ public class PlayerMovement : NetworkBehaviour
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
 
+    // The pause menu does not stop a coop game, but whoever has it open stands still
+    private Vector2 Walking => PauseManager.isPaused ? Vector2.zero : _playerInput.move;
+
     public override void OnNetworkSpawn()
     {
         // Remote players are moved by NetworkTransform, local physics must not fight it
@@ -71,18 +74,18 @@ public class PlayerMovement : NetworkBehaviour
         if (_playerInput.isAutoMoving == false)
         {
             // Nobody runs through water
-            _rb.linearVelocity = _playerInput.move * moveSpeed * Water.SpeedAt(transform.position);
+            _rb.linearVelocity = Walking * moveSpeed * Water.SpeedAt(transform.position);
 
             if (_rb.linearVelocity.x > MAX_VELOCITY) _rb.linearVelocity = new Vector2(MAX_VELOCITY, _rb.linearVelocity.y);
             if (_rb.linearVelocity.x < -MAX_VELOCITY) _rb.linearVelocity = new Vector2(-MAX_VELOCITY, _rb.linearVelocity.y);
             if (_rb.linearVelocity.y > MAX_VELOCITY) _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, MAX_VELOCITY);
             if (_rb.linearVelocity.y < -MAX_VELOCITY) _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, -MAX_VELOCITY);
 
-            if (_playerInput.move == Vector2.zero) _rb.linearVelocity = Vector2.zero;
-            if (_playerInput.move.x == 0) _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y);
-            if (_playerInput.move.y == 0) _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, 0);
+            if (Walking == Vector2.zero) _rb.linearVelocity = Vector2.zero;
+            if (Walking.x == 0) _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y);
+            if (Walking.y == 0) _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, 0);
             // Also who stands still is carried along
-            _rb.linearVelocity += Draft.At(transform.position, _body, false);
+            _rb.linearVelocity += Draft.At(transform.position, _body);
         }
     }
 
@@ -101,7 +104,7 @@ public class PlayerMovement : NetworkBehaviour
 
     private void Jump()
     {
-        if(_playerInput.isJumping && !isJumping)
+        if(_playerInput.isJumping && !isJumping && !PauseManager.isPaused)
         {
             StartJump();
         }
@@ -128,8 +131,8 @@ public class PlayerMovement : NetworkBehaviour
             // Calculate the z position based on the elapsed time for the jump ascent
             float jumpProgress = elapsedTime / jumpDuration;
             float zPosition = Mathf.Lerp(initialZPosition, -jumpForce, jumpProgress);
-            Vector3 start = new Vector3(transform.position.x + _playerInput.move.x / 750, transform.position.y + _playerInput.move.y / 750, zPosition);
-            Vector3 end = new Vector3(transform.position.x + _playerInput.move.x/750, transform.position.y + _playerInput.move.y/750, zPosition);
+            Vector3 start = new Vector3(transform.position.x + Walking.x / 750, transform.position.y + Walking.y / 750, zPosition);
+            Vector3 end = new Vector3(transform.position.x + Walking.x/750, transform.position.y + Walking.y/750, zPosition);
             transform.position = Vector3.Lerp(start, end, jumpProgress);
         }
         else if (elapsedTime < jumpDuration * 2)
@@ -138,8 +141,8 @@ public class PlayerMovement : NetworkBehaviour
             // Calculate the z position based on the elapsed time for the jump descent
             float fallProgress = (elapsedTime - jumpDuration) / jumpDuration;
             float zPosition = Mathf.Lerp(-jumpForce, initialZPosition, fallProgress);
-            Vector3 start = new Vector3(transform.position.x + _playerInput.move.x / 750, transform.position.y + _playerInput.move.y / 750, zPosition);
-            Vector3 end = new Vector3(transform.position.x + _playerInput.move.x / 750, transform.position.y + _playerInput.move.y / 750, zPosition);
+            Vector3 start = new Vector3(transform.position.x + Walking.x / 750, transform.position.y + Walking.y / 750, zPosition);
+            Vector3 end = new Vector3(transform.position.x + Walking.x / 750, transform.position.y + Walking.y / 750, zPosition);
             transform.position = Vector3.Lerp(start, end, fallProgress);
         }
         else

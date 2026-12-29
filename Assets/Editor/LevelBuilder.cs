@@ -180,6 +180,7 @@ public static partial class LevelBuilder
         private Material lit;
         private Material unlit;
         private int order;
+        private readonly Dictionary<string, Rect> solidParts = new Dictionary<string, Rect>();
 
         public Run(LevelDefinition level)
         {
@@ -352,8 +353,8 @@ public static partial class LevelBuilder
                 .GroupBy(c => cuts.Count(cut => c.X >= cut.X)).SelectMany(part => LevelLayout.Cover(part.ToList()));
         }
 
-        // Walls, doors, pillars and cabinets block light. Crates, barrels and machines never do, so they do not hide
-        // what is behind them. Never casts a shadow on the object itself, that would make its picture black.
+        // Everything nobody can jump over blocks light, so players see what they can jump over. Boxes and barrels that break
+        // never do, they would hide what is behind them. Never casts a shadow on the object itself, that would make its picture black.
         private static void CastShadow(GameObject target, Vector2 size)
         {
             ShadowCaster2D caster = target.GetComponent<ShadowCaster2D>();
@@ -551,14 +552,20 @@ public static partial class LevelBuilder
         // One object, so moving it in the scene moves everything. The crates inside do the work, one per tile.
         private GameObject PlaceFurniture(string name, List<LevelLayout.Cell> cells, string letters, string picture)
         {
-            GameObject furniture = Picture(name, Center(cells), Picture(level.PictureAt(cells[0], picture)), 0);
+            Sprite look = Picture(level.PictureAt(cells[0], picture));
+            GameObject furniture = Picture(name, Center(cells), look, 0);
+            // Side by side the way it is drawn, and no bigger than that. They turn together with it.
+            Rect solid = SolidPart(look);
+            int part = 0;
             foreach (LevelLayout.Cell cell in cells)
             {
                 GameObject crate = Place(cratePrefab, "Collider", cell);
                 HidePictures(crate);
-                crate.transform.position = WorldOf(cell);
-                crate.transform.SetParent(furniture.transform, true);
+                crate.transform.SetParent(furniture.transform, false);
+                crate.transform.localPosition = new Vector3(solid.xMin + solid.width * (part + 0.5f) / cells.Count, solid.center.y);
+                crate.transform.localScale = new Vector3(solid.width / cells.Count, solid.height, 1f);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(crate.transform);
+                part++;
             }
 
             // In a column they are turned, so the arrows on low crates point forward, to the right
@@ -568,6 +575,35 @@ public static partial class LevelBuilder
             furniture.transform.position += Offset(placement);
             furniture.transform.rotation = Quaternion.Euler(0f, 0f, (vertical ? -90f : 0f) + (placement.Turned ? 180f : 0f));
             return furniture;
+        }
+
+        // What there is to bump into, in tiles from the middle of the picture. The soft shadow around it does not count.
+        private Rect SolidPart(Sprite picture)
+        {
+            string path = AssetDatabase.GetAssetPath(picture);
+            if (solidParts.TryGetValue(path, out Rect known)) return known;
+
+            // The imported one cannot be read
+            Texture2D pixels = new Texture2D(2, 2);
+            pixels.LoadImage(File.ReadAllBytes(path));
+            Color32[] colors = pixels.GetPixels32();
+            int left = pixels.width, right = -1, bottom = pixels.height, top = -1;
+            for (int i = 0; i < colors.Length; i++)
+            {
+                if (colors[i].a < 128) continue;
+                int x = i % pixels.width, y = i / pixels.width;
+                left = Mathf.Min(left, x);
+                right = Mathf.Max(right, x);
+                bottom = Mathf.Min(bottom, y);
+                top = Mathf.Max(top, y);
+            }
+            Vector2 tile = new Vector2(pixels.width / picture.bounds.size.x, pixels.height / picture.bounds.size.y);
+            Vector2 middle = new Vector2(pixels.width, pixels.height) / 2f;
+            Rect solid = right < 0 ? new Rect(picture.bounds.min, picture.bounds.size)
+                : Rect.MinMaxRect((left - middle.x) / tile.x, (bottom - middle.y) / tile.y, (right + 1 - middle.x) / tile.x, (top + 1 - middle.y) / tile.y);
+            Object.DestroyImmediate(pixels);
+            solidParts.Add(path, solid);
+            return solid;
         }
 
         private static Vector3 Offset(LevelDefinition.Placement placement)
@@ -581,9 +617,9 @@ public static partial class LevelBuilder
             string[] pods = { "PodBroken", "PodCracked", "PodBroken", "PodSealed", "PodBroken", "PodCracked" };
             int next = 0;
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Pod))
-                Glow(PlaceMachine("Containment Pod", group, pods[next++ % pods.Length]), PodColor, 2.5f);
+                Glow(PlaceTall("Containment Pod", group, pods[next++ % pods.Length]), PodColor, 2.5f);
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Generator))
-                Glow(PlaceMachine("Generator", group, "Generator"), SwitchColor, 3f);
+                Glow(PlaceTall("Generator", group, "Generator"), SwitchColor, 3f);
 
             PlaceCover("Pillar", LevelLayout.Pillar);
             PlaceCover("MedicalCabinet", LevelLayout.MedicalCabinet);
@@ -594,13 +630,23 @@ public static partial class LevelBuilder
         private void PlaceCover(string picture, char letter)
         {
             foreach (List<LevelLayout.Cell> group in layout.Groups(letter))
-                CastShadow(PlaceMachine(picture, group, picture), Size(group));
+                PlaceTall(picture, group, picture);
+        }
+
+        private GameObject PlaceTall(string name, List<LevelLayout.Cell> cells, string picture)
+        {
+            GameObject machine = PlaceMachine(name, cells, picture);
+            CastShadow(machine, Size(cells));
+            return machine;
         }
 
         private GameObject PlaceMachine(string name, List<LevelLayout.Cell> cells, string picture)
         {
             GameObject machine = Picture(name, Center(cells) + Offset(level.PlacementOf(cells[0])), Picture(picture), 0);
-            machine.AddComponent<BoxCollider2D>().size = Size(cells);
+            BoxCollider2D box = machine.AddComponent<BoxCollider2D>();
+            Rect solid = SolidPart(machine.GetComponent<SpriteRenderer>().sprite);
+            box.size = solid.size;
+            box.offset = solid.center;
             BlockEnemies(machine);
             return machine;
         }
@@ -658,6 +704,7 @@ public static partial class LevelBuilder
                 // Drawn driving to the right
                 BoxCollider2D box = car.GetComponent<BoxCollider2D>();
                 box.size = new Vector2(4f, 2f);
+                CastShadow(car, box.size);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(box);
                 Vector2 size = Size(cells);
                 if (size.y > size.x) car.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
@@ -689,6 +736,7 @@ public static partial class LevelBuilder
                 Transform bar = nest.GetComponentInChildren<Canvas>(true).transform;
                 bar.position = center + Vector3.up * 1.2f;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(bar);
+                CastShadow(nest, box.size);
                 Glow(nest, NestColor, 4f);
 
                 // The part that moves is apart from the collider
@@ -734,6 +782,7 @@ public static partial class LevelBuilder
                 GameObject body = Picture("Body", logic.transform.position, Picture("Dumpster"), 0);
                 body.transform.SetParent(logic.transform, true);
                 body.AddComponent<BoxCollider2D>().size = size;
+                CastShadow(body, size);
                 BlockEnemies(body);
                 logic.body = body.AddComponent<Rigidbody2D>();
                 logic.body.bodyType = RigidbodyType2D.Kinematic;
@@ -746,6 +795,7 @@ public static partial class LevelBuilder
             {
                 GameObject lamp = Picture(LampName, PlaceOf(cell), Picture("StreetLamp"), 0);
                 lamp.AddComponent<BoxCollider2D>().size = Vector2.one * 0.6f;
+                CastShadow(lamp, Vector2.one * 0.6f);
                 BlockEnemies(lamp);
                 Glow(lamp, LampColor, 8f);
             }
@@ -833,6 +883,7 @@ public static partial class LevelBuilder
             {
                 GameObject pipe = Picture("Steam Pipe", WorldOf(cell), Picture("SteamPipe"), 0);
                 pipe.AddComponent<BoxCollider2D>().size = Vector2.one;
+                CastShadow(pipe, Vector2.one);
                 BlockEnemies(pipe);
                 Glow(pipe, SteamColor);
 
@@ -1054,7 +1105,7 @@ public static partial class LevelBuilder
             List<Turret> turrets = new List<Turret>();
             foreach (List<LevelLayout.Cell> cells in layout.Groups(LevelLayout.Turret))
             {
-                GameObject turret = PlaceMachine("Turret", cells, "TurretBase");
+                GameObject turret = PlaceTall("Turret", cells, "TurretBase");
                 Glow(turret, HostileColor, 3f);
                 Turret logic = turret.AddComponent<Turret>();
                 logic.eye = turret.GetComponent<Light2D>();
@@ -1091,6 +1142,7 @@ public static partial class LevelBuilder
         {
             GameObject lamp = Picture("Searchlight", PlaceOf(light.Lamp), Picture("SearchLamp"), 0);
             lamp.AddComponent<BoxCollider2D>().size = Vector2.one;
+            CastShadow(lamp, Vector2.one);
             BlockEnemies(lamp);
 
             // Over the floor and what stands on it, below nobody
@@ -1179,6 +1231,7 @@ public static partial class LevelBuilder
             {
                 GameObject post = Picture("Torn Cable", PlaceOf(cell), Picture("TornCable"), 1);
                 post.AddComponent<BoxCollider2D>().size = Vector2.one * 0.9f;
+                CastShadow(post, Vector2.one * 0.9f);
                 BlockEnemies(post);
                 Glow(post, CableColor, 2.5f);
                 TornCable cable = post.AddComponent<TornCable>();
@@ -1268,6 +1321,7 @@ public static partial class LevelBuilder
                 body.transform.position = crane.transform.position;
                 body.transform.SetParent(crane.transform, true);
                 body.AddComponent<BoxCollider2D>().size = Vector2.one * 0.9f;
+                CastShadow(body, Vector2.one * 0.9f);
                 BlockEnemies(body);
 
                 GameObject mark = Picture("Drop Zone", center, Picture("DropZone"), -2);
@@ -1482,6 +1536,7 @@ public static partial class LevelBuilder
 
                 GameObject body = Picture("Coupling", WorldOf(cell), Picture("Coupling"), 0);
                 body.AddComponent<BoxCollider2D>().size = Vector2.one;
+                CastShadow(body, Vector2.one);
                 BlockEnemies(body);
                 Glow(body, CouplingColor, 2.5f);
 

@@ -2,7 +2,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 // Armor of a player, bought in Endless. It takes the damage first and does not come back by itself.
-// Shown in blue behind the health, in the same bar.
+// Shown in blue over the health, in the same bar.
 // Enemies have plates instead, see Armor. Like Health, the server owns the value in coop, and solo uses a local one.
 public class PlayerArmor : NetworkBehaviour
 {

@@ -64,6 +64,7 @@ public class AudioManager : MonoBehaviour
             source.clip = null;
             source.playOnAwake = false;
             source.loop = true;
+            source.priority = Sounds.PRIORITY_OF_MUSIC;
             source.volume = 0f;
         }
         SceneManager.sceneLoaded += OnSceneLoaded;

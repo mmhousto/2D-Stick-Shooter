@@ -4,6 +4,7 @@ using System;
 public static class StoryLevels
 {
     private static readonly string[] SCENES = { "Lab", "Quarantine", "Streets", "Subway", "CureFacility", "Harbor", "Maglev", "ExclusionZone", "Blockade", "GovernmentLab" };
+    private static readonly string[] NAMES = { "Lab", "Quarantine", "Streets", "Subway", "Cure Facility", "Harbor", "Maglev", "Exclusion Zone", "Blockade", "Government Lab" };
     private static readonly string[] ENDINGS =
     {
         "The blast door shuts behind you. The Lab is quiet again.\nThe tunnel out comes up under the city hospital.",
@@ -84,6 +85,13 @@ public static class StoryLevels
     {
         int index = Array.IndexOf(SCENES, scene);
         return index >= 0 && index + 1 < SCENES.Length ? SCENES[index + 1] : null;
+    }
+
+    // Its number and name. Null in scenes that are not part of the story.
+    public static string NameOf(string scene)
+    {
+        int index = Array.IndexOf(SCENES, scene);
+        return index >= 0 ? $"{index + 1} - {NAMES[index]}" : null;
     }
 
     // The ending of the story comes after it, see StoryEnding

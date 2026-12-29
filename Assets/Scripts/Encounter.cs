@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-// The enemies of one room. They appear once, when a player comes close to the room.
+// The enemies of one room. They appear once, just before a player walks in. Not for who is only on the other side of a wall:
+// they would be there far too early, and walk into the traps of their room.
 public class Encounter : MonoBehaviour
 {
     [Serializable]
@@ -21,11 +22,16 @@ public class Encounter : MonoBehaviour
     private const int FEWEST = 3;
     private const float PER_EXTRA_PLAYER = 0.5f;
 
+    private static readonly Vector2[] STEPS = { Vector2.up, Vector2.right, Vector2.down, Vector2.left };
+    // Shared, only one looks at a time
+    private static readonly Queue<(Vector2 place, int steps)> toVisit = new Queue<(Vector2, int)>();
+    private static readonly HashSet<Vector2> visited = new HashSet<Vector2>();
+
     // Those whose enemies have not appeared yet
     private static readonly List<Encounter> waiting = new List<Encounter>();
 
     public Rect room;
-    [Tooltip("How close a player has to come, in tiles")]
+    [Tooltip("How far a player still has to walk to get in, in tiles")]
     public float margin = 3f;
     public Spawn[] spawns = new Spawn[0];
     [Tooltip("Fewer of them appear while this many are around already")]
@@ -74,7 +80,7 @@ public class Encounter : MonoBehaviour
 
         foreach (Health player in Health.Players)
         {
-            if (player.IsDead || !IsNear(player.transform.position)) continue;
+            if (player.IsDead || !IsNear(player.transform.position) || !CanWalkIn(player.transform.position)) continue;
             Appear();
             return;
         }
@@ -90,6 +96,31 @@ public class Encounter : MonoBehaviour
     {
         return position.x > room.xMin - margin && position.x < room.xMax + margin
             && position.y > room.yMin - margin && position.y < room.yMax + margin;
+    }
+
+    // Tile by tile from the player, around walls and through doors that are open
+    private bool CanWalkIn(Vector2 from)
+    {
+        toVisit.Clear();
+        visited.Clear();
+        toVisit.Enqueue((from, 0));
+        visited.Add(from);
+        while (toVisit.Count > 0)
+        {
+            (Vector2 place, int steps) = toVisit.Dequeue();
+            if (room.Contains(place)) return true;
+            if (steps >= margin) continue;
+            foreach (Vector2 step in STEPS)
+            {
+                Vector2 next = place + step;
+                if (!visited.Contains(next) && Shot.IsFree(place, next))
+                {
+                    visited.Add(next);
+                    toVisit.Enqueue((next, steps + 1));
+                }
+            }
+        }
+        return false;
     }
 
     private void SpawnAll()

@@ -24,8 +24,7 @@ public class TeamDisplay : MonoBehaviour
     {
         public GameObject root;
         public TextMeshProUGUI name;
-        // The first one is as long as both together, and blue
-        public Image together, health, slowMo;
+        public Image health, armor, slowMo;
         public Health player;
         public PlayerManager manager;
         public SlowMo slowMotion;
@@ -83,10 +82,9 @@ public class TeamDisplay : MonoBehaviour
         string text = row.manager.DisplayName + (isDead ? " - DOWN" : row.player == Health.Local ? " (you)" : "");
         if (row.name.text != text) row.name.text = text;
         row.name.color = isDead ? MenuUI.RED : Color.white;
-        // The armor goes on where the health ends, in the same bar
-        float full = Mathf.Max(1, row.player.CurrentMaxHealth + row.protection.Amount);
-        Fill(row.together, Mathf.Clamp01((row.player.CurrentHealth + row.protection.Amount) / full));
-        Fill(row.health, Mathf.Clamp01(row.player.CurrentHealth / full));
+        Fill(row.health, row.player.PartLeft);
+        // Over the health, in the same bar
+        Fill(row.armor, isDead ? 0f : (float)row.protection.Amount / PlayerArmor.MOST);
         Fill(row.slowMo, row.slowMotion.PartLeft);
     }
 
@@ -116,8 +114,8 @@ public class TeamDisplay : MonoBehaviour
         {
             root = background.gameObject,
             name = label,
-            together = AddBar(background.transform, -32f, 14f, PlayerArmor.COLOR, HEALTH_LOST),
-            health = AddImage(background.transform, -32f, 14f, HEALTH),
+            health = AddBar(background.transform, -32f, 14f, HEALTH, HEALTH_LOST),
+            armor = AddImage(background.transform, -32f, 14f, PlayerArmor.COLOR),
             slowMo = AddBar(background.transform, -50f, 8f, SLOWMO, SLOWMO_USED)
         };
     }

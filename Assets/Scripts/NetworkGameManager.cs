@@ -121,7 +121,7 @@ public class NetworkGameManager : NetworkBehaviour
         if (isEndless)
         {
             foreach (Health player in Health.Players)
-                if (!player.IsDead) player.GetFullHP();
+                if (!player.IsDead) player.HealForLevelUp();
             return;
         }
 
@@ -131,19 +131,19 @@ public class NetworkGameManager : NetworkBehaviour
         }
         else if (Health.Local != null)
         {
-            Health.Local.GetFullHP();
+            Health.Local.HealForLevelUp();
             UpgradeManager.OfferUpgrade();
         }
     }
 
-    // Server: heals everyone, which respawns the dead, and holds the game until each player picked an upgrade
+    // Server: heals everyone a little, which respawns the dead, and holds the game until each player picked an upgrade
     private void LevelUpTeam()
     {
         foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
         {
             if (client.PlayerObject == null || !client.PlayerObject.IsSpawned) continue;
 
-            client.PlayerObject.GetComponent<Health>().GetFullHP();
+            client.PlayerObject.GetComponent<Health>().HealForLevelUp();
             pendingUpgrades.TryGetValue(client.ClientId, out int owed);
             pendingUpgrades[client.ClientId] = owed + 1;
             OfferUpgradeRpc(RpcTarget.Single(client.ClientId, RpcTargetUse.Temp));
@@ -221,6 +221,7 @@ public class NetworkGameManager : NetworkBehaviour
         isGameOver = true;
         List<(string, string)> more = new List<(string, string)> { ("Team level", RunProgress.Level.ToString()) };
         if (EndlessDirector.Instance != null) more.Insert(0, ("Areas cleared", EndlessDirector.Instance.AreasCleared.ToString()));
+        else if (StoryLevels.NameOf(LevelName) is string level) more.Insert(0, ("Story level", level));
         EndScreen.Show(new EndScreen.Content
         {
             title = "GAME OVER",
@@ -304,6 +305,22 @@ public class NetworkGameManager : NetworkBehaviour
             if ((interactable.transform.position - position).sqrMagnitude < 0.01f)
                 interactable.Activate();
         }
+    }
+
+    // Everybody can use a health station once. The server decides who is healed, and tells only them that theirs is used.
+    [Rpc(SendTo.Server)]
+    public void UseHealthStationRpc(Vector3 position, RpcParams rpcParams = default)
+    {
+        HealthStation station = HealthStation.At(position);
+        NetworkObject player = NetworkManager.SpawnManager.GetPlayerNetworkObject(rpcParams.Receive.SenderClientId);
+        if (station != null && player != null) station.Heal(player.GetComponent<Health>());
+    }
+
+    [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+    public void HealthStationUsedRpc(Vector3 position, RpcParams rpcParams)
+    {
+        HealthStation station = HealthStation.At(position);
+        if (station != null) station.Activate();
     }
 
     // Call on the machine that detected the hit

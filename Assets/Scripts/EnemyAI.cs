@@ -12,6 +12,8 @@ public class EnemyAI : MonoBehaviour
     private const float KNOCKBACK_SECONDS = 0.15f;
     // The most that wind takes from its own speed. It blows faster than they walk, and would hold them at a wall.
     private const float LOST_TO_THE_WIND = 0.3f;
+    // Half of a zombie, a bit less so it fits through a doorway
+    private const float HALF = 0.35f;
     // How long a noise in the dark keeps it interested
     private const float ALERT_SECONDS = 4f;
     // The size of its trigger
@@ -52,10 +54,14 @@ public class EnemyAI : MonoBehaviour
     private float alertUntil;
     private float nextGrowl;
     private bool hasLostPlayer;
+    private bool isPulled;
     private int lifeInTheDark = -1;
     private Coroutine flash;
     private Collider2D body;
     private SpriteRenderer markingRenderer;
+
+    // How fast it walks on dry land without wind. Set this one and not the one of its agent, water and wind change that.
+    public float Speed { get; set; }
 
     // Knows where a player is and goes there
     public bool IsFollowing => canFollow && player != null;
@@ -66,6 +72,7 @@ public class EnemyAI : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        Speed = agent.speed;
         agent.updateRotation = false;
         agent.updateUpAxis = false;
         if (!HasControl) agent.enabled = false;
@@ -104,6 +111,7 @@ public class EnemyAI : MonoBehaviour
         Lives++;
         GivesXP = true;
         hasLostPlayer = false;
+        isPulled = false;
         // The next room of an area does not know about anybody yet
         if (EndlessDirector.Instance != null) canFollow = false;
         flash = null;
@@ -154,7 +162,7 @@ public class EnemyAI : MonoBehaviour
             if (player != null) LookInTheDark();
         }
 
-        if (!agent.isOnNavMesh) return;
+        if (IsPulledOut() || !agent.isOnNavMesh) return;
 
         // Enemies are reused, and it may have been killed while it was knocked back
         if (agent.isStopped && Time.time > stoppedUntil) agent.isStopped = false;
@@ -166,12 +174,49 @@ public class EnemyAI : MonoBehaviour
             agent.SetDestination((Vector2)player.position);
         }
 
-        // On top of where it wants to go. Wind does not carry away who waits, they would be at the wall before anybody comes.
-        Vector2 push = Draft.At(transform.position, body, true, IsFollowing ? agent.speed * LOST_TO_THE_WIND : 0f);
-        // Water takes back a part of each step. Its speed belongs to whoever set it, and setting its velocity can keep it from starting to walk.
-        float wading = Water.SpeedAt(transform.position, true);
-        if (wading < 1f) push -= (Vector2)agent.velocity * (1f - wading);
-        if (push != Vector2.zero) agent.Move(push * Time.deltaTime);
+        // Only by how fast it walks. Moving the agent by hand on top of that sends it to the top of the room, its surface is a turned one.
+        agent.speed = Speed * Water.SpeedAt(transform.position, true) * PartLeftByWind();
+    }
+
+    // Slower against it and faster with it. Who waits is not carried away, they would be at the wall before anybody comes.
+    private float PartLeftByWind()
+    {
+        Vector2 way = agent.desiredVelocity;
+        if (Speed <= 0f || way == Vector2.zero) return 1f;
+        Vector2 wind = Vector2.ClampMagnitude(Draft.WindAt(transform.position, body), Speed * LOST_TO_THE_WIND);
+        return 1f + Vector2.Dot(way.normalized, wind) / Speed;
+    }
+
+    // An open side door takes it off its feet: straight there, without looking for a way. It walks again once that is shut.
+    private bool IsPulledOut()
+    {
+        // Bosses do not walk, and who is left behind with a part of the train neither
+        if (!agent.enabled && !isPulled) return false;
+        Vector2 pull = Draft.PullAt(transform.position) * Draft.ENEMIES;
+        if (pull == Vector2.zero)
+        {
+            if (isPulled) agent.enabled = true;
+            isPulled = false;
+            return false;
+        }
+
+        // Its agent would hold it back
+        isPulled = true;
+        agent.enabled = false;
+        // One after the other, so it slides along what is in the way
+        Slide(new Vector2(pull.x, 0f) * Time.deltaTime);
+        Slide(new Vector2(0f, pull.y) * Time.deltaTime);
+        return true;
+    }
+
+    private void Slide(Vector2 step)
+    {
+        Vector2 from = transform.position;
+        Vector2 side = new Vector2(step.y, step.x).normalized * HALF;
+        Vector2 reach = step + step.normalized * HALF;
+        // With both of its corners, the middle alone would get into walls
+        if (step == Vector2.zero || !Shot.IsFree(from + side, from + side + reach, body) || !Shot.IsFree(from - side, from - side + reach, body)) return;
+        transform.position = from + step;
     }
 
     // After the navigation moved it. That one also knows heights, and could leave it on another one than everybody else:
