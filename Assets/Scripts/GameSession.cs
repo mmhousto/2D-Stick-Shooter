@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Services.Authentication;
@@ -12,6 +13,9 @@ using UnityEngine.SceneManagement;
 public static class GameSession
 {
     private const int LEAVE_TIMEOUT_MS = 5000;
+    private const string READY = "ready";
+    // Where the lobby package puts it
+    private const string NAME = "w_PlayerName";
 
     private static bool leaving;
 
@@ -26,6 +30,47 @@ public static class GameSession
 
     public static bool IsInRoom => CurrentSessions().Count > 0;
 
+    // Null outside of a room
+    public static ISession Current => CurrentSessions().FirstOrDefault();
+
+    public static string NameOf(IReadOnlyPlayer player) => ValueOf(player, NAME) ?? "Unknown";
+    public static bool IsReady(IReadOnlyPlayer player) => ValueOf(player, READY) == bool.TrueString;
+    public static bool AmReady => IsReady(Current?.CurrentPlayer);
+    public static bool IsEverybodyReady => Current is ISession session && session.Players.Count > 0 && session.Players.All(IsReady);
+
+    private static string ValueOf(IReadOnlyPlayer player, string key)
+    {
+        return player != null && player.Properties.TryGetValue(key, out PlayerProperty property) ? property?.Value : null;
+    }
+
+    // Everybody in the room sees it. Gone after leaving, so nobody is ready in the next room.
+    public static async Task SetReadyAsync(bool isReady)
+    {
+        ISession session = Current;
+        if (session?.CurrentPlayer == null) return;
+        Set(session, isReady);
+        try
+        {
+            await session.SaveCurrentPlayerDataAsync();
+        }
+        catch
+        {
+            // The others did not get it
+            if (session.CurrentPlayer != null) Set(session, !isReady);
+            throw;
+        }
+    }
+
+    private static void Set(ISession session, bool isReady)
+    {
+        session.CurrentPlayer.SetProperty(READY, new PlayerProperty(isReady.ToString(), VisibilityPropertyOptions.Member));
+    }
+
+    public static async Task KickAsync(string playerId)
+    {
+        if (Current is ISession session && session.IsHost) await session.AsHost().RemovePlayerAsync(playerId);
+    }
+
     // What the others see in the results. Empty when not signed in.
     public static string PlayerName => UnityServices.State == ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn
         ? AuthenticationService.Instance.PlayerName ?? "" : "";
@@ -39,15 +84,15 @@ public static class GameSession
     }
 
     // Locked: nobody can join, not even with the code. Private: no longer listed.
-    public static async Task CloseRoomAsync()
+    public static async Task SetRoomOpenAsync(bool isOpen)
     {
         foreach (ISession session in CurrentSessions())
         {
             if (!session.IsHost) continue;
 
             IHostSession hostSession = session.AsHost();
-            hostSession.IsLocked = true;
-            hostSession.IsPrivate = true;
+            hostSession.IsLocked = !isOpen;
+            hostSession.IsPrivate = !isOpen;
             await hostSession.SavePropertiesAsync();
         }
     }

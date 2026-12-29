@@ -164,6 +164,11 @@ To see it at once, choose it in the test settings. In usual runs a door leads th
 
 With two machines first, then with four. At least one player should not be the host, and one on another platform.
 
+- [ ] Lobby: a name is red until that player is ready, then green with a check, on every machine
+- [ ] Lobby: **Story** and **Endless** only work once everybody is ready, the host too. Somebody who comes in later is not ready
+- [ ] Lobby: with your own **Mute** on, nobody hears you while you push to talk
+- [ ] Lobby: join, leave, join another one, leave. Each time **Back** is there and leads to the main menu
+- [ ] Lobby: the host leaves or removes a player: the others are back at Create and Join after about 3 seconds
 - [ ] Everybody sees the same rooms, doors, crates and chests
 - [ ] What one player breaks, opens or switches on is the same for all: crates, cars, glass, valves, pipes, fuse boxes, turrets, lasers, cables, cranes, mines, guns with their lights
 - [ ] Zombies scale with the team, and nobody waits for the others for long

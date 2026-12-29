@@ -351,7 +351,8 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 - [ ] Playtesting with Steam Playtest, plus a demo for Steam Next Fest if the dates fit
 - [ ] Performance pass (pooling everywhere, profiling with many enemies and 4 players)
 - [ ] Do not trust clients: the server checks distance before opening doors, and limits damage per hit and shots per second. Today any client can report any damage, which also makes leaderboards easy to cheat
-- [ ] Replace the Multiplayer Widgets lobby with our own on Multiplayer Services: the package has no version made for Unity 6.7
+- [x] Our own list of players in the lobby (`LobbyPlayers.cs`): red until ready, green with a check after. The host can start once everybody is ready, and mute buttons work for others and for oneself
+- [ ] Replace the rest of the Multiplayer Widgets lobby with our own on Multiplayer Services: the package has no version made for Unity 6.7
 - [ ] Netcode hardening: disconnects mid-level, host leaving, slow connections (Multiplayer Tools network simulator)
 - [ ] Steam Deck: verify controls, text size and performance; aim for Verified
 - [ ] Bug bash and crash reporting

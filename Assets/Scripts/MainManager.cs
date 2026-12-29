@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class MainManager : NetworkBehaviour
 {
@@ -21,6 +22,8 @@ public class MainManager : NetworkBehaviour
     public static Mode mode;
 
     private bool startingGame;
+
+    private static bool IsHosting => NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost;
 
     // Every run starts in the menu, and ends there. The levels have a MainManager too, those must keep it.
     private void Awake()
@@ -99,20 +102,13 @@ public class MainManager : NetworkBehaviour
         modesGroupCoop.SetActive(true);
         lobbyBack.SetActive(false);
 
-        if (IsHost)
-        {
-            storyButton.SetActive(true);
-            endlessButton.SetActive(true);
-            readyButton.SetActive(false);
-            EventSystem.current.SetSelectedGameObject(leaveButton);
-        }
-        else
-        {
-            storyButton.SetActive(false);
-            endlessButton.SetActive(false);
-            readyButton.SetActive(true);
-            EventSystem.current.SetSelectedGameObject(readyButton);
-        }
+        // The host starts the game, once everybody is ready. See LobbyPlayers.
+        storyButton.SetActive(IsHosting);
+        endlessButton.SetActive(IsHosting);
+        readyButton.SetActive(true);
+        // The lobby package turns it off when a room is left, and not always on again
+        leaveButton.GetComponent<Button>().interactable = true;
+        EventSystem.current.SetSelectedGameObject(readyButton);
     }
 
     public void LeaveLobby()
@@ -121,9 +117,9 @@ public class MainManager : NetworkBehaviour
         playerList.SetActive(false);
         createJoin.SetActive(true);
         sessions.SetActive(false);
-        storyButton.SetActive(false);
-        endlessButton.SetActive(false);
-        readyButton.SetActive(true);
+        modesGroupCoop.SetActive(false);
+        lobbyBack.SetActive(true);
+        EventSystem.current.SetSelectedGameObject(lobbyBack);
     }
 
     public void PlayStory()
@@ -148,20 +144,26 @@ public class MainManager : NetworkBehaviour
         StartCoopGame(Mode.Endless, "Endless");
     }
 
-    // The room closes first, so nobody can join a game in progress
+    // Only when everybody is ready. The room closes first, so nobody can join a game in progress.
     private async void StartCoopGame(Mode newMode, string sceneName)
     {
-        if (startingGame || !NetworkManager.IsServer) return;
+        if (startingGame || !IsHosting || !GameSession.IsEverybodyReady) return;
         startingGame = true;
 
         try
         {
-            await GameSession.CloseRoomAsync();
+            await GameSession.SetRoomOpenAsync(false);
 
             // The lobby may have been left while waiting
-            if (this == null || NetworkManager == null || !NetworkManager.IsServer) return;
+            if (this == null || !IsHosting) return;
+            // Somebody came in at the last moment
+            if (!GameSession.IsEverybodyReady)
+            {
+                await GameSession.SetRoomOpenAsync(true);
+                return;
+            }
             mode = newMode;
-            NetworkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+            NetworkManager.Singleton.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
         }
         catch (System.Exception e)
         {

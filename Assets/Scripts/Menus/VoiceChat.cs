@@ -12,6 +12,7 @@ using Unity.Services.Vivox;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 // Push to talk, joining and leaving voice, and the speaker and microphone for it.
 // The microphone is off unless the player pushes to talk, and the screen shows it while it is on.
@@ -71,8 +72,17 @@ public class VoiceChat : MonoBehaviour
 
     public static RoomState State { get; private set; }
     public static event Action StateChanged;
-    // Right before the channel is joined again
-    public static event Action Rejoining;
+
+    // Chosen in the lobby: the microphone stays off, also while pushing to talk. Ends with the lobby, there is no button for
+    // it in a level.
+    public static bool IsMicrophoneMuted { get; set; }
+
+    // Null for who is not in voice chat, and for everybody while the player is not
+    public static VivoxParticipant ParticipantOf(string playerId)
+    {
+        if (State != RoomState.Joined || instance == null || !instance.IsInChannel) return null;
+        return instance.vivox.ActiveChannels.Values.SelectMany(channel => channel).FirstOrDefault(p => p.PlayerId == playerId);
+    }
 
     // A browser decides itself which speaker and microphone are used, and how loud voices are
     public static bool IsInBrowser => Application.platform == RuntimePlatform.WebGLPlayer;
@@ -82,7 +92,8 @@ public class VoiceChat : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
     {
-        DevicesChanged = StateChanged = Rejoining = null;
+        DevicesChanged = StateChanged = null;
+        IsMicrophoneMuted = false;
         State = RoomState.NoRoom;
         isStarting = false;
         GameObject voice = new GameObject("Voice Chat");
@@ -141,7 +152,7 @@ public class VoiceChat : MonoBehaviour
 #endif
         }
 
-        bool talk = isReady && State == RoomState.Joined && Application.isFocused && WantsToTalk();
+        bool talk = isReady && State == RoomState.Joined && Application.isFocused && !(IsMicrophoneMuted && IsInLobby) && WantsToTalk();
         // Leaving voice or the window ends it, so it never comes back on by itself
         if (!talk) isTalkingByTap = false;
         // Every frame, because the lobby's player list can also turn the microphone on
@@ -213,6 +224,7 @@ public class VoiceChat : MonoBehaviour
         instance.Switch(State != RoomState.Joined);
     }
 
+    private static bool IsInLobby => SceneManager.GetActiveScene().buildIndex == 0;
     private bool IsInChannel => isReady && vivox.IsLoggedIn && vivox.ActiveChannels.Count > 0;
 
     private void Switch(bool toVoice)
@@ -236,6 +248,7 @@ public class VoiceChat : MonoBehaviour
         if (!isInRoom)
         {
             step = Step.None;
+            IsMicrophoneMuted = false;
             configuration.EnableVoiceChat = GameSettings.AutoJoinVoice.IsOn;
             SetState(RoomState.NoRoom);
             return;
@@ -250,7 +263,6 @@ public class VoiceChat : MonoBehaviour
             {
                 step = Step.Joining;
                 configuration.EnableVoiceChat = wantsVoice;
-                Rejoining?.Invoke();
                 TellPackage(PACKAGE_JOIN);
             }
         }

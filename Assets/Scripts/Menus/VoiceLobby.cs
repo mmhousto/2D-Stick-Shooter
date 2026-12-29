@@ -9,8 +9,6 @@ public class VoiceLobby : MonoBehaviour
     [Tooltip("The one the room is created and joined with")]
     public WidgetConfiguration configuration;
     public Button button;
-    [Tooltip("The list with the mute buttons")]
-    public GameObject playerList;
 
     private TextMeshProUGUI label;
 
@@ -25,14 +23,12 @@ public class VoiceLobby : MonoBehaviour
     private void OnEnable()
     {
         VoiceChat.StateChanged += Show;
-        VoiceChat.Rejoining += RefreshPlayers;
         Show();
     }
 
     private void OnDisable()
     {
         VoiceChat.StateChanged -= Show;
-        VoiceChat.Rejoining -= RefreshPlayers;
     }
 
     private void Show()
@@ -41,13 +37,5 @@ public class VoiceLobby : MonoBehaviour
         button.interactable = state == VoiceChat.RoomState.Joined || state == VoiceChat.RoomState.NotJoined;
         label.text = state == VoiceChat.RoomState.Joined ? "LEAVE VOICE CHAT"
             : state == VoiceChat.RoomState.Connecting ? "CONNECTING..." : "JOIN VOICE CHAT";
-    }
-
-    // The list only decides when it opens whether players can be muted
-    private void RefreshPlayers()
-    {
-        if (!playerList.activeInHierarchy) return;
-        playerList.SetActive(false);
-        playerList.SetActive(true);
     }
 }
