@@ -9,6 +9,8 @@ using UnityEngine.SceneManagement;
 
 // Creates the special enemies as variants of Enemy.prefab and adds them to the enemy pool.
 // Existing prefabs are kept, so balance changes made in the Inspector survive. Delete one to have it recreated.
+// Who makes way for whom in a crowd: the lower number of avoidancePriority goes first. Bosses 10, BlastSquare 20, FastSquare 30,
+// DupeSquare 40, ZombSquare 50, ShieldedSquare 60. The ones with armor have the number of the enemy they are made from.
 public static class EnemyPrefabBuilder
 {
     private const string Folder = "Assets/Prefabs/";
@@ -23,6 +25,7 @@ public static class EnemyPrefabBuilder
         {
             Configure(root, health: 75, damage: 5, xp: 15, speed: 1.6f, new Color(0.08f, 0.68f, 0f));
             root.GetComponent<NavMeshAgent>().acceleration = 12f;
+            root.GetComponent<NavMeshAgent>().avoidancePriority = 30;
             Mark(root, "MarkFast");
         });
 
@@ -30,6 +33,7 @@ public static class EnemyPrefabBuilder
         {
             Configure(root, health: 50, damage: 2, xp: 5, speed: 1.3f, Color.red);
             root.GetComponent<SpriteRenderer>().sharedMaterial = glow;
+            root.GetComponent<NavMeshAgent>().avoidancePriority = 40;
             root.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
         });
 
@@ -37,6 +41,7 @@ public static class EnemyPrefabBuilder
         {
             Configure(root, health: 100, damage: 5, xp: 10, speed: 1f, Color.red);
             root.GetComponent<SpriteRenderer>().sharedMaterial = glow;
+            root.GetComponent<NavMeshAgent>().avoidancePriority = 40;
             root.AddComponent<SplitOnDeath>().splitInto = duped;
             Mark(root, "MarkSplits");
         });
