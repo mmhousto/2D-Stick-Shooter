@@ -120,6 +120,7 @@ public class PlayerMovement : NetworkBehaviour
         isJumping = true;
         jumpStartTime = Time.time;
         Sounds.PlayHere("jump", 0.6f);
+        Achievements.Add("bunny-hop");
         _rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
     }
 

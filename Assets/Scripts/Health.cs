@@ -124,6 +124,11 @@ public class Health : NetworkBehaviour
         if (current < previous && enemy != null) enemy.Flash();
         // Lower when somebody goes down
         if (current < previous && IsPlayer) Sounds.Play("hurt", transform.position, current > 0 ? 0.5f : 0.8f, current > 0 ? 1f : 0.7f);
+        if (current < previous && IsPlayer && this == Local)
+        {
+            Achievements.Hurt();
+            if (current <= 0) Achievements.Add("it-happens");
+        }
         if (playerManager != null)
         {
             playerManager.SetAlive(current > 0);

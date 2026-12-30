@@ -31,10 +31,12 @@ public class Explosion : MonoBehaviour
     }
 
     // Server in coop, local in solo. By is the player who set it off, also through other barrels.
-    public static void Damage(Vector3 position, ulong by, int playerDamage)
+    // Returns how many zombies it killed.
+    public static int Damage(Vector3 position, ulong by, int playerDamage)
     {
         SleepingZombie.Hear(position, SleepingZombie.EXPLOSION);
         HashSet<Health> hit = new HashSet<Health>();
+        int kills = 0;
         foreach (Collider2D found in Physics2D.OverlapCircleAll(position, RADIUS))
         {
             GlassWindow window = found.GetComponentInParent<GlassWindow>();
@@ -45,8 +47,11 @@ public class Explosion : MonoBehaviour
 
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !found.TryGetComponent(out Health health) || !hit.Add(health)) continue;
+            bool isZombie = !health.IsDead && health.TryGetComponent(out EnemyAI _);
             health.TakeDamage(found.CompareTag("Player") ? playerDamage : ENEMY_DAMAGE, by);
+            if (isZombie && health.IsDead) kills++;
         }
+        return kills;
     }
 
     // Runs on every peer

@@ -27,6 +27,7 @@ public class LevelStats
     public bool IsTeam => players.Count(p => p.Id != NOBODY) > 1;
     public int Kills => players.Sum(p => p.Kills);
     public int Deaths => players.Sum(p => p.Deaths);
+    public int KillsOf(ulong id) => players.Find(p => p.Id == id)?.Kills ?? 0;
 
     public void CountKill(ulong id) => Find(id).Kills++;
     public void CountDeath(ulong id) => Find(id).Deaths++;

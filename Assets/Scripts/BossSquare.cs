@@ -187,6 +187,8 @@ public class BossSquare : NetworkBehaviour
         hasFallen = true;
         isFighting = false;
         Sounds.PlayHere("boss-falls");
+        Achievements.Add("boss-buster");
+        PlayerAvatar.CheerAll();
         StopAllCoroutines();
         foreach (GameObject mark in marks) Destroy(mark);
         marks.Clear();

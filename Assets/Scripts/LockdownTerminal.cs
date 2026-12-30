@@ -37,6 +37,7 @@ public class LockdownTerminal : InteractableObject
             Sounds.Play("door", Sounds.MiddleOf(entrance), 0.8f, 0.7f);
             LevelNavMesh.Rebuild();
         }
+        Achievements.LockdownStarted();
         StartCoroutine(SoundAlarm());
         if (HasControl) StartCoroutine(boss != null ? RunBoss() : RunWaves());
     }
@@ -70,6 +71,7 @@ public class LockdownTerminal : InteractableObject
             boss == null ? AudioManager.Moment.Fight : boss.isFinal ? AudioManager.Moment.FinalBoss : AudioManager.Moment.Boss);
         while (exit != null && !exit.WasUsed) yield return null;
         alarm.Stop();
+        Achievements.LockdownWon(gameObject.scene.name);
     }
 
     private IEnumerator RunWaves()

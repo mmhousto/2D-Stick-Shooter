@@ -14,6 +14,7 @@ public class Relic : InteractableObject
     {
         Sounds.Play("secret", transform.position, 0.8f);
         ObjectiveDisplay.ShowMessage(text, SECONDS, frame, textColor);
+        Achievements.Add(AchievementList.OfRelic(gameObject.scene.name));
         if (HasControl) NetworkGameManager.Instance.AwardXP(xp);
     }
 }

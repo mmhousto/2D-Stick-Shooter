@@ -134,7 +134,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `laser-104024` (not cut) | Each shot of the Blaster | The player who fires |
 | `overheat` | The Blaster gets too hot. Also: a steam pipe bursts | Only for that player. Steam pipe |
 | `cooled` | The Blaster can fire again | Only for that player |
-| `empty` | The weapon has no ammo left | Only for that player |
+| `empty` | The weapon has no ammo left, or something locked is chosen in Customize | Only for that player |
 | `switch-weapon` | A hand takes another weapon | The player who switches |
 | `jump` | You jump | Only for that player |
 | `land` | A player lands after a jump. In water it is `wade` | Any player |
@@ -153,9 +153,9 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `new-weapon` | A weapon is taken or bought | Weapon on the floor, also the hidden ones, chests and shop in Endless |
 | `keycard` | The keycard is taken | Keycard |
 | `heal` | Somebody heals | Health station, shop in Endless |
-| `secret` | Something hidden is found | Hidden research data, relic (also in Endless), the cure. Not when somebody only walks into a secret room |
+| `secret` | Something hidden is found | Hidden research data, relic (also in Endless), the cure, and an achievement is done. Not when somebody only walks into a secret room |
 | `upgrade` | A new level. In the story the upgrades open | Only for that player |
-| `upgrade-taken` | An upgrade is chosen, or armor bought | Only for that player |
+| `upgrade-taken` | An upgrade is chosen, armor bought, or a new look saved | Only for that player |
 | `objective` | The objective changes. Not for the first one of a level | Everywhere |
 
 ### Things to use

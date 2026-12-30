@@ -213,6 +213,27 @@ With two machines first, then with four. At least one player should not be the h
 - [ ] No drop in frames in the biggest lockdown, also with four players
 - [ ] The Web build: the same, with one full run
 
+## Characters and achievements
+
+See [AVATARS.md](AVATARS.md) for all of them.
+
+- [ ] CUSTOMIZE is between PLAY and OPTIONS, with mouse, keyboard and controller
+- [ ] Every tab: no picture is cut off, no text runs out of its place, and LB and RB switch the tabs
+- [ ] A locked part can be looked at on the character, but not be worn
+- [ ] SAVE keeps the look after the game is started again. B with changes asks once before it leaves
+- [ ] The main menu shows your own character holding both guns, also on a wide and on a narrow window
+- [ ] In a level: the hands stay on the weapons in every direction, also while aiming straight up and down
+- [ ] Faces: hit, low health, new level, boss beaten
+- [ ] Coop: everybody sees the look of everybody, also who joined last. Two players on top of each other do not mix
+- [ ] Coop: who is down lies there darker, and is normal again after getting up
+- [ ] Shotty Snipes: a Shotblaster in one hand and a Sniper Blaster in the other, both ways around
+- [ ] Silence!: mute yourself in the lobby
+- [ ] Pacifist: the Subway lockdown with trains only. Write down how long it takes
+- [ ] Heavy Lifting: the Harbor lockdown with cranes and current only. Write down how long it takes
+- [ ] A relic: its achievement comes once, for everybody in the team
+- [ ] No Bean Left Behind: the whole story without anyone going down
+- [ ] The message of an achievement hides nothing important, also over the results
+
 ## Story, because it uses the same parts
 
 - [ ] Level 2: glass, gas and sleepers

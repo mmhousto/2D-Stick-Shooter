@@ -15,6 +15,7 @@ public class StoryTerminal : InteractableObject
     protected override void OnActivated()
     {
         Sounds.Play(isNote ? "paper" : "beep", transform.position, 0.5f);
+        Achievements.Add("bookworm");
         ObjectiveDisplay.ShowMessage(log, SECONDS, frame, textColor);
     }
 }

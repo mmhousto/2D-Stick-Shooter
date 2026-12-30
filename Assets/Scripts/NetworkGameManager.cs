@@ -37,6 +37,7 @@ public class NetworkGameManager : NetworkBehaviour
         Instance = this;
         GameTime.Reset();
         IsNewTry = RunProgress.EnterLevel(LevelName);
+        Achievements.EnterLevel(LevelName, IsNewTry);
     }
 
     private string LevelName => gameObject.scene.name;
@@ -48,9 +49,32 @@ public class NetworkGameManager : NetworkBehaviour
         if (!isGameOver && !GameTime.IsFrozen) stats.Seconds += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
     }
 
-    public void CountKill(ulong player) => stats.CountKill(player);
+    // Of the player on this machine, for the achievements. A client hears about its kills at the end.
+    private int countedKills;
+
+    public void CountKill(ulong player)
+    {
+        stats.CountKill(player);
+        if (player != LocalPlayer) return;
+        countedKills++;
+        Achievements.Kill(1);
+    }
+
+    private void CountOtherKills(LevelStats result)
+    {
+        int kills = result.KillsOf(LocalPlayer);
+        Achievements.Kill(kills - countedKills);
+        countedKills = kills;
+    }
+
     public void SaveStats(EndlessSave into) => stats.Save(into);
-    public void LoadStats(EndlessSave from) => stats.Load(from);
+    public void LoadStats(EndlessSave from)
+    {
+        stats.Load(from);
+        // Those counted before the run was stopped
+        countedKills = from.kills;
+    }
+
     public void CountDeath(ulong player) => stats.CountDeath(player);
 
     public override void OnNetworkSpawn()
@@ -223,6 +247,7 @@ public class NetworkGameManager : NetworkBehaviour
     private void GameOver(LevelStats result)
     {
         isGameOver = true;
+        CountOtherKills(result);
         List<(string, string)> more = new List<(string, string)> { ("Team level", RunProgress.Level.ToString()) };
         if (EndlessDirector.Instance != null) more.InsertRange(0, EndlessDirector.Instance.Results);
         else if (StoryLevels.NameOf(LevelName) is string level) more.Insert(0, ("Story level", level));
@@ -381,7 +406,20 @@ public class NetworkGameManager : NetworkBehaviour
     {
         if (IsCoop) ExplodeRpc(position);
         else Explosion.Show(position, boom);
-        Explosion.Damage(position, by, playerDamage);
+        if (Explosion.Damage(position, by, playerDamage) >= AchievementList.BOOM_KILLS) TellAboutBigBoom(by);
+    }
+
+    // Only the server knows what an explosion killed
+    private void TellAboutBigBoom(ulong player)
+    {
+        if (player == LocalPlayer) Achievements.Add("big-boom");
+        else if (IsCoop && NetworkManager.ConnectedClientsIds.Contains(player)) BigBoomRpc(RpcTarget.Single(player, RpcTargetUse.Temp));
+    }
+
+    [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+    private void BigBoomRpc(RpcParams rpcParams)
+    {
+        Achievements.Add("big-boom");
     }
 
     [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
@@ -411,6 +449,7 @@ public class NetworkGameManager : NetworkBehaviour
     {
         isGameOver = true;
         ObjectiveDisplay.SetObjective("");
+        CountOtherKills(result);
         StartCoroutine(ShowResults(result));
     }
 
@@ -421,10 +460,11 @@ public class NetworkGameManager : NetworkBehaviour
 
         // What one player finds counts for the team, so this is the same for everybody
         List<(string, string)> found = new List<(string, string)>();
-        AddFound<StoryTerminal>(found, "Notes", log => log.isNote);
-        AddFound<StoryTerminal>(found, "Terminals", log => !log.isNote);
-        AddFound<ResearchCache>(found, "Hidden research data", cache => true);
-        AddFound<Relic>(found, "Relics", relic => true);
+        bool foundAll = AddFound<StoryTerminal>(found, "Notes", log => log.isNote);
+        foundAll &= AddFound<StoryTerminal>(found, "Terminals", log => !log.isNote);
+        foundAll &= AddFound<ResearchCache>(found, "Hidden research data", cache => true);
+        foundAll &= AddFound<Relic>(found, "Relics", relic => true);
+        Achievements.CompleteLevel(LevelName, result, foundAll);
 
         string next = StoryLevels.After(LevelName);
         bool hasNext = next != null && Application.CanStreamedLevelBeLoaded(next);
@@ -446,7 +486,8 @@ public class NetworkGameManager : NetworkBehaviour
         });
     }
 
-    private static void AddFound<T>(List<(string, string)> lines, string name, System.Predicate<T> counts) where T : InteractableObject
+    // False when something is still there to be found
+    private static bool AddFound<T>(List<(string, string)> lines, string name, System.Predicate<T> counts) where T : InteractableObject
     {
         int found = 0, all = 0;
         foreach (T thing in FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -456,5 +497,6 @@ public class NetworkGameManager : NetworkBehaviour
             if (thing.WasUsed) found++;
         }
         if (all > 0) lines.Add((name, $"{found} / {all}"));
+        return found == all;
     }
 }

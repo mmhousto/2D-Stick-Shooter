@@ -60,6 +60,7 @@ public class LobbyPlayer : MonoBehaviour
         if (isMe)
         {
             VoiceChat.IsMicrophoneMuted = !VoiceChat.IsMicrophoneMuted;
+            if (VoiceChat.IsMicrophoneMuted) Achievements.Add("silence");
             return;
         }
 

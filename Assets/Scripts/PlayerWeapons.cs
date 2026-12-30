@@ -123,6 +123,7 @@ public class PlayerWeapons : NetworkBehaviour
         // An open wheel does not have the new weapon on it
         LetGo();
         ShowHeld(hand);
+        CheckAchievements();
         string tip = loadout.CanTake(Array.IndexOf(catalog, weapon))
             ? $"For the {HandName(Other(hand))} hand, first switch this one with {ButtonName(hand)}."
             : $"Now you have one for each hand. Tap {ButtonName(hand)} to switch, hold it for the weapon wheel.";
@@ -137,7 +138,12 @@ public class PlayerWeapons : NetworkBehaviour
     public WeaponTier TierOf(Hand hand) => loadout.TierFor(hand, loadout.Equipped(hand));
     public WeaponTier BlasterTier => loadout.BestOf(0);
     public bool CanImproveBlaster => loadout.CanImproveFirst;
-    public void ImproveBlaster() => loadout.ImproveFirst();
+    public void ImproveBlaster()
+    {
+        loadout.ImproveFirst();
+        CheckAchievements();
+    }
+
 
     private bool Has(Weapon weapon, out int index)
     {
@@ -153,6 +159,7 @@ public class PlayerWeapons : NetworkBehaviour
         Hand? hand = loadout.Take(index, tier, out leftOver);
         LetGo();
         if (hand != null) ShowHeld(hand.Value);
+        CheckAchievements();
         return hand;
     }
 
@@ -161,6 +168,14 @@ public class PlayerWeapons : NetworkBehaviour
         if (!Has(weapon, out int index) || !loadout.Merge(index)) return;
         LetGo();
         ShowHeld(Hand.Left);
+        CheckAchievements();
+    }
+
+    // Only for the player on this machine
+    private void CheckAchievements()
+    {
+        if (loadout.Owned.Count >= catalog.Length) Achievements.Add("full-arsenal");
+        if (loadout.Owned.Any(weapon => loadout.BestOf(weapon) == WeaponTier.Legendary)) Achievements.Add("legendary");
     }
 
     public void CountShot(WeaponSpecial special)
@@ -206,6 +221,7 @@ public class PlayerWeapons : NetworkBehaviour
         Weapon weapon = Holding(hand);
         if (!heat[(int)hand].Add(weapon.heatPerShot * RunProgress.HeatPerShot)) return;
         Sounds.PlayHere("overheat", 0.6f);
+        if (IsOverheated(Hand.Left) && IsOverheated(Hand.Right)) Achievements.Add("too-hot");
         if (explainedHeat) return;
         explainedHeat = true;
         ObjectiveDisplay.ShowMessage($"Your {weapon.displayName} overheated and has to cool down.\nTake short breaks, or fire with the other hand.", 5f);
@@ -372,6 +388,7 @@ public class PlayerWeapons : NetworkBehaviour
 
         Weapon weapon = Find(index);
         if (weapon != null) shooting.Hold(hand, weapon);
+        if (IsLocal) Achievements.Hold(Holding(Hand.Left).name, Holding(Hand.Right).name);
     }
 
     private static Hand Other(Hand hand) => hand == Hand.Left ? Hand.Right : Hand.Left;

@@ -9,6 +9,7 @@ One SVG drawing per object, in a folder per level, one for the weapons and one f
 - **Door** is white and gray, the level builder gives each door its color.
 - **Floors, Wall and Threshold** repeat, so their edges have to line up. Floors are dark on purpose: enemies have to stand out.
 - **RoomEdge** is the dark line around each room, stretched to its size.
+- **Characters** are in `Avatar`, one drawing for each layer, all with the ball in the middle. They go to `Assets/Resources/Avatar`. What ends in `Tint` is white and gets its color in the game. The hero of `Hud/MainMenuScreen` is not in that picture: the game puts the own character there, and `Hud/MainMenuGuns` on top of it.
 - **A level with its own look** has a folder with the name of the level, like `Quarantine`. The level builder takes a picture from there when it has one, and from `Lab` otherwise. `Swaps` in the level definition change a picture in one room only, like the barriers that are benches in the waiting room. New walls also need their own `Wall.asset`.
 - **Streets**: `Generator` is the charging pump there, `Pillar` a hologram of a tree and `MedicalCabinet` a locker. Cars are drawn driving to the right.
 - **Subway**: `Bed` is a bench there, `Barrier` a ticket gate, `Generator` a water pump, `MedicalCabinet` a signal cabinet and `StreetLamp` a platform light. Trains are drawn driving to the right, `SteamPipe` hangs on the wall above it. `TrackEdge` is white, the game colors it.
