@@ -370,7 +370,7 @@ Steam steps, in order:
    - Capsules (header, small, main, vertical) and library art: done, see [Marketing/Steam](../Marketing/Steam/README.md)
    - At least 5 screenshots: 11 are there, coop and levels 6 to 10 are missing
    - Trailer: a first cut is there, coop and bosses are missing
-   - Short and long descriptions, tags and system requirements
+   - Short and long descriptions, tags, system requirements, survey, languages, controller and accessibility: written in `Marketing/Steam/STORE_PAGE.md`. Open: measure the hardware numbers, and what is marked "later" there
 3. Content survey and age ratings (IARC questionnaire in Steamworks)
 4. "Coming Soon" store page, which must be live at least 2 weeks before release; collect wishlists
 5. Builds uploaded with SteamPipe (depots for Windows, plus macOS and Linux if supported), with a beta branch for testing

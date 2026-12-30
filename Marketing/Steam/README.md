@@ -1,5 +1,7 @@
 # Steam store graphics
 
+The words for the store page, the tags and the answers for the survey are in [STORE_PAGE.md](STORE_PAGE.md).
+
 Not a part of the game: this folder is outside of `Assets`, so nothing here gets into a build.
 
 | File | Size | For |
