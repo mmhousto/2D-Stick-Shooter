@@ -252,6 +252,8 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] Beds, seats, shelves and tables are as big as they look, also those that stand upright
 - [ ] What casts a shadow cannot be jumped over, and the other way round
 - [ ] In a crowd at a door the BlastSquare and the FastSquare get through first, the ShieldedSquare last. A boss walks where it wants (`avoidancePriority` on each prefab, lower goes first)
+- [ ] Jumping while walking is as smooth as walking, at 60 FPS and with V-Sync off, and as fast. It was about half as fast at 60 FPS before: is a jump too long now anywhere?
+- [ ] Level 7: a jump with the wind goes much farther, a jump against it is not worse than walking
 - [ ] Jumping on a zombie does not change its height. Write down which zombie and level if it does
 - [ ] Two fast weapons at once: the music and the other sounds go on
 - [ ] Level 9 and 10: the lights and the guns, also in the lockdown of the yard

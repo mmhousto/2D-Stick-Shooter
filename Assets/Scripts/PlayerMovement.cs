@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class PlayerMovement : NetworkBehaviour
 {
-    public float jumpForce = 10f; // Adjust this value to control the jump force
+    public float jumpForce = 10f; // How high it goes
     public float jumpDuration = 1f; // Adjust this value to control how long the jump lasts
     private bool isJumping = false;
     // Only on the machine that controls the player
@@ -20,6 +20,14 @@ public class PlayerMovement : NetworkBehaviour
     private float moveSpeed = 5f;
     private float MAX_VELOCITY = 15f;
     private float startSpeed;
+    // The height of a jump is the z of the transform. Writing it takes the body along to where the transform is, and that is
+    // a little behind: Unity draws the body between its last two places. So while the player is in the air it is drawn here,
+    // and the body gets its own place back before every step.
+    private bool isDrawnHere;
+    private Vector2 drawnAt;
+    private Vector2 placeBefore;
+    // Nothing holds on to the ground in a jump: wind from behind carries farther
+    private const float WIND_IN_THE_AIR = 1.6f;
     private float playerMovementSpeed => startSpeed * RunProgress.MoveSpeed;
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
@@ -48,9 +56,9 @@ public class PlayerMovement : NetworkBehaviour
     // Dying mid jump must not leave the player at jump height
     private void OnDisable()
     {
-        if (!isJumping) return;
+        if (!isDrawnHere) return;
         isJumping = false;
-        transform.position = new Vector3(transform.position.x, transform.position.y, initialZPosition);
+        LetUnityDraw();
     }
 
     // Update is called once per frame
@@ -66,7 +74,47 @@ public class PlayerMovement : NetworkBehaviour
     private void FixedUpdate()
     {
         if (!IsLocal) return;
+        if (isDrawnHere)
+        {
+            NoticeOthers();
+            if (isJumping) transform.position = new Vector3(_rb.position.x, _rb.position.y, transform.position.z);
+            else LetUnityDraw();
+        }
+        placeBefore = _rb.position;
         Move();
+    }
+
+    private void DrawHere()
+    {
+        if (isDrawnHere) return;
+        isDrawnHere = true;
+        drawnAt = transform.position;
+        _rb.interpolation = RigidbodyInterpolation2D.None;
+    }
+
+    // Between two steps nothing may be left of what was drawn, so the body starts from its own place
+    private void LetUnityDraw()
+    {
+        isDrawnHere = false;
+        transform.position = new Vector3(_rb.position.x, _rb.position.y, initialZPosition);
+        _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+    }
+
+    // Between the last two places of the body, the way Unity does it
+    private void Draw(float height)
+    {
+        NoticeOthers();
+        float part = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
+        drawnAt = Vector2.Lerp(placeBefore, _rb.position, part);
+        transform.position = new Vector3(drawnAt.x, drawnAt.y, height);
+    }
+
+    // A lockdown or a train car that is left behind puts the player somewhere else, also in the middle of a jump
+    private void NoticeOthers()
+    {
+        Vector2 now = transform.position;
+        if (now == drawnAt || now == _rb.position) return;
+        _rb.position = placeBefore = drawnAt = now;
     }
 
     private void Move()
@@ -86,6 +134,9 @@ public class PlayerMovement : NetworkBehaviour
             if (Walking.y == 0) _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, 0);
             // Also who stands still is carried along
             _rb.linearVelocity += Draft.At(transform.position, _body);
+            if (!isJumping) return;
+            Vector2 wind = Draft.WindAt(transform.position, _body);
+            if (Vector2.Dot(wind, Walking) > 0f) _rb.linearVelocity += wind * (WIND_IN_THE_AIR - 1f);
         }
     }
 
@@ -121,37 +172,20 @@ public class PlayerMovement : NetworkBehaviour
         jumpStartTime = Time.time;
         Sounds.PlayHere("jump", 0.6f);
         Achievements.Add("bunny-hop");
-        _rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+        DrawHere();
     }
 
     void UpdateJump()
     {
         float elapsedTime = Time.time - jumpStartTime;
-        if (elapsedTime < jumpDuration)
+        // Up and down again take the same time
+        float height = 1f - Mathf.Abs(elapsedTime / jumpDuration - 1f);
+        if (height <= 0f && elapsedTime > jumpDuration)
         {
-            // Calculate the z position based on the elapsed time for the jump ascent
-            float jumpProgress = elapsedTime / jumpDuration;
-            float zPosition = Mathf.Lerp(initialZPosition, -jumpForce, jumpProgress);
-            Vector3 start = new Vector3(transform.position.x + Walking.x / 750, transform.position.y + Walking.y / 750, zPosition);
-            Vector3 end = new Vector3(transform.position.x + Walking.x/750, transform.position.y + Walking.y/750, zPosition);
-            transform.position = Vector3.Lerp(start, end, jumpProgress);
-        }
-        else if (elapsedTime < jumpDuration * 2)
-        {
-            
-            // Calculate the z position based on the elapsed time for the jump descent
-            float fallProgress = (elapsedTime - jumpDuration) / jumpDuration;
-            float zPosition = Mathf.Lerp(-jumpForce, initialZPosition, fallProgress);
-            Vector3 start = new Vector3(transform.position.x + Walking.x / 750, transform.position.y + Walking.y / 750, zPosition);
-            Vector3 end = new Vector3(transform.position.x + Walking.x / 750, transform.position.y + Walking.y / 750, zPosition);
-            transform.position = Vector3.Lerp(start, end, fallProgress);
-        }
-        else
-        {
-            // End the jump
-            transform.position = new Vector3(transform.position.x, transform.position.y, initialZPosition);
+            height = 0f;
             isJumping = false;
         }
+        Draw(Mathf.Lerp(initialZPosition, -jumpForce, height));
     }
 
     private void UpdateMovementSpeed()
