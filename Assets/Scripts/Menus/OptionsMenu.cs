@@ -23,11 +23,10 @@ public class OptionsMenu : MonoBehaviour
     private const float KEY_STEP = 62f;
     // The part of the page that can be seen, the rest scrolls
     private const float VIEW_TOP = 300f, VIEW_BOTTOM = -335f;
-    private const float SCROLLBAR = 18f;
+    private const float SCROLLBAR = MenuUI.SCROLLBAR;
     private const float HEADING = 50f;
     // Further to the right, it belongs to the row above
     private const string PART = "<indent=8%>";
-    private const float WHEEL_SPEED = 45f;
     // Clicking through a list of resolutions should not switch the screen at every one of them
     private const float RESOLUTION_WAIT = 0.8f;
     // The key that was just chosen must not also press something in here
@@ -169,31 +168,7 @@ public class OptionsMenu : MonoBehaviour
     // Everything on a page goes into this
     private void AddScroll()
     {
-        float height = VIEW_TOP - VIEW_BOTTOM, middle = (VIEW_TOP + VIEW_BOTTOM) / 2f;
-        Image view = HudPanel.Add<Image>("View", root, new Vector2(-SCROLLBAR, middle), new Vector2(ROW_SIZE.x + 10f, height));
-        // Only there to feel the mouse
-        view.color = Color.clear;
-        view.gameObject.AddComponent<RectMask2D>();
-
-        Image rail = HudPanel.Add<Image>("Scrollbar", root, new Vector2(ROW_SIZE.x / 2f + SCROLLBAR, middle), new Vector2(SCROLLBAR, height));
-        rail.color = new Color(0.06f, 0.07f, 0.09f, 1f);
-        Image handle = HudPanel.Add<Image>("Handle", rail.transform, Vector2.zero, Vector2.zero);
-        Scrollbar bar = rail.gameObject.AddComponent<Scrollbar>();
-        bar.handleRect = handle.rectTransform;
-        bar.direction = Scrollbar.Direction.BottomToTop;
-        bar.navigation = new Navigation { mode = Navigation.Mode.None };
-        MenuUI.Paint(bar, handle);
-        ColorBlock colors = bar.colors;
-        colors.normalColor = new Color(0.55f, 0.6f, 0.65f, 1f);
-        bar.colors = colors;
-
-        scroll = view.gameObject.AddComponent<ScrollRect>();
-        scroll.horizontal = false;
-        scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = WHEEL_SPEED;
-        scroll.viewport = view.rectTransform;
-        scroll.verticalScrollbar = bar;
-        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+        scroll = MenuUI.Scroll(root, new Vector2(-SCROLLBAR, (VIEW_TOP + VIEW_BOTTOM) / 2f), new Vector2(ROW_SIZE.x + 10f, VIEW_TOP - VIEW_BOTTOM), ROW_SIZE.x / 2f + SCROLLBAR);
     }
 
     private void AddPage()
@@ -236,10 +211,7 @@ public class OptionsMenu : MonoBehaviour
         float half = row.sizeDelta.y / 2f + 6f, top = -row.anchoredPosition.y - half, bottom = -row.anchoredPosition.y + half;
         // The heading above the first one as well
         if (onPage.Count > 0 && row.anchoredPosition.y >= onPage[0].transform.localPosition.y - 1f) top = 0f;
-        float height = scroll.viewport.rect.height, hidden = Mathf.Max(0f, content.sizeDelta.y - height);
-        float now = content.anchoredPosition.y;
-        content.anchoredPosition = new Vector2(0f, Mathf.Clamp(Mathf.Clamp(now, bottom - height, top), 0f, hidden));
-        scroll.velocity = Vector2.zero;
+        MenuUI.ScrollTo(scroll, top, bottom);
     }
 
     private void ShowTab(int tab)

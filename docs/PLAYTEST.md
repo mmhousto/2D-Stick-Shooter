@@ -219,6 +219,8 @@ See [AVATARS.md](AVATARS.md) for all of them.
 
 - [ ] CUSTOMIZE is between PLAY and OPTIONS, with mouse, keyboard and controller
 - [ ] Every tab: no picture is cut off, no text runs out of its place, and LB and RB switch the tabs
+- [ ] ACHIEVEMENTS scrolls with the wheel, by dragging, with its bar and with a controller. Choosing a hat does not jump back to the top
+- [ ] Options still scrolls the same way, it shares the code
 - [ ] A locked part can be looked at on the character, but not be worn
 - [ ] Colors: FIRST, SECOND and THIRD with mouse and controller, and the line under each shows what is chosen
 - [ ] A red and a green player in a crowd: still easy to find, for yourself and for teammates

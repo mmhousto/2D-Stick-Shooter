@@ -15,6 +15,11 @@ public class CustomizeMenu : MonoBehaviour
     private const float WIDTH = 1800f, HEIGHT = 1000f;
     // The left edge of the pictures to choose from, and the top of all three columns
     private const float GRID_LEFT = -530f, GRID_WIDTH = 818f, TOP = 350f;
+    // The part of the pictures that can be seen, the rest scrolls. The edge is for hats and wings that are larger than their tile.
+    private const float VIEW_BOTTOM = -302f, EDGE = 10f;
+    // Four rows of these fit
+    private const int PARTS_PER_ROW = 5;
+    private const float PART = 154f, PART_STEP = 166f;
     private const float TABS_X = -705f, TAB_STEP = 76f, RIGHT_X = 585f;
     private static readonly Vector2 TAB_SIZE = new Vector2(270f, 66f), HALF_BUTTON = new Vector2(246f, 72f);
     private static readonly Color TILE = new Color(0.16f, 0.2f, 0.24f), BACK = new Color(0.08f, 0.1f, 0.13f), GRAY = new Color(0.62f, 0.69f, 0.75f);
@@ -46,7 +51,8 @@ public class CustomizeMenu : MonoBehaviour
     // Only while the colors are open
     private readonly List<Button> colorTabs = new List<Button>();
     private readonly List<Tile> tiles = new List<Tile>();
-    private RectTransform root, grid;
+    private RectTransform root, content, grid;
+    private ScrollRect scroll;
     private AvatarPicture preview;
     private TextMeshProUGUI title, detail, backLabel, tabHint;
     private Button random, reset, save, back;
@@ -102,6 +108,8 @@ public class CustomizeMenu : MonoBehaviour
         tabHint.color = GRAY;
 
         float middle = GRID_LEFT + GRID_WIDTH / 2f;
+        scroll = MenuUI.Scroll(root, new Vector2(middle, (TOP + VIEW_BOTTOM) / 2f), new Vector2(GRID_WIDTH, TOP - VIEW_BOTTOM) + 2f * EDGE * Vector2.one,
+            GRID_LEFT + GRID_WIDTH + EDGE + 13f);
         HudPanel.Add<Image>("Info", root, new Vector2(middle, -372f), new Vector2(GRID_WIDTH, 104f)).color = BACK;
         title = MenuUI.Label("", root, new Vector2(middle, -347f), new Vector2(GRID_WIDTH - 40f, 40f), 26f);
         title.color = MenuUI.YELLOW;
@@ -145,8 +153,10 @@ public class CustomizeMenu : MonoBehaviour
         wasAsked = false;
         GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
         int tile = tiles.FindIndex(one => one.Button.gameObject == selected);
+        float scrolled = content.anchoredPosition.y;
         // Every picture shows the rest of the look
         ShowTab(openTab);
+        content.anchoredPosition = new Vector2(0f, scrolled);
         if (tile >= 0) Select(tiles[tile].Button.gameObject);
     }
 
@@ -160,13 +170,20 @@ public class CustomizeMenu : MonoBehaviour
 
     private void ShowTab(int tab)
     {
-        if (grid != null)
+        if (content != null)
         {
             // Destroying waits for the end of the frame, until then nothing in it may be selected
-            grid.gameObject.SetActive(false);
-            Destroy(grid.gameObject);
+            content.gameObject.SetActive(false);
+            Destroy(content.gameObject);
         }
-        grid = HudPanel.Add<RectTransform>("Grid", root, new Vector2(GRID_LEFT, TOP), Vector2.zero);
+        content = HudPanel.Add<RectTransform>("Content", scroll.viewport, Vector2.zero, Vector2.zero);
+        content.anchorMin = content.anchorMax = content.pivot = new Vector2(0.5f, 1f);
+        content.anchoredPosition = Vector2.zero;
+        scroll.content = content;
+        // The tiles are counted from its top left corner
+        grid = HudPanel.Add<RectTransform>("Grid", content, Vector2.zero, Vector2.zero);
+        grid.anchorMin = grid.anchorMax = Vector2.up;
+        grid.anchoredPosition = new Vector2(EDGE, -EDGE);
         tiles.Clear();
         colorTabs.Clear();
         shownFor = null;
@@ -177,10 +194,17 @@ public class CustomizeMenu : MonoBehaviour
         else if (slots.Length > 1) AddColors(slots);
         else AddParts(slots[0]);
 
+        RectTransform last = (RectTransform)tiles[tiles.Count - 1].Button.transform;
+        content.sizeDelta = new Vector2(GRID_WIDTH + 2f * EDGE, BottomOf(last));
+        scroll.velocity = Vector2.zero;
+
         for (int i = 0; i < tabs.Count; i++) MarkTab(tabs[i], i == tab);
         Connect();
         backLabel.text = IsChanged ? "DISCARD" : "BACK";
     }
+
+    // How far below the top of the content, with the edge
+    private static float BottomOf(RectTransform tile) => tile.sizeDelta.y / 2f - tile.anchoredPosition.y + 2f * EDGE;
 
     private static void MarkTab(Button tab, bool isOpen)
     {
@@ -189,10 +213,10 @@ public class CustomizeMenu : MonoBehaviour
 
     private void AddParts(AvatarSlot slot)
     {
-        columns = 5;
+        columns = PARTS_PER_ROW;
         for (int i = 0; i < AvatarParts.CountOf(slot); i++)
         {
-            Tile tile = AddTile(i, 154f, 166f, 0f, look[slot] == i);
+            Tile tile = AddTile(i, PART, PART_STEP, 0f, look[slot] == i);
             tile.Slot = slot;
             tile.Number = i;
             tile.Button.onClick.AddListener(() => Wear(tile));
@@ -200,7 +224,7 @@ public class CustomizeMenu : MonoBehaviour
             // Hats and what is on the back would hide each other in a small picture
             shown[AvatarSlot.Hat] = shown[AvatarSlot.Gear] = shown[AvatarSlot.Face] = 0;
             shown[slot] = i;
-            AddPicture(tile, shown, IsOpen(slot, i), 154f);
+            AddPicture(tile, shown, IsOpen(slot, i), PART);
         }
     }
 
@@ -240,17 +264,17 @@ public class CustomizeMenu : MonoBehaviour
 
     private void AddAchievements()
     {
-        columns = 8;
+        columns = PARTS_PER_ROW;
         for (int i = 0; i < AchievementList.All.Length; i++)
         {
             Achievement one = AchievementList.All[i];
             bool isDone = Achievements.IsDone(one.Id);
-            Tile tile = AddTile(i, 96f, 102f, 0f, false);
+            Tile tile = AddTile(i, PART, PART_STEP, 0f, false);
             tile.Achievement = one;
             AvatarLook shown = new AvatarLook();
             foreach ((AvatarSlot slot, int number) in AvatarParts.RewardsOf(one.Id)) shown[slot] = number;
-            AddPicture(tile, shown, isDone, 96f);
-            if (isDone) AddMark(tile, "Check", 96f);
+            AddPicture(tile, shown, isDone, PART);
+            if (isDone) AddMark(tile, "Check", PART);
         }
     }
 
@@ -328,7 +352,12 @@ public class CustomizeMenu : MonoBehaviour
         for (int i = 0; i < colorTabs.Count; i++)
             colorTabs[i].navigation = Ways(null, tiles[(2 * i + 1) * perRow / (2 * colorTabs.Count)].Button, i > 0 ? colorTabs[i - 1] : tabs[openTab],
                 i < colorTabs.Count - 1 ? colorTabs[i + 1] : random);
-        Button end = tiles[Mathf.Min(perRow, tiles.Count) - 1].Button;
+        ConnectRight(tiles[Mathf.Min(perRow, tiles.Count) - 1].Button);
+    }
+
+    // Left of the buttons on the right is the tile somebody came from, so a long page does not jump
+    private void ConnectRight(Button end)
+    {
         random.navigation = Ways(null, save, end, reset);
         reset.navigation = Ways(null, back, random, null);
         save.navigation = Ways(random, null, end, back);
@@ -348,7 +377,10 @@ public class CustomizeMenu : MonoBehaviour
         if (selected != shownFor)
         {
             shownFor = selected;
-            Explain(tiles.Find(tile => tile.Button.gameObject == selected));
+            Tile tile = tiles.Find(one => one.Button.gameObject == selected);
+            Explain(tile);
+            Follow(selected);
+            if (tile != null) ConnectRight(tile.Button);
         }
 
         Gamepad pad = Gamepad.current;
@@ -360,6 +392,15 @@ public class CustomizeMenu : MonoBehaviour
         if (pad != null && pad.leftShoulder.wasPressedThisFrame) StepTab(-1);
         else if (pad != null && pad.rightShoulder.wasPressedThisFrame) StepTab(1);
         else if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame)) Leave();
+    }
+
+    // A controller goes from row to row, the pictures have to follow
+    private void Follow(GameObject selected)
+    {
+        if (!selected.transform.IsChildOf(grid)) return;
+        RectTransform tile = (RectTransform)selected.transform;
+        float bottom = BottomOf(tile);
+        MenuUI.ScrollTo(scroll, bottom - tile.sizeDelta.y - 2f * EDGE, bottom);
     }
 
     private void StepTab(int direction)

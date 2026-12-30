@@ -19,6 +19,8 @@ public static class MenuUI
     // Between the edge of a button and its text, the same as for those made in the editor
     public const float MARGIN_X = 30f, MARGIN_Y = 10f;
     private const float SMALLEST_TEXT = 10f;
+    public const float SCROLLBAR = 18f;
+    private const float WHEEL_SPEED = 45f;
     // Where the pictures of panels are, loaded by name
     private const string PICTURES = "Hud/";
 
@@ -132,6 +134,45 @@ public static class MenuUI
         label.fontSizeMin = SMALLEST_TEXT;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         return button;
+    }
+
+    // A part of a menu that scrolls, with a bar that is only there when it is needed. Content that is as large as everything in it goes into the viewport.
+    public static ScrollRect Scroll(Transform parent, Vector2 position, Vector2 size, float barX)
+    {
+        Image view = HudPanel.Add<Image>("View", parent, position, size);
+        // Only there to feel the mouse
+        view.color = Color.clear;
+        view.gameObject.AddComponent<RectMask2D>();
+
+        Image rail = HudPanel.Add<Image>("Scrollbar", parent, new Vector2(barX, position.y), new Vector2(SCROLLBAR, size.y));
+        rail.color = new Color(0.06f, 0.07f, 0.09f, 1f);
+        Image handle = HudPanel.Add<Image>("Handle", rail.transform, Vector2.zero, Vector2.zero);
+        Scrollbar bar = rail.gameObject.AddComponent<Scrollbar>();
+        bar.handleRect = handle.rectTransform;
+        bar.direction = Scrollbar.Direction.BottomToTop;
+        bar.navigation = new Navigation { mode = Navigation.Mode.None };
+        Paint(bar, handle);
+        ColorBlock colors = bar.colors;
+        colors.normalColor = new Color(0.55f, 0.6f, 0.65f, 1f);
+        bar.colors = colors;
+
+        ScrollRect scroll = view.gameObject.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = WHEEL_SPEED;
+        scroll.viewport = view.rectTransform;
+        scroll.verticalScrollbar = bar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+        return scroll;
+    }
+
+    // Only as far as needed to see what is between the two, counted down from the top of the content
+    public static void ScrollTo(ScrollRect scroll, float top, float bottom)
+    {
+        float height = scroll.viewport.rect.height, hidden = Mathf.Max(0f, scroll.content.sizeDelta.y - height);
+        float now = scroll.content.anchoredPosition.y;
+        scroll.content.anchoredPosition = new Vector2(0f, Mathf.Clamp(Mathf.Clamp(now, bottom - height, top), 0f, hidden));
+        scroll.velocity = Vector2.zero;
     }
 
     public static void Paint(Selectable target, Image image)
