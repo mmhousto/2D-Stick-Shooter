@@ -189,6 +189,9 @@ With two machines first, then with four. At least one player should not be the h
 ## Controller, options and speed
 
 - [ ] A whole run with only a controller, with the shop and the two doors
+- [ ] LB and RB go through the tabs of the options, and their names are beside the tabs. Not while a new button is being chosen
+- [ ] B closes the shop, and only the options when those are open
+- [ ] The text of every button is on one line, with space around it
 - [ ] Prompts show the right button after switching between keyboard and controller
 - [ ] Nobody walks, jumps or shoots while paused
 - [ ] The lists of sessions and players in the menu look right, also with more sessions than fit

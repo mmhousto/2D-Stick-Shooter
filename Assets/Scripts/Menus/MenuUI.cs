@@ -16,6 +16,9 @@ public static class MenuUI
 
     private static TMP_FontAsset font;
     private static Sprite shape;
+    // Between the edge of a button and its text, the same as for those made in the editor
+    public const float MARGIN_X = 30f, MARGIN_Y = 10f;
+    private const float SMALLEST_TEXT = 10f;
     // Where the pictures of panels are, loaded by name
     private const string PICTURES = "Hud/";
 
@@ -124,7 +127,10 @@ public static class MenuUI
         Button button = image.gameObject.AddComponent<Button>();
         Paint(button, image);
         button.onClick.AddListener(() => onClick());
-        Label(text, image.transform, Vector2.zero, size - new Vector2(20f, 8f), fontSize);
+        TextMeshProUGUI label = Label(text, image.transform, Vector2.zero, size - 2f * new Vector2(MARGIN_X, MARGIN_Y), fontSize);
+        // As large as fits on one line
+        label.fontSizeMin = SMALLEST_TEXT;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
         return button;
     }
 

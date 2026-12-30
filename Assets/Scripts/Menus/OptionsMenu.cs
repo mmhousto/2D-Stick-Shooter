@@ -17,6 +17,7 @@ public class OptionsMenu : MonoBehaviour
     private static readonly string[] HOLD_TAP = { "Hold", "Tap on and off" };
 
     private const float WIDTH = 1370f, HEIGHT = 1040f;
+    private const float TABS_Y = 352f, TAB_HEIGHT = 66f, TAB_GAP = 10f;
     private static readonly Vector2 ROW_SIZE = new Vector2(1200f, 70f);
     private const float ROW_STEP = 82f;
     private const float KEY_STEP = 62f;
@@ -45,7 +46,8 @@ public class OptionsMenu : MonoBehaviour
     private readonly List<Button> tabs = new List<Button>();
     private readonly List<OptionRow> rows = new List<OptionRow>();
     private readonly List<(Controls.Row row, string device, TextMeshProUGUI label)> keys = new List<(Controls.Row, string, TextMeshProUGUI)>();
-    private TextMeshProUGUI help;
+    private TextMeshProUGUI help, previousTab, nextTab;
+    private Gamepad shownPad;
     private GameObject listeningPanel;
     private int openTab;
     private float ignoreBackUntil;
@@ -105,13 +107,7 @@ public class OptionsMenu : MonoBehaviour
         MenuUI.Panel(root, Vector2.zero, new Vector2(WIDTH, HEIGHT), "OptionsPanel");
         MenuUI.Label("OPTIONS", root, new Vector2(0f, 445f), new Vector2(600f, 80f), 60f);
 
-        float width = ROW_SIZE.x / TABS.Length;
-        for (int i = 0; i < TABS.Length; i++)
-        {
-            int tab = i;
-            Vector2 position = new Vector2((i - (TABS.Length - 1) / 2f) * width, 352f);
-            tabs.Add(MenuUI.Button(TABS[i], root, position, new Vector2(width - 10f, 66f), 28f, () => ShowTab(tab)));
-        }
+        AddTabs();
 
         AddScroll();
         help = MenuUI.Label("", root, new Vector2(0f, -368f), new Vector2(ROW_SIZE.x, 50f), 26f);
@@ -120,6 +116,54 @@ public class OptionsMenu : MonoBehaviour
 
         ShowTab(0);
         Select(tabs[0].gameObject);
+    }
+
+    // Each as wide as its text needs, so all of them have the same size of text
+    private void AddTabs()
+    {
+        for (int i = 0; i < TABS.Length; i++)
+        {
+            int tab = i;
+            tabs.Add(MenuUI.Button(TABS[i], root, Vector2.zero, new Vector2(0f, TAB_HEIGHT), 28f, () => ShowTab(tab)));
+        }
+
+        TextMeshProUGUI[] labels = tabs.Select(tab => tab.GetComponentInChildren<TextMeshProUGUI>()).ToArray();
+        float[] needed = labels.Select(label => label.GetPreferredValues(label.text, float.PositiveInfinity, float.PositiveInfinity).x).ToArray();
+        float margins = 2f * MenuUI.MARGIN_X, all = Mathf.Max(1f, needed.Sum());
+        float free = ROW_SIZE.x - (TABS.Length - 1) * TAB_GAP - TABS.Length * margins;
+        float left = -ROW_SIZE.x / 2f;
+        for (int i = 0; i < tabs.Count; i++)
+        {
+            float text = free * needed[i] / all;
+            RectTransform button = (RectTransform)tabs[i].transform;
+            button.sizeDelta = new Vector2(text + margins, TAB_HEIGHT);
+            button.anchoredPosition = new Vector2(left + button.sizeDelta.x / 2f, TABS_Y);
+            labels[i].rectTransform.sizeDelta = new Vector2(text, TAB_HEIGHT - 2f * MenuUI.MARGIN_Y);
+            left += button.sizeDelta.x + TAB_GAP;
+        }
+
+        previousTab = MenuUI.Label("", root, new Vector2(-ROW_SIZE.x / 2f - 32f, TABS_Y), new Vector2(50f, 40f), 24f);
+        nextTab = MenuUI.Label("", root, new Vector2(ROW_SIZE.x / 2f + 32f, TABS_Y), new Vector2(50f, 40f), 24f);
+        ShowShoulders();
+    }
+
+    // What the buttons for it are called on this controller, nothing without one
+    private void ShowShoulders()
+    {
+        Gamepad pad = Gamepad.current;
+        if (pad == shownPad) return;
+        shownPad = pad;
+        previousTab.text = pad != null ? NameOf(pad.leftShoulder, "LB") : "";
+        nextTab.text = pad != null ? NameOf(pad.rightShoulder, "RB") : "";
+    }
+
+    private static string NameOf(InputControl button, string usual) => string.IsNullOrEmpty(button.shortDisplayName) ? usual : button.shortDisplayName;
+
+    // Goes on from the last tab to the first
+    private void StepTab(int direction)
+    {
+        ShowTab((openTab + direction + TABS.Length) % TABS.Length);
+        Select(tabs[openTab].gameObject);
     }
 
     // Everything on a page goes into this
@@ -400,6 +444,7 @@ public class OptionsMenu : MonoBehaviour
     {
         if (applyScreenAt >= 0f && Time.unscaledTime >= applyScreenAt) ApplyScreen();
         ScrollToSelected();
+        ShowShoulders();
 
         if (Controls.IsListening || Time.unscaledTime < ignoreBackUntil) return;
         if (waitingAfterKey)
@@ -412,6 +457,8 @@ public class OptionsMenu : MonoBehaviour
         bool isBack = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame);
         if (isBack) Close();
+        else if (Gamepad.current != null && Gamepad.current.leftShoulder.wasPressedThisFrame) StepTab(-1);
+        else if (Gamepad.current != null && Gamepad.current.rightShoulder.wasPressedThisFrame) StepTab(1);
         // Clicking next to something selects nothing, a controller could not go on from there
         else if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && Gamepad.current != null
             && Gamepad.current.wasUpdatedThisFrame) Select(tabs[openTab].gameObject);

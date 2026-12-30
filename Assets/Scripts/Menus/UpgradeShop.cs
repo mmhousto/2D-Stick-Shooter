@@ -53,6 +53,7 @@ public class UpgradeShop : MonoBehaviour
     private TextMeshProUGUI scrap, points;
     private int selected;
     private Button close;
+    private int openedInFrame;
 
     public static bool IsOpen => instance != null;
 
@@ -65,6 +66,7 @@ public class UpgradeShop : MonoBehaviour
         RectTransform root = MenuUI.Screen("Shop", ORDER, SHADE);
         instance = root.gameObject.AddComponent<UpgradeShop>();
         instance.root = root;
+        instance.openedInFrame = Time.frameCount;
         instance.Build();
         // The map of the dead has nothing in it but the pause button
         SetControls("Dead");
@@ -98,7 +100,7 @@ public class UpgradeShop : MonoBehaviour
     {
         EndlessDirector director = EndlessDirector.Instance;
         if (instance != this) return;
-        if (director == null || !director.IsShopOpen || Health.Local == null || Health.Local.IsDead)
+        if (director == null || !director.IsShopOpen || Health.Local == null || Health.Local.IsDead || WantsToClose())
         {
             Close();
             return;
@@ -106,6 +108,13 @@ public class UpgradeShop : MonoBehaviour
         if (!director.Offers.SequenceEqual(shown)) ShowOffers();
         ShowState();
         KeepSelected();
+    }
+
+    // Not with the press that opened it, and not from the options or the pause menu above it
+    private bool WantsToClose()
+    {
+        return Time.frameCount > openedInFrame && !PauseManager.isPaused && !OptionsMenu.IsOpen
+            && Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
     }
 
     private void Build()
