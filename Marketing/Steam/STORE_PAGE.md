@@ -60,7 +60,16 @@ Barrels, cars and fuel explode. Gas fills a room. Trains run over whoever stands
 Change every key and button. Turn on larger text, signs under special enemies, fewer flashes, or tapping instead of holding. Solo games can run slower.
 ```
 
-Good places for a picture or a short clip (each below 5 MB, all together below 15 MB, better without words): under Story `Screenshots/08-Subway-Nest.png`, under Endless `02-Endless-Lockdown.png`, under Use the room `01-Streets-CarExplosion.png`, under Look good `11-Customize.png`.
+Moving pictures for it are in `Description/`, 616 pixels wide. The only word in them is a SUBWAY sign on a wall, so they fit every language. Together they are about 13 MB, Steam allows 5 MB for each and 15 MB for all. In the editor, upload them and put each one right under its headline:
+
+| Headline | Picture |
+|---|---|
+| Two hands. Two blasters. A lot of squares. | `1-TwoBlasters.gif` |
+| Story | `2-Story.gif`, the first five levels |
+| Endless | `3-Endless.gif` |
+| Alone or with friends | None yet, needs a recording of co-op. There are 2 MB left for it |
+| Use the room | `4-UseTheRoom.gif` |
+| Look good while doing it | `5-Customize.gif` |
 
 ## Genres
 

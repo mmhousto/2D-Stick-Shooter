@@ -16,6 +16,7 @@ Not a part of the game: this folder is outside of `Assets`, so nothing here gets
 | `StoreVertical.png` | 748 x 896 | Store, sales pages |
 | `TrailerEnd.png` | 1920 x 1080 | Behind the logo at the end of the trailer |
 | `TrailerThumbnail.png` | 1920 x 1080, 1.1 MB | The trailer before it plays, for YouTube, Steam and itch.io |
+| `Description/` | 616 wide, GIF | Moving pictures for the description, [where each one goes](STORE_PAGE.md#about-this-game) |
 | `Screenshots/` | 1920 x 1080 | Store page, in this order. Frames of the recordings, not edited. 10 and 11 are a comic and a menu: keep them last |
 
 Capsules may show art and the name of the game, no prices, quotes or awards.
@@ -39,6 +40,12 @@ python3 Tools/Steam/trailer.py <folder with the recordings> ZombSquare-Trailer.m
 ```
 
 The folder holds the recordings under short names, `038.mp4` to `047.mp4` (`Movie_038` to `Movie_047`). All cuts are in the list `CUTS`, counted in beats of the music. The picture is a little brighter than the game.
+
+The moving pictures of the description come from the same folder:
+
+```bash
+python3 Tools/Steam/gifs.py <folder with the recordings>
+```
 
 Still to record:
 
