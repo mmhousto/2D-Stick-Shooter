@@ -6,7 +6,7 @@ using NUnit.Framework;
 public class LevelTests
 {
     // Add new levels here, every rule then applies to them too
-    private static IEnumerable<TestCaseData> Levels()
+    internal static IEnumerable<TestCaseData> Levels()
     {
         yield return new TestCaseData(LabLevel.Create()).SetName("Lab");
         yield return new TestCaseData(QuarantineLevel.Create()).SetName("Quarantine");

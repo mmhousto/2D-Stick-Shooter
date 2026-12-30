@@ -23,6 +23,11 @@ public class PlayerManager : NetworkBehaviour
     [System.NonSerialized] public string nameAtStart = "";
     private readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>();
 
+    // What this player looks like. Only numbers of parts, and those that do not exist are left out, see AvatarLook.
+    private readonly NetworkVariable<ulong> look = new NetworkVariable<ulong>(new AvatarLook().Pack(),
+        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    private PlayerAvatar avatar;
+
     // For the HUD of everybody
     public string DisplayName { get; private set; } = "Player";
 
@@ -37,11 +42,15 @@ public class PlayerManager : NetworkBehaviour
         if (IsServer) playerName.Value = nameAtStart;
         playerName.OnValueChanged += OnNameChanged;
         OnNameChanged(default, playerName.Value);
+        if (IsLocalPlayer) look.Value = OwnAvatar.Look.Pack();
+        look.OnValueChanged += OnLookChanged;
+        OnLookChanged(0, look.Value);
     }
 
     public override void OnNetworkDespawn()
     {
         playerName.OnValueChanged -= OnNameChanged;
+        look.OnValueChanged -= OnLookChanged;
     }
 
     // Comes from another machine, so it is cleaned here too
@@ -51,11 +60,15 @@ public class PlayerManager : NetworkBehaviour
         DisplayName = clean != "" ? clean : $"Player {OwnerClientId + 1}";
     }
 
+    private void OnLookChanged(ulong previous, ulong current) => avatar.Show(AvatarLook.Unpack(current));
+
     private void Awake()
     {
         health = GetComponent<Health>();
         input = GetComponent<GetPlayerInput>();
-        visibleRenderers = GetComponentsInChildren<Renderer>(true).Where(r => r.enabled).ToList();
+        // It stays when the player is down, so it is not one of those below. Turns the plain circle of the prefab off.
+        avatar = gameObject.AddComponent<PlayerAvatar>();
+        visibleRenderers = GetComponentsInChildren<Renderer>(true).Where(r => r.enabled && !avatar.Has(r)).ToList();
         visibleLights = GetComponentsInChildren<Light2D>(true).Where(l => l.enabled).ToList();
         gameObject.AddComponent<SurroundingLight>();
         gameObject.AddComponent<Footsteps>();
@@ -66,6 +79,7 @@ public class PlayerManager : NetworkBehaviour
     private void Start()
     {
         if (!IsLocal) return;
+        if (!IsSpawned) avatar.Show(OwnAvatar.Look);
         PlayerInput playerInput = GetComponent<PlayerInput>();
         playerInput.enabled = true;
         Controls.Use(playerInput);
@@ -96,6 +110,7 @@ public class PlayerManager : NetworkBehaviour
 
         foreach (Renderer visible in visibleRenderers) visible.enabled = alive;
         foreach (Light2D visible in visibleLights) visible.enabled = alive;
+        avatar.SetDown(!alive);
         foreach (EnemySpawner spawner in GetComponentsInChildren<EnemySpawner>(true)) spawner.enabled = alive;
         GetComponent<Collider2D>().enabled = alive;
         GetComponent<PlayerMovement>().enabled = alive;

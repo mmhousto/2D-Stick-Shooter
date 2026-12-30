@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-128 -128 256 256">
+<clipPath id="ball">
+<circle r="61"/>
+</clipPath>
+<g clip-path="url(#ball)">
+<g transform="translate(0 -11)">
+<path d="M-70 22Q-34 36 0 38T70 22V84H-70Z" fill="#ffffff"/>
+</g>
+</g>
+</svg>

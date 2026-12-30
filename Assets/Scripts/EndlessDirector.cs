@@ -251,6 +251,9 @@ public partial class EndlessDirector : NetworkBehaviour
         else if (now.Day > 0) ObjectiveDisplay.ShowMessage("DAILY RUN\nThe same rooms, chests and shops for everybody today.", TIP_SECONDS);
     }
 
+    // Only in the editor, nothing in it counts
+    public bool IsTest => Current.IsTest != 0;
+
     // For the Game Over screen
     public List<(string, string)> Results => score != null ? score.Results(ClearedHere) : new List<(string, string)>();
 

@@ -27,6 +27,8 @@ public class SlowMo : NetworkBehaviour
     private GetPlayerInput playerInput;
     private Coroutine endSlowMo;
     private SoundLoop pulse;
+    // Not yet counted for the achievement
+    private float secondsUsed;
 
     public float PartLeft => IsLocal ? Mathf.Clamp01(slowMoValue / maxSlowMo) : Mathf.Clamp01((float)meterSteps.Value / METER_STEPS);
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || IsLocalPlayer;
@@ -72,6 +74,12 @@ public class SlowMo : NetworkBehaviour
         if (playerInput.isAutoMoving && slowMoValue > 0)
         {
             slowMoValue -= Time.deltaTime * 2;
+            if (!GameTime.IsFrozen) secondsUsed += Time.unscaledDeltaTime;
+            if (secondsUsed >= 1f)
+            {
+                Achievements.Add("bullet-time");
+                secondsUsed = 0f;
+            }
             slowMoMeter.value = slowMoValue;
         }
         else if (playerInput.isAutoMoving == false && slowMoValue < maxSlowMo && endSlowMo == null)

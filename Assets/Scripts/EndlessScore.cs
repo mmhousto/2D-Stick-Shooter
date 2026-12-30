@@ -62,6 +62,7 @@ public class EndlessScore
         reported = nowIn;
         if (!counts) return "";
         EndlessStart.Records.AreaCleared(isTeam, nowIn, start, day);
+        Achievements.ClearAreas(nowIn - start, day > 0);
         // Only once, not with every area after that
         string news = Best > 0 && nowIn - start == Best + 1 ? $"\nA new record: {nowIn - start} {(nowIn - start == 1 ? "area" : "areas")}!" : "";
         // Not when only a part of it was played

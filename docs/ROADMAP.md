@@ -336,7 +336,8 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 ## v0.13: Steam integration
 
 - [ ] Steamworks.NET (ZombCube already uses it) with the new App ID
-- [ ] Achievements: level completion, no-death runs, Endless area milestones (ZombCube's "Stayin' Alive" at wave 50 is a good model), enemy-type kills
+- [x] 40 achievements in the game, each unlocks something to wear (`Achievements.cs`, [AVATARS.md](AVATARS.md)). One for each level and for each relic of the story
+- [ ] The same 40 on Steam, with the same ids
 - [ ] Stats and Endless leaderboards
 - [ ] Steam Cloud saves
 - [ ] Rich presence ("Story: The Lab", "Endless: Area 12")
@@ -345,7 +346,9 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
   - **Steam lobbies and Steam Networking Sockets transport for NGO**: free relay, friend invites and Join Game from the Steam overlay, but Steam-only.
 
   A common setup is Steam on Steam builds and Relay elsewhere, behind one session interface.
-- [ ] Optional cosmetics (ZombCube has skins and blasters) and a decision on monetisation (ZombCube is free to play with in-app purchases)
+- [x] Characters to dress: colors, patterns, faces, hats, outfits and gear, under CUSTOMIZE in the main menu
+- [x] Monetisation decided: $9.99, no ads, no in-app purchases. What can be worn is earned by playing
+- [ ] Decision after the release: a Supporter Pack as a small DLC, looks only (see [AVATARS.md](AVATARS.md))
 
 ## v0.14: Beta
 

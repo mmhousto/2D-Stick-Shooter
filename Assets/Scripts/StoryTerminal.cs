@@ -15,6 +15,9 @@ public class StoryTerminal : InteractableObject
     protected override void OnActivated()
     {
         Sounds.Play(isNote ? "paper" : "beep", transform.position, 0.5f);
+        // What a teammate reads counts for everybody, like in the results
+        if (System.Array.TrueForAll(FindObjectsByType<StoryTerminal>(FindObjectsInactive.Include, FindObjectsSortMode.None), other => other.WasUsed))
+            Achievements.ReadEverything(gameObject.scene.name);
         ObjectiveDisplay.ShowMessage(log, SECONDS, frame, textColor);
     }
 }

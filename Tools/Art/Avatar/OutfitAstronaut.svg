@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-128 -128 256 256">
+<clipPath id="ball">
+<circle r="61"/>
+</clipPath>
+<g clip-path="url(#ball)">
+<g transform="translate(0 -11)">
+<path d="M-70 22Q-34 36 0 38T70 22V84H-70Z" fill="#eef3f7"/>
+<path d="M-62 26Q-34 38 0 40T62 26" fill="none" stroke="#0e1218" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-62 26Q-34 38 0 40T62 26" fill="none" stroke="#8b98a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-14" y="46" width="28" height="12" rx="2" fill="#59656f" stroke="#0e1218" stroke-width="4"/>
+<circle cx="-7" cy="52" r="2.6" fill="#36c5ff"/>
+<circle cx="1" cy="52" r="2.6" fill="#ffd23f"/>
+<circle cx="8" cy="52" r="2.6" fill="#ff7ac0"/>
+</g>
+</g>
+</svg>
