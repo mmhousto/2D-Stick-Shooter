@@ -19,6 +19,8 @@ Not a part of the game: this folder is outside of `Assets`, so nothing here gets
 
 Capsules may show art and the name of the game, no prices, quotes or awards.
 
+The cover for itch.io, 630 x 500, is [Marketing/Itch/Cover.png](../Itch/Cover.png). The same script draws it.
+
 ## Make them again
 
 ```bash

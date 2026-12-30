@@ -230,7 +230,7 @@ No sexual content, nothing for adults only. If the form asks for *frequent viole
 
 ### 3. Generative AI
 
-**Pre-generated: yes. Live-generated: no.** Valve asks about what players see, hear and read, not about tools for the code. The drawings, comics and many texts were made with AI, so this has to be said. Read it, change what is wrong, it is your statement:
+**Pre-generated: yes. Live-generated: no.** Valve asks about what players see, hear and read, not about tools for the code. The drawings, comics and many texts were made with AI, so this has to be said. The text is confirmed by the developer:
 
 > Artwork, comic pages, store graphics and written text were created with the help of generative AI tools, directed, selected and edited by the developer. The game does not generate any content with AI while it is running.
 
@@ -258,7 +258,8 @@ Leave the trademark sentence out if you do not claim it.
 ## Before the page goes public
 
 - [ ] Fill in studio, support contact, website, legal line
-- [ ] Decide on the AI text and the violence answer
+- [x] AI text confirmed
+- [ ] Decide on the violence answer
 - [ ] Measure the hardware numbers and the size of the build
 - [ ] Upload the pictures and the trailer, see [README](README.md)
 - [ ] Look at the page in the store beta mode. Publishing makes every uploaded picture public

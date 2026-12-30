@@ -1,4 +1,4 @@
-// Draws the Steam library graphics from the drawings in Tools/Art, into Marketing/Steam.
+// Draws the graphics for Steam and itch.io from the drawings in Tools/Art, into Marketing.
 // Needs Node and Playwright. Run it from the project folder: node Tools/Steam/graphics.js
 // Everything is a drawing with lines, not a picture, so it stays sharp at every size.
 const fs = require('fs');
@@ -132,6 +132,13 @@ const pictures = {
     + enemy('FastSquare', 160, 388, 92, -8) + enemy('DupeSquare', 590, 386, 92, 6) + enemy('BlastSquare', 374, 338, 78, 3)
     + enemy('ZombSquare', 88, 535, 170, -9) + enemy('ZombSquare', 662, 540, 170, 8)
     + player(374, 480, 214) + logo(-16, 548, 784) },
+  // For itch.io, which shows it at half this size in its lists: few enemies and a big name
+  '../Itch/Cover': { width: 630, height: 500, body: () =>
+    world({ width: 630, height: 500, bossX: 315, bossY: 100, s: .56, ground: 292, seed: 11,
+      shade: '<defs><linearGradient id="low" x2="0" y2="1"><stop offset="0" stop-opacity="0"/><stop offset="1" stop-opacity=".75"/></linearGradient></defs><rect y="300" width="630" height="200" fill="url(#low)"/>' })
+    + enemy('FastSquare', 92, 158, 70, -8) + enemy('DupeSquare', 546, 156, 70, 6)
+    + enemy('ZombSquare', 62, 285, 126, -9) + enemy('ZombSquare', 568, 288, 126, 8)
+    + player(315, 206, 150) + logo(35, 252, 560) },
   // The last picture of the trailer. trailer.py puts the logo on the left half
   TrailerEnd: { width: 1920, height: 1080, body: () =>
     world({ width: 1920, height: 1080, bossX: 1400, bossY: 330, s: 1.05, ground: 730, seed: 5,
@@ -154,6 +161,7 @@ const pictures = {
     fs.writeFileSync(file, `<style>body{margin:0;overflow:hidden}</style><div style="position:relative;width:${width}px;height:${height}px;overflow:hidden">${body()}</div>`);
     await page.setViewportSize({ width, height });
     await page.goto(pathToFileURL(file).href);
+    fs.mkdirSync(path.dirname(path.join(target, name)), { recursive: true });
     await page.screenshot({ path: path.join(target, name + '.png'), omitBackground: !!clear });
   }
   fs.rmSync(folder, { recursive: true });
