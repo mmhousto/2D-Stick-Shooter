@@ -164,7 +164,7 @@ PlayerSettings:
   bundleVersion: 0.11
   preloadedAssets:
   - {fileID: 11400000, guid: ce5ee5a0a095c1648b5ccc07abc884fe, type: 2}
-  - {fileID: 11400000, guid: 0899049c86714094c85d8dc8e215bcf1, type: 2}
+  - {fileID: 11400000, guid: a17a4c591734ae047bff32655c21c55a, type: 2}
   metroInputSource: 0
   wsaTransparentSwapchain: 0
   xboxOneDisableKinectGpuReservation: 1
@@ -326,7 +326,6 @@ PlayerSettings:
       m_Width: 128
       m_Height: 128
       m_Kind: 0
-      m_SubKind: 
   m_BuildTargetPlatformIcons:
   - m_BuildTarget: iPhone
     m_Icons:
