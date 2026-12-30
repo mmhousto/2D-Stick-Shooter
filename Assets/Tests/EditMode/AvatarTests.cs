@@ -134,6 +134,28 @@ public class AvatarTests
         Assert.That(records.Done, Is.EqualTo(1));
     }
 
+    // Bookworm: every level once, and none of them can be without something to read
+    [Test]
+    public void EveryLevelHasSomethingToReadAndCountsOnce()
+    {
+        AchievementRecords records = new AchievementRecords();
+        Achievement bookworm = AchievementList.Find("all-notes");
+        LevelDefinition[] levels = LevelTests.Levels().Select(level => (LevelDefinition)level.Arguments[0]).ToArray();
+        Assert.That(bookworm.Goal, Is.EqualTo(levels.Length));
+        for (int i = 0; i < levels.Length; i++)
+        {
+            string scene = Path.GetFileNameWithoutExtension(levels[i].ScenePath);
+            Assert.That(levels[i].Logs, Is.Not.Empty, scene);
+            Assert.That(records.Remember(AchievementList.ReadIn(scene)), Is.True, scene);
+            Assert.That(records.Remember(AchievementList.ReadIn(scene)), Is.False, scene);
+            Assert.That(records.Add(bookworm), Is.EqualTo(i == levels.Length - 1), scene);
+            records.Repair();
+            Assert.That(records.Remember(AchievementList.ReadIn(scene)), Is.False, "after a restart of the game");
+        }
+        Assert.That(records.Done, Is.EqualTo(1), "the levels are no achievements");
+        Assert.That(records.Remember(AchievementList.ReadIn("Endless")), Is.False);
+    }
+
     [Test]
     public void BrokenRecordsAreRepaired()
     {

@@ -15,7 +15,11 @@ public class Achievement
 public static class AchievementList
 {
     public const float PACE_SECONDS = 300f;
-    public const int TRAP_KILLS = 25, BOOM_KILLS = 5;
+    public const int TRAP_KILLS = 50, BOOM_KILLS = 5;
+
+    // The names of the scenes, in the order of the story. Above the list, which needs it.
+    private static readonly string[] LEVELS =
+        { "Lab", "Quarantine", "Streets", "Subway", "CureFacility", "Harbor", "Maglev", "ExclusionZone", "Blockade", "GovernmentLab" };
 
     public static readonly Achievement[] All =
     {
@@ -46,14 +50,14 @@ public static class AchievementList
 
         New("not-a-scratch", "Not a Scratch", "Finish a story level without losing health"),
         New("secret-keeper", "Secret Keeper", "Find everything there is in a story level"),
-        New("bookworm", "Bookworm", "Read notes and terminals", 25),
+        New("all-notes", "Bookworm", "Read all notes and terminals on every story level", LEVELS.Length),
         New("99-pace", "99 Pace", "Finish a story level in under 5 minutes"),
-        New("house-special", "House Special", "Let traps kill 25 zombies in one story level"),
+        New("house-special", "House Special", "Let traps kill 50 zombies in one story level"),
         New("better-together", "Better Together", "Finish a story level in a team"),
 
-        New("kills-100", "Pest Control", "Kill zombies", 100),
-        New("kills-1000", "Exterminator", "Kill zombies", 1000),
-        New("kills-5000", "Extinction", "Kill zombies", 5000),
+        New("kills-100", "Square Destroyer I", "Eliminate 100 ZombSquares", 100),
+        New("kills-1000", "Square Destroyer II", "Eliminate 1,000 ZombSquares", 1000),
+        New("kills-10000", "Square Destroyer III", "Eliminate 10,000 ZombSquares", 10000),
         New("boss-buster", "Boss Buster", "Beat bosses", 10),
         New("big-boom", "Big Boom", "Kill 5 zombies with one explosion"),
 
@@ -68,10 +72,6 @@ public static class AchievementList
         New("endless-20", "Frequent Flyer", "Clear 20 areas in one run of Endless"),
         New("daily-dose", "Daily Dose", "Clear 5 areas in a daily run")
     };
-
-    // The names of the scenes, in the order of the story
-    private static readonly string[] LEVELS =
-        { "Lab", "Quarantine", "Streets", "Subway", "CureFacility", "Harbor", "Maglev", "ExclusionZone", "Blockade", "GovernmentLab" };
 
     public static int StoryLength => LEVELS.Length;
     public static int NumberOf(string scene) => Array.IndexOf(LEVELS, scene);
@@ -89,6 +89,9 @@ public static class AchievementList
         string id = "relic-" + OfLevel(scene);
         return Find(id) != null ? id : null;
     }
+
+    // What the records remember a level under where everything was read. Null for what is no story level.
+    public static string ReadIn(string scene) => OfLevel(scene) is string level ? "read-" + level : null;
 
     // Null for one that does not exist
     public static Achievement Find(string id) => All.FirstOrDefault(one => one.Id == id);

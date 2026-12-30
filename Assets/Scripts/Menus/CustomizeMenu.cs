@@ -397,7 +397,7 @@ public class CustomizeMenu : MonoBehaviour
 
     private static string HowTo(Achievement one)
     {
-        return one.Goal > 1 ? $"{one.Text}: {Achievements.Records.Of(one.Id)} of {one.Goal}" : one.Text;
+        return one.Goal > 1 ? $"{one.Text}: {Achievements.Records.Of(one.Id):N0} of {one.Goal:N0}" : one.Text;
     }
 
     private void Say(string name, string text)

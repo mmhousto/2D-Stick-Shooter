@@ -49,13 +49,13 @@ It is only for the looks. Nothing a player wears changes how they move, shoot or
 | No Bean Left Behind | Beat the whole story in one go, without anyone going down | Halo (hat) |
 | Not a Scratch | Finish a story level without losing health | Astronaut (outfit) |
 | Secret Keeper | Find everything there is in a story level | Night vision (face) |
-| Bookworm | Read notes and terminals: 25 | Top hat (hat) |
+| Bookworm | Read all notes and terminals on every story level | Top hat (hat) |
 | 99 Pace | Finish a story level in under 5 minutes | Bolt (pattern) |
-| House Special | Let traps kill 25 zombies in one story level | Chef hat (hat) |
+| House Special | Let traps kill 50 zombies in one story level | Chef hat (hat) |
 | Better Together | Finish a story level in a team | Tongue (mouth) |
-| Pest Control | Kill zombies: 100 | Combat vest (outfit) |
-| Exterminator | Kill zombies: 1000 | Tanks (gear) |
-| Extinction | Kill zombies: 5000 | Zomb plush (hat) |
+| Square Destroyer I | Eliminate 100 ZombSquares | Combat vest (outfit) |
+| Square Destroyer II | Eliminate 1,000 ZombSquares | Tanks (gear) |
+| Square Destroyer III | Eliminate 10,000 ZombSquares | Zomb plush (hat) |
 | Boss Buster | Beat bosses: 10 | Fangs (mouth), Tuxedo (outfit) |
 | Big Boom | Kill 5 zombies with one explosion | Gritted (mouth) |
 | Full Arsenal | Carry every blaster at once | Camo (pattern) |
@@ -74,6 +74,8 @@ Good to know:
 - **No Bean Left Behind**: from the Lab to the Government Lab without going back to the main menu, and nobody goes down once, also no teammate. Trying the Lab again is a new start.
 - **Not a Scratch** is about your own health. Damage that armor takes does not count.
 - **Secret Keeper**: every note, terminal, hidden research data and relic of the level. What a teammate finds counts for all.
+- **Bookworm**: a level counts as soon as everything in it was read, in one go through the level. The ten levels can be done in any order and on different days. What a teammate reads counts for all.
+- **Square Destroyer**: every kind of enemy counts, in the story and in Endless.
 - **House Special**: kills that belong to nobody count, like those of trains, cranes, gas and current. See "Traps" in the results.
 - In coop, clients hear about their kills at the end of a level or a run. Who leaves before that does not get them.
 - While testing Endless with the settings for it in the editor, nothing counts.

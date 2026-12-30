@@ -66,7 +66,7 @@ public static class Achievements
     {
         Add("kills-100", zombies);
         Add("kills-1000", zombies);
-        Add("kills-5000", zombies);
+        Add("kills-10000", zombies);
     }
 
     // ---- The player on this machine
@@ -80,6 +80,14 @@ public static class Achievements
         wasHurt = false;
         int level = AchievementList.NumberOf(scene);
         if (level >= 0) story.Enter(level, isNewTry);
+    }
+
+    // Every note and terminal of a level. Which levels are done stays, so they can be read in any order and on other days.
+    public static void ReadEverything(string scene)
+    {
+        if (!Counts || !Records.Remember(AchievementList.ReadIn(scene))) return;
+        isUnsaved = true;
+        Add("all-notes");
     }
 
     public static void ShotFired() => wasShot = true;

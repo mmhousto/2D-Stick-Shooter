@@ -31,6 +31,15 @@ public class AchievementRecords
         return IsDone(one);
     }
 
+    // For what only counts once each, like a level. True the first time.
+    public bool Remember(string id)
+    {
+        if (string.IsNullOrEmpty(id) || Of(id) > 0) return false;
+        entries.RemoveAll(known => known.id == id);
+        entries.Add(new Entry { id = id, count = 1 });
+        return true;
+    }
+
     // After reading it: anything can be in a file. Unknown ones stay, a newer version may have written them.
     public void Repair()
     {
