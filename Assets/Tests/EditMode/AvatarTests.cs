@@ -40,7 +40,19 @@ public class AvatarTests
         foreach (AvatarSlot slot in AvatarParts.Slots) last[slot] = AvatarParts.CountOf(slot) - 1;
         Assert.That(AvatarLook.Unpack(last.Pack()).IsLike(last));
         // More would not fit into the number
-        Assert.That(AvatarParts.Slots.Max(AvatarParts.CountOf), Is.LessThanOrEqualTo(64));
+        Assert.That(AvatarParts.Slots.Max(AvatarParts.CountOf), Is.LessThanOrEqualTo(63));
+    }
+
+    [Test]
+    public void TheMenuShowsEveryColorOnce()
+    {
+        Assert.That(AvatarParts.Palette, Is.EquivalentTo(Enumerable.Range(0, AvatarParts.Colors.Length)));
+        Assert.That(AvatarParts.Palette.Length % AvatarParts.HUES, Is.Zero, "no holes in the last row");
+        Assert.That(AvatarParts.Colors.Select(color => color.Name), Is.Unique);
+        Assert.That(AvatarParts.Colors.Select(color => color.Value), Is.Unique);
+        // Saved looks and other machines know them by these numbers
+        Assert.That(AvatarParts.Colors[0].Name, Is.EqualTo("Sky"));
+        Assert.That(AvatarParts.Colors[13].Name, Is.EqualTo("Night"));
     }
 
     // Another machine can send anything

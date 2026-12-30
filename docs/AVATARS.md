@@ -6,8 +6,9 @@ It is only for the looks. Nothing a player wears changes how they move, shoot or
 
 ## Rules
 
-- All 14 colors are free, and so are about a third of the other parts. The rest comes from achievements, never from money.
-- No red and no green for players. Those are colors of enemies.
+- All 54 colors are free, and so are about a third of the other parts. The rest comes from achievements, never from money.
+- Players can be red and green like the enemies. They stay easy to tell apart: players are round with a white ring, enemies are square.
+- Three colors: the first for body and hands, the second for the pattern, the third for hoodie, cape and hero suit.
 - The base game costs $9.99, without ads and without in-app purchases.
 - Each of the 40 achievements unlocks at least one part.
 

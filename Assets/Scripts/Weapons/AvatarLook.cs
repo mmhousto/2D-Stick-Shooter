@@ -4,7 +4,7 @@ using System;
 [Serializable]
 public class AvatarLook
 {
-    // Enough for 64 parts in each slot, and all of them fit into one number
+    // Enough for 63 parts in each slot, and all of them fit into one number
     private const int BITS = 6;
     private static readonly int[] STANDARD = { 0, 1, 4, 0, 0, 0, 0, 0, 0, 0 };
 

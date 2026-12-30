@@ -27,7 +27,9 @@ public class CustomizeMenu : MonoBehaviour
         ("FACE", new[] { AvatarSlot.Face }), ("HAT", new[] { AvatarSlot.Hat }), ("OUTFIT", new[] { AvatarSlot.Outfit }),
         ("GEAR", new[] { AvatarSlot.Gear }), ("ACHIEVEMENTS", new AvatarSlot[0])
     };
-    private static readonly string[] COLOR_TITLES = { "First color", "Second color, for patterns", "Color of hoodie, cape and hero suit" };
+    private static readonly (string name, string use)[] COLOR_TABS =
+        { ("FIRST", "The body and the hands"), ("SECOND", "The pattern on the body"), ("THIRD", "Hoodie, cape and hero suit") };
+    private static readonly Vector2 COLOR_TAB = new Vector2(266f, 66f);
 
     // Something in the middle to choose: a part, or only to read about an achievement
     private class Tile
@@ -41,6 +43,8 @@ public class CustomizeMenu : MonoBehaviour
     private static CustomizeMenu instance;
 
     private readonly List<Button> tabs = new List<Button>();
+    // Only while the colors are open
+    private readonly List<Button> colorTabs = new List<Button>();
     private readonly List<Tile> tiles = new List<Tile>();
     private RectTransform root, grid;
     private AvatarPicture preview;
@@ -48,7 +52,7 @@ public class CustomizeMenu : MonoBehaviour
     private Button random, reset, save, back;
     private GameObject opener, menuBehind, shownFor;
     private AvatarLook look;
-    private int openTab, columns, openedInFrame;
+    private int openTab, openColor, columns, openedInFrame;
     // Asked once before changes are thrown away
     private bool wasAsked;
 
@@ -164,6 +168,7 @@ public class CustomizeMenu : MonoBehaviour
         }
         grid = HudPanel.Add<RectTransform>("Grid", root, new Vector2(GRID_LEFT, TOP), Vector2.zero);
         tiles.Clear();
+        colorTabs.Clear();
         shownFor = null;
         openTab = tab;
 
@@ -199,24 +204,38 @@ public class CustomizeMenu : MonoBehaviour
         }
     }
 
+    // One color at a time, with a tab for each of them on top
     private void AddColors(AvatarSlot[] slots)
     {
-        columns = 7;
-        float size = 82f, step = 88f;
-        for (int row = 0; row < slots.Length; row++)
+        columns = AvatarParts.HUES;
+        AvatarSlot slot = slots[openColor];
+        for (int i = 0; i < slots.Length; i++)
         {
-            float top = -row * 218f;
-            MenuUI.Label(COLOR_TITLES[row], grid, new Vector2(GRID_WIDTH / 2f, top - 16f), new Vector2(GRID_WIDTH, 32f), 20f, TextAlignmentOptions.Left);
-            for (int i = 0; i < AvatarParts.Colors.Length; i++)
-            {
-                AvatarSlot slot = slots[row];
-                Tile tile = AddTile(i, size, step, top - 38f, look[slot] == i);
-                tile.Slot = slot;
-                tile.Number = i;
-                tile.Button.onClick.AddListener(() => Wear(tile));
-                Inside(tile.Button, size).color = AvatarArt.ColorOf(AvatarParts.Colors[i].Value);
-            }
+            int color = i;
+            Button tab = MenuUI.Button(COLOR_TABS[i].name, grid, new Vector2(COLOR_TAB.x / 2f + i * (COLOR_TAB.x + 10f), -COLOR_TAB.y / 2f), COLOR_TAB, 26f, () => ShowColor(color));
+            MarkTab(tab, i == openColor);
+            // What is chosen there, also for the two that are not open
+            Image chosen = HudPanel.Add<Image>("Chosen", tab.transform, new Vector2(0f, 6f - COLOR_TAB.y / 2f), new Vector2(COLOR_TAB.x - 16f, 8f));
+            chosen.color = AvatarArt.ColorOf(AvatarParts.Colors[look[slots[i]]].Value);
+            chosen.raycastTarget = false;
+            colorTabs.Add(tab);
         }
+        for (int i = 0; i < AvatarParts.Palette.Length; i++)
+        {
+            int number = AvatarParts.Palette[i];
+            Tile tile = AddTile(i, 85f, 91.5f, -82f, look[slot] == number);
+            tile.Slot = slot;
+            tile.Number = number;
+            tile.Button.onClick.AddListener(() => Wear(tile));
+            Inside(tile.Button, 85f).color = AvatarArt.ColorOf(AvatarParts.Colors[number].Value);
+        }
+    }
+
+    private void ShowColor(int color)
+    {
+        openColor = color;
+        ShowTab(openTab);
+        Select(colorTabs[color].gameObject);
     }
 
     private void AddAchievements()
@@ -291,10 +310,9 @@ public class CustomizeMenu : MonoBehaviour
     // Nothing is left to Unity: it would find ways into rows that are not next to each other
     private void Connect()
     {
-        Button first = tiles[0].Button;
+        Button first = colorTabs.Count > 0 ? colorTabs[openColor] : tiles[0].Button;
         for (int i = 0; i < tabs.Count; i++) tabs[i].navigation = Ways(i > 0 ? tabs[i - 1] : null, i < tabs.Count - 1 ? tabs[i + 1] : null, null, first);
 
-        // Colors are in blocks, and the last row of each is as long as the others
         int perRow = columns;
         for (int i = 0; i < tiles.Count; i++)
         {
@@ -302,11 +320,14 @@ public class CustomizeMenu : MonoBehaviour
             // Under the end of a longer row is the last one
             bool hasRowBelow = i / perRow < (tiles.Count - 1) / perRow;
             tiles[i].Button.navigation = Ways(
-                i >= perRow ? tiles[i - perRow].Button : null,
+                i >= perRow ? tiles[i - perRow].Button : colorTabs.Count > 0 ? colorTabs[i * colorTabs.Count / perRow] : null,
                 hasRowBelow ? tiles[Mathf.Min(below, tiles.Count - 1)].Button : null,
                 i % perRow > 0 ? tiles[i - 1].Button : tabs[openTab],
                 i % perRow < perRow - 1 && i < tiles.Count - 1 ? tiles[i + 1].Button : random);
         }
+        for (int i = 0; i < colorTabs.Count; i++)
+            colorTabs[i].navigation = Ways(null, tiles[(2 * i + 1) * perRow / (2 * colorTabs.Count)].Button, i > 0 ? colorTabs[i - 1] : tabs[openTab],
+                i < colorTabs.Count - 1 ? colorTabs[i + 1] : random);
         Button end = tiles[Mathf.Min(perRow, tiles.Count) - 1].Button;
         random.navigation = Ways(null, save, end, reset);
         reset.navigation = Ways(null, back, random, null);
@@ -366,7 +387,9 @@ public class CustomizeMenu : MonoBehaviour
     private void Explain(Tile tile)
     {
         AvatarLook shown = look;
-        if (tile == null)
+        int color = colorTabs.FindIndex(tab => tab.gameObject == shownFor);
+        if (color >= 0) Say(COLOR_TABS[color].name + " COLOR", COLOR_TABS[color].use);
+        else if (tile == null)
         {
             Say("", openTab == TABS.Length - 1 ? $"{Achievements.Records.Done} of {AchievementList.All.Length} achievements done"
                 : "Achievements unlock more to wear.");
@@ -385,7 +408,7 @@ public class CustomizeMenu : MonoBehaviour
             shown[tile.Slot] = tile.Number;
             string needs = AvatarParts.AchievementFor(tile.Slot, tile.Number);
             string name = AvatarParts.NameOf(tile.Slot, tile.Number);
-            if (IsOpen(tile.Slot, tile.Number)) Say(name, look[tile.Slot] == tile.Number ? "You wear this." : "");
+            if (IsOpen(tile.Slot, tile.Number)) Say(name, look[tile.Slot] == tile.Number ? "You wear this." : AvatarParts.IsColor(tile.Slot) ? COLOR_TABS[openColor].use : "");
             else
             {
                 Achievement one = AchievementList.Find(needs);

@@ -220,6 +220,8 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] CUSTOMIZE is between PLAY and OPTIONS, with mouse, keyboard and controller
 - [ ] Every tab: no picture is cut off, no text runs out of its place, and LB and RB switch the tabs
 - [ ] A locked part can be looked at on the character, but not be worn
+- [ ] Colors: FIRST, SECOND and THIRD with mouse and controller, and the line under each shows what is chosen
+- [ ] A red and a green player in a crowd: still easy to find, for yourself and for teammates
 - [ ] SAVE keeps the look after the game is started again. B with changes asks once before it leaves
 - [ ] The main menu shows your own character holding both guns, also on a wide and on a narrow window
 - [ ] In a level: the hands stay on the weapons in every direction, also while aiming straight up and down

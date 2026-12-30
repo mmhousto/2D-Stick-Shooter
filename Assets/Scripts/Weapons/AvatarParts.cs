@@ -30,13 +30,36 @@ public static class AvatarParts
         public int Value;
     }
 
-    // No red and no green, those are for enemies
+    // The white ring keeps red and green players apart from the enemies, which are never round.
+    // At most 63, see AvatarLook. New ones go at the end, and into Palette.
     public static readonly Tone[] Colors =
     {
         Color("Sky", 0x1cb2f5), Color("Ocean", 0x2563d8), Color("Teal", 0x17b3a6), Color("Mint", 0x8fe3c4), Color("Violet", 0x8b5cf6),
         Color("Grape", 0x5b2a9e), Color("Pink", 0xff7ac0), Color("Magenta", 0xd0349a), Color("Peach", 0xffb38a), Color("Sand", 0xe2c48d),
-        Color("Cocoa", 0x8a5a3c), Color("Slate", 0x62717f), Color("Snow", 0xeef3f7), Color("Night", 0x434e63)
+        Color("Cocoa", 0x8a5a3c), Color("Slate", 0x62717f), Color("Snow", 0xeef3f7), Color("Night", 0x434e63),
+        Color("Blush", 0xffb3ad), Color("Coral", 0xff7a6b), Color("Red", 0xf02d2d), Color("Cherry", 0xc9182f), Color("Crimson", 0x9c1a2c), Color("Maroon", 0x6b1f2c),
+        Color("Apricot", 0xffa24d), Color("Orange", 0xff7a1a), Color("Rust", 0xc4531c), Color("Espresso", 0x5e3d2c),
+        Color("Cream", 0xfff3b0), Color("Lemon", 0xffee6b), Color("Yellow", 0xffd91a), Color("Mustard", 0xc99a1e), Color("Olive", 0x7d6b1f),
+        Color("Pistachio", 0xc9f29b), Color("Lime", 0x9be81c), Color("Green", 0x2eb83d), Color("Emerald", 0x12915a), Color("Moss", 0x648238), Color("Forest", 0x245c36),
+        Color("Aqua", 0x4fe0d8), Color("Lagoon", 0x118c94), Color("Petrol", 0x14697a), Color("Deep sea", 0x1d4f5e),
+        Color("Ice", 0xb5e3ff), Color("Azure", 0x3d8bff), Color("Cobalt", 0x2347b0), Color("Navy", 0x2b3d80),
+        Color("Lavender", 0xcdb8ff), Color("Lilac", 0xa98bff), Color("Purple", 0x7d35d9), Color("Plum", 0x4f2a6e),
+        Color("Rose", 0xffc4e1), Color("Hot pink", 0xff3d9e), Color("Raspberry", 0xa3246a), Color("Wine", 0x6e2350),
+        Color("Silver", 0xb9c4cf), Color("Steel", 0x8795a3), Color("Coal", 0x353b47)
     };
+
+    // How the menu shows them: one hue in each column, from light to dark
+    public const int HUES = 9;
+    private static readonly string[] palette =
+    {
+        "Blush", "Peach", "Cream", "Pistachio", "Mint", "Ice", "Lavender", "Rose", "Snow",
+        "Coral", "Apricot", "Lemon", "Lime", "Aqua", "Sky", "Lilac", "Pink", "Silver",
+        "Red", "Orange", "Yellow", "Green", "Teal", "Azure", "Violet", "Hot pink", "Steel",
+        "Cherry", "Rust", "Sand", "Emerald", "Lagoon", "Ocean", "Purple", "Magenta", "Slate",
+        "Crimson", "Cocoa", "Mustard", "Moss", "Petrol", "Cobalt", "Grape", "Raspberry", "Night",
+        "Maroon", "Espresso", "Olive", "Forest", "Deep sea", "Navy", "Plum", "Wine", "Coal"
+    };
+    public static readonly int[] Palette = palette.Select(name => Array.FindIndex(Colors, color => color.Name == name)).ToArray();
 
     // Only add at the end of each. What was saved with an older version would be something else otherwise.
     private static readonly Dictionary<AvatarSlot, Part[]> parts = new Dictionary<AvatarSlot, Part[]>
