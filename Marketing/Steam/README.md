@@ -8,6 +8,10 @@ Not a part of the game: this folder is outside of `Assets`, so nothing here gets
 | `LibraryHeader.png` | 920 x 430 | Library, the wide picture |
 | `LibraryHero.png` | 3840 x 1240 | Library, the banner of the game page. No words, that is a rule of Steam |
 | `LibraryLogo.png` | 1280 x 560, transparent | Lies over the banner. Steamworks asks for the place, bottom left keeps the player free |
+| `StoreHeader.png` | 920 x 430 | Store, the top of the page and most lists. The same picture as `LibraryHeader.png` |
+| `StoreSmall.png` | 462 x 174 | Store, search results and lists. Steam shows it down to 120 x 45, so it is mostly the name |
+| `StoreMain.png` | 1232 x 706 | Store, the big carousel on the front page |
+| `StoreVertical.png` | 748 x 896 | Store, sales pages |
 | `TrailerEnd.png` | 1920 x 1080 | Behind the logo at the end of the trailer |
 | `Screenshots/` | 1920 x 1080 | Store page, in this order. Frames of the recordings, not edited. 10 and 11 are a comic and a menu: keep them last |
 

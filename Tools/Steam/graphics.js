@@ -87,6 +87,14 @@ function player(x, y, size) {
 
 const logo = (x, y, width) => `<img src="${art('Hud/Logo')}" style="position:absolute;left:${x}px;top:${y}px;width:${width}px;filter:drop-shadow(0 ${width / 90}px ${width / 60}px rgba(0,0,0,.6))">`;
 
+// The same picture for the library and the store, Steam asks for it in both places
+const header = { width: 920, height: 430, body: () =>
+  world({ width: 920, height: 430, bossX: 690, bossY: 128, s: .52, ground: 305, seed: 5,
+    shade: '<defs><linearGradient id="side"><stop offset="0" stop-opacity=".6"/><stop offset=".6" stop-opacity="0"/></linearGradient></defs><rect width="920" height="430" fill="url(#side)"/>' })
+  + enemy('DupeSquare', 812, 262, 58, 5) + enemy('FastSquare', 566, 264, 58, -7)
+  + enemy('ZombSquare', 868, 366, 104, 8) + enemy('FastSquare', 532, 378, 88, -8)
+  + player(690, 310, 158) + logo(4, 84, 560) };
+
 const pictures = {
   // Text: only the name of the game
   LibraryCapsule: { width: 600, height: 900, body: () =>
@@ -95,12 +103,7 @@ const pictures = {
     + enemy('FastSquare', 118, 398, 84, -8) + enemy('DupeSquare', 482, 396, 84, 6) + enemy('BlastSquare', 300, 348, 74, 3)
     + enemy('ZombSquare', 60, 560, 158, -9) + enemy('ZombSquare', 545, 566, 158, 8)
     + player(300, 500, 212) + logo(-44, 600, 690) },
-  LibraryHeader: { width: 920, height: 430, body: () =>
-    world({ width: 920, height: 430, bossX: 690, bossY: 128, s: .52, ground: 305, seed: 5,
-      shade: '<defs><linearGradient id="side"><stop offset="0" stop-opacity=".6"/><stop offset=".6" stop-opacity="0"/></linearGradient></defs><rect width="920" height="430" fill="url(#side)"/>' })
-    + enemy('DupeSquare', 812, 262, 58, 5) + enemy('FastSquare', 566, 264, 58, -7)
-    + enemy('ZombSquare', 868, 366, 104, 8) + enemy('FastSquare', 532, 378, 88, -8)
-    + player(690, 310, 158) + logo(4, 84, 560) },
+  LibraryHeader: header,
   // No words at all: Steam puts LibraryLogo.png on top of it. Small windows cut off the sides, so what counts is in the middle
   LibraryHero: { width: 3840, height: 1240, body: () =>
     world({ width: 3840, height: 1240, bossX: 1920, bossY: 390, s: 1.15, ground: 860, seed: 23 })
@@ -111,6 +114,24 @@ const pictures = {
     + enemy('FastSquare', 930, 1050, 205, 7) + enemy('ShieldedSquare', 3290, 1030, 210, 5) + enemy('SmallSquare', 3301, 880, 105, 5) + enemy('ZombSquare', 560, 1060, 220, -7)
     + enemy('FastSquare', 3650, 1050, 205, -8) + enemy('DupeSquare', 190, 1040, 205, 8)
     + player(1920, 900, 400) },
+  StoreHeader: header,
+  // Shown as small as 120 x 45 in lists: the name fills it, and only the player is next to it
+  StoreSmall: { width: 462, height: 174, body: () =>
+    world({ width: 462, height: 174, bossX: 392, bossY: 44, s: .24, ground: 126, seed: 5,
+      shade: '<defs><linearGradient id="side"><stop offset="0" stop-opacity=".6"/><stop offset=".65" stop-opacity="0"/></linearGradient></defs><rect width="462" height="174" fill="url(#side)"/>' })
+    + player(393, 118, 82) + logo(-30, 3, 384) },
+  StoreMain: { width: 1232, height: 706, body: () =>
+    world({ width: 1232, height: 706, bossX: 880, bossY: 215, s: .78, ground: 480, seed: 5,
+      shade: '<defs><linearGradient id="side"><stop offset="0" stop-opacity=".6"/><stop offset=".65" stop-opacity="0"/></linearGradient></defs><rect width="1232" height="706" fill="url(#side)"/>' })
+    + enemy('DupeSquare', 1088, 425, 88, 5) + enemy('FastSquare', 706, 428, 84, -7)
+    + enemy('ZombSquare', 1158, 598, 160, 8) + enemy('FastSquare', 640, 620, 130, -8) + enemy('BlastSquare', 440, 630, 112, 5) + enemy('ZombSquare', 235, 628, 122, -7)
+    + player(876, 505, 240) + logo(-32, 130, 740) },
+  StoreVertical: { width: 748, height: 896, body: () =>
+    world({ width: 748, height: 896, bossX: 374, bossY: 205, s: .82, ground: 510, seed: 11,
+      shade: '<defs><linearGradient id="low" x2="0" y2="1"><stop offset="0" stop-opacity="0"/><stop offset="1" stop-opacity=".75"/></linearGradient></defs><rect y="540" width="748" height="356" fill="url(#low)"/>' })
+    + enemy('FastSquare', 160, 388, 92, -8) + enemy('DupeSquare', 590, 386, 92, 6) + enemy('BlastSquare', 374, 338, 78, 3)
+    + enemy('ZombSquare', 88, 535, 170, -9) + enemy('ZombSquare', 662, 540, 170, 8)
+    + player(374, 480, 214) + logo(-16, 548, 784) },
   // The last picture of the trailer. trailer.py puts the logo on the left half
   TrailerEnd: { width: 1920, height: 1080, body: () =>
     world({ width: 1920, height: 1080, bossX: 1400, bossY: 330, s: 1.05, ground: 730, seed: 5,

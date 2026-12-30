@@ -367,7 +367,7 @@ Steam steps, in order:
 
 1. Steamworks partner account and app (US$100 app credit fee per game)
 2. Store page assets:
-   - Library art: done, see [Marketing/Steam](../Marketing/Steam/README.md). Store capsules (header, small, main, vertical) are still to do
+   - Capsules (header, small, main, vertical) and library art: done, see [Marketing/Steam](../Marketing/Steam/README.md)
    - At least 5 screenshots: 11 are there, coop and levels 6 to 10 are missing
    - Trailer: a first cut is there, coop and bosses are missing
    - Short and long descriptions, tags and system requirements
