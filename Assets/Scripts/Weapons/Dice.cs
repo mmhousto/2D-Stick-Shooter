@@ -14,6 +14,10 @@ public class Dice
         Next();
     }
 
+    // To go on later where it is now
+    public long State => unchecked((long)state);
+    public static Dice GoOn(long state) => new Dice(0, 0, 0) { state = unchecked((ulong)state) };
+
     // SplitMix64. System.Random does not promise the same numbers in every version of .NET.
     private ulong Next()
     {

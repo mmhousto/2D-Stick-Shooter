@@ -27,6 +27,23 @@ public class WeaponStock
         return copy;
     }
 
+    public void Save(EndlessSave into)
+    {
+        into.tiers = tiers.SelectMany(own => Enumerable.Range(0, MostOfAKind).Select(i => i < own.Count ? (int)own[i] : -1)).ToArray();
+    }
+
+    // The first weapon stays when it is missing, nobody can be without one
+    public void Load(EndlessSave from)
+    {
+        for (int i = 0; i < tiers.Length; i++)
+        {
+            List<WeaponTier> own = from.tiers.Skip(i * MostOfAKind).Take(MostOfAKind).Where(WeaponTiers.Exists).Select(tier => (WeaponTier)tier).OrderByDescending(tier => tier).ToList();
+            if (i == 0 && own.Count < MostOfAKind) continue;
+            tiers[i].Clear();
+            tiers[i].AddRange(own);
+        }
+    }
+
     public int Weapons => tiers.Length;
     public IReadOnlyList<WeaponTier> Of(int weapon) => tiers[weapon];
     public int Count(int weapon) => tiers[weapon].Count;

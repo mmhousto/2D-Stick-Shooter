@@ -20,6 +20,8 @@ public class EndlessChest : InteractableObject
 
     protected override bool CanInteract() => EndlessDirector.Instance != null && !IsLocked;
 
+    public void ShowOpened() => ShowAsUsed();
+
     private void Awake()
     {
         glow = GetComponent<Light2D>();

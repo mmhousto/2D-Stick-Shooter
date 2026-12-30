@@ -68,6 +68,8 @@ public class PlayerWeapons : NetworkBehaviour
             Local = this;
             // Not in Awake, only now it is certain which mode this is
             if (RunProgress.IsEndless) loadout = CreateLoadout(EndlessArsenal.FirstTier);
+            EndlessSave before = EndlessDirector.Instance != null ? EndlessDirector.Instance.GoesOnFrom : null;
+            if (before != null) loadout.Load(before);
             loadout = RunProgress.Loadout(loadout);
         }
         ShowHeld(Hand.Left);
@@ -182,6 +184,8 @@ public class PlayerWeapons : NetworkBehaviour
             loadout.GiveBack(weapon, 1);
         }
     }
+
+    public void Save(EndlessSave into) => loadout.Save(into);
 
     public bool NeedsAmmo => loadout.NeedsAmmo();
     public void TakeAmmoBox() => loadout.TakeAmmoBox();

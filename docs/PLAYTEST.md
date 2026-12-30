@@ -160,6 +160,20 @@ To see it at once, choose it in the test settings. In usual runs a door leads th
 - [ ] The other door never leads there
 - [ ] Lockdowns: Security Core, Dispatch. Boss: Last Chamber
 
+## Daily run, records, start later, stop and go on
+
+- [ ] The menu of Endless works with mouse, keyboard and controller, and B or Escape closes it
+- [ ] The daily run: twice in a row the first rooms and the first chest are the same
+- [ ] After area 5 "Start in" is there. The start in area 6 has the scrap and the points, and nobody feels too weak or too strong
+- [ ] Game Over and the menu show the same best number, and "New record" is there when it is one
+- [ ] Pause during a lockdown: QUIT, and a line that says where a run can be saved
+- [ ] Pause in the safe room behind a lockdown: SAVE AND QUIT. Go on: same weapons, ammo, scrap, points, health and armor, the opened chest stays open
+- [ ] Go on right after a boss, once before and once after choosing a door
+- [ ] Close the game in the safe room without the menu, then go on
+- [ ] After walking into the next area the saved run is gone from the menu
+- [ ] The Web build: records and a saved run are still there after closing the tab
+- [ ] Coop: the host picks daily run and a later start, everybody starts with the same scrap and points and gets records of their own
+
 ## Coop
 
 With two machines first, then with four. At least one player should not be the host, and one on another platform.

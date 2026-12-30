@@ -55,6 +55,26 @@ public class WeaponLoadout
         return copy;
     }
 
+    public void Save(EndlessSave into)
+    {
+        stock.Save(into);
+        into.ammo = ammo.ToArray();
+        into.leftHand = equipped[(int)Hand.Left];
+        into.rightHand = equipped[(int)Hand.Right];
+    }
+
+    public void Load(EndlessSave from)
+    {
+        stock.Load(from);
+        owned.Clear();
+        owned.AddRange(Enumerable.Range(0, limits.Count).Where(weapon => stock.Count(weapon) > 0));
+        reserve = (float)Math.Pow(ReservePerUpgrade, from.TimesBought(UpgradeKind.AmmoReserve));
+        for (int i = 0; i < ammo.Length; i++) ammo[i] = Math.Max(0, Math.Min(EndlessSave.At(from.ammo, i), MaxAmmo(i)));
+        equipped[0] = equipped[1] = 0;
+        if (owned.Contains(from.leftHand)) Equip(Hand.Left, from.leftHand);
+        if (owned.Contains(from.rightHand)) Equip(Hand.Right, from.rightHand);
+    }
+
     // In the order of the list of all weapons, so the wheel does not depend on what was found first
     public IReadOnlyList<int> Owned => owned;
     public int Equipped(Hand hand) => equipped[(int)hand];

@@ -6,6 +6,8 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// Before the others: what players had has to be put back before anything reads it
+[DefaultExecutionOrder(-100)]
 public class NetworkGameManager : NetworkBehaviour
 {
     public static NetworkGameManager Instance { get; private set; }
@@ -47,6 +49,8 @@ public class NetworkGameManager : NetworkBehaviour
     }
 
     public void CountKill(ulong player) => stats.CountKill(player);
+    public void SaveStats(EndlessSave into) => stats.Save(into);
+    public void LoadStats(EndlessSave from) => stats.Load(from);
     public void CountDeath(ulong player) => stats.CountDeath(player);
 
     public override void OnNetworkSpawn()
@@ -220,7 +224,7 @@ public class NetworkGameManager : NetworkBehaviour
     {
         isGameOver = true;
         List<(string, string)> more = new List<(string, string)> { ("Team level", RunProgress.Level.ToString()) };
-        if (EndlessDirector.Instance != null) more.Insert(0, ("Areas cleared", EndlessDirector.Instance.AreasCleared.ToString()));
+        if (EndlessDirector.Instance != null) more.InsertRange(0, EndlessDirector.Instance.Results);
         else if (StoryLevels.NameOf(LevelName) is string level) more.Insert(0, ("Story level", level));
         EndScreen.Show(new EndScreen.Content
         {

@@ -128,10 +128,14 @@ public class MainManager : NetworkBehaviour
         SceneManager.LoadScene(StoryLevels.First);
     }
 
+    // The menu for it asks how to begin
     public void PlayEndless()
     {
-        mode = Mode.Endless;
-        SceneManager.LoadScene("Endless");
+        EndlessMenu.Open(EventSystem.current.currentSelectedGameObject, false, () =>
+        {
+            mode = Mode.Endless;
+            SceneManager.LoadScene("Endless");
+        });
     }
 
     public void PlayCOOPStory()
@@ -141,7 +145,7 @@ public class MainManager : NetworkBehaviour
 
     public void PlayCOOPEndless()
     {
-        StartCoopGame(Mode.Endless, "Endless");
+        if (IsHosting) EndlessMenu.Open(endlessButton, true, () => StartCoopGame(Mode.Endless, "Endless"));
     }
 
     // Only when everybody is ready. The room closes first, so nobody can join a game in progress.

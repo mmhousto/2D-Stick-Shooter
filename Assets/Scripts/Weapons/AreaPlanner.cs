@@ -104,7 +104,7 @@ public class AreaPlanner
     // The areas with a hidden room, in percent. Some have no place for one.
     private const int SECRETS = 64;
     // Own dice, so nothing else changes with them
-    private enum Purpose { Rooms, Secrets, Ways }
+    private enum Purpose { Rooms, Secrets, Ways, Look }
     // A chest twice as often as the others
     private static readonly LootKind[] IN_SECRETS = { LootKind.Chest, LootKind.Chest, LootKind.Ammo, LootKind.Health, LootKind.Relic };
 
@@ -114,18 +114,21 @@ public class AreaPlanner
     private readonly int seed;
     // Where the first sector is, a place in the looks
     private readonly int firstLook;
+    // How many areas the run leaves out
+    private readonly int start;
     private PlannedArea last;
     private WayOut chosen;
 
     // Only tests start in another look than the first one, see EndlessDirector.TEST_LOOK
-    public AreaPlanner(IReadOnlyList<RoomShape> shapes, int seed, int firstLook = 0)
+    public AreaPlanner(IReadOnlyList<RoomShape> shapes, int seed, int firstLook = 0, int start = 0)
     {
         this.shapes = shapes;
         this.seed = seed;
         looks = LooksOf(shapes);
         usual = looks.Where(look => look != RareLook).ToList();
         this.firstLook = firstLook;
-        last = Start(shapes);
+        this.start = start;
+        last = Start(shapes, start);
     }
 
     public static List<string> LooksOf(IEnumerable<RoomShape> shapes) => shapes.Select(s => s.Look).Distinct().ToList();
@@ -137,13 +140,14 @@ public class AreaPlanner
 
     private static bool StartsSector(int area) => (area - 1) % AreasInSector == 0;
 
-    // The order without a choice
-    private string LookOf(int area) => area <= AreasInSector ? looks[firstLook] : usual[(firstLook + (area - 1) / AreasInSector) % usual.Count];
+    // The order without a choice. Who starts later has seen enough of the first look, and comes out somewhere else each time.
+    private string LookOf(int area) => area == start + 1 && start > 0 && firstLook == 0 && usual.Count > 1 ? new Dice(seed, area, (int)Purpose.Look).Pick(usual.Skip(1).ToList())
+        : area <= AreasInSector ? looks[firstLook] : usual[(firstLook + (area - 1) / AreasInSector) % usual.Count];
 
-    // Area 0 is only a safe room, the same one in each run
-    public static PlannedArea Start(IReadOnlyList<RoomShape> shapes)
+    // Only a safe room, the same one in each run. It is area 0, or the last one that was left out.
+    public static PlannedArea Start(IReadOnlyList<RoomShape> shapes, int number = 0)
     {
-        PlannedArea area = new PlannedArea();
+        PlannedArea area = new PlannedArea { Number = number };
         area.safe = new PlannedRoom { Shape = IndicesOf(shapes, RoomKind.Safe).OrderBy(i => shapes[i].HasTwoWays).First() };
         area.Look = shapes[area.safe.Shape].Look;
         area.safe.Open.Add(shapes[area.safe.Shape].DoorOn(Side.East));

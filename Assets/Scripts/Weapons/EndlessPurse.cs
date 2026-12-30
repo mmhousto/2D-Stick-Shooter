@@ -14,6 +14,8 @@ public class ScrapRules
     public float perCrate = 2f;
     public int forArea = 25;
     public int forAreaGrowth = 5;
+    // For who starts later, for each area left out
+    public int perSkippedArea = 200;
     // Small amounts wait until they are worth a drop
     public int smallestDrop = 5;
 
@@ -78,6 +80,22 @@ public class EndlessPurse
     public EndlessPurse(ScrapRules rules)
     {
         this.rules = rules;
+    }
+
+    public void Save(EndlessSave into)
+    {
+        into.spent = spent;
+        into.extra = extra;
+        into.changes = changes;
+        into.changedIn = changedIn;
+    }
+
+    public void Load(EndlessSave from)
+    {
+        spent = from.spent;
+        extra = from.extra;
+        changes = Math.Max(0, Math.Min(1000, from.changes));
+        changedIn = from.changedIn;
     }
 
     public int Left(int earned) => Math.Max(0, earned + extra - spent);

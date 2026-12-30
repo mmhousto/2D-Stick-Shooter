@@ -1,6 +1,6 @@
 # Endless: areas instead of waves
 
-The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, and step 4 with all nine looks, the rest is a plan. What to look at in a playtest is in [PLAYTEST.md](PLAYTEST.md). Numbers are a first guess, to change in playtests.
+The design for v0.11. Steps 1, 2 and 3 of the [steps](#steps) are built, step 4 with all nine looks, and step 5 without the final numbers. What to look at in a playtest is in [PLAYTEST.md](PLAYTEST.md). Numbers are a first guess, to change in playtests.
 
 **To play it:** run `ZombSquare > Build Endless Rooms` in Unity once, and again after each change to the maps in `LabRooms.cs`, `QuarantineRooms.cs` or `StreetsRooms.cs`.
 
@@ -367,6 +367,28 @@ Cars are not network objects here, like the crates and barrels: the server count
 
 **Until the rooms are built again** only the looks built before are there, one after the other and without a choice. Runs with the same number come out differently from area 5 on.
 
+## What step 5 has
+
+**ENDLESS** in the main menu, alone or as the host of a room, opens a menu (`EndlessMenu.cs`): how to begin on the left, the records on the right.
+
+| Part | How it works |
+|---|---|
+| Go on | Only alone, when a run is saved |
+| Start in | Area 1, 6, 11 and so on, behind each boss that was beaten. In coop the records of the host count. The first look is any but the Lab and the rare one, another one each time |
+| New run | From the chosen area. Later starts get 200 scrap and one point for each area left out |
+| Daily run | The number of the run comes from the date in UTC (`DailyRun`), so everybody has the same rooms, chests, doors and shops. It can be tried as often as wanted, the best one of the day counts |
+
+**Records** are kept for alone and for a team: most areas, fastest five areas, daily run of today, best daily run, and one for each later start. A team is a run in which there ever was more than one player. The five areas are timed in real time without the pauses, from the first step into the first one until the boss is beaten. Everybody has their own records on their own machine. Runs with **Same Run** or a test look do not count.
+
+**Stop and go on:** only alone. In the safe room behind a lockdown the button in the pause menu says SAVE AND QUIT, anywhere else a line says why not. Closing the window there saves too.
+
+- There is one saved run. It stays until the player walks into the next area after going on, from then on it can be lost.
+- A new run does not touch it, saving another one takes its place.
+- The next rooms are not saved, they come out of the number of the run. The room behind the player stays shut after going on, and chests that were opened stay open.
+- Another version of the game with other rooms goes on with those, not with the old ones.
+
+**The files** are `endless-records.json` and `endless-run.json` in the folder Unity gives the game (`SaveFiles.cs`), in a browser they are where the settings are. Broken or changed files cannot crash the game: numbers are checked when they are read, and a run that makes no sense is not there. But the owner of a machine can write better records into them, and a wrong clock gives another daily run. Before there are boards for everybody on Steam, the results and the day have to come from a server.
+
 Where to change things:
 
 | What | Where |
@@ -379,6 +401,8 @@ Where to change things:
 | Damage and ammo of the tiers | `WeaponTier.cs` |
 | How good chests are | `WeaponLoot.cs` |
 | What a legendary weapon does | **Special** in `Assets/Weapons` |
+| Scrap for later starts | **Per Skipped Area** under **Scrap** in `Assets/Endless/EndlessRules.asset` |
+| What a saved run holds | `EndlessSave.cs`, change `Newest` when old ones do not fit anymore |
 | Limits of the upgrades | `EndlessUpgrades.cs` |
 | XP for a level | `RunProgress.XpNeeded` |
 

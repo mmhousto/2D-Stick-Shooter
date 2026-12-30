@@ -331,6 +331,9 @@ public class Health : NetworkBehaviour
         SetHealth(Mathf.Min(CurrentMaxHealth, CurrentHealth + Mathf.CeilToInt(CurrentMaxHealth * part)));
     }
 
+    // Only solo, for a run that goes on
+    public void Restore(int health) => SetHealth(Mathf.Clamp(health, 1, CurrentMaxHealth));
+
     private void SetHealth(int now)
     {
         if (!IsCoop)

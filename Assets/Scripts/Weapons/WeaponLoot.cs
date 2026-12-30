@@ -57,6 +57,20 @@ public class EndlessArsenal
         Stock = new WeaponStock(weapons, FirstTier);
     }
 
+    public void Save(EndlessSave into)
+    {
+        Stock.Save(into);
+        into.badChests = badChests;
+        into.boughtIn = boughtIn;
+    }
+
+    public void Load(EndlessSave from)
+    {
+        Stock.Load(from);
+        badChests = from.badChests;
+        boughtIn = from.boughtIn;
+    }
+
     // Better: that many tiers more than usual
     public (int weapon, WeaponTier tier) OpenChest(int sector, int better, Dice dice)
     {

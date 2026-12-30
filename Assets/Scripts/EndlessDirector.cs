@@ -6,7 +6,7 @@ using UnityEngine;
 // Runs Endless: rooms to explore, a lockdown, a safe room, and again, until everybody is down.
 // The server decides what happens and sends one number for the whole run. Every machine builds the same rooms from it (AreaPlanner),
 // so nothing about the rooms has to be sent. Who is in them comes from EndlessRun, only on the server.
-public class EndlessDirector : NetworkBehaviour
+public partial class EndlessDirector : NetworkBehaviour
 {
     private const float LOST_CHECK_SECONDS = 1f;
     private const float TIP_SECONDS = 7f;
@@ -82,6 +82,12 @@ public class EndlessDirector : NetworkBehaviour
         public int SecondTwist;
         // Where the first sector is. Always 0, but while testing.
         public int FirstLook;
+        // How many areas the run left out
+        public int Start;
+        // Of a daily run, see DailyRun. 0 for any other.
+        public int Day;
+        // 1 while something is tried out, that is nothing for the records
+        public int IsTest;
     }
 
     private class Placed
@@ -98,6 +104,9 @@ public class EndlessDirector : NetworkBehaviour
     public EndlessRules rules;
     [Tooltip("Made by ZombSquare > Build Endless Rooms")]
     public EndlessRooms rooms;
+
+    // Without those the run left out
+    private int ClearedHere => Mathf.Max(0, AreasCleared - Current.Start);
 
     // Area 0 is the safe room everybody starts in, nothing was cleared there
     private static readonly Status START = new Status { Phase = Phase.Cleared, Kind = -1, NewEnemy = -1, Twist = -1, FirstTwist = -1, SecondTwist = -1 };
@@ -119,6 +128,10 @@ public class EndlessDirector : NetworkBehaviour
     private string shownText;
     private int tipShownIn;
     private int shownLevel;
+    private bool hasArrived;
+    private EndlessScore score;
+    // About the area that was just cleared
+    private string news = "";
 
     // Of the player on this machine
     private readonly EndlessUpgrades own = new EndlessUpgrades();
@@ -174,14 +187,16 @@ public class EndlessDirector : NetworkBehaviour
         }
         if (rooms.chest == null || rooms.relic == null) Debug.LogError("Endless has no chests yet. Run ZombSquare > Build Endless Rooms.");
         shapes = rooms.rooms.Select(room => room.Shape()).ToList();
-        plans.Add(AreaPlanner.Start(shapes));
+        GoOn();
+        if (saved == null) plans.Add(AreaPlanner.Start(shapes));
         BuildStart();
     }
 
-    // The first safe room is the same in each run. It is there before anybody needs a place to stand.
+    // The first safe room is the same in each run, but one that goes on has its own. It is there before anybody needs a place to stand.
     private void BuildStart()
     {
-        Placed start = new Placed { Area = 0, Plan = plans[0].Safe };
+        int area = Current.Area;
+        Placed start = new Placed { Area = area, Plan = saved != null ? PlanOf(area).Safe : plans[0].Safe };
         Build(start);
         Transform[] spawnPoints = FindFirstObjectByType<NetworkGameManager>().spawnPoints;
         for (int i = 0; i < spawnPoints.Length; i++)
@@ -204,6 +219,8 @@ public class EndlessDirector : NetworkBehaviour
         if (HasControl) Direct();
         if (Current.Seed != 0)
         {
+            if (!hasArrived) Arrive();
+            news = score.Follow(Current.Area, Current.Phase == Phase.Cleared, Health.Players.Count);
             Arrange();
             Report();
         }
@@ -212,6 +229,30 @@ public class EndlessDirector : NetworkBehaviour
         ShowPanel();
         ShowLevelUp();
     }
+
+    // On every machine, as soon as it knows which run this is
+    private void Arrive()
+    {
+        hasArrived = true;
+        Status now = Current;
+        score = new EndlessScore(now.Start, now.Day, now.IsTest == 0);
+        if (saved != null)
+        {
+            score.Load(saved);
+            ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\nYour run goes on from here.", TIP_SECONDS);
+            return;
+        }
+
+        // The room everybody is in was built before that was known
+        firstRoom = placed[0].Area = now.Start;
+        RunProgress.StartLater(now.Start);
+        shownLevel = RunProgress.Level;
+        if (now.Start > 0) ObjectiveDisplay.ShowMessage($"START IN AREA {now.Start + 1}\nYou have {Scrap} scrap and {Points} points. Spend them at the terminal.", TIP_SECONDS);
+        else if (now.Day > 0) ObjectiveDisplay.ShowMessage("DAILY RUN\nThe same rooms, chests and shops for everybody today.", TIP_SECONDS);
+    }
+
+    // For the Game Over screen
+    public List<(string, string)> Results => score != null ? score.Results(ClearedHere) : new List<(string, string)>();
 
     // Whether the lockdown of an area is behind the team
     public bool IsOver(int area) => area <= AreasCleared;
@@ -248,7 +289,12 @@ public class EndlessDirector : NetworkBehaviour
     {
         // Nobody is here yet, or it is over
         if (EnemyPool.instance == null || !Health.Players.Any(player => !player.IsDead)) return;
-        if (run == null) Begin();
+        if (run == null)
+        {
+            // The rest has to know the run first
+            Begin();
+            return;
+        }
 
         Status now = Current;
         switch (now.Phase)
@@ -280,7 +326,16 @@ public class EndlessDirector : NetworkBehaviour
 
     private void Begin()
     {
-        int seed = rules.sameRun != 0 ? rules.sameRun : Random.Range(1, int.MaxValue);
+        if (saved != null)
+        {
+            run = new EndlessRun(rules.waves, rules.enemies.Select(enemy => enemy.wave), saved.seed);
+            RestoreBooks();
+            clearedAt = Time.time;
+            return;
+        }
+
+        int day = EndlessStart.IsDaily ? EndlessStart.Today : 0;
+        int seed = rules.sameRun != 0 ? rules.sameRun : day > 0 ? DailyRun.SeedOf(day) : Random.Range(1, int.MaxValue);
         Debug.Log($"Endless run {seed}. Set Same Run in the Endless rules to this to play it again.");
         run = new EndlessRun(rules.waves, rules.enemies.Select(enemy => enemy.wave), seed);
         clearedAt = Time.time;
@@ -288,6 +343,11 @@ public class EndlessDirector : NetworkBehaviour
         now.Seed = seed;
         // Everybody else gets it from here, so only the host needs to set it
         now.FirstLook = LookToTest();
+        now.IsTest = rules.sameRun != 0 || now.FirstLook != 0 ? 1 : 0;
+        // Not the usual one, so it does not count for that day
+        now.Day = now.IsTest != 0 ? 0 : day;
+        now.Start = now.Area = EndlessStart.LeftOut;
+        now.Scrap = rules.scrap.perSkippedArea * now.Start;
         Tell(now);
     }
 
@@ -337,7 +397,8 @@ public class EndlessDirector : NetworkBehaviour
     {
         bool isEast = safe.Room.doors[door].place.side == Side.East;
         if (safe.Area > now.Area || (safe.Area == now.Area && now.Phase != Phase.Cleared)) return false;
-        if (!isEast) return safe.Area > 0;
+        // Nothing is behind the one everybody starts in
+        if (!isEast) return safe.Area > firstRoom;
         return (safe.Area < now.Area || now.IsOpen != 0) && !IsOtherWay(safe.Area, door);
     }
 
@@ -474,6 +535,10 @@ public class EndlessDirector : NetworkBehaviour
 
     private void Enter(ref Status now)
     {
+        // From here on it can be lost again. Another run may be saved there, that one stays.
+        if (saved != null) EndlessStart.DeleteSavedRun();
+        saved = null;
+        openedChests.Clear();
         now.Area++;
         now.Phase = Phase.Explore;
         now.IsOpen = 0;
@@ -708,7 +773,15 @@ public class EndlessDirector : NetworkBehaviour
     // Only for areas that are known, see IsKnown
     private PlannedArea PlanOf(int area)
     {
-        planner = planner ?? new AreaPlanner(shapes, Current.Seed, Current.FirstLook);
+        if (planner == null)
+        {
+            Status now = Current;
+            planner = new AreaPlanner(shapes, Current.Seed, now.FirstLook, now.Start);
+            // Nobody asks for those that were left out, they only keep the place
+            if (plans.Count == 0) plans.Add(AreaPlanner.Start(shapes, now.Start));
+            plans[0].Number = now.Start;
+            while (plans.Count <= now.Start) plans.Add(plans[0]);
+        }
         while (plans.Count <= area) plans.Add(planner.Next(WayInto(plans.Count)));
         return plans[area];
     }
@@ -749,7 +822,7 @@ public class EndlessDirector : NetworkBehaviour
         if (now.Phase == Phase.Cleared && now.Challenge != Challenge.None && now.ChallengeState == ChallengeState.Done)
         {
             EndlessRoom safe = RoomOf(now.Area, PlanOf(now.Area).Safe);
-            if (safe != null) safe.AddBonus(now.Area, rooms);
+            if (safe != null && safe.AddBonus(now.Area, rooms)) ShutOpened(safe, now.Area);
         }
         if (toBuild.Count > 0 || !needsNavMesh) return;
 
@@ -764,7 +837,7 @@ public class EndlessDirector : NetworkBehaviour
     {
         List<(int, PlannedRoom)> wanted = new List<(int, PlannedRoom)>();
         int behind = isLocked ? area : area - 1;
-        if (PlanOf(behind).Lockdown != null) wanted.Add((behind, PlanOf(behind).Lockdown));
+        if (PlanOf(behind).Lockdown != null && behind > firstRoom) wanted.Add((behind, PlanOf(behind).Lockdown));
         wanted.Add((behind, PlanOf(behind).Safe));
         // After a boss only once the team has chosen a door
         if (IsKnown(behind + 1)) wanted.AddRange(PlanOf(behind + 1).Rooms.Select(plan => (behind + 1, plan)));
@@ -778,6 +851,7 @@ public class EndlessDirector : NetworkBehaviour
         what.Room.MoveTo(what.Plan);
         int index = plans[what.Area].Rooms.IndexOf(what.Plan);
         what.Room.SetUp(what.Plan, plans[what.Area], rooms, new Dice(Current.Seed, what.Area, (int)Purpose.Room + index));
+        ShutOpened(what.Room, what.Area);
         placed.Add(what);
         needsNavMesh = true;
     }
@@ -1084,6 +1158,8 @@ public class EndlessDirector : NetworkBehaviour
     public void OpenChest(EndlessChest chest)
     {
         if (chest.IsLocked) return;
+        // Of the one before nothing is saved
+        if (chest.isForLockdown && chest.area == Current.Area) openedChests.Add(chest.number);
         foreach (Health player in Health.Players.ToArray())
         {
             ulong client = IsCoop ? player.OwnerClientId : 0;
@@ -1407,7 +1483,7 @@ public class EndlessDirector : NetworkBehaviour
         {
             if (now.Phase == Phase.Warning) ObjectiveDisplay.ShowMessage(HasBoss(now.Area) ? $"{BossOf(now.Area).displayName} IS AWAKE\nThe door is about to shut. Everybody is brought in."
                 : $"LOCKDOWN\nThe door is about to shut. Everybody is brought in.{TextFor(now.Challenge, now.ChallengeSeconds)}", rules.secondsBeforeLockdown);
-            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{ScrapFor(now)} scrap. {(IsBonusEarned(now) ? "Two chests wait" : "A chest waits")} in the safe room.{(IsKnown(now.Area + 1) ? "" : "\nTwo doors lead on. The first one you open counts.")}", 4f);
+            if (now.Phase == Phase.Cleared) ObjectiveDisplay.ShowMessage($"AREA {now.Area} CLEARED\n+{ScrapFor(now)} scrap. {(IsBonusEarned(now) ? "Two chests wait" : "A chest waits")} in the safe room.{(IsKnown(now.Area + 1) ? "" : "\nTwo doors lead on. The first one you open counts.")}{news}", news == "" ? 4f : TIP_SECONDS);
         }
         if (now.ChallengeState == ChallengeState.Failed && shown.ChallengeState != ChallengeState.Failed && now.Challenge != Challenge.None)
             ObjectiveDisplay.ShowMessage("The second chest is gone. Nothing else is lost.", 3f);
@@ -1523,7 +1599,7 @@ public class EndlessDirector : NetworkBehaviour
                 return now.Left > 0 ? $"Wave {now.Wave} of {now.Waves}{kind}\nZombies left: {now.Left}{ShortTextFor(now)}" : $"Area {now.Area}\nLockdown";
             default:
                 string next = now.IsOpen != 0 ? $"The way to area {now.Area + 1} is open{(TwistOf(now) != null ? $": {TwistOf(now).name}" : "")}" : IsKnown(now.Area + 1) ? $"Area {now.Area + 1} opens in a moment" : "Choose a door in the safe room";
-                return now.Area > 0 ? $"Area {now.Area} cleared\n{next}" : next;
+                return now.Area > now.Start ? $"Area {now.Area} cleared\n{next}" : next;
         }
     }
 }

@@ -201,6 +201,7 @@ MonoBehaviour:
     perCrate: 2
     forArea: 25
     forAreaGrowth: 5
+    perSkippedArea: 200
     smallestDrop: 5
     ammoPrice: 30
     healthPrice: 40

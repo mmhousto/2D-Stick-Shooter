@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,6 +12,8 @@ public class PauseManager : MonoBehaviour
     private GetPlayerInput playerInput;
     public static bool isPaused;
     private static PauseManager local;
+    private static bool hasFailedToSave;
+    private TMP_Text quitLabel, savingLabel;
 
     // Start is called before the first frame update
     void Start()
@@ -49,6 +52,7 @@ public class PauseManager : MonoBehaviour
         {
             GameTime.SetMenuPause(true);
             pauseHandler.pauseMenu.SetActive(true);
+            ShowSaving();
             EventSystem.current.SetSelectedGameObject(pauseHandler.resumeButton);
         }
         else
@@ -56,6 +60,36 @@ public class PauseManager : MonoBehaviour
             GameTime.SetMenuPause(false);
             pauseHandler.pauseMenu.SetActive(false);
         }
+    }
+
+    // Alone in Endless the button to quit saves the run where that is possible, and says so
+    private void ShowSaving()
+    {
+        hasFailedToSave = false;
+        EndlessDirector director = EndlessDirector.Instance;
+        if (director == null || MainManager.players == MainManager.Players.Coop) return;
+        if (quitLabel == null) quitLabel = FindQuitLabel();
+        if (quitLabel != null) quitLabel.text = director.CanSave ? "SAVE AND QUIT" : "QUIT";
+        Tell(director.CanSave ? "You can go on from here another time." : "A run can only be saved in the safe room behind a lockdown. Quit now, and this one is over.");
+    }
+
+    // It is the one that goes home
+    private TMP_Text FindQuitLabel()
+    {
+        foreach (Button button in pauseHandler.pauseMenu.GetComponentsInChildren<Button>(true))
+            for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                if (button.onClick.GetPersistentMethodName(i) == nameof(GoHome)) return button.GetComponentInChildren<TMP_Text>(true);
+        return null;
+    }
+
+    private void Tell(string text)
+    {
+        if (savingLabel == null)
+        {
+            MenuUI.CopyLook(pauseHandler.resumeButton);
+            savingLabel = MenuUI.Label("", pauseHandler.pauseMenu.transform, new Vector2(0f, -330f), new Vector2(1300f, 70f), 26f);
+        }
+        savingLabel.text = text;
     }
 
     // When the game ends while the menu is open
@@ -66,6 +100,14 @@ public class PauseManager : MonoBehaviour
 
     public void GoHome()
     {
+        // Staying is better than losing the run without a word. The second time it goes.
+        EndlessDirector director = EndlessDirector.Instance;
+        if (director != null && director.CanSave && !director.SaveRun() && !hasFailedToSave)
+        {
+            hasFailedToSave = true;
+            local.Tell("Your run could not be saved. Quit again to leave without it.");
+            return;
+        }
         isPaused = false;
         GameSession.GoHome();
     }

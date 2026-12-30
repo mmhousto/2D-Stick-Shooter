@@ -129,11 +129,12 @@ public class EndlessRoom : MonoBehaviour
     }
 
     // On every machine, once the team has done something extra in the lockdown
-    public void AddBonus(int area, EndlessRooms parts)
+    public bool AddBonus(int area, EndlessRooms parts)
     {
-        if (hasBonus || chests.Length == 0) return;
+        if (hasBonus || chests.Length == 0) return false;
         hasBonus = true;
         Place(LootKind.Chest, chests[0] + Vector3.right * TO_BONUS, area, BONUS, parts);
+        return true;
     }
 
     private void SetUpSecret(LootKind? what, int area, EndlessRooms parts)

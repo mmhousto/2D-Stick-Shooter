@@ -31,6 +31,23 @@ public class LevelStats
     public void CountKill(ulong id) => Find(id).Kills++;
     public void CountDeath(ulong id) => Find(id).Deaths++;
 
+    public void Save(EndlessSave into)
+    {
+        into.seconds = Seconds;
+        into.kills = players.Where(p => p.Id != NOBODY).Sum(p => p.Kills);
+        into.trapKills = players.Where(p => p.Id == NOBODY).Sum(p => p.Kills);
+        into.deaths = Deaths;
+    }
+
+    // Of somebody who plays alone
+    public void Load(EndlessSave from)
+    {
+        Seconds = from.seconds;
+        Find(0).Kills = from.kills;
+        Find(0).Deaths = from.deaths;
+        if (from.trapKills > 0) Find(NOBODY).Kills = from.trapKills;
+    }
+
     // The name comes from another machine, so it is cleaned here
     public void Name(ulong id, string name)
     {
@@ -86,10 +103,15 @@ public class LevelStats
     {
         get
         {
-            int seconds = (int)Seconds;
-            return seconds < 3600
-                ? $"{seconds / 60}:{seconds % 60:00}"
-                : $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}";
+            return TextFor(Seconds);
         }
+    }
+
+    public static string TextFor(float time)
+    {
+        int seconds = (int)time;
+        return seconds < 3600
+            ? $"{seconds / 60}:{seconds % 60:00}"
+            : $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}";
     }
 }

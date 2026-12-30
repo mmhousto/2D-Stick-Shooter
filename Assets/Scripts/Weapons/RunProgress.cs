@@ -81,6 +81,31 @@ public static class RunProgress
         return true;
     }
 
+    // Who starts later has the points of the areas that were left out, one for each
+    public static void StartLater(int areas)
+    {
+        if (Level <= areas) SetXP(areas + 1, 0);
+    }
+
+    public static void Save(EndlessSave into, int health)
+    {
+        into.level = Level;
+        into.xp = Xp;
+        into.maxHealth = health;
+    }
+
+    // Of a run that goes on, after EnterLevel. Starting again after that begins a new one.
+    public static void Load(EndlessSave from)
+    {
+        SetXP(from.level, from.xp);
+        maxHealth[0] = from.maxHealth;
+        for (int i = 0; i < from.TimesBought(UpgradeKind.FireRate); i++) ImproveFireRate();
+        for (int i = 0; i < from.TimesBought(UpgradeKind.MoveSpeed); i++) ImproveMoveSpeed();
+        for (int i = 0; i < from.TimesBought(UpgradeKind.SlowMo); i++) ImproveSlowMo();
+        for (int i = 0; i < from.TimesBought(UpgradeKind.HeatCapacity); i++) ImproveHeatCapacity();
+        for (int i = 0; i < from.TimesBought(UpgradeKind.Cooling); i++) ImproveCooling();
+    }
+
     // Returns true on level up
     public static bool AddXP(int amount)
     {

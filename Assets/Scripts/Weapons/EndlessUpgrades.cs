@@ -22,6 +22,13 @@ public class EndlessUpgrades
 
     private readonly Dictionary<UpgradeKind, int> bought = new Dictionary<UpgradeKind, int>();
 
+    public void Save(EndlessSave into) => into.upgrades = EndlessSave.Kinds.Select(Bought).ToArray();
+
+    public void Load(EndlessSave from)
+    {
+        foreach (UpgradeKind kind in EndlessSave.Kinds) bought[kind] = from.TimesBought(kind);
+    }
+
     public int Spent => bought.Values.Sum();
     public int PointsAt(int level) => Math.Max(0, level - 1 - Spent);
     public int Bought(UpgradeKind kind) => bought.TryGetValue(kind, out int times) ? times : 0;

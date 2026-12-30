@@ -201,6 +201,19 @@ public class EndlessRun
 
     public void ChooseTwist(int area, int twist) => chosen[area] = twist;
 
+    public void Save(EndlessSave into)
+    {
+        into.twistAreas = chosen.Keys.OrderBy(area => area).ToArray();
+        into.twists = into.twistAreas.Select(area => chosen[area]).ToArray();
+    }
+
+    // The list of twists can be another one by now
+    public void Load(EndlessSave from)
+    {
+        for (int i = 0; i < Math.Min(from.twistAreas.Length, from.twists.Length); i++)
+            chosen[from.twistAreas[i]] = from.twists[i] >= 0 && from.twists[i] < rules.twists.Length ? from.twists[i] : -1;
+    }
+
     private List<int> PossibleTwists(int area, int last) => Enumerable.Range(0, rules.twists.Length).Where(i => i != last && IsPossible(rules.twists[i], area)).ToList();
 
     private int RollTwist(int area, int last)

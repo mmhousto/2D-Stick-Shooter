@@ -64,6 +64,14 @@ public abstract class InteractableObject : MonoBehaviour, IInteractable
         if (!string.IsNullOrEmpty(objectiveAfter)) ObjectiveDisplay.SetObjective(objectiveAfter);
     }
 
+    // For one that was used before the run was stopped. Nothing happens again.
+    protected void ShowAsUsed()
+    {
+        if (activated) return;
+        activated = true;
+        ShowUsed();
+    }
+
     protected abstract void OnActivated();
 
     // Server in coop, local in solo: the machine that decides about enemies and health
