@@ -1,0 +1,41 @@
+# Steam store graphics
+
+Not a part of the game: this folder is outside of `Assets`, so nothing here gets into a build.
+
+| File | Size | For |
+|---|---|---|
+| `LibraryCapsule.png` | 600 x 900 | Library, the upright picture |
+| `LibraryHeader.png` | 920 x 430 | Library, the wide picture |
+| `LibraryHero.png` | 3840 x 1240 | Library, the banner of the game page. No words, that is a rule of Steam |
+| `LibraryLogo.png` | 1280 x 560, transparent | Lies over the banner. Steamworks asks for the place, bottom left keeps the player free |
+| `TrailerEnd.png` | 1920 x 1080 | Behind the logo at the end of the trailer |
+| `Screenshots/` | 1920 x 1080 | Store page, in this order. Frames of the recordings, not edited. 10 and 11 are a comic and a menu: keep them last |
+
+Capsules may show art and the name of the game, no prices, quotes or awards.
+
+## Make them again
+
+```bash
+node Tools/Steam/graphics.js
+```
+
+The pictures use the drawings in `Tools/Art`, so a new look of an enemy or of the logo gets in by itself.
+
+## The trailer
+
+56.6 seconds, 1920 x 1080, 60 frames a second. The video is too big for the repository, it is made from the recordings:
+
+```bash
+python3 Tools/Steam/trailer.py <folder with the recordings> ZombSquare-Trailer.mp4
+```
+
+The folder holds the recordings under short names, `038.mp4` to `047.mp4` (`Movie_038` to `Movie_047`). All cuts are in the list `CUTS`, counted in beats of the music. The picture is a little brighter than the game.
+
+Still to record:
+
+- [ ] Coop, with at least two players on the screen (the place in `CUTS` is ready)
+- [ ] The boss of the Cure Facility and the final boss
+- [ ] Harbor, Maglev, Exclusion Zone, Blockade and Government Lab
+- [ ] Endless with rare or legendary weapons
+
+Record with the hints seen once before, they cover the fight the first time.
