@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '../..');
 const target = path.join(root, 'Marketing/Steam');
 const art = name => pathToFileURL(path.join(root, 'Tools/Art', name + '.svg')).href;
+const font = pathToFileURL(path.join(root, 'Assets/Fonts/Daydream.ttf')).href;
 const BLUE = '#1cb2f5', LINE = '#0e1218';
 
 // The same city every time the script runs
@@ -146,6 +147,14 @@ const pictures = {
     + enemy('DupeSquare', 1690, 650, 120, 5) + enemy('FastSquare', 1130, 655, 120, -7)
     + enemy('ZombSquare', 1790, 900, 225, 8) + enemy('FastSquare', 1020, 930, 190, -8) + enemy('ZombSquare', 640, 950, 180, 6)
     + player(1400, 770, 340) },
+  // The picture of the trailer before it plays. Nothing that counts is in the bottom right corner, YouTube puts the length there
+  TrailerThumbnail: { width: 1920, height: 1080, body: () =>
+    world({ width: 1920, height: 1080, bossX: 1385, bossY: 310, s: 1.15, ground: 720, seed: 5,
+      shade: '<defs><linearGradient id="side"><stop offset="0" stop-opacity=".6"/><stop offset=".6" stop-opacity="0"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#side)"/>' })
+    + enemy('FastSquare', 1040, 560, 135, -7) + enemy('DupeSquare', 1790, 520, 135, 6)
+    + enemy('ZombSquare', 1740, 930, 250, 8) + enemy('BlastSquare', 1020, 950, 185, -6)
+    + player(1385, 765, 370) + logo(-30, 130, 1080)
+    + `<div style="position:absolute;left:95px;top:735px;padding:24px 36px 30px;transform:rotate(-3deg);background:#ffd23f;border:12px solid ${LINE};border-radius:16px;font:44px Daydream;color:${LINE};white-space:nowrap">GAMEPLAY TRAILER</div>` },
   // Lies over the hero in the library, so nothing is behind it
   LibraryLogo: { width: 1280, height: 560, clear: true, body: () => `<img src="${art('Hud/Logo')}" style="position:absolute;left:0;top:0;width:1280px">` },
 };
@@ -158,9 +167,10 @@ const pictures = {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'steam-'));
   const file = path.join(folder, 'page.html');
   for (const [name, { width, height, clear, body }] of Object.entries(pictures)) {
-    fs.writeFileSync(file, `<style>body{margin:0;overflow:hidden}</style><div style="position:relative;width:${width}px;height:${height}px;overflow:hidden">${body()}</div>`);
+    fs.writeFileSync(file, `<style>@font-face{font-family:Daydream;src:url(${font})}body{margin:0;overflow:hidden}</style><div style="position:relative;width:${width}px;height:${height}px;overflow:hidden">${body()}</div>`);
     await page.setViewportSize({ width, height });
     await page.goto(pathToFileURL(file).href);
+    await page.evaluate(() => document.fonts.ready);
     fs.mkdirSync(path.dirname(path.join(target, name)), { recursive: true });
     await page.screenshot({ path: path.join(target, name + '.png'), omitBackground: !!clear });
   }

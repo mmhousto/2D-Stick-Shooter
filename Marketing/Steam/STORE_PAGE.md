@@ -142,8 +142,8 @@ The first two are also asked for in the Steam Deck review, the review by Valve s
 | Jump | Space | A |
 | Interact | F | X |
 | Stand still to aim | Shift | LB |
-| Keep walking | Ctrl | RB |
-| Change left, right weapon | Q, E | D-pad left, right |
+| Slow motion on, off | Ctrl | RB |
+| Change left, right weapon, hold for the wheel | Q, E | D-pad left, right |
 | Talk | V | Press the right stick |
 | Pause | Esc | Start |
 

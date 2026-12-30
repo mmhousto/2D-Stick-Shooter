@@ -15,11 +15,12 @@ Not a part of the game: this folder is outside of `Assets`, so nothing here gets
 | `StoreMain.png` | 1232 x 706 | Store, the big carousel on the front page |
 | `StoreVertical.png` | 748 x 896 | Store, sales pages |
 | `TrailerEnd.png` | 1920 x 1080 | Behind the logo at the end of the trailer |
+| `TrailerThumbnail.png` | 1920 x 1080, 1.1 MB | The trailer before it plays, for YouTube, Steam and itch.io |
 | `Screenshots/` | 1920 x 1080 | Store page, in this order. Frames of the recordings, not edited. 10 and 11 are a comic and a menu: keep them last |
 
 Capsules may show art and the name of the game, no prices, quotes or awards.
 
-The cover for itch.io, 630 x 500, is [Marketing/Itch/Cover.png](../Itch/Cover.png). The same script draws it.
+The cover for itch.io, 630 x 500, is [Marketing/Itch/Cover.png](../Itch/Cover.png). The same script draws it. The words for that page are in [STORE_PAGE.md](../Itch/STORE_PAGE.md) next to it.
 
 ## Make them again
 
