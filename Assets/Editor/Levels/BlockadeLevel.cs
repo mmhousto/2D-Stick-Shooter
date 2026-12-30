@@ -197,7 +197,7 @@ public static class BlockadeLevel
         DuringLockdown = "Hold the yard until the gate opens",
         AfterLockdown = "Get everyone through the gate",
 
-        Relics = new[] { "GRAY CARTRIDGE\nBLOCKS THAT FALL. Nobody has ever seen the ending, there is none. Blow into it before use.\nHIGH SCORE: one more round." },
+        Relics = new[] { "GRAY CARTRIDGE\nBLOCKS THAT FALL. I can't feel my fingers\nHIGH SCORE: BS." },
 
         // The same order
         Logs = new[]

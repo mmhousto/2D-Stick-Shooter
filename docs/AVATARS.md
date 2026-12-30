@@ -36,11 +36,11 @@ It is only for the looks. Nothing a player wears changes how they move, shoot or
 | End of the Line | Finish the Maglev | Ski goggles (face) |
 | Ashes to Ashes | Finish the Exclusion Zone | Gas mask (face) |
 | Friendly Fire | Finish the Blockade | Cyclops (eyes), Army helmet (hat) |
-| It Does Not Get Up Again | Finish the Government Lab | Crown (hat), Hero (outfit) |
-| Insert Coin | Find the relic in the Harbor | Hexes (pattern) |
-| Now Showing | Find the relic on the Maglev | Cape (gear) |
+| Is it over? | Finish the Government Lab | Crown (hat), Hero (outfit) |
+| ZombCube | Find the relic in the Harbor | Hexes (pattern) |
+| Squares on a Train | Find the relic on the Maglev | Cape (gear) |
 | 80 Percent | Find the relic in the Exclusion Zone | Robot visor (face) |
-| Blow Into It | Find the relic in the Blockade | Circuit (pattern) |
+| Level 157 | Find the relic in the Blockade | Circuit (pattern) |
 | There Was Cake | Find the relic in the Government Lab | Hearts (eyes) |
 | Shotty Snipes | Hold a Shotblaster and a Sniper Blaster | Cowboy (hat) |
 | Pacifist | Beat the Subway lockdown without anybody shooting | Scared (eyes) |

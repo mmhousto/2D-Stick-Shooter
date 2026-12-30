@@ -33,13 +33,13 @@ public static class AchievementList
         New("maglev", "End of the Line", "Finish the Maglev"),
         New("exclusion-zone", "Ashes to Ashes", "Finish the Exclusion Zone"),
         New("blockade", "Friendly Fire", "Finish the Blockade"),
-        New("government-lab", "It Does Not Get Up Again", "Finish the Government Lab"),
+        New("government-lab", "Is it over?", "Finish the Government Lab"),
 
         // One for each relic in the story, see OfRelic
-        New("relic-harbor", "Insert Coin", "Find the relic in the Harbor"),
-        New("relic-maglev", "Now Showing", "Find the relic on the Maglev"),
+        New("relic-harbor", "ZombCube", "Find the relic in the Harbor"),
+        New("relic-maglev", "Squares on a Train", "Find the relic on the Maglev"),
         New("relic-exclusion-zone", "80 Percent", "Find the relic in the Exclusion Zone"),
-        New("relic-blockade", "Blow Into It", "Find the relic in the Blockade"),
+        New("relic-blockade", "Level 157", "Find the relic in the Blockade"),
         New("relic-government-lab", "There Was Cake", "Find the relic in the Government Lab"),
 
         New("shotty-snipes", "Shotty Snipes", "Hold a Shotblaster and a Sniper Blaster"),
