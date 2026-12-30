@@ -14,7 +14,7 @@ public class Achievement
 // Every achievement of the game. What each of them unlocks is in AvatarParts.
 public static class AchievementList
 {
-    public const float HURRY_SECONDS = 600f;
+    public const float PACE_SECONDS = 300f;
     public const int TRAP_KILLS = 25, BOOM_KILLS = 5;
 
     public static readonly Achievement[] All =
@@ -47,7 +47,7 @@ public static class AchievementList
         New("not-a-scratch", "Not a Scratch", "Finish a story level without losing health"),
         New("secret-keeper", "Secret Keeper", "Find everything there is in a story level"),
         New("bookworm", "Bookworm", "Read notes and terminals", 25),
-        New("in-a-hurry", "In a Hurry", "Finish a story level in under 10 minutes"),
+        New("99-pace", "99 Pace", "Finish a story level in under 5 minutes"),
         New("house-special", "House Special", "Let traps kill 25 zombies in one story level"),
         New("better-together", "Better Together", "Finish a story level in a team"),
 

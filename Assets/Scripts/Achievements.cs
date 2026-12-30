@@ -100,7 +100,7 @@ public static class Achievements
         Add(AchievementList.OfLevel(scene));
         if (!wasHurt) Add("not-a-scratch");
         if (foundAll) Add("secret-keeper");
-        if (result.Seconds < AchievementList.HURRY_SECONDS) Add("in-a-hurry");
+        if (result.Seconds < AchievementList.PACE_SECONDS) Add("99-pace");
         if (result.KillsOf(LevelStats.NOBODY) >= AchievementList.TRAP_KILLS) Add("house-special");
         if (result.IsTeam) Add("better-together");
         if (story.Complete(level, result.Deaths, AchievementList.StoryLength)) Add("no-bean-left-behind");

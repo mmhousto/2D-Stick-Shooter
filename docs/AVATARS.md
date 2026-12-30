@@ -50,7 +50,7 @@ It is only for the looks. Nothing a player wears changes how they move, shoot or
 | Not a Scratch | Finish a story level without losing health | Astronaut (outfit) |
 | Secret Keeper | Find everything there is in a story level | Night vision (face) |
 | Bookworm | Read notes and terminals: 25 | Top hat (hat) |
-| In a Hurry | Finish a story level in under 10 minutes | Bolt (pattern) |
+| 99 Pace | Finish a story level in under 5 minutes | Bolt (pattern) |
 | House Special | Let traps kill 25 zombies in one story level | Chef hat (hat) |
 | Better Together | Finish a story level in a team | Tongue (mouth) |
 | Pest Control | Kill zombies: 100 | Combat vest (outfit) |

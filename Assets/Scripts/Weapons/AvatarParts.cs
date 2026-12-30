@@ -42,7 +42,7 @@ public static class AvatarParts
     private static readonly Dictionary<AvatarSlot, Part[]> parts = new Dictionary<AvatarSlot, Part[]>
     {
         [AvatarSlot.Pattern] = Named("Pattern", Nothing("Plain"), Pattern("Stripes"), Pattern("Spots"), Pattern("Half"),
-            Pattern("Camo", "full-arsenal"), Pattern("Hexes", "relic-harbor"), Pattern("Bolt", "in-a-hurry"), Pattern("Circuit", "relic-blockade")),
+            Pattern("Camo", "full-arsenal"), Pattern("Hexes", "relic-harbor"), Pattern("Bolt", "99-pace"), Pattern("Circuit", "relic-blockade")),
         [AvatarSlot.Eyes] = Named("Eyes", Drawn("Focused"), Drawn("Calm"), Drawn("Happy"), Drawn("Wink"), Drawn("Tired", null, Paint.Lids),
             Drawn("Scared", "pacifist"), Drawn("Suspicious", "bullet-time"), Drawn("Starry", "legendary"), Drawn("Hearts", "relic-government-lab"),
             Drawn("Cyclops", "blockade")),
