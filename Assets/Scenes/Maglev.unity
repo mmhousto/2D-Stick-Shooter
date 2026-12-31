@@ -1220,7 +1220,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &37145112
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1464,9 +1476,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 37960127}
-    - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 37960126}
     - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
       insertIndex: -1
@@ -1583,19 +1592,6 @@ MonoBehaviour:
         m_SelectedHashCode: 3
         m_SelectedSource:
           rid: -2
---- !u!114 &37960127
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 37960123}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
 --- !u!1 &38945658
 GameObject:
   m_ObjectHideFlags: 0
@@ -2513,7 +2509,6 @@ GameObject:
   - component: {fileID: 66079923}
   - component: {fileID: 66079929}
   - component: {fileID: 66079928}
-  - component: {fileID: 66079927}
   - component: {fileID: 66079926}
   - component: {fileID: 66079925}
   - component: {fileID: 66079924}
@@ -2643,19 +2638,6 @@ MonoBehaviour:
   m_Area: 1
   m_IgnoreFromBuild: 0
   m_AffectedAgents: ffffffffi
---- !u!114 &66079927
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 66079922}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 1, y: 1}
 --- !u!61 &66079928
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -3503,7 +3485,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &85298904
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -5995,7 +5989,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &143729248
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -6731,7 +6737,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &152680386
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7318,7 +7336,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &158682384
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7937,7 +7967,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 3}
+  outline:
+  - {x: 0.9648438, y: -1.292969}
+  - {x: 0.9492188, y: 1.363281}
+  - {x: 0.9257812, y: 1.402344}
+  - {x: 0.8632812, y: 1.449219}
+  - {x: -0.7929688, y: 1.464844}
+  - {x: -0.8632812, y: 1.449219}
+  - {x: -0.9335938, y: 1.394531}
+  - {x: -0.9570312, y: 1.347656}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9492188, y: -1.363281}
+  - {x: -0.8945312, y: -1.433594}
+  - {x: -0.8476562, y: -1.457031}
+  - {x: -0.7929688, y: -1.464844}
+  - {x: 0.8476562, y: -1.457031}
+  - {x: 0.9101562, y: -1.417969}
+  - {x: 0.9492188, y: -1.363281}
 --- !u!114 &163433434
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12705,7 +12751,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &234835579
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -13110,7 +13168,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &236577849
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -15166,7 +15236,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &270394978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15680,7 +15762,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &283782720
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -15997,7 +16091,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &297507757
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16657,9 +16763,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 306153807}
-    - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 306153806}
     - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
       insertIndex: -1
@@ -16776,19 +16879,6 @@ MonoBehaviour:
         m_SelectedHashCode: 3
         m_SelectedSource:
           rid: -2
---- !u!114 &306153807
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 306153803}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
 --- !u!1001 &312883921
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17869,7 +17959,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9648438, y: -0.8398438}
+  - {x: 0.9570312, y: 0.8710938}
+  - {x: 0.9335938, y: 0.9101562}
+  - {x: 0.8710938, y: 0.9570312}
+  - {x: -0.8476562, y: 0.9648438}
+  - {x: -0.8710938, y: 0.9570312}
+  - {x: -0.9335938, y: 0.9101562}
+  - {x: -0.9570312, y: 0.8710938}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9570312, y: -0.8710938}
+  - {x: -0.9179688, y: -0.9257812}
+  - {x: -0.8710938, y: -0.9570312}
+  - {x: -0.8476562, y: -0.9648438}
+  - {x: 0.8710938, y: -0.9570312}
+  - {x: 0.9101562, y: -0.9335938}
+  - {x: 0.9570312, y: -0.8710938}
 --- !u!114 &333575658
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18552,7 +18658,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &346228818
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -19842,7 +19960,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &369873316
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -21011,7 +21141,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &402888645
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -21508,7 +21650,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &419556710
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -21751,7 +21905,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &420766211
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -24727,7 +24893,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &473592481
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25696,7 +25874,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &482108014
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -25939,7 +26129,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &482667213
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -31194,7 +31396,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &581044736
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -32836,7 +33050,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &603343960
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -33153,7 +33379,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &603966290
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -36181,7 +36419,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &662946935
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -37271,7 +37521,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 1, y: 1}
+  outline:
+  - {x: 0.4960938, y: -0.4960938}
+  - {x: 0.4960938, y: 0.4960938}
+  - {x: -0.4960938, y: 0.4960938}
+  - {x: -0.4960938, y: 0.2304688}
+  - {x: -0.4960938, y: -0.4960938}
 --- !u!61 &683996815
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -40027,7 +40282,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9648438, y: -0.8398438}
+  - {x: 0.9570312, y: 0.8710938}
+  - {x: 0.9335938, y: 0.9101562}
+  - {x: 0.8710938, y: 0.9570312}
+  - {x: -0.8476562, y: 0.9648438}
+  - {x: -0.8710938, y: 0.9570312}
+  - {x: -0.9335938, y: 0.9101562}
+  - {x: -0.9570312, y: 0.8710938}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9570312, y: -0.8710938}
+  - {x: -0.9179688, y: -0.9257812}
+  - {x: -0.8710938, y: -0.9570312}
+  - {x: -0.8476562, y: -0.9648438}
+  - {x: 0.8710938, y: -0.9570312}
+  - {x: 0.9101562, y: -0.9335938}
+  - {x: 0.9570312, y: -0.8710938}
 --- !u!114 &733201109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40287,9 +40558,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 735446034}
-    - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 735446033}
     - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
       insertIndex: -1
@@ -40408,19 +40676,6 @@ MonoBehaviour:
         m_SelectedHashCode: 3
         m_SelectedSource:
           rid: -2
---- !u!114 &735446034
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 735446030}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
 --- !u!1 &736076412
 GameObject:
   m_ObjectHideFlags: 0
@@ -42383,7 +42638,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &773093633
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -44182,7 +44449,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &810257289
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -45043,7 +45322,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &837717995
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -50275,7 +50566,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9648438, y: -0.8398438}
+  - {x: 0.9570312, y: 0.8710938}
+  - {x: 0.9335938, y: 0.9101562}
+  - {x: 0.8710938, y: 0.9570312}
+  - {x: -0.8476562, y: 0.9648438}
+  - {x: -0.8710938, y: 0.9570312}
+  - {x: -0.9335938, y: 0.9101562}
+  - {x: -0.9570312, y: 0.8710938}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9570312, y: -0.8710938}
+  - {x: -0.9179688, y: -0.9257812}
+  - {x: -0.8710938, y: -0.9570312}
+  - {x: -0.8476562, y: -0.9648438}
+  - {x: 0.8710938, y: -0.9570312}
+  - {x: 0.9101562, y: -0.9335938}
+  - {x: 0.9570312, y: -0.8710938}
 --- !u!114 &929127560
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51574,7 +51881,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &958968593
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52970,7 +53289,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &982385369
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -53620,7 +53951,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &991316100
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -54539,7 +54882,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1009828548
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -55599,7 +55954,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1034387203
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -59492,9 +59859,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1114958883}
-    - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1114958882}
     - targetCorrespondingSourceObject: {fileID: 8026566041578254317, guid: e8a2536fba45f2048ab7640e3dabb481, type: 3}
       insertIndex: -1
@@ -59610,19 +59974,6 @@ MonoBehaviour:
         m_SelectedHashCode: 3
         m_SelectedSource:
           rid: -2
---- !u!114 &1114958883
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1114958879}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
 --- !u!1 &1118041268
 GameObject:
   m_ObjectHideFlags: 0
@@ -61713,7 +62064,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1156345746
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -63578,7 +63941,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &1185532624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66204,7 +66579,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &1229375260
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -66447,7 +66834,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 3}
+  outline:
+  - {x: 0.9648438, y: -1.292969}
+  - {x: 0.9492188, y: 1.363281}
+  - {x: 0.9257812, y: 1.402344}
+  - {x: 0.8632812, y: 1.449219}
+  - {x: -0.7929688, y: 1.464844}
+  - {x: -0.8632812, y: 1.449219}
+  - {x: -0.9335938, y: 1.394531}
+  - {x: -0.9570312, y: 1.347656}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9492188, y: -1.363281}
+  - {x: -0.8945312, y: -1.433594}
+  - {x: -0.8476562, y: -1.457031}
+  - {x: -0.7929688, y: -1.464844}
+  - {x: 0.8476562, y: -1.457031}
+  - {x: 0.9101562, y: -1.417969}
+  - {x: 0.9492188, y: -1.363281}
 --- !u!114 &1230167366
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67243,7 +67646,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1249476079
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -68150,7 +68565,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &1271458941
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68393,7 +68820,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9648438, y: -0.8398438}
+  - {x: 0.9570312, y: 0.8710938}
+  - {x: 0.9335938, y: 0.9101562}
+  - {x: 0.8710938, y: 0.9570312}
+  - {x: -0.8476562, y: 0.9648438}
+  - {x: -0.8710938, y: 0.9570312}
+  - {x: -0.9335938, y: 0.9101562}
+  - {x: -0.9570312, y: 0.8710938}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9570312, y: -0.8710938}
+  - {x: -0.9179688, y: -0.9257812}
+  - {x: -0.8710938, y: -0.9570312}
+  - {x: -0.8476562, y: -0.9648438}
+  - {x: 0.8710938, y: -0.9570312}
+  - {x: 0.9101562, y: -0.9335938}
+  - {x: 0.9570312, y: -0.8710938}
 --- !u!114 &1275499033
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68912,7 +69355,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1285649025
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -70283,7 +70738,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1307928338
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -72152,7 +72619,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9648438, y: -0.8398438}
+  - {x: 0.9570312, y: 0.8710938}
+  - {x: 0.9335938, y: 0.9101562}
+  - {x: 0.8710938, y: 0.9570312}
+  - {x: -0.8476562, y: 0.9648438}
+  - {x: -0.8710938, y: 0.9570312}
+  - {x: -0.9335938, y: 0.9101562}
+  - {x: -0.9570312, y: 0.8710938}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9570312, y: -0.8710938}
+  - {x: -0.9179688, y: -0.9257812}
+  - {x: -0.8710938, y: -0.9570312}
+  - {x: -0.8476562, y: -0.9648438}
+  - {x: 0.8710938, y: -0.9570312}
+  - {x: 0.9101562, y: -0.9335938}
+  - {x: 0.9570312, y: -0.8710938}
 --- !u!114 &1326446155
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -72677,7 +73160,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1336431683
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -73806,7 +74301,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1356446271
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -74849,7 +75356,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1375876519
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -75614,130 +76133,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 1397085197}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7db70e0ea77f5ac47a8f4565a9406397, type: 3}
+  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
-  m_ShadowGroup: 0
-  m_Priority: 0
-  m_ComponentVersion: 8
-  m_HasRenderer: 1
-  m_UseRendererSilhouette: 1
-  m_CastsShadows: 1
-  m_SelfShadows: 0
-  m_AlphaCutoff: 0.1
-  m_ApplyToSortingLayers: 00000000cdecbe97i
-  m_ShapePath:
-  - {x: -0.5, y: -1.5, z: 0}
-  - {x: -0.5, y: 1.5, z: 0}
-  - {x: 0.5, y: 1.5, z: 0}
-  - {x: 0.5, y: -1.5, z: 0}
-  m_ShapePathHash: 2120548352
-  m_ShadowShape2DComponent: {fileID: 1397085202}
-  m_ShadowShape2DProvider:
-    rid: 6466638661027102740
-  m_ShadowCastingSource: 1
-  m_ShadowMesh:
-    rid: 6466638661027102741
-  m_CastingOption: 1
-  m_PreviousTrimEdge: 0.05
-  m_PreviousGeneratorId: Unity.Legacy
-  m_PreviousFanSegments: 3
-  m_PreviousShadowCastingSource: 1
-  m_PreviousShadowShape2DSource: {fileID: 0}
-  m_PreviousShadowShape2DProviderHash: -646221079
-  m_SelectionSources:
-    rid: 6466638661027102742
-  references:
-    version: 2
-    RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
-    - rid: 6466638661027102740
-      type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
-      data: 
-    - rid: 6466638661027102741
-      type: {class: ShadowMesh2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
-      data:
-        m_Vertices:
-        - position: {x: -0.5, y: -1.5, z: 0}
-          tangent: {x: -1, y: 0, z: -0.5, w: 1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: -0.5, y: 1.5, z: 0}
-          tangent: {x: -1, y: 0, z: 0.5, w: 1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: 0.5, y: 1.5, z: 0}
-          tangent: {x: -1, y: 0, z: 0.5, w: -1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: 0.5, y: -1.5, z: 0}
-          tangent: {x: -1, y: 0, z: -0.5, w: -1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: 0.5, y: -1.5, z: 0}
-          tangent: {x: 0, y: 0, z: -0.5, w: -1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: -0.5, y: -1.5, z: 0}
-          tangent: {x: 0, y: 0, z: 0.5, w: -1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: 0.5, y: -1.5, z: 0}
-          tangent: {x: 1, y: 0, z: 0.5, w: 1.5}
-          neighborNext: {x: -0.5, y: -1.5}
-        - position: {x: 0.5, y: -1.5, z: 0}
-          tangent: {x: 3, y: 0, z: 0.5, w: 1.5}
-          neighborNext: {x: -0.5, y: -1.5}
-        - position: {x: -0.5, y: -1.5, z: 0}
-          tangent: {x: 0, y: 0, z: -0.5, w: 1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: -0.5, y: 1.5, z: 0}
-          tangent: {x: 0, y: 0, z: -0.5, w: -1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: -0.5, y: -1.5, z: 0}
-          tangent: {x: 1, y: 0, z: 0.5, w: -1.5}
-          neighborNext: {x: -0.5, y: 1.5}
-        - position: {x: -0.5, y: -1.5, z: 0}
-          tangent: {x: 3, y: 0, z: 0.5, w: -1.5}
-          neighborNext: {x: -0.5, y: 1.5}
-        - position: {x: -0.5, y: 1.5, z: 0}
-          tangent: {x: 0, y: 0, z: 0.5, w: 1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: 0.5, y: 1.5, z: 0}
-          tangent: {x: 0, y: 0, z: -0.5, w: 1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: -0.5, y: 1.5, z: 0}
-          tangent: {x: 1, y: 0, z: -0.5, w: -1.5}
-          neighborNext: {x: 0.5, y: 1.5}
-        - position: {x: -0.5, y: 1.5, z: 0}
-          tangent: {x: 3, y: 0, z: -0.5, w: -1.5}
-          neighborNext: {x: 0.5, y: 1.5}
-        - position: {x: 0.5, y: 1.5, z: 0}
-          tangent: {x: 0, y: 0, z: 0.5, w: -1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: 0.5, y: -1.5, z: 0}
-          tangent: {x: 0, y: 0, z: 0.5, w: 1.5}
-          neighborNext: {x: 0, y: 0}
-        - position: {x: 0.5, y: 1.5, z: 0}
-          tangent: {x: 1, y: 0, z: -0.5, w: 1.5}
-          neighborNext: {x: 0.5, y: -1.5}
-        - position: {x: 0.5, y: 1.5, z: 0}
-          tangent: {x: 3, y: 0, z: -0.5, w: 1.5}
-          neighborNext: {x: 0.5, y: -1.5}
-        m_Indices: 030000000400000005000000050000000000000003000000000000000800000009000000090000000100000000000000010000000c0000000d0000000d0000000200000001000000020000001000000011000000110000000300000002000000030000000600000007000000000000000a0000000b000000010000000e0000000f000000020000001200000013000000i
-        m_IsTransformable: 1
-        m_LocalBounds:
-          m_Center: {x: 0, y: 0, z: 0}
-          m_Extent: {x: 0.5, y: 1.5, z: 0}
-        m_TrimEdge: 0.05
-        m_FlipX: 0
-        m_FlipY: 0
-        m_InitialTrim: 0.05
-        m_GeneratorId: Unity.Legacy
-        m_FanSegments: 3
-        m_GeneratorVersion: 1
-        m_GeometryPath: -1
-    - rid: 6466638661027102742
-      type: {class: Shadow2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
-      data:
-        m_SelectedHashCode: 0
-        m_SelectedSource:
-          rid: -2
+  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
+  outline:
+  - {x: 0.4804688, y: -1.371094}
+  - {x: 0.4726562, y: 1.410156}
+  - {x: 0.4492188, y: 1.441406}
+  - {x: 0.4101562, y: 1.472656}
+  - {x: -0.3710938, y: 1.480469}
+  - {x: -0.4101562, y: 1.472656}
+  - {x: -0.4492188, y: 1.449219}
+  - {x: -0.4726562, y: 1.410156}
+  - {x: -0.4804688, y: 1.136719}
+  - {x: -0.4726562, y: -1.410156}
+  - {x: -0.4492188, y: -1.441406}
+  - {x: -0.4101562, y: -1.472656}
+  - {x: -0.3710938, y: -1.480469}
+  - {x: 0.4101562, y: -1.472656}
+  - {x: 0.4257812, y: -1.464844}
+  - {x: 0.4726562, y: -1.410156}
 --- !u!114 &1397085200
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -76164,7 +76579,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1398186702
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -79144,7 +79571,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1452726897
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -80529,7 +80968,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9648438, y: -0.8398438}
+  - {x: 0.9570312, y: 0.8710938}
+  - {x: 0.9335938, y: 0.9101562}
+  - {x: 0.8710938, y: 0.9570312}
+  - {x: -0.8476562, y: 0.9648438}
+  - {x: -0.8710938, y: 0.9570312}
+  - {x: -0.9335938, y: 0.9101562}
+  - {x: -0.9570312, y: 0.8710938}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9570312, y: -0.8710938}
+  - {x: -0.9179688, y: -0.9257812}
+  - {x: -0.8710938, y: -0.9570312}
+  - {x: -0.8476562, y: -0.9648438}
+  - {x: 0.8710938, y: -0.9570312}
+  - {x: 0.9101562, y: -0.9335938}
+  - {x: 0.9570312, y: -0.8710938}
 --- !u!114 &1474166408
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -83631,7 +84086,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1538498768
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -84300,7 +84767,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1547614246
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -86126,7 +86605,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1586701174
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -86599,7 +87090,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1602712018
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -87510,7 +88013,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1620743140
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -89247,7 +89762,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &1665521640
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89836,7 +90363,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1672220986
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -92184,7 +92723,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1705459896
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -93205,7 +93756,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 3}
+  outline:
+  - {x: 0.9648438, y: -1.292969}
+  - {x: 0.9492188, y: 1.363281}
+  - {x: 0.9257812, y: 1.402344}
+  - {x: 0.8632812, y: 1.449219}
+  - {x: -0.7929688, y: 1.464844}
+  - {x: -0.8632812, y: 1.449219}
+  - {x: -0.9335938, y: 1.394531}
+  - {x: -0.9570312, y: 1.347656}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9492188, y: -1.363281}
+  - {x: -0.8945312, y: -1.433594}
+  - {x: -0.8476562, y: -1.457031}
+  - {x: -0.7929688, y: -1.464844}
+  - {x: 0.8476562, y: -1.457031}
+  - {x: 0.9101562, y: -1.417969}
+  - {x: 0.9492188, y: -1.363281}
 --- !u!114 &1720652747
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -96494,7 +97061,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1775978018
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -97059,7 +97638,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1790231965
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -97302,7 +97893,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1794173076
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -101218,7 +101821,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1885906143
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -103913,7 +104528,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &1941519812
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104929,7 +105556,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9648438, y: -0.8398438}
+  - {x: 0.9570312, y: 0.8710938}
+  - {x: 0.9335938, y: 0.9101562}
+  - {x: 0.8710938, y: 0.9570312}
+  - {x: -0.8476562, y: 0.9648438}
+  - {x: -0.8710938, y: 0.9570312}
+  - {x: -0.9335938, y: 0.9101562}
+  - {x: -0.9570312, y: 0.8710938}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9570312, y: -0.8710938}
+  - {x: -0.9179688, y: -0.9257812}
+  - {x: -0.8710938, y: -0.9570312}
+  - {x: -0.8476562, y: -0.9648438}
+  - {x: 0.8710938, y: -0.9570312}
+  - {x: 0.9101562, y: -0.9335938}
+  - {x: 0.9570312, y: -0.8710938}
 --- !u!114 &1952805835
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -105549,7 +106192,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9648438, y: -0.8398438}
+  - {x: 0.9570312, y: 0.8710938}
+  - {x: 0.9335938, y: 0.9101562}
+  - {x: 0.8710938, y: 0.9570312}
+  - {x: -0.8476562, y: 0.9648438}
+  - {x: -0.8710938, y: 0.9570312}
+  - {x: -0.9335938, y: 0.9101562}
+  - {x: -0.9570312, y: 0.8710938}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9570312, y: -0.8710938}
+  - {x: -0.9179688, y: -0.9257812}
+  - {x: -0.8710938, y: -0.9570312}
+  - {x: -0.8476562, y: -0.9648438}
+  - {x: 0.8710938, y: -0.9570312}
+  - {x: 0.9101562, y: -0.9335938}
+  - {x: 0.9570312, y: -0.8710938}
 --- !u!114 &1956084947
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -106057,7 +106716,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1966575185
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -106791,7 +107462,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &1983804530
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -106945,7 +107628,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &1984530490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107827,7 +108522,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 3}
+  outline:
+  - {x: 0.9648438, y: -1.292969}
+  - {x: 0.9492188, y: 1.363281}
+  - {x: 0.9257812, y: 1.402344}
+  - {x: 0.8632812, y: 1.449219}
+  - {x: -0.7929688, y: 1.464844}
+  - {x: -0.8632812, y: 1.449219}
+  - {x: -0.9335938, y: 1.394531}
+  - {x: -0.9570312, y: 1.347656}
+  - {x: -0.9648438, y: 0.4570312}
+  - {x: -0.9492188, y: -1.363281}
+  - {x: -0.8945312, y: -1.433594}
+  - {x: -0.8476562, y: -1.457031}
+  - {x: -0.7929688, y: -1.464844}
+  - {x: 0.8476562, y: -1.457031}
+  - {x: 0.9101562, y: -1.417969}
+  - {x: 0.9492188, y: -1.363281}
 --- !u!114 &1996143656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -108159,7 +108870,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &1996772781
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109192,7 +109915,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 4, y: 2}
+  outline:
+  - {x: 1.988281, y: -0.9179688}
+  - {x: 1.980469, y: 0.9492188}
+  - {x: 1.949219, y: 0.9804688}
+  - {x: 1.917969, y: 0.9882812}
+  - {x: -1.949219, y: 0.9804688}
+  - {x: -1.980469, y: 0.9492188}
+  - {x: -1.988281, y: 0.9101562}
+  - {x: -1.980469, y: -0.9492188}
+  - {x: -1.949219, y: -0.9804688}
+  - {x: -1.917969, y: -0.9882812}
+  - {x: 1.949219, y: -0.9804688}
+  - {x: 1.980469, y: -0.9492188}
 --- !u!114 &2009347280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112208,7 +112943,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &2062498647
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -112543,7 +113290,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 0.6, y: 0.6}
+  outline:
+  - {x: 0.3554688, y: -0.1835938}
+  - {x: 0.3554688, y: 0.1835938}
+  - {x: 0.3476562, y: 0.1992188}
+  - {x: 0.1835938, y: 0.3554688}
+  - {x: -0.1835938, y: 0.3554688}
+  - {x: -0.3476562, y: 0.1992188}
+  - {x: -0.3554688, y: 0.1835938}
+  - {x: -0.3554688, y: -0.1835938}
+  - {x: -0.1992188, y: -0.3476562}
+  - {x: -0.1835938, y: -0.3554688}
+  - {x: 0.1835938, y: -0.3554688}
+  - {x: 0.1992188, y: -0.3476562}
 --- !u!61 &2069131384
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -112887,7 +113646,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 1, y: 1}
+  outline:
+  - {x: 0.4960938, y: -0.4960938}
+  - {x: 0.4960938, y: 0.4960938}
+  - {x: -0.4960938, y: 0.4960938}
+  - {x: -0.4960938, y: 0.2304688}
+  - {x: -0.4960938, y: -0.4960938}
 --- !u!61 &2075793417
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -114410,7 +115174,6 @@ GameObject:
   - component: {fileID: 2107807748}
   - component: {fileID: 2107807754}
   - component: {fileID: 2107807753}
-  - component: {fileID: 2107807752}
   - component: {fileID: 2107807751}
   - component: {fileID: 2107807750}
   - component: {fileID: 2107807749}
@@ -114540,19 +115303,6 @@ MonoBehaviour:
   m_Area: 1
   m_IgnoreFromBuild: 0
   m_AffectedAgents: ffffffffi
---- !u!114 &2107807752
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2107807747}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 1, y: 1}
 --- !u!61 &2107807753
 BoxCollider2D:
   m_ObjectHideFlags: 0

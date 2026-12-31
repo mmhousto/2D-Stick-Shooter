@@ -6265,7 +6265,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9179688, y: -0.6601562}
+  - {x: 0.9023438, y: 0.7304688}
+  - {x: 0.8476562, y: 0.8164062}
+  - {x: 0.7304688, y: 0.9023438}
+  - {x: -0.6601562, y: 0.9179688}
+  - {x: -0.7304688, y: 0.9023438}
+  - {x: -0.8554688, y: 0.8085938}
+  - {x: -0.9023438, y: 0.7304688}
+  - {x: -0.9179688, y: 0.4570312}
+  - {x: -0.9023438, y: -0.7304688}
+  - {x: -0.8085938, y: -0.8554688}
+  - {x: -0.7460938, y: -0.8945312}
+  - {x: -0.6523438, y: -0.9179688}
+  - {x: 0.7460938, y: -0.8945312}
+  - {x: 0.8164062, y: -0.8476562}
+  - {x: 0.9023438, y: -0.7304688}
 --- !u!114 &5093400706839669757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7303,7 +7319,6 @@ GameObject:
   - component: {fileID: 693331974016500546}
   - component: {fileID: 9085235345023915111}
   - component: {fileID: 5780471845650981714}
-  - component: {fileID: 2703820089701291184}
   - component: {fileID: 6772127062210425776}
   - component: {fileID: 5072075308137610678}
   - component: {fileID: 2378713105978524756}
@@ -7435,19 +7450,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &2703820089701291184
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5188129012887979144}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 1, y: 1}
 --- !u!114 &6772127062210425776
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9930,7 +9932,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 2, y: 2}
+  outline:
+  - {x: 0.9179688, y: -0.6601562}
+  - {x: 0.9023438, y: 0.7304688}
+  - {x: 0.8476562, y: 0.8164062}
+  - {x: 0.7304688, y: 0.9023438}
+  - {x: -0.6601562, y: 0.9179688}
+  - {x: -0.7304688, y: 0.9023438}
+  - {x: -0.8554688, y: 0.8085938}
+  - {x: -0.9023438, y: 0.7304688}
+  - {x: -0.9179688, y: 0.4570312}
+  - {x: -0.9023438, y: -0.7304688}
+  - {x: -0.8085938, y: -0.8554688}
+  - {x: -0.7460938, y: -0.8945312}
+  - {x: -0.6523438, y: -0.9179688}
+  - {x: 0.7460938, y: -0.8945312}
+  - {x: 0.8164062, y: -0.8476562}
+  - {x: 0.9023438, y: -0.7304688}
 --- !u!114 &8190670385995281664
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11372,7 +11390,6 @@ GameObject:
   - component: {fileID: 7958116575787060276}
   - component: {fileID: 9050725879244953089}
   - component: {fileID: 1624593505083262950}
-  - component: {fileID: 521320629969064955}
   - component: {fileID: 6795634394128252972}
   - component: {fileID: 5659051531556358498}
   - component: {fileID: 4170613871802710088}
@@ -11504,19 +11521,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &521320629969064955
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7985437095721901807}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7405db01a49510ad8397821d03ec913c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LowShadow
-  size: {x: 1, y: 1}
 --- !u!114 &6795634394128252972
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,24 +1,38 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A short shadow for what does not reach the ceiling: cars, machines, lamps. It points away from the players and fades out soon.
-// The shadows of Unity go on until the light ends, so they are only for walls, doors, pillars and cabinets.
+// A short shadow for what does not reach the ceiling: cars, machines, cabinets, lamps. It points away from the players and fades out soon.
+// The shadows of Unity go on until the light ends, so they are only for walls, doors and pillars.
 public class LowShadow : MonoBehaviour
 {
     private const float SHORTEST = 0.6f, LONGEST = 1.8f;
-    // It begins below the picture, so there is no bright line between them
-    private const float BELOW = 0.85f;
     private const float FADES_PER_SECOND = 6f;
 
-    [Tooltip("In tiles, around the middle of the object")]
-    public Vector2 size = Vector2.one;
+    [Tooltip("Around the picture, one corner after the other. ZombSquare > Build makes it from what is drawn.")]
+    public Vector2[] outline = new Vector2[0];
 
     public static readonly List<LowShadow> All = new List<LowShadow>();
 
     private static readonly RaycastHit2D[] hits = new RaycastHit2D[16];
-    private readonly Vector2[] corners = new Vector2[4];
+    private Vector2[] corners;
+    private Vector2 center;
+    private float length;
     // How much each player shines on it. Comes and goes softly at the corner of a wall.
     private readonly float[] lit = new float[4];
+
+    private void Awake()
+    {
+        corners = new Vector2[outline.Length];
+        if (outline.Length == 0) return;
+        Vector2 least = outline[0], most = outline[0];
+        foreach (Vector2 corner in outline)
+        {
+            center += corner / outline.Length;
+            least = Vector2.Min(least, corner);
+            most = Vector2.Max(most, corner);
+        }
+        length = Mathf.Clamp(0.3f + 0.75f * Mathf.Min(most.x - least.x, most.y - least.y), SHORTEST, LONGEST);
+    }
 
     private void OnEnable()
     {
@@ -32,44 +46,46 @@ public class LowShadow : MonoBehaviour
         System.Array.Clear(lit, 0, lit.Length);
     }
 
-    // Adds the shadow this light makes, two corners at the object and two where it ends for each side that faces away
+    // Adds the shadow this light makes. For each side that faces away: from the side to where it ends, and the part below the object,
+    // so there is no light where the picture has a hole or a round corner.
     public void AddTo(List<Vector3> points, List<Color> colors, List<int> triangles, SurroundingLight player, int number, float darkest)
     {
         if (number >= lit.Length) return;
-        Vector2 from = player.transform.position, middle = transform.position;
+        Vector2 from = player.transform.position, middle = transform.TransformPoint(center);
         float light = player.LightAt(middle);
         lit[number] = Mathf.MoveTowards(lit[number], light > 0f && !IsWallBetween(from, middle) ? 1f : 0f, FADES_PER_SECOND * Time.deltaTime);
         float dark = darkest * light * lit[number];
         if (dark < 0.01f) return;
 
-        Vector2 half = size * (0.5f * BELOW);
-        corners[0] = transform.TransformPoint(new Vector3(-half.x, -half.y));
-        corners[1] = transform.TransformPoint(new Vector3(half.x, -half.y));
-        corners[2] = transform.TransformPoint(new Vector3(half.x, half.y));
-        corners[3] = transform.TransformPoint(new Vector3(-half.x, half.y));
-        float length = Mathf.Clamp(0.3f + 0.75f * Mathf.Min(size.x, size.y), SHORTEST, LONGEST) + (1f - BELOW) * Mathf.Min(size.x, size.y);
-
+        for (int i = 0; i < corners.Length; i++) corners[i] = transform.TransformPoint(outline[i]);
         Color start = new Color(0f, 0f, 0f, dark), end = Color.clear;
         for (int i = 0; i < corners.Length; i++)
         {
             Vector2 a = corners[i], b = corners[(i + 1) % corners.Length];
-            if (Vector2.Dot((a + b) / 2f - middle, a - from) <= 0f) continue;
+            Vector2 outward = Vector2.Perpendicular(b - a);
+            if (Vector2.Dot(outward, a - middle) < 0f) outward = -outward;
+            if (Vector2.Dot(outward, a - from) <= 0f) continue;
 
             int first = points.Count;
             points.Add(a);
             points.Add(b);
             points.Add(b + (b - from).normalized * length);
             points.Add(a + (a - from).normalized * length);
+            points.Add(middle);
             colors.Add(start);
             colors.Add(start);
             colors.Add(end);
             colors.Add(end);
+            colors.Add(start);
             triangles.Add(first);
             triangles.Add(first + 1);
             triangles.Add(first + 2);
             triangles.Add(first);
             triangles.Add(first + 2);
             triangles.Add(first + 3);
+            triangles.Add(first + 4);
+            triangles.Add(first + 1);
+            triangles.Add(first);
         }
     }
 
