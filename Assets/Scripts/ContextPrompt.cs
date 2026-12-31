@@ -14,6 +14,8 @@ public class ContextPrompt : MonoBehaviour
     private RectTransform panel;
     private const float STANDARD_WIDTH = 470f;
     private const float MARGIN = 70f;
+    // Smaller than in other texts, so it stays inside the border, and up a little to the middle of the letters
+    private const string SMALLER = "<voffset=0.05em><size=70%>{0}</size></voffset>";
 
     private bool IsLocal => MainManager.players == MainManager.Players.Solo || GetComponent<NetworkObject>().IsLocalPlayer;
 
@@ -24,6 +26,7 @@ public class ContextPrompt : MonoBehaviour
         input = GetComponent<GetPlayerInput>();
         contextPrompt = GameObject.FindWithTag("ContextPrompt");
         context = contextPrompt.GetComponentInChildren<TextMeshProUGUI>(true);
+        context.alignment = TextAlignmentOptions.Midline;
         // Its picture of the key, the text has one of its own now
         contextPrompt.GetComponentInChildren<Image>(true).gameObject.SetActive(false);
         AddPanel();
@@ -54,7 +57,10 @@ public class ContextPrompt : MonoBehaviour
         if (show)
         {
             usedGamepad = Controls.UsingGamepad;
-            context.text = $"Press {Controls.SignOf("Interact")} to Interact";
+            string sign = Controls.SignOf("Interact");
+            // Not the name of a key without a picture
+            if (sign.StartsWith("<sprite")) sign = string.Format(SMALLER, sign);
+            context.text = $"Press {sign} to Interact";
             float width = Mathf.Max(STANDARD_WIDTH, context.preferredWidth + MARGIN);
             panel.sizeDelta = new Vector2(width, panel.sizeDelta.y);
             panel.localScale = context.rectTransform.localScale = Vector3.one * GameSettings.TextScale;
