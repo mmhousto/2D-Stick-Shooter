@@ -1,0 +1,679 @@
+fileFormatVersion: 2
+guid: c25b620e05864e3429ecd10aa4f642a1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1063883627320706038
+    second: Twitter Banner PNG_0
+  - first:
+      213: -5633250398174672198
+    second: Twitter Banner PNG_1
+  - first:
+      213: 2757374844767552195
+    second: Twitter Banner PNG_2
+  - first:
+      213: -810963030230613597
+    second: Twitter Banner PNG_3
+  - first:
+      213: -5017047291872710929
+    second: Twitter Banner PNG_4
+  - first:
+      213: 5310515481772637873
+    second: Twitter Banner PNG_5
+  - first:
+      213: -6795872787698538946
+    second: Twitter Banner PNG_6
+  - first:
+      213: 6221274690856425536
+    second: Twitter Banner PNG_7
+  - first:
+      213: 3344047292415206541
+    second: Twitter Banner PNG_8
+  - first:
+      213: 3544036212612549777
+    second: Twitter Banner PNG_9
+  - first:
+      213: -6922506710282558239
+    second: Twitter Banner PNG_10
+  - first:
+      213: -3136836672856173738
+    second: Twitter Banner PNG_11
+  - first:
+      213: 3134591664167896800
+    second: Twitter Banner PNG_12
+  - first:
+      213: 1319655926958246062
+    second: Twitter Banner PNG_13
+  - first:
+      213: -8813036758239579725
+    second: Twitter Banner PNG_14
+  - first:
+      213: 9150895840290562200
+    second: Twitter Banner PNG_15
+  - first:
+      213: -8408411762772706109
+    second: Twitter Banner PNG_16
+  - first:
+      213: 49400769759017708
+    second: Twitter Banner PNG_17
+  - first:
+      213: -5350768735252657593
+    second: Twitter Banner PNG_18
+  - first:
+      213: 7040251454887784572
+    second: Twitter Banner PNG_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Twitter Banner PNG_0
+      rect:
+        serializedVersion: 2
+        x: 1383
+        y: 1809
+        width: 67
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0cf1374a735c31f0800000000000000
+      internalID: -1063883627320706038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_1
+      rect:
+        serializedVersion: 2
+        x: 1550
+        y: 1629
+        width: 92
+        height: 243
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aba88fdeb9ca2d1b0800000000000000
+      internalID: -5633250398174672198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_2
+      rect:
+        serializedVersion: 2
+        x: 1690
+        y: 1629
+        width: 91
+        height: 243
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c2c7f6efc9244620800000000000000
+      internalID: 2757374844767552195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_3
+      rect:
+        serializedVersion: 2
+        x: 1875
+        y: 1809
+        width: 67
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a14121bb61eeb4f0800000000000000
+      internalID: -810963030230613597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_4
+      rect:
+        serializedVersion: 2
+        x: 2197
+        y: 1657
+        width: 158
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fee679ac11edf5ab0800000000000000
+      internalID: -5017047291872710929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_5
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 1545
+        width: 67
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1be3541c1bdb2b940800000000000000
+      internalID: 5310515481772637873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_6
+      rect:
+        serializedVersion: 2
+        x: 1319
+        y: 1517
+        width: 199
+        height: 239
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e362c76a4b530b1a0800000000000000
+      internalID: -6795872787698538946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_7
+      rect:
+        serializedVersion: 2
+        x: 1805
+        y: 1515
+        width: 196
+        height: 243
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04810ae9e58665650800000000000000
+      internalID: 6221274690856425536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_8
+      rect:
+        serializedVersion: 2
+        x: 2075
+        y: 1544
+        width: 68
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d84e3808b41786e20800000000000000
+      internalID: 3344047292415206541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_9
+      rect:
+        serializedVersion: 2
+        x: 2317
+        y: 1440
+        width: 163
+        height: 163
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19c44e38822fe2130800000000000000
+      internalID: 3544036212612549777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_10
+      rect:
+        serializedVersion: 2
+        x: 1012
+        y: 1218
+        width: 180
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e4a952f2d05eef90800000000000000
+      internalID: -6922506710282558239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_11
+      rect:
+        serializedVersion: 2
+        x: 1257
+        y: 1331
+        width: 135
+        height: 132
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6535dfb6aa7b774d0800000000000000
+      internalID: -3136836672856173738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_12
+      rect:
+        serializedVersion: 2
+        x: 1442
+        y: 1062
+        width: 448
+        height: 447
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e6c0a2c28e408b20800000000000000
+      internalID: 3134591664167896800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_13
+      rect:
+        serializedVersion: 2
+        x: 1935
+        y: 1332
+        width: 136
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea8c510e21c505210800000000000000
+      internalID: 1319655926958246062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_14
+      rect:
+        serializedVersion: 2
+        x: 2016
+        y: 305
+        width: 3223
+        height: 1064
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b17ba803cdc1b580800000000000000
+      internalID: -8813036758239579725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_15
+      rect:
+        serializedVersion: 2
+        x: 1228
+        y: 1007
+        width: 145
+        height: 158
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8906e1188438efe70800000000000000
+      internalID: 9150895840290562200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_16
+      rect:
+        serializedVersion: 2
+        x: 1582
+        y: 731
+        width: 161
+        height: 323
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cc77ba2d025f4b80800000000000000
+      internalID: -8408411762772706109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_17
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 788
+        width: 158
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ceafd150db18fa000800000000000000
+      internalID: 49400769759017708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_18
+      rect:
+        serializedVersion: 2
+        x: 1307
+        y: 400
+        width: 695
+        height: 514
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74acff35f204eb5b0800000000000000
+      internalID: -5350768735252657593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Twitter Banner PNG_19
+      rect:
+        serializedVersion: 2
+        x: 1314
+        y: 207
+        width: 698
+        height: 382
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c70730ab56ff3b160800000000000000
+      internalID: 7040251454887784572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Twitter Banner PNG_0: -1063883627320706038
+      Twitter Banner PNG_1: -5633250398174672198
+      Twitter Banner PNG_10: -6922506710282558239
+      Twitter Banner PNG_11: -3136836672856173738
+      Twitter Banner PNG_12: 3134591664167896800
+      Twitter Banner PNG_13: 1319655926958246062
+      Twitter Banner PNG_14: -8813036758239579725
+      Twitter Banner PNG_15: 9150895840290562200
+      Twitter Banner PNG_16: -8408411762772706109
+      Twitter Banner PNG_17: 49400769759017708
+      Twitter Banner PNG_18: -5350768735252657593
+      Twitter Banner PNG_19: 7040251454887784572
+      Twitter Banner PNG_2: 2757374844767552195
+      Twitter Banner PNG_3: -810963030230613597
+      Twitter Banner PNG_4: -5017047291872710929
+      Twitter Banner PNG_5: 5310515481772637873
+      Twitter Banner PNG_6: -6795872787698538946
+      Twitter Banner PNG_7: 6221274690856425536
+      Twitter Banner PNG_8: 3344047292415206541
+      Twitter Banner PNG_9: 3544036212612549777
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
