@@ -382,7 +382,10 @@ public class OptionsMenu : MonoBehaviour
         AddSetting("Damage numbers", "How much each hit takes from an enemy, and in green how much it heals", OFF_ON, GameSettings.DamageNumbers);
         AddSetting("Firing", "Tap once to keep firing, tap again to stop", HOLD_TAP, GameSettings.FireByTapping);
         AddSetting("Stand still to aim", "Tap once to stand still, tap again to walk", HOLD_TAP, GameSettings.StopByTapping);
-        AddSetting("Game speed", "Solo games only", new[] { "100%", "90%", "80%", "70%" }, GameSettings.GameSpeed);
+        // Kept as steps below the normal speed, shown the other way around: right is faster
+        string[] speeds = { "70%", "80%", "90%", "100%" };
+        AddRow("Game speed", "Solo games only", speeds, () => speeds.Length - 1 - GameSettings.GameSpeed.Value,
+            value => GameSettings.GameSpeed.Value = speeds.Length - 1 - value);
     }
 
     private void AddSetting(string name, string helpText, string[] choices, GameSettings.Setting setting)

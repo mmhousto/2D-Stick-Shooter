@@ -51,7 +51,10 @@ public class OptionRow : Selectable, ISubmitHandler, IDragHandler
     {
         MenuUI.Label("<", value, new Vector2(-(VALUE_WIDTH - ARROW_WIDTH) / 2f, 0f), new Vector2(ARROW_WIDTH, height), 36f);
         MenuUI.Label(">", value, new Vector2((VALUE_WIDTH - ARROW_WIDTH) / 2f, 0f), new Vector2(ARROW_WIDTH, height), 36f);
-        valueLabel = MenuUI.Label("", value, Vector2.zero, new Vector2(VALUE_WIDTH - 2f * ARROW_WIDTH, height - 8f), 30f);
+        valueLabel = MenuUI.Label("", value, Vector2.zero, new Vector2(VALUE_WIDTH - 2f * ARROW_WIDTH, height - 2f * MenuUI.MARGIN_Y), 30f);
+        // Names of headsets can be very long, they must not reach the border
+        valueLabel.fontSizeMin = MenuUI.SMALLEST_TEXT;
+        valueLabel.overflowMode = TextOverflowModes.Ellipsis;
     }
 
     private void AddBar()

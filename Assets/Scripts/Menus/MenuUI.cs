@@ -18,7 +18,7 @@ public static class MenuUI
     private static Sprite shape;
     // Between the edge of a button and its text, the same as for those made in the editor
     public const float MARGIN_X = 30f, MARGIN_Y = 10f;
-    private const float SMALLEST_TEXT = 10f;
+    public const float SMALLEST_TEXT = 10f;
     public const float SCROLLBAR = 18f;
     private const float WHEEL_SPEED = 45f;
     // Where the pictures of panels are, loaded by name
