@@ -2,7 +2,7 @@
 """Cuts the downloaded effects in Assets/Audio/SFX into what the game plays, in Assets/Resources/Sounds.
 
 Trims silence, takes single sounds out of files with several, makes all equally loud, and makes loops without a click.
-Needs ffmpeg and numpy. Run it from the project folder after changing a line below:
+Those that were made for this game are in make_own.py. Needs ffmpeg and numpy. Run it from the project folder after changing a line below:
 
     python3 Tools/Audio/make_sounds.py
 """
@@ -124,7 +124,6 @@ SOUNDS = {
     "stone-door": cut("tomb-door", 0.2, 2.6, fade=0.6),
     # Menus
     "menu-move": cut("select-menu", 0.03, 0.32, fade=0.08),
-    "menu-choose": cut("select-menu", 0.03, 0.32, fade=0.08, speed=0.75),
     "joined": cut("notification", 1.36, 2.5, fade=0.3),
     "upgrade": cut("beep-scale", 0.0, 1.58, fade=0.15),
     "upgrade-taken": cut("powerup-41954", 0.03, 0.53, fade=0.15),

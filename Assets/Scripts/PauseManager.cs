@@ -29,7 +29,17 @@ public class PauseManager : MonoBehaviour
         playerInput = GetComponent<GetPlayerInput>();
         local = this;
         isPaused = false;
+        DrawMenu(pauseHandler.pauseMenu);
         pauseHandler.resumeButton.GetComponent<Button>().onClick.AddListener(PauseResume);
+    }
+
+    // Dark behind it, and the panel of the other menus around the buttons
+    private static void DrawMenu(GameObject menu)
+    {
+        if (!menu.TryGetComponent(out Image shade)) return;
+        shade.sprite = null;
+        shade.color = new Color(0f, 0f, 0f, 0.6f);
+        MenuUI.Panel(menu.transform, Vector2.zero, new Vector2(700f, 660f), "OptionsPanel").transform.SetAsFirstSibling();
     }
 
     // Update is called once per frame
@@ -41,6 +51,7 @@ public class PauseManager : MonoBehaviour
             // From the options this goes back to the pause menu, one step at a time
             if (OptionsMenu.IsOpen) OptionsMenu.Close();
             else if (UpgradeShop.IsOpen) UpgradeShop.Close();
+            else if (Leaderboard.IsOpen) Leaderboard.Close();
             else if (!EndScreen.IsOpen && !StoryCard.IsOpen) PauseResume();
         }
     }
@@ -87,7 +98,7 @@ public class PauseManager : MonoBehaviour
         if (savingLabel == null)
         {
             MenuUI.CopyLook(pauseHandler.resumeButton);
-            savingLabel = MenuUI.Label("", pauseHandler.pauseMenu.transform, new Vector2(0f, -330f), new Vector2(1300f, 70f), 26f);
+            savingLabel = MenuUI.Label("", pauseHandler.pauseMenu.transform, new Vector2(0f, -385f), new Vector2(1300f, 70f), 26f);
         }
         savingLabel.text = text;
     }

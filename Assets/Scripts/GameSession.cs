@@ -75,6 +75,9 @@ public static class GameSession
     public static string PlayerName => UnityServices.State == ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn
         ? AuthenticationService.Instance.PlayerName ?? "" : "";
 
+    // Of the account in this room, the same in voice chat. Empty outside of a room.
+    public static string PlayerId => Current?.CurrentPlayer?.Id ?? "";
+
     private static List<ISession> CurrentSessions()
     {
         if (UnityServices.State != ServicesInitializationState.Initialized || MultiplayerService.Instance == null)

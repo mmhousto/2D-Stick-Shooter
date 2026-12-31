@@ -44,3 +44,9 @@ node Tools/Art/render.js
 With the name of a folder it only renders that one: `node Tools/Art/render.js Comics`
 
 Or export a PNG of the same size over the one in `Assets/Sprites`. Keep the `.meta` file, it holds the size and the borders.
+
+The keys and buttons in the game's texts are drawn by a script of their own. It writes the picture and the TextMesh Pro asset (`Assets/TextMesh Pro/Resources/Sprite Assets/Buttons.asset`). A new one also needs its name in `GlyphNames.cs`, a test compares both:
+
+```bash
+node Tools/Art/glyphs.js
+```

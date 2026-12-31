@@ -4,6 +4,7 @@ using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 
 public class PlayerShoot : NetworkBehaviour
 {
@@ -41,7 +42,17 @@ public class PlayerShoot : NetworkBehaviour
         public float wait;
         public int shots;
         public Coroutine shot;
+        // Where its picture is without recoil, and how much of that is left
+        public Vector3 rest;
+        public float recoil;
     }
+
+    // How far a weapon jumps back, in tiles, and how fast it is in place again. Only on the machine of its player.
+    private const float RECOIL = 0.09f, RECOIL_SECONDS = 0.1f;
+    // Fast weapons would shake all the time
+    private const float SHAKES_FROM_INTERVAL = 0.5f;
+    private const float FLASH_SECONDS = 0.07f, FLASH_LIGHT = 1.3f;
+    private Light2D flash;
 
     // In the order of Hand
     private Gun[] guns;
@@ -63,6 +74,7 @@ public class PlayerShoot : NetworkBehaviour
             new Gun { hand = Hand.Left, direction = leftFacingDirection.transform, muzzle = bulletLeftSpawn.transform, sprite = leftWeapon },
             new Gun { hand = Hand.Right, direction = rightFacingDirection.transform, muzzle = bulletRightSpawn.transform, sprite = rightWeapon }
         };
+        foreach (Gun gun in guns) gun.rest = gun.sprite.transform.localPosition;
         bulletObstacles = new ContactFilter2D { useTriggers = false };
         bulletObstacles.SetLayerMask(Physics2D.GetLayerCollisionMask(bulletPrefab.layer));
         // Enemies also carry a large trigger for noticing players
@@ -87,18 +99,24 @@ public class PlayerShoot : NetworkBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
+        if (flash != null) flash.intensity = 0f;
     }
 
     // Update is called once per frame
     void Update()
     {
         // Weapon rotation is synced, so every peer works out the sprite flip from it
-        foreach (Gun gun in guns) PlaceMuzzle(gun);
+        foreach (Gun gun in guns)
+        {
+            PlaceMuzzle(gun);
+            Settle(gun);
+        }
+        if (flash != null) flash.intensity = Mathf.Max(0f, flash.intensity - FLASH_LIGHT / FLASH_SECONDS * Time.deltaTime);
 
         if (!IsLocal || PauseManager.isPaused || GameTime.IsFrozen) return;
         RotateWeapons();
-        CheckFiring(guns[(int)Hand.Left], _playerInput.isLeftFiring);
-        CheckFiring(guns[(int)Hand.Right], _playerInput.isFiring);
+        CheckFiring(guns[(int)Hand.Left], _playerInput.isLeftFiring && !Leaderboard.IsOpen);
+        CheckFiring(guns[(int)Hand.Right], _playerInput.isFiring && !Leaderboard.IsOpen);
     }
 
     // Runs on every peer
@@ -228,6 +246,29 @@ public class PlayerShoot : NetworkBehaviour
         gun.wait = gun.weapon.fireInterval * RunProgress.FireInterval;
     }
 
+    private static void Settle(Gun gun)
+    {
+        if (gun.recoil <= 0f) return;
+        gun.recoil = Mathf.Max(0f, gun.recoil - Time.deltaTime / RECOIL_SECONDS);
+        gun.sprite.transform.localPosition = gun.rest + Vector3.left * (RECOIL * gun.recoil);
+    }
+
+    // Lights up what is around, for everybody
+    private void Flash(Vector3 position)
+    {
+        if (GameSettings.ReduceFlashes.IsOn) return;
+        if (flash == null)
+        {
+            flash = new GameObject("Muzzle Light").AddComponent<Light2D>();
+            flash.transform.SetParent(transform, false);
+            flash.lightType = Light2D.LightType.Point;
+            flash.color = new Color(1f, 0.8f, 0.45f);
+            flash.pointLightOuterRadius = 3.5f;
+        }
+        flash.transform.position = position;
+        flash.intensity = FLASH_LIGHT;
+    }
+
     // The shot leaves together with the flash in the animation
     IEnumerator FireAfterDelay(Gun gun)
     {
@@ -258,6 +299,8 @@ public class PlayerShoot : NetworkBehaviour
         if (gun.weapon.pellets == 1) angle += Random.Range(-0.5f, 0.5f) * gun.weapon.spread;
 
         Shoot(gun.weapon, special, WeaponTiers.DamageOf(gun.weapon.damage, weapons.TierOf(gun.hand)), position, angle, true);
+        gun.recoil = 1f;
+        if (gun.weapon.fireInterval >= SHAKES_FROM_INTERVAL) Juice.Shake(0.32f);
         if (IsSpawned) ShootRpc((byte)weapons.Held(gun.hand), (byte)special, position, angle);
     }
 
@@ -293,6 +336,7 @@ public class PlayerShoot : NetworkBehaviour
         Achievements.ShotFired();
         if (bulletPool == null) return;
 
+        Flash(position);
         if (weapon.shotSound != null)
             Sounds.Play(weapon.shotSound, position, weapon.shotVolume);
         else if (playerSoundEffects != null)

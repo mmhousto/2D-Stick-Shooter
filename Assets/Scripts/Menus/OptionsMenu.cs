@@ -47,6 +47,7 @@ public class OptionsMenu : MonoBehaviour
     private readonly List<(Controls.Row row, string device, TextMeshProUGUI label)> keys = new List<(Controls.Row, string, TextMeshProUGUI)>();
     private TextMeshProUGUI help, previousTab, nextTab;
     private Gamepad shownPad;
+    private bool shownPlayStation;
     private GameObject listeningPanel;
     private int openTab;
     private float ignoreBackUntil;
@@ -150,13 +151,14 @@ public class OptionsMenu : MonoBehaviour
     private void ShowShoulders()
     {
         Gamepad pad = Gamepad.current;
-        if (pad == shownPad) return;
+        if (pad == shownPad && shownPlayStation == Glyphs.IsPlayStation) return;
         shownPad = pad;
-        previousTab.text = pad != null ? NameOf(pad.leftShoulder, "LB") : "";
-        nextTab.text = pad != null ? NameOf(pad.rightShoulder, "RB") : "";
+        shownPlayStation = Glyphs.IsPlayStation;
+        // The controls on this page look different on another controller
+        ShowKeys();
+        previousTab.text = pad != null ? Glyphs.Sign("<Gamepad>/leftShoulder", "LB") : "";
+        nextTab.text = pad != null ? Glyphs.Sign("<Gamepad>/rightShoulder", "RB") : "";
     }
-
-    private static string NameOf(InputControl button, string usual) => string.IsNullOrEmpty(button.shortDisplayName) ? usual : button.shortDisplayName;
 
     // Goes on from the last tab to the first
     private void StepTab(int direction)
@@ -278,7 +280,7 @@ public class OptionsMenu : MonoBehaviour
     private void ShowKeys()
     {
         foreach ((Controls.Row row, string device, TextMeshProUGUI label) in keys)
-            label.text = Controls.NameOf(row, device);
+            label.text = Controls.SignOf(row, device);
     }
 
     private void Listen(Controls.Row row, string device)
@@ -312,6 +314,8 @@ public class OptionsMenu : MonoBehaviour
         AddSetting("Aim assist", "Turns the gun a little towards an enemy you almost aim at", new[] { "Off", "Light", "Medium", "Strong" }, GameSettings.AimAssist);
         AddSetting("Left stick dead zone", "Larger if you walk without touching the stick", sizes, GameSettings.LeftDeadZone);
         AddSetting("Right stick dead zone", "Larger if you aim without touching the stick", sizes, GameSettings.RightDeadZone);
+        AddSetting("Button icons", "Which buttons the game shows. Choose it yourself if it shows the wrong ones, with Steam Input for example.",
+            new[] { "Automatic", "Xbox", "PlayStation" }, GameSettings.ButtonIcons);
     }
 
     private void ShowAudio()
@@ -370,6 +374,9 @@ public class OptionsMenu : MonoBehaviour
         AddSetting("Messages stay", "How long you have to read them", new[] { "Normal", "Longer", "Twice as long" }, GameSettings.MessageTime);
         AddSetting("Enemy markings", "A sign under special enemies, so you do not need their color to tell them apart", OFF_ON, GameSettings.EnemyMarkings);
         AddSetting("Reduce flashes", "Softer explosions, hits and alarms", OFF_ON, GameSettings.ReduceFlashes);
+        AddSetting("Screen shake", "Explosions, hits and heavy weapons", new[] { "Off", "Light", "Full" }, GameSettings.ScreenShake);
+        AddSetting("Hit pauses", "The game stops for a blink at the hardest hits. Solo games only.", OFF_ON, GameSettings.HitPauses);
+        AddSetting("Damage numbers", "How much each hit takes from an enemy", OFF_ON, GameSettings.DamageNumbers);
         AddSetting("Firing", "Tap once to keep firing, tap again to stop", HOLD_TAP, GameSettings.FireByTapping);
         AddSetting("Stand still to aim", "Tap once to stand still, tap again to walk", HOLD_TAP, GameSettings.StopByTapping);
         AddSetting("Game speed", "Solo games only", new[] { "100%", "90%", "80%", "70%" }, GameSettings.GameSpeed);

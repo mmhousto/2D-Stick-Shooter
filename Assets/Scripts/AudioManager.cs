@@ -15,6 +15,9 @@ public class AudioManager : MonoBehaviour
     private static Moment moment;
 
     private MusicList list;
+    // Lets a short piece of music be heard alone, in real time
+    private static float quietUntil;
+    private float quiet = 1f;
     // They take turns, one fades out while the other one fades in
     private readonly AudioSource[] sources = new AudioSource[2];
     private readonly float[] levels = new float[2];
@@ -28,7 +31,10 @@ public class AudioManager : MonoBehaviour
     {
         instance = null;
         moment = Moment.Usual;
+        quietUntil = 0f;
     }
+
+    public static void BeQuiet(float seconds) => quietUntil = Time.unscaledTime + seconds;
 
     // The menu has one. This is for starting a level right from the editor.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -100,11 +106,12 @@ public class AudioManager : MonoBehaviour
 
         // Real time, menus stop the other one
         untilFadeIn -= Time.unscaledDeltaTime;
+        quiet = Mathf.MoveTowards(quiet, Time.unscaledTime < quietUntil ? 0f : 1f, 2.5f * Time.unscaledDeltaTime);
         for (int i = 0; i < sources.Length; i++)
         {
             if (i != current) levels[i] = Mathf.MoveTowards(levels[i], 0f, fadeOutPerSecond * Time.unscaledDeltaTime);
             else if (untilFadeIn <= 0f) levels[i] = Mathf.MoveTowards(levels[i], wanted.volume, fadeInPerSecond * Time.unscaledDeltaTime);
-            sources[i].volume = levels[i] * GameSettings.Loudness(GameSettings.Music);
+            sources[i].volume = levels[i] * quiet * GameSettings.Loudness(GameSettings.Music);
             if (i != current && levels[i] <= 0f && sources[i].isPlaying) sources[i].Stop();
         }
     }

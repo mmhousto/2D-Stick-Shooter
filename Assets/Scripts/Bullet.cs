@@ -100,10 +100,20 @@ public class Bullet : MonoBehaviour
             if (special == WeaponSpecial.Explodes && EndlessDirector.Instance != null) EndlessDirector.Instance.ExplodeShot(hitSpot);
         }
 
+        ThrowBits(collision, hitSpot);
+
         AudioClip sound = collision.transform.CompareTag("Enemy") ? zombieHitSound : hitSound;
         if (sound != null) Sounds.Play(sound, hitSpot, hitSource.volume);
 
         if (!fliesOn) DisableObject();
+    }
+
+    // Of the enemy, or of the wall
+    private static void ThrowBits(Collision2D collision, Vector2 hitSpot)
+    {
+        EnemyAI enemy = collision.collider.GetComponentInParent<EnemyAI>();
+        if (enemy != null) Bits.Burst(hitSpot, Bits.ColorOf(enemy), 2, 4f, 0.16f, enemy.markingMaterial);
+        else if (!collision.collider.CompareTag("Player")) Bits.Burst(hitSpot, Bits.DUST, 2, 3f, 0.1f);
     }
 
     // Mines are flat, nobody bumps into them

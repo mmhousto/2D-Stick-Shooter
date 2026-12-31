@@ -68,19 +68,25 @@ public static class GameSettings
     public static readonly Setting AimAssist = new Setting("Stick.AimAssist", 2, 3);
     public static readonly Setting LeftDeadZone = new Setting("Stick.LeftDeadZone", 0, 3);
     public static readonly Setting RightDeadZone = new Setting("Stick.RightDeadZone", 0, 3);
+    // What the controller shows, Xbox or PlayStation
+    public static readonly Setting ButtonIcons = new Setting("Stick.ButtonIcons", 0, 2);
 
     public static readonly Setting TextSize = new Setting("Access.TextSize", 0, 2);
     public static readonly Setting MessageTime = new Setting("Access.MessageTime", 0, 2);
     public static readonly Setting EnemyMarkings = new Setting("Access.EnemyMarkings", 0, 1);
     public static readonly Setting ReduceFlashes = new Setting("Access.ReduceFlashes", 0, 1);
+    // Off, half of it, all of it
+    public static readonly Setting ScreenShake = new Setting("Access.ScreenShake", 2, 2);
+    public static readonly Setting HitPauses = new Setting("Access.HitPauses", 1, 1);
+    public static readonly Setting DamageNumbers = new Setting("Access.DamageNumbers", 0, 1);
     public static readonly Setting FireByTapping = new Setting("Access.FireByTapping", 0, 1);
     public static readonly Setting StopByTapping = new Setting("Access.StopByTapping", 0, 1);
     public static readonly Setting GameSpeed = new Setting("Access.GameSpeed", 0, 3);
 
     public static readonly Setting[] AudioPage = { Master, Music, Sfx, Weapons, Footsteps, Zombies, Voice, AutoJoinVoice, TalkByTapping };
-    public static readonly Setting[] ControllerPage = { AimAssist, LeftDeadZone, RightDeadZone };
+    public static readonly Setting[] ControllerPage = { AimAssist, LeftDeadZone, RightDeadZone, ButtonIcons };
     public static readonly Setting[] QualityPage = { Sharpness, SmoothEdges, VSync, FrameLimit };
-    public static readonly Setting[] AccessibilityPage = { TextSize, MessageTime, EnemyMarkings, ReduceFlashes, FireByTapping, StopByTapping, GameSpeed };
+    public static readonly Setting[] AccessibilityPage = { TextSize, MessageTime, EnemyMarkings, ReduceFlashes, ScreenShake, HitPauses, DamageNumbers, FireByTapping, StopByTapping, GameSpeed };
 
     // -1 is no limit
     public static readonly int[] FRAME_LIMITS = { 30, 60, 120, 240, -1 };

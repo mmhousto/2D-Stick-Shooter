@@ -38,6 +38,7 @@ public class Armor : NetworkBehaviour
         Slider healthBar = GetComponentInChildren<Slider>(true);
         bar = Instantiate(healthBar, healthBar.transform.parent);
         bar.name = "Armor Bar";
+        BarOutline.Draw(bar);
         ((RectTransform)bar.transform).anchoredPosition += Vector2.up * BAR_ABOVE_HEALTH;
         bar.fillRect.GetComponent<Image>().color = BAR_COLOR;
     }
@@ -55,6 +56,12 @@ public class Armor : NetworkBehaviour
         added.sortingLayerID = body.sortingLayerID;
         added.sortingOrder = body.sortingOrder + 1;
         return added;
+    }
+
+    // The picture of the enemy moves while it walks, and these with it
+    public void WearOn(Transform body)
+    {
+        foreach (SpriteRenderer worn in plates) worn.transform.SetParent(body, false);
     }
 
     // Enemies are reused, each life starts with new plates

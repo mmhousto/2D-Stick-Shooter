@@ -51,7 +51,10 @@ public class Health : NetworkBehaviour
 
         // Enemies and breakables carry their own world space bar. Players use the HUD bar, see SetupLocalPlayer.
         if (!IsPlayer)
+        {
             healthBar = GetComponentInChildren<Slider>(true);
+            if (healthBar != null) BarOutline.Draw(healthBar);
+        }
     }
 
     private void OnEnable()
@@ -121,12 +124,19 @@ public class Health : NetworkBehaviour
 
     private void OnHealthChanged(int previous, int current)
     {
-        if (current < previous && enemy != null) enemy.Flash();
+        if (current < previous && enemy != null)
+        {
+            enemy.Flash();
+            DamageNumbers.Show(enemy, previous - current);
+        }
         // Lower when somebody goes down
         if (current < previous && IsPlayer) Sounds.Play("hurt", transform.position, current > 0 ? 0.5f : 0.8f, current > 0 ? 1f : 0.7f);
+        if (current <= 0 && previous > 0 && IsPlayer) Sounds.Play("down", transform.position, 0.7f);
         if (current < previous && IsPlayer && this == Local)
         {
             Achievements.Hurt();
+            Juice.Shake(current > 0 ? 0.4f : 0.8f);
+            Juice.Pause(current > 0 ? 0.03f : 0.12f);
             if (current <= 0) Achievements.Add("it-happens");
         }
         if (playerManager != null)

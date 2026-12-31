@@ -40,6 +40,7 @@ public static class Controls
         new Row("Left weapon / wheel", "LeftWeapon"),
         new Row("Right weapon / wheel", "RightWeapon"),
         new Row("Push to talk", "Talk"),
+        new Row("Leaderboard", "Leaderboard"),
         new Row("Pause", "Pause")
     };
 
@@ -112,6 +113,20 @@ public static class Controls
         return string.IsNullOrEmpty(name) ? "-" : name;
     }
 
+    // A picture of the key or button for a text, its name when there is none
+    public static string SignOf(Row row, string device)
+    {
+        if (!TryFind(row, device, out InputAction action, out int index)) return Glyphs.Sign("<Gamepad>/leftStick", "Left stick");
+        return Glyphs.Sign(action.bindings[index].effectivePath, NameOf(row, device));
+    }
+
+    // On what the player is using right now
+    public static string SignOf(string action)
+    {
+        Row row = Array.Find(ROWS, r => r.action == action);
+        return row == null || actions == null ? action : SignOf(row, UsingGamepad ? GAMEPAD : KEYBOARD);
+    }
+
     // As the Input System writes it. Null when there is none.
     public static string PathOf(string action, string device)
     {
@@ -126,18 +141,10 @@ public static class Controls
         return row == null || actions == null ? action : NameOf(row, UsingGamepad ? GAMEPAD : KEYBOARD);
     }
 
-    // Puts the player's own keys in a text: "Hold {Jump}" becomes "Hold Space"
+    // Puts pictures of the player's own keys in a text: "Hold {Jump}"
     public static string Fill(string text)
     {
-        return string.IsNullOrEmpty(text) ? text : Regex.Replace(text, @"\{(\w+)\}", match => NameOf(match.Groups[1].Value));
-    }
-
-    public static bool IsStandard(string action)
-    {
-        Row row = Array.Find(ROWS, r => r.action == action);
-        return row == null || actions == null
-            || !TryFind(row, UsingGamepad ? GAMEPAD : KEYBOARD, out InputAction found, out int index)
-            || found.bindings[index].effectivePath == found.bindings[index].path;
+        return string.IsNullOrEmpty(text) ? text : Regex.Replace(text, @"\{(\w+)\}", match => SignOf(match.Groups[1].Value));
     }
 
     // Waits for the player to press something. Done runs afterwards, also when nothing was pressed.

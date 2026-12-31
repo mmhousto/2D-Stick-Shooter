@@ -81,6 +81,7 @@ public class BossCover : MonoBehaviour
     private void Break()
     {
         Sounds.Play("pillar", transform.position);
+        Juice.ShakeAt(transform.position, 0.5f);
         SpriteRenderer look = GetComponent<SpriteRenderer>();
         whole = look.sprite;
         wholeOrder = look.sortingOrder;

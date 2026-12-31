@@ -49,25 +49,16 @@ public class LobbyPlayer : MonoBehaviour
         voice.enabled = participant != null;
         if (participant == null) return;
         // The microphone is also off while not pushing to talk, that is not the same as muted
-        bool isMuted = isMe ? VoiceChat.IsMicrophoneMuted : participant.IsMuted;
-        muteLabel.text = isMuted ? "Unmute" : "Mute";
+        bool isMuted = isMe ? VoiceChat.IsMicrophoneMuted : VoiceChat.IsMuted(playerId) || participant.IsMuted;
+        muteLabel.text = !isMe && VoiceChat.IsBlocked(playerId) ? "Unblock" : isMuted ? "Unmute" : "Mute";
         voice.sprite = isMuted ? muted : participant.SpeechDetected ? speaking : quiet;
     }
 
-    // Oneself for everybody, others only for oneself
+    // Blocking is on the leaderboard of a level, and can be taken back here
     private void SwitchMute()
     {
-        if (isMe)
-        {
-            VoiceChat.IsMicrophoneMuted = !VoiceChat.IsMicrophoneMuted;
-            if (VoiceChat.IsMicrophoneMuted) Achievements.Add("silence");
-            return;
-        }
-
-        VivoxParticipant participant = VoiceChat.ParticipantOf(playerId);
-        if (participant == null) return;
-        if (participant.IsMuted) participant.UnmutePlayerLocally();
-        else participant.MutePlayerLocally();
+        if (!isMe && VoiceChat.IsBlocked(playerId)) VoiceChat.SwitchBlock(playerId);
+        else VoiceChat.SwitchMute(playerId, isMe);
     }
 
     private async void Kick()

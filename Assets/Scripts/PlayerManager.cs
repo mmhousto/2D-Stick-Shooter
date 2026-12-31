@@ -23,6 +23,23 @@ public class PlayerManager : NetworkBehaviour
     [System.NonSerialized] public string nameAtStart = "";
     private readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>();
 
+    // Who it is in the room, see NetworkGameManager.IsFreeRoomId. Empty when that is not known.
+    [System.NonSerialized] public string roomIdAtStart = "";
+    private readonly NetworkVariable<FixedString64Bytes> roomId = new NetworkVariable<FixedString64Bytes>();
+    // Of this level, counted by the server
+    private readonly NetworkVariable<int> kills = new NetworkVariable<int>(), deaths = new NetworkVariable<int>();
+
+    public string RoomId => IsSpawned ? roomId.Value.ToString() : roomIdAtStart;
+    public int Kills => IsSpawned ? kills.Value : NetworkGameManager.Instance.SoloKills;
+    public int Deaths => IsSpawned ? deaths.Value : NetworkGameManager.Instance.SoloDeaths;
+
+    // Server only
+    public void SetStats(int killed, int died)
+    {
+        kills.Value = killed;
+        deaths.Value = died;
+    }
+
     // What this player looks like. Only numbers of parts, and those that do not exist are left out, see AvatarLook.
     private readonly NetworkVariable<ulong> look = new NetworkVariable<ulong>(new AvatarLook().Pack(),
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -39,7 +56,11 @@ public class PlayerManager : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        if (IsServer) playerName.Value = nameAtStart;
+        if (IsServer)
+        {
+            playerName.Value = nameAtStart;
+            roomId.Value = roomIdAtStart;
+        }
         playerName.OnValueChanged += OnNameChanged;
         OnNameChanged(default, playerName.Value);
         if (IsLocalPlayer) look.Value = OwnAvatar.Look.Pack();
@@ -89,6 +110,12 @@ public class PlayerManager : NetworkBehaviour
     {
         if (!IsLocal) return;
 
+        if (input.isShowingLeaderboard)
+        {
+            input.isShowingLeaderboard = false;
+            Leaderboard.Switch();
+        }
+
         UpdateSpectating();
         ShowSpectating();
 
@@ -133,7 +160,8 @@ public class PlayerManager : NetworkBehaviour
         {
             text = $"Spectating {spectated.GetComponent<PlayerManager>().DisplayName}";
             if (Health.Players.Count(p => p != health && !p.IsDead) > 1)
-                text += Controls.UsingGamepad ? "\nD-pad Left or Right: switch players" : "\nLeft or Right Arrow: switch players";
+                text += "\n" + Glyphs.Sign(Controls.UsingGamepad ? "<Gamepad>/dpad/left" : "<Keyboard>/leftArrow", "Left") + " or "
+                    + Glyphs.Sign(Controls.UsingGamepad ? "<Gamepad>/dpad/right" : "<Keyboard>/rightArrow", "Right") + " to switch players";
         }
         if (text == spectatingText) return;
 
@@ -162,7 +190,7 @@ public class PlayerManager : NetworkBehaviour
         }
 
         bool lostTarget = spectated == null || spectated.IsDead;
-        if (PauseManager.isPaused) step = 0;
+        if (PauseManager.isPaused || Leaderboard.IsOpen) step = 0;
         if (!lostTarget && step == 0) return;
 
         List<Health> alive = Health.Players.Where(p => p != health && !p.IsDead).OrderBy(p => p.OwnerClientId).ToList();
