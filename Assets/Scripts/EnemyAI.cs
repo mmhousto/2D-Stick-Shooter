@@ -59,7 +59,7 @@ public class EnemyAI : MonoBehaviour
     private Coroutine flash;
     private Collider2D body;
     private SpriteRenderer markingRenderer;
-    private EnemyWalk walk;
+    private HitSwell swell;
 
     // How fast it walks on dry land without wind. Set this one and not the one of its agent, water and wind change that.
     public float Speed { get; set; }
@@ -84,8 +84,8 @@ public class EnemyAI : MonoBehaviour
             originalColor = spriteRenderer.color;
         if (marking != null && spriteRenderer != null) AddMarking();
         // A boss moves in its own way
-        if (spriteRenderer != null && !TryGetComponent(out BossSquare _)) walk = gameObject.AddComponent<EnemyWalk>();
-        if (walk != null && markingRenderer != null) markingRenderer.transform.SetParent(walk.Body, false);
+        if (spriteRenderer != null && !TryGetComponent(out BossSquare _)) swell = gameObject.AddComponent<HitSwell>();
+        if (swell != null && markingRenderer != null) markingRenderer.transform.SetParent(swell.Body, false);
     }
 
     // Lit like the enemy, so it gives nobody away in the dark
@@ -320,7 +320,7 @@ public class EnemyAI : MonoBehaviour
     public void Flash()
     {
         if (spriteRenderer == null || !gameObject.activeInHierarchy) return;
-        if (walk != null) walk.Hit();
+        if (swell != null) swell.Hit();
         if (flash != null) StopCoroutine(flash);
         flash = StartCoroutine(FlashCoroutine());
     }

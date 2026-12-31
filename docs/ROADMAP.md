@@ -22,7 +22,7 @@ Both modes work solo and in online co-op for up to 4 players. Everything is buil
 
 1. **Everything has a reason.** Each object teaches something, blocks the way, gives cover, helps in a fight, or hides a reward. If it does none of these, it goes.
 2. **Teach, test, twist.** Show a new object where it is safe, then use it under pressure, then combine it.
-3. **What nobody can jump over casts a shadow**: walls, doors, pillars, cabinets, machines, cars, nests and turrets. What players can jump over does not, and neither do crates and barrels, because they break. Glass lets light through. Doors are bright and striped, so they never look like a wall. Every opening is at least 3 tiles wide. The player is one tile wide, so things stand against each other or leave 2 tiles free, never 1.
+3. **Only what reaches the ceiling blocks light**: walls, doors, pillars and cabinets. What is lower but too high to jump over has a short shadow that fades out (`LowShadow.cs`): machines, cars, containers, lamps, nests and turrets. What players can jump over has none, and neither do crates and barrels, because they break. Glass lets light through. Doors are bright and striped, so they never look like a wall. Every opening is at least 3 tiles wide. The player is one tile wide, so things stand against each other or leave 2 tiles free, never 1.
 4. **Color means something.** Red explodes, green heals, blue is a story terminal, yellow is power or the keycard, purple is a secret, orange is weapons and ammo. Enemies: green is fast, glowing red splits in two.
 5. **No dead ends.** The level tests play through each map by its rules and fail when something cannot be reached, a door can be walked around, or crates and barrels can be ignored.
 6. **One secret or more per level**, always hinted at by something visible. The secret itself is not: its room (`SecretRooms` in the level file) is pitch black until a player steps in, then what is in there glows. The room stays dark, only flashlights help.
@@ -320,7 +320,7 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 
 ## v0.12: Polish and options
 
-- [x] Art: every level and enemy is drawn. Enemies hop while they walk (`EnemyWalk.cs`), and pieces fly at hits, deaths and splits (`Bits.cs`). Muzzle light and recoil, outlines around health bars, a drawn pause menu
+- [x] Art: every level and enemy is drawn. Enemies swell for a moment when they are hit (`HitSwell.cs`), and pieces fly at hits, deaths and splits (`Bits.cs`). Muzzle light and recoil, outlines around health bars, a drawn pause menu
 - [x] Audio: all music and effects are in, [SOUNDS.md](SOUNDS.md) says when and on what each one plays. New effects are played with `Sounds` and `SoundLoop`
 - [x] Comic cutscenes for the story, panel by panel with captions and sounds
 - [x] Art for story messages, the upgrade menu, Game Over and Results. The upgrade cards say what they do, with the same words as the shop of Endless (`UpgradeTexts.cs`)

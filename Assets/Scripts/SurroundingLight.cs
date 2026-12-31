@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -9,6 +10,12 @@ public class SurroundingLight : MonoBehaviour
     private const float SECONDS_TO_ADAPT = 0.4f;
     private const float RADIUS_IN_THE_DARK = 4f;
 
+    // Next to it a shadow is weaker
+    private const float LIGHT_OF_THE_LEVEL = 0.25f;
+
+    public static readonly List<SurroundingLight> All = new List<SurroundingLight>();
+
+    private Light2D[] lights;
     private Light2D around;
     private float radius;
     // 0 in the light, 1 in the dark
@@ -17,8 +24,28 @@ public class SurroundingLight : MonoBehaviour
     private void Awake()
     {
         // The others are on the guns
-        around = GetComponentsInChildren<Light2D>(true).First(l => l.transform.parent == transform);
+        lights = GetComponentsInChildren<Light2D>(true);
+        around = lights.First(l => l.transform.parent == transform);
         radius = around.pointLightOuterRadius;
+    }
+
+    private void OnEnable() => All.Add(this);
+
+    private void OnDisable() => All.Remove(this);
+
+    // How much of the light there comes from this player, from 0 to 1. For the short shadows, see LowShadow.
+    public float LightAt(Vector2 position)
+    {
+        float light = 0f;
+        foreach (Light2D one in lights)
+        {
+            if (!one.isActiveAndEnabled) continue;
+            Vector2 way = position - (Vector2)one.transform.position;
+            float strength = one.intensity * Mathf.Clamp01(1f - way.magnitude / one.pointLightOuterRadius);
+            if (one != around) strength *= Mathf.InverseLerp(one.pointLightOuterAngle / 2f, one.pointLightInnerAngle / 2f, Vector2.Angle(one.transform.up, way));
+            light += strength;
+        }
+        return light / (light + LIGHT_OF_THE_LEVEL);
     }
 
     private void Update()
