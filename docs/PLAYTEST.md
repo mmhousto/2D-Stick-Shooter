@@ -280,7 +280,7 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] Enemies hop while they walk and stand still when they stand. Armor plates and markings go with them
 - [ ] Dark rooms: the flying pieces do not glow, and neither does the copy of an enemy
 - [ ] 60 FPS with a full horde, also in the Web build
-- [ ] Listen to the new ones: going down, choosing in a menu, results and game over
+- [ ] Listen to the new ones: going down, results, game over, explosions, a bullet on a window, and the beeps of BlastSquare and mines up to the last fast ones
 
 ## What was found
 

@@ -6,7 +6,7 @@ public class Bullet : MonoBehaviour
 {
 
     public Rigidbody2D rb;
-    public AudioClip hitSound, zombieHitSound;
+    public AudioClip hitSound, zombieHitSound, glassHitSound;
 
     // Only the shooter's own bullet deals damage, copies on other peers are visual
     [System.NonSerialized] public bool dealsDamage;
@@ -79,6 +79,7 @@ public class Bullet : MonoBehaviour
         // Before the damage: a dead enemy is gone at once
         bool fliesOn = PassThrough(collision.collider);
 
+        GlassWindow window = collision.gameObject.GetComponentInParent<GlassWindow>();
         if (dealsDamage && collision.gameObject.TryGetComponent(out Health health))
         {
             health.TakeShot(damage, special);
@@ -92,7 +93,6 @@ public class Bullet : MonoBehaviour
         if (dealsDamage)
         {
             if (collision.gameObject.TryGetComponent(out RoomProp prop)) prop.Strike(damage);
-            GlassWindow window = collision.gameObject.GetComponentInParent<GlassWindow>();
             if (window != null) window.Shatter();
             if (collision.gameObject.TryGetComponent(out SteamPipe pipe)) pipe.Burst();
             if (collision.gameObject.TryGetComponent(out TornCable cable)) cable.Strike();
@@ -102,7 +102,7 @@ public class Bullet : MonoBehaviour
 
         ThrowBits(collision, hitSpot);
 
-        AudioClip sound = collision.transform.CompareTag("Enemy") ? zombieHitSound : hitSound;
+        AudioClip sound = collision.transform.CompareTag("Enemy") ? zombieHitSound : window != null ? glassHitSound : hitSound;
         if (sound != null) Sounds.Play(sound, hitSpot, hitSource.volume);
 
         if (!fliesOn) DisableObject();

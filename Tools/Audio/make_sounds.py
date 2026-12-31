@@ -2,7 +2,7 @@
 """Cuts the downloaded effects in Assets/Audio/SFX into what the game plays, in Assets/Resources/Sounds.
 
 Trims silence, takes single sounds out of files with several, makes all equally loud, and makes loops without a click.
-Those that were made for this game are in make_own.py. Needs ffmpeg and numpy. Run it from the project folder after changing a line below:
+Needs ffmpeg and numpy. Run it from the project folder after changing a line below:
 
     python3 Tools/Audio/make_sounds.py
 """
@@ -15,6 +15,8 @@ import numpy as np
 
 SOURCE = Path("Assets/Audio/SFX")
 TARGET = Path("Assets/Resources/Sounds")
+# Prefabs and scenes point at these files, they are not found by name
+ON_PREFABS = Path("Assets/Audio")
 RATE = 44100
 LOUDNESS = 0.15  # of the loudest tenth of a second, as an ear hears it
 MOST = 0.3  # very low sounds would need more than there is room for
@@ -25,6 +27,7 @@ def cut(source, start, end, **options):
 
 
 # fade: seconds at the end. speed: faster and higher. drive: adds overtones, so small speakers play very low sounds too.
+# heard: louder or quieter than the others. folder: where it goes.
 # loop: seconds that are blended over the seam. pad: silence up to this length, for loops with a pause.
 SOUNDS = {
     # Weapons and player
@@ -56,6 +59,8 @@ SOUNDS = {
     "step-metal-6": cut("metal-steps", 15.7, 15.9, fade=0.08),
     # The pulse before these two has a bell in it
     "slow-motion": cut("slow-motion", 9.43, 12.65, loop=0.02, drive=2),
+    "down": cut("body-falling-to-ground", 2.26, 3.06, fade=0.25, rise=0.03, drive=2),
+    "bullet-hit-glass": cut("080874_bullet-hit", 0.09, 1.4, fade=0.4, heard=0.08, folder=ON_PREFABS),
     # Things to use
     "button": cut("light-switch", 0.12, 0.4, fade=0.1),
     "lever": cut("metal-lever", 0.2, 0.68, fade=0.08),
@@ -71,6 +76,9 @@ SOUNDS = {
     "secret": cut("mystery-jingle", 0.0, 2.9, fade=0.3),
     "crate-breaks": cut("crate-break", 0.0, 0.75, fade=0.3),
     "glass": cut("glass-shatter", 0.06, 1.3, fade=0.4),
+    "explosion": cut("medium-explosion", 0.09, 2.1, fade=0.5, heard=0.24, folder=ON_PREFABS),
+    # One of the beeps, and short: at the end of the fuse there are 14 in a second
+    "blast-beep": cut("bomb-countdown", 0.17, 0.235, fade=0.012, heard=0.65, folder=ON_PREFABS),
     # Enemies
     "growl-1": cut("zombie-growl-3", 0.05, 1.9, fade=0.5),
     "growl-2": cut("growling-zombie", 0.05, 2.6, fade=0.6),
@@ -124,6 +132,9 @@ SOUNDS = {
     "stone-door": cut("tomb-door", 0.2, 2.6, fade=0.6),
     # Menus
     "menu-move": cut("select-menu", 0.03, 0.32, fade=0.08),
+    "menu-choose": cut("select-menu", 0.03, 0.32, fade=0.08, speed=0.75),
+    "results": cut("success-fanfare", 0.05, 3.88, fade=0.3),
+    "game-over": cut("soft-cinematic-impact", 0.03, 5.2, fade=1.5, drive=2),
     "joined": cut("notification", 1.36, 2.5, fade=0.3),
     "upgrade": cut("beep-scale", 0.0, 1.58, fade=0.15),
     "upgrade-taken": cut("powerup-41954", 0.03, 0.53, fade=0.15),
@@ -204,13 +215,14 @@ def make(name, s):
         x[:rise] *= np.linspace(0, 1, rise)
         x[-fade:] *= np.linspace(1, 0, fade) ** 1.5
 
-    x *= min(LOUDNESS / loudest(as_heard(x)), MOST / loudest(x))
+    if "heard" in s: x *= s["heard"] / loudest(as_heard(x))
+    else: x *= min(LOUDNESS / loudest(as_heard(x)), MOST / loudest(x))
     # Short peaks are rounded off instead of cut off
     x = np.where(np.abs(x) > 0.7, np.sign(x) * (0.7 + 0.27 * np.tanh((np.abs(x) - 0.7) / 0.27)), x)
     if "pad" in s:
         x = np.concatenate([x, np.zeros(int(s["pad"] * RATE) - len(x))])
 
-    path = TARGET / f"{name}.wav"
+    path = s.get("folder", TARGET) / f"{name}.wav"
     with wave.open(str(path), "wb") as f:
         f.setnchannels(1)
         f.setsampwidth(2)

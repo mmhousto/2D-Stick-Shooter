@@ -77,6 +77,7 @@ MonoBehaviour:
   rb: {fileID: 0}
   hitSound: {fileID: 8300000, guid: a32252f7e5d327c4b9cc9a788e3eb397, type: 3}
   zombieHitSound: {fileID: 8300000, guid: 91a32632b8a61094987bf5042a363f69, type: 3}
+  glassHitSound: {fileID: 8300000, guid: 5d985a6f885bede22e89bc2dfe94c666, type: 3}
 --- !u!58 &1353649417694014290
 CircleCollider2D:
   m_ObjectHideFlags: 0

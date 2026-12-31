@@ -21,7 +21,7 @@ Nothing. Put new ones into `Assets/Audio/SFX` and keep their names.
 
 ## Effects
 
-`Assets/Audio/SFX` has the files as they were downloaded, the game does not use them. `Tools/Audio/make_sounds.py` cuts them, makes them equally loud and writes them to `Assets/Resources/Sounds`, where the game finds them by name. Those in the list at the end of this section are made by `Tools/Audio/make_own.py` from tones and noise. To cut one differently, change its line there and run:
+`Assets/Audio/SFX` has the files as they were downloaded, the game does not use them. `Tools/Audio/make_sounds.py` cuts them, makes them equally loud and writes them to `Assets/Resources/Sounds`, where the game finds them by name. To cut one differently, change its line there and run:
 
 ```bash
 python3 Tools/Audio/make_sounds.py
@@ -63,10 +63,15 @@ All are from freesound_community, an account of uploads from Freesound. The last
 | `container` | [metal impact, echo](https://pixabay.com/sound-effects/metal-impact-echo-83475/) | look on its page |
 | `crane` | [Electric Motor Whir](https://pixabay.com/sound-effects/film-special-effects-electric-motor-whir-77588/) | jasonLON |
 | `crate-breaks` | crate-break-1-93926 (number 93926 on Pixabay) | look on its page |
+| `blast-beep` | [Bomb Countdown Beeps](https://pixabay.com/sound-effects/film-special-effects-bomb-countdown-beeps-6868/) | snakebarney |
+| `bullet-hit-glass` | [080874_Bullet Hit](https://pixabay.com/sound-effects/film-special-effects-080874-bullet-hit-39873/) | look on its page |
+| `down` | [body falling to ground](https://pixabay.com/sound-effects/film-special-effects-body-falling-to-ground-100474/) | MelvinJaepel |
 | `door` | [Space Ship Door Open](https://pixabay.com/sound-effects/film-special-effects-space-ship-door-open-47688/) | MicktheMicGuy |
 | `dumpster` | [metal_clangs](https://pixabay.com/sound-effects/city-metal-clangs-48510/) | decembered |
 | `empty` | [Empty Gun Shot](https://pixabay.com/sound-effects/film-special-effects-empty-gun-shot-6209/) | KlawyKogut |
+| `explosion` | [Medium Explosion](https://pixabay.com/sound-effects/film-special-effects-medium-explosion-40472/) | JuveriSetila |
 | `fire` | [Fire](https://pixabay.com/sound-effects/film-special-effects-fire-25697/) | RytmenPinnen |
+| `game-over` | [Soft Cinematic Impact](https://pixabay.com/sound-effects/film-special-effects-soft-cinematic-impact-94781/) | Rizzard |
 | `glass` | [Glass Shatter 7](https://pixabay.com/sound-effects/film-special-effects-glass-shatter-7-95202/) | Greg_Surr |
 | `growl-1` | [Zombie Growl 3](https://pixabay.com/sound-effects/horror-zombie-growl-3-6863/) | tonsil5 |
 | `growl-2` | [growling zombie](https://pixabay.com/sound-effects/film-special-effects-growling-zombie-104988/) | nigelnix |
@@ -76,13 +81,14 @@ All are from freesound_community, an account of uploads from Freesound. The last
 | `joined` | [Notification](https://pixabay.com/sound-effects/film-special-effects-notification-6175/) | finn.appleton |
 | `jump` | [Light woosh](https://pixabay.com/sound-effects/film-special-effects-light-woosh-7119/) | sophiehall3535 |
 | `laser-grid` | [Power Buzz SFX loop](https://pixabay.com/sound-effects/technology-power-buzz-sfx-loop-86766/) | unfa |
-| `menu-move` | [Select menu](https://pixabay.com/sound-effects/film-special-effects-select-menu-47560/) | icyjim |
+| `menu-move`, `menu-choose` | [Select menu](https://pixabay.com/sound-effects/film-special-effects-select-menu-47560/) | icyjim |
 | `nest` | [Heartbeat V2](https://pixabay.com/sound-effects/people-heartbeat-v2-101758/) | morganpurkis |
 | `overheat` | [steam_burst](https://pixabay.com/sound-effects/steam-burst-6822/) | pengo_au |
 | `paper` | [Rustling Paper](https://pixabay.com/sound-effects/film-special-effects-rustling-paper-46380/) | HarpyHarpHarp |
 | `pillar` | [big stone door suddenly slamming shut](https://pixabay.com/sound-effects/film-special-effects-big-stone-door-suddenly-slamming-shut-45672/) | look on its page |
 | `plate`, `clang` | [Metal Clang](https://pixabay.com/sound-effects/film-special-effects-metal-clang-88652/) | jashstudios |
 | `power-down` | [Machine powering down](https://pixabay.com/sound-effects/technology-machine-powering-down-84722/) | Moistgoatman |
+| `results` | [Success Fanfare Trumpets](https://pixabay.com/sound-effects/film-special-effects-success-fanfare-trumpets-6185/) | FunWithSound |
 | `secret` | [Mystery Jingle](https://pixabay.com/sound-effects/musical-mystery-jingle-46214/) | Breviceps |
 | `shot-assault` | [BLASTER 2](https://pixabay.com/sound-effects/film-special-effects-blaster-2-81267/) | tutarap |
 | `shot-shotblaster` | [Heavy Mounted Assault Plasma Gun](https://pixabay.com/sound-effects/film-special-effects-heavy-mounted-assault-plasma-gun-37856/) | Kreastricon62 |
@@ -106,7 +112,7 @@ All are from freesound_community, an account of uploads from Freesound. The last
 | `zap` | [Electrical Shock (Zap)](https://pixabay.com/sound-effects/electrical-shock-zap-106412/) | BigKahuna360 |
 | `zombie-dies` | zombie-death-2-95167 (number 95167 on Pixabay) | look on its page |
 
-Made for this game by `make_own.py`: `down`, `menu-choose`, `results`, `game-over`. They need no credit.
+`explosion`, `blast-beep` and `bullet-hit-glass` are written to `Assets/Audio`, prefabs and scenes point at them.
 
 Not cut, in `Assets/Audio`:
 
@@ -115,7 +121,6 @@ Not cut, in `Assets/Audio`:
 | `laser-104024.mp3` | Shots of the pistol | [laser](https://pixabay.com/sound-effects/film-special-effects-laser-104024/) | freesound_community |
 | `bullet-hit.mp3` | A bullet hits a wall | [080998_Bullet Hit](https://pixabay.com/sound-effects/film-special-effects-080998-bullet-hit-39870/) (number 39870 on Pixabay) | freesound_community |
 | `bullet-hit-zombie.mp3` | A bullet hits a zombie | [080884_Bullet Hit](https://pixabay.com/sound-effects/film-special-effects-080884-bullet-hit-39872/) (number 39872 on Pixabay) | freesound_community |
-| `explosion.wav`, `blast-beep.wav` | Explosions; BlastSquare and mines | Made for this game | - |
 
 ## When each one plays
 
@@ -182,7 +187,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `pillar` | It falls | Cracked wall, pillar in a boss fight |
 | `armor-breaks` | Its last plate or shield is gone, or it is destroyed | Enemies with armor, shield on top of ShieldedSquare, laser emitter, armor of a player |
 | `armor-hit` | It is hit and holds | Enemies with armor, shield on top of ShieldedSquare, armor of a player |
-| `explosion` (not cut) | It explodes | Barrel, car, mine, BlastSquare |
+| `explosion` | It explodes | Barrel, car, mine, BlastSquare |
 
 ### Dangers
 
@@ -201,7 +206,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `turret-shot` | Each shot | Turret |
 | `train-horn` | A train is about to come | Track in the Subway |
 | `train-passing` | The train passes | Track in the Subway |
-| `blast-beep` (not cut) | Before it explodes, faster and faster | BlastSquare, mine |
+| `blast-beep` | Before it explodes, faster and faster | BlastSquare, mine |
 
 ### Enemies
 
@@ -216,6 +221,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `nest-dies` | It is destroyed | Nest |
 | `bullet-hit` (not cut) | A bullet hits a wall | The bullet |
 | `bullet-hit-zombie` (not cut) | A bullet hits an enemy | The bullet |
+| `bullet-hit-glass` | A bullet hits a window, together with `glass` | The bullet |
 
 ### The boss, levels 5 and 10
 
