@@ -10,9 +10,6 @@ public class SurroundingLight : MonoBehaviour
     private const float SECONDS_TO_ADAPT = 0.4f;
     private const float RADIUS_IN_THE_DARK = 4f;
 
-    // Next to it a shadow is weaker
-    private const float LIGHT_OF_THE_LEVEL = 0.25f;
-
     public static readonly List<SurroundingLight> All = new List<SurroundingLight>();
 
     private Light2D[] lights;
@@ -33,19 +30,13 @@ public class SurroundingLight : MonoBehaviour
 
     private void OnDisable() => All.Remove(this);
 
-    // How much of the light there comes from this player, from 0 to 1. For the short shadows, see LowShadow.
-    public float LightAt(Vector2 position)
+    // For the short shadows, see LowShadows
+    public bool Owns(Light2D light) => System.Array.IndexOf(lights, light) >= 0;
+
+    public void AddTo(List<LightReach> reaches)
     {
-        float light = 0f;
         foreach (Light2D one in lights)
-        {
-            if (!one.isActiveAndEnabled) continue;
-            Vector2 way = position - (Vector2)one.transform.position;
-            float strength = one.intensity * Mathf.Clamp01(1f - way.magnitude / one.pointLightOuterRadius);
-            if (one != around) strength *= Mathf.InverseLerp(one.pointLightOuterAngle / 2f, one.pointLightInnerAngle / 2f, Vector2.Angle(one.transform.up, way));
-            light += strength;
-        }
-        return light / (light + LIGHT_OF_THE_LEVEL);
+            if (one.isActiveAndEnabled) reaches.Add(new LightReach(one));
     }
 
     private void Update()

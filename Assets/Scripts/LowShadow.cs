@@ -1,11 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A short shadow for what does not reach the ceiling: cars, machines, cabinets, lamps. It points away from the players and fades out soon.
+// A short shadow for what does not reach the ceiling: cars, machines, cabinets, lamps. It points away from the players and takes away all of
+// their light, and ends soon.
 // The shadows of Unity go on until the light ends, so they are only for walls, doors and pillars.
 public class LowShadow : MonoBehaviour
 {
-    private const float SHORTEST = 0.6f, LONGEST = 1.8f;
+    private const float SHORTEST = 1f, LONGEST = 2.6f;
+    // All of the light is gone up to this part of it, then it comes back
+    private const float SOLID = 0.6f;
+    // In tiles. Shadows follow the edge of a flashlight in steps of this.
+    private const float STEP = 0.35f;
     private const float FADES_PER_SECOND = 6f;
 
     [Tooltip("Around the picture, one corner after the other. ZombSquare > Build makes it from what is drawn.")]
@@ -16,7 +21,7 @@ public class LowShadow : MonoBehaviour
     private static readonly RaycastHit2D[] hits = new RaycastHit2D[16];
     private Vector2[] corners;
     private Vector2 center;
-    private float length;
+    private float length, radius;
     // How much each player shines on it. Comes and goes softly at the corner of a wall.
     private readonly float[] lit = new float[4];
 
@@ -31,7 +36,8 @@ public class LowShadow : MonoBehaviour
             least = Vector2.Min(least, corner);
             most = Vector2.Max(most, corner);
         }
-        length = Mathf.Clamp(0.3f + 0.75f * Mathf.Min(most.x - least.x, most.y - least.y), SHORTEST, LONGEST);
+        length = Mathf.Clamp(0.6f + Mathf.Min(most.x - least.x, most.y - least.y), SHORTEST, LONGEST);
+        radius = (most - least).magnitude / 2f + length;
     }
 
     private void OnEnable()
@@ -46,46 +52,46 @@ public class LowShadow : MonoBehaviour
         System.Array.Clear(lit, 0, lit.Length);
     }
 
-    // Adds the shadow this light makes. For each side that faces away: from the side to where it ends, and the part below the object,
-    // so there is no light where the picture has a hole or a round corner.
-    public void AddTo(List<Vector3> points, List<Color> colors, List<int> triangles, SurroundingLight player, int number, float darkest)
+    // Adds the shadow of each player's light. For each side that faces away: from the side to where it ends, and the part below the
+    // object, so there is no light where the picture has a hole or a round corner.
+    public void AddTo(LowShadows picture)
     {
-        if (number >= lit.Length) return;
-        Vector2 from = player.transform.position, middle = transform.TransformPoint(center);
-        float light = player.LightAt(middle);
-        lit[number] = Mathf.MoveTowards(lit[number], light > 0f && !IsWallBetween(from, middle) ? 1f : 0f, FADES_PER_SECOND * Time.deltaTime);
-        float dark = darkest * light * lit[number];
-        if (dark < 0.01f) return;
-
-        for (int i = 0; i < corners.Length; i++) corners[i] = transform.TransformPoint(outline[i]);
-        Color start = new Color(0f, 0f, 0f, dark), end = Color.clear;
-        for (int i = 0; i < corners.Length; i++)
+        Vector2 middle = transform.TransformPoint(center);
+        bool isReady = false;
+        for (int number = 0; number < picture.Players.Count && number < lit.Length; number++)
         {
-            Vector2 a = corners[i], b = corners[(i + 1) % corners.Length];
-            Vector2 outward = Vector2.Perpendicular(b - a);
-            if (Vector2.Dot(outward, a - middle) < 0f) outward = -outward;
-            if (Vector2.Dot(outward, a - from) <= 0f) continue;
+            Vector2 from = picture.Players[number].position;
+            bool isNear = picture.Players[number].Reaches(middle, radius);
+            lit[number] = Mathf.MoveTowards(lit[number], isNear && !IsWallBetween(from, middle) ? 1f : 0f, FADES_PER_SECOND * Time.deltaTime);
+            if (!isNear || lit[number] <= 0f) continue;
 
-            int first = points.Count;
-            points.Add(a);
-            points.Add(b);
-            points.Add(b + (b - from).normalized * length);
-            points.Add(a + (a - from).normalized * length);
-            points.Add(middle);
-            colors.Add(start);
-            colors.Add(start);
-            colors.Add(end);
-            colors.Add(end);
-            colors.Add(start);
-            triangles.Add(first);
-            triangles.Add(first + 1);
-            triangles.Add(first + 2);
-            triangles.Add(first);
-            triangles.Add(first + 2);
-            triangles.Add(first + 3);
-            triangles.Add(first + 4);
-            triangles.Add(first + 1);
-            triangles.Add(first);
+            if (!isReady)
+            {
+                for (int i = 0; i < corners.Length; i++) corners[i] = transform.TransformPoint(outline[i]);
+                picture.LookAround(middle, radius);
+                isReady = true;
+            }
+            for (int i = 0; i < corners.Length; i++) AddSide(picture, number, from, middle, corners[i], corners[(i + 1) % corners.Length]);
+        }
+    }
+
+    private void AddSide(LowShadows picture, int number, Vector2 from, Vector2 middle, Vector2 a, Vector2 b)
+    {
+        Vector2 outward = Vector2.Perpendicular(b - a);
+        if (Vector2.Dot(outward, a - middle) < 0f) outward = -outward;
+        if (Vector2.Dot(outward, a - from) <= 0f) return;
+
+        int steps = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / STEP));
+        for (int i = 0; i <= steps; i++)
+        {
+            Vector2 edge = Vector2.Lerp(a, b, (float)i / steps), way = (edge - from).normalized * length;
+            int first = picture.Add(middle, number, lit[number]);
+            picture.Add(edge, number, lit[number]);
+            picture.Add(edge + way * SOLID, number, lit[number]);
+            picture.Add(edge + way, number, 0f);
+            // To the four of the step before
+            if (i == 0) continue;
+            for (int row = 0; row < 3; row++) picture.Connect(first - 4 + row, first - 3 + row, first + 1 + row, first + row);
         }
     }
 
