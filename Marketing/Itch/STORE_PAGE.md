@@ -1,6 +1,6 @@
 # itch.io page: what to fill in
 
-Describes the game as it is in v0.11. itch.io could not be opened from here, so compare the names of the fields with the form.
+Describes the game as it is in v0.12. itch.io could not be opened from here, so compare the names of the fields with the form.
 
 ## The form
 
@@ -75,6 +75,7 @@ Paste it into the editor after switching it to HTML (the `<>` button).
 <tr><td>Slow motion on, off</td><td>Ctrl</td><td>RB</td></tr>
 <tr><td>Change left, right weapon</td><td>Q, E</td><td>D-pad left, right</td></tr>
 <tr><td>Talk</td><td>V</td><td>Press the right stick</td></tr>
+<tr><td>Leaderboard, mute and block</td><td>Tab</td><td>View</td></tr>
 <tr><td>Pause</td><td>Esc</td><td>Start</td></tr>
 </table>
 <p>Every key and button can be changed in the options.</p>
@@ -84,7 +85,7 @@ Paste it into the editor after switching it to HTML (the `<>` button).
 <li><strong>In the browser, change the key for slow motion first.</strong> Ctrl together with W closes the tab in most browsers. Options, Controls, Slow motion.</li>
 <li>Your progress is saved in this browser. Clearing its data deletes it.</li>
 <li>Co-op needs the same version of the game for everybody. The browser asks for your microphone for voice chat, you can say no.</li>
-<li>Contains cartoon violence, some blood and flashing lights. There is an option for fewer flashes, and others for larger text, signs under special enemies and tapping instead of holding.</li>
+<li>Contains cartoon violence, some blood and flashing lights. There are options for fewer flashes and no screen shake, and others for larger text, signs under special enemies and tapping instead of holding.</li>
 <li>The game is still in development. Tell me in the comments what breaks and what is fun.</li>
 </ul>
 ```

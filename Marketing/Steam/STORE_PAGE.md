@@ -1,6 +1,6 @@
 # Steam store page: what to fill in
 
-Everything here describes the game as it is in v0.11. What is still missing is marked **later**: Steam compares the page and the survey with the build, so tick it only when it works.
+Everything here describes the game as it is in v0.12. What is still missing is marked **later**: Steam compares the page and the survey with the build, so tick it only when it works.
 
 **Sure:** what the game does (from the code) and Valve's definitions (read on their pages, listed at the end).
 **To check:** hardware numbers, the likely age ratings, and the exact wording of the forms, which only open after signing in.
@@ -48,7 +48,7 @@ Ten levels, each with its own idea. Fight in a quarantine ward, on a dark subway
 [/list]
 
 [h2]Alone or with friends[/h2]
-Play everything solo, or online with up to four players. Voice chat with push to talk is built in.
+Play everything solo, or online with up to four players. Voice chat with push to talk is built in, and you can mute or block anybody, also in the middle of a level.
 
 [h2]Use the room[/h2]
 Barrels, cars and fuel explode. Gas fills a room. Trains run over whoever stands on the tracks, square or not. Slow down time when it gets tight.
@@ -57,7 +57,7 @@ Barrels, cars and fuel explode. Gas fills a room. Trains run over whoever stands
 40 challenges unlock 54 colors, hats, faces, outfits and more. They change how you look, never how strong you are, and none of them costs money.
 
 [h2]Play it your way[/h2]
-Change every key and button. Turn on larger text, signs under special enemies, fewer flashes, or tapping instead of holding. Solo games can run slower.
+Change every key and button. Turn on larger text, signs under special enemies, fewer flashes, or tapping instead of holding. Turn the screen shake down or off. Solo games can run slower.
 ```
 
 Moving pictures for it are in `Description/`, 616 pixels wide. The only word in them is a SUBWAY sign on a wall, so they fit every language. Together they are about 13 MB, Steam allows 5 MB for each and 15 MB for all. In the editor, upload them and put each one right under its headline:
@@ -131,15 +131,15 @@ Nobody speaks in the game, all story is written, so there is nothing to subtitle
 | Question | Answer now |
 |---|---|
 | Xbox controllers | **Partial** |
-| PlayStation controllers | Leave it out until one was tested. The game only shows Xbox buttons |
+| PlayStation controllers | Leave it out until one was tested. The game shows the PlayStation buttons since v0.12 |
 
-Playing, the menus, the shop and the options work with a controller, and all its buttons can be changed. Three things are missing for **Full**:
+Playing, the menus, the shop and the options work with a controller, and all its buttons can be changed. Two things are missing for **Full**:
 
 - [ ] Typing a player name, session name or code opens the keyboard on the screen by itself
-- [ ] The pictures of the buttons fit the controller in use (v0.12)
+- [x] The pictures of the buttons fit the controller in use, Xbox or PlayStation. They can also be chosen in the options
 - [ ] One run from the start of the game to quitting it without touching mouse or keyboard
 
-The first two are also asked for in the Steam Deck review, the review by Valve starts after the release.
+The keyboard and the pictures are also asked for in the Steam Deck review, the review by Valve starts after the release.
 
 **Default controls**
 
@@ -154,6 +154,7 @@ The first two are also asked for in the Steam Deck review, the review by Valve s
 | Slow motion on, off | Ctrl | RB |
 | Change left, right weapon, hold for the wheel | Q, E | D-pad left, right |
 | Talk | V | Press the right stick |
+| Leaderboard, mute and block | Tab | View |
 | Pause | Esc | Start |
 
 ## System requirements
@@ -191,7 +192,7 @@ Under Basic Info, in the Accessibility Feature Wizard.
 | Feature | Tick it? | Why |
 |---|---|---|
 | Custom Volume Controls | **Yes** | Music, effects and voice chat each go down to 0. Weapons, footsteps and zombies have their own |
-| Camera Comfort | **Yes** | No screen shake, no camera bob, no motion blur. If v0.12 adds screen shake, it needs a switch |
+| Camera Comfort | **Yes** | Screen shake can be set to light or off, and the short pauses at hard hits can be turned off. No camera bob, no motion blur |
 | Playable without Quick Time Events | **Yes** | There are none, and nothing has to be mashed |
 | Color Alternatives | **After a test** | Turn on Enemy markings and play one level with the screen in gray. Barrels, health, doors and weapon tiers must still be clear |
 | Adjustable Text Size | **Later** | Works for objectives, messages, notes, prompts and comics up to 150%. The menus do not grow yet, and players expect that |
@@ -223,7 +224,7 @@ Easy to win before v1.0: **Stereo Sound** (move each sound to its side), **Adjus
 | Alcohol, tobacco, drugs | No | The cure is a story item |
 | Real gambling, or simulated | No | |
 | Paid random items | No | Chests are opened in the game only, nothing costs real money |
-| Players can talk to each other | **Yes** | Voice chat, not moderated. Each player can be muted, the host can remove players, voice can be turned off |
+| Players can talk to each other | **Yes** | Voice chat, not moderated. Each player can be muted or blocked, in the lobby and during a level. The host can remove players, voice can be turned off |
 | Players see what others write | **Yes** | Player names and session names |
 | Strangers can meet | **Yes** | Open sessions are in a list |
 | Shares the location, sells anything, shows ads | No | |
@@ -253,7 +254,7 @@ For the privacy policy. The game has no form, no e-mail address and no payments.
 |---|---|---|
 | Unity Authentication | Gives each player a number | A random number for the machine, the IP address |
 | Unity Sessions and Relay | Finds a session and connects the players. They do not see each other's address | Player name, session name, game data |
-| Vivox | Voice chat, joined by itself when entering a session unless turned off in the options | Voice while talking |
+| Vivox | Voice chat, joined by itself when entering a session unless turned off in the options | Voice while talking, and who blocked whom |
 | Unity hardware statistics | On in the project settings (`submitAnalytics`) | Facts about the computer |
 
 Unity's and Vivox's own terms say how long they keep it, link to those.
