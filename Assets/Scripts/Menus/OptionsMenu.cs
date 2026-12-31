@@ -142,8 +142,8 @@ public class OptionsMenu : MonoBehaviour
             left += button.sizeDelta.x + TAB_GAP;
         }
 
-        previousTab = MenuUI.Label("", root, new Vector2(-ROW_SIZE.x / 2f - 32f, TABS_Y), new Vector2(50f, 40f), 24f);
-        nextTab = MenuUI.Label("", root, new Vector2(ROW_SIZE.x / 2f + 32f, TABS_Y), new Vector2(50f, 40f), 24f);
+        previousTab = MenuUI.Label("", root, new Vector2(-ROW_SIZE.x / 2f - 32f, TABS_Y), new Vector2(50f, 40f), 24f, TextAlignmentOptions.Midline);
+        nextTab = MenuUI.Label("", root, new Vector2(ROW_SIZE.x / 2f + 32f, TABS_Y), new Vector2(50f, 40f), 24f, TextAlignmentOptions.Midline);
         ShowShoulders();
     }
 
@@ -274,7 +274,10 @@ public class OptionsMenu : MonoBehaviour
         Button button = MenuUI.Button(" ", page, position, size, 26f, () => Listen(row, device));
         button.interactable = Controls.CanChange(row, device);
         onPage.Add(button);
-        keys.Add((row, device, button.GetComponentInChildren<TextMeshProUGUI>()));
+        TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
+        // The middle of what is drawn. Center leaves room below for letters like g, which moves a picture up.
+        label.alignment = TextAlignmentOptions.Midline;
+        keys.Add((row, device, label));
     }
 
     private void ShowKeys()
