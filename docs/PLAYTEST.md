@@ -276,7 +276,8 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] The screen shakes at explosions, hits, bosses, and the shots of Shotblaster and Sniper. The aim stays where the mouse is
 - [ ] Screen shake Off is really off, Light is about half
 - [ ] Hit pauses only alone. Nothing stays slow after one, also not after pausing in that moment
-- [ ] Damage numbers are readable in a crowd, and stay off until somebody turns them on
+- [ ] Damage numbers are on at first, readable in a crowd, and stay off once somebody turns them off
+- [ ] The clock and the star on the slow motion and XP bars fit between the inner borders
 - [ ] Enemies glide without hopping, and swell for a moment when they are hit. Armor plates and markings go with them
 - [ ] Dark rooms: the flying pieces do not glow, and neither does the copy of an enemy
 - [ ] 60 FPS with a full horde, also in the Web build

@@ -78,7 +78,7 @@ public static class GameSettings
     // Off, half of it, all of it
     public static readonly Setting ScreenShake = new Setting("Access.ScreenShake", 2, 2);
     public static readonly Setting HitPauses = new Setting("Access.HitPauses", 1, 1);
-    public static readonly Setting DamageNumbers = new Setting("Access.DamageNumbers", 0, 1);
+    public static readonly Setting DamageNumbers = new Setting("Access.DamageNumbers", 1, 1);
     public static readonly Setting FireByTapping = new Setting("Access.FireByTapping", 0, 1);
     public static readonly Setting StopByTapping = new Setting("Access.StopByTapping", 0, 1);
     public static readonly Setting GameSpeed = new Setting("Access.GameSpeed", 0, 3);

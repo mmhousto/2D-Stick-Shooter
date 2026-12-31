@@ -324,7 +324,7 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 - [x] Audio: all music and effects are in, [SOUNDS.md](SOUNDS.md) says when and on what each one plays. New effects are played with `Sounds` and `SoundLoop`
 - [x] Comic cutscenes for the story, panel by panel with captions and sounds
 - [x] Art for story messages, the upgrade menu, Game Over and Results. The upgrade cards say what they do, with the same words as the shop of Endless (`UpgradeTexts.cs`)
-- [x] Juice: screen shake and hit pauses (`Juice.cs`, pauses only alone), damage numbers (`DamageNumbers.cs`, off at first)
+- [x] Juice: screen shake and hit pauses (`Juice.cs`, pauses only alone), damage numbers (`DamageNumbers.cs`, on at first)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
 - [x] Aim assist and stick dead zones for controllers (`StickRules.cs`)
 - [x] Voice chat in coop with push to talk (hold or toggle), auto join or a button in the lobby, and a choice of speaker and microphone (`VoiceChat.cs`). The microphone is off unless the player pushes to talk. Joining later uses the `VivoxManager` of the Multiplayer Widgets by name, so check it when that package changes
