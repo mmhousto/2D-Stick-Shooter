@@ -152,6 +152,7 @@ public class BossSquare : NetworkBehaviour
     {
         BossBar.Create(this, health);
         Sounds.PlayHere("boss-wakes");
+        Juice.Shake(0.7f);
     }
 
     // Server in coop, local in solo. The arena is where it can go.
@@ -176,6 +177,7 @@ public class BossSquare : NetworkBehaviour
         shownPhase = Phase;
         Stage stage = Stages[shownPhase];
         Sounds.PlayHere("boss-wakes", 1f, 0.9f);
+        Juice.Shake(0.7f);
         if (stage.Tip != null) ObjectiveDisplay.ShowMessage(stage.Tip, 5f);
         if (stage.HasNewCover) BossCover.RiseAll(transform.position, Half);
         if (shownPhase == Phases - 1 && changed != null) look.sprite = changed;
@@ -187,6 +189,8 @@ public class BossSquare : NetworkBehaviour
         hasFallen = true;
         isFighting = false;
         Sounds.PlayHere("boss-falls");
+        Juice.Shake(1f);
+        Juice.Pause(0.15f);
         Achievements.Add("boss-buster");
         PlayerAvatar.CheerAll();
         StopAllCoroutines();
@@ -455,6 +459,7 @@ public class BossSquare : NetworkBehaviour
         body.enabled = true;
         Erase(landing);
         Sounds.Play("boss-lands", to);
+        Juice.ShakeAt(to, 0.8f);
 
         Health player = Health.Local;
         bool isHit = player != null && !player.IsDead && SquareDistance(player, to) < Half + 0.4f;

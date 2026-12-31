@@ -17,6 +17,7 @@ public class GetPlayerInput : MonoBehaviour
     public bool isLeftWeapon;
     public bool isRightWeapon;
     public bool isPausing;
+    public bool isShowingLeaderboard;
     public bool isNext;
     public bool isPrev;
 
@@ -37,7 +38,7 @@ public class GetPlayerInput : MonoBehaviour
     private static bool HoldOrTap(bool isPressed, bool isOn, GameSettings.Setting byTapping)
     {
         if (!byTapping.IsOn) return isPressed;
-        if (!isPressed || PauseManager.isPaused || GameTime.IsFrozen) return isOn;
+        if (!isPressed || PauseManager.isPaused || Leaderboard.IsOpen || GameTime.IsFrozen) return isOn;
         return !isOn;
     }
 
@@ -101,6 +102,11 @@ public class GetPlayerInput : MonoBehaviour
         PauseInput(value.isPressed);
     }
 
+    public void OnLeaderboard(InputValue value)
+    {
+        if (value.isPressed) isShowingLeaderboard = true;
+    }
+
     // Next and Prev also fire on release
     public void OnNext(InputValue value)
     {
@@ -119,7 +125,7 @@ public class GetPlayerInput : MonoBehaviour
         look = Vector2.zero;
         isJumping = isStopping = isFiring = isLeftFiring = isAutoMoving = isInteracting = false;
         isLeftWeapon = isRightWeapon = false;
-        isPausing = isNext = isPrev = false;
+        isPausing = isNext = isPrev = isShowingLeaderboard = false;
     }
 
     public void MoveInput(Vector2 newMove)

@@ -59,6 +59,7 @@ public class EnemyAI : MonoBehaviour
     private Coroutine flash;
     private Collider2D body;
     private SpriteRenderer markingRenderer;
+    private EnemyWalk walk;
 
     // How fast it walks on dry land without wind. Set this one and not the one of its agent, water and wind change that.
     public float Speed { get; set; }
@@ -82,6 +83,9 @@ public class EnemyAI : MonoBehaviour
         if (spriteRenderer != null)
             originalColor = spriteRenderer.color;
         if (marking != null && spriteRenderer != null) AddMarking();
+        // A boss moves in its own way
+        if (spriteRenderer != null && !TryGetComponent(out BossSquare _)) walk = gameObject.AddComponent<EnemyWalk>();
+        if (walk != null && markingRenderer != null) markingRenderer.transform.SetParent(walk.Body, false);
     }
 
     // Lit like the enemy, so it gives nobody away in the dark
@@ -139,7 +143,11 @@ public class EnemyAI : MonoBehaviour
     {
         if (TryGetComponent(out BlastSquare _) || TryGetComponent(out BossSquare _)) return;
         Sounds.Play("zombie-dies", transform.position, 0.45f);
-        if (TryGetComponent(out SplitOnDeath _)) Sounds.Play("split", transform.position, 0.6f);
+        Bits.Burst(transform.position, Bits.ColorOf(this), 9, 7f, 0.3f, markingMaterial);
+        if (!TryGetComponent(out SplitOnDeath _)) return;
+        Sounds.Play("split", transform.position, 0.6f);
+        // The seam it breaks at
+        Bits.Burst(transform.position, Bits.YELLOW, 7, 9f, 0.22f);
     }
 
     private void Growl()
@@ -312,6 +320,7 @@ public class EnemyAI : MonoBehaviour
     public void Flash()
     {
         if (spriteRenderer == null || !gameObject.activeInHierarchy) return;
+        if (walk != null) walk.Hit();
         if (flash != null) StopCoroutine(flash);
         flash = StartCoroutine(FlashCoroutine());
     }

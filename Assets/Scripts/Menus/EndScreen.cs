@@ -59,6 +59,9 @@ public class EndScreen : MonoBehaviour
         OptionsMenu.Close();
         PauseManager.Close();
         GameTime.SetEnded(true);
+        bool isGameOver = content.look == "GameOver";
+        AudioManager.BeQuiet(isGameOver ? 4f : 3f);
+        Sounds.PlayHere(isGameOver ? "game-over" : "results", 0.7f);
 
         PauseHandler handler = FindFirstObjectByType<PauseHandler>();
         if (handler != null) MenuUI.CopyLook(handler.resumeButton);

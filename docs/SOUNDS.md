@@ -17,19 +17,11 @@ Which piece plays when, and how loud, is set in `Assets/Resources/Music.asset`. 
 
 ## Still missing
 
-**1** first, then **2**. **3** is nice to have. Picked by name and description from the search results, nobody has listened to them. All from [freesound_community](https://pixabay.com/users/46691455), except the music.
-
-| | For | Until then | Listen to |
-|---|---|---|---|
-| 1 | Player goes down | `hurt`, lower | body falling to ground: [search](https://pixabay.com/sound-effects/search/body%20fall/) |
-| 3 | Choosing in a menu | `menu-choose`, the same as moving, but lower | [Game UI sounds](https://pixabay.com/sound-effects/film-special-effects-game-ui-sounds-14857/) (Bertsz) |
-| 3 | Results and Game Over, one short piece of music each | the music of the level goes on | [victory sting](https://pixabay.com/music/search/victory%20sting/), [game over dark](https://pixabay.com/music/search/game%20over%20dark/) |
-
-Put new ones into `Assets/Audio/SFX` and keep their names.
+Nothing. Put new ones into `Assets/Audio/SFX` and keep their names.
 
 ## Effects
 
-`Assets/Audio/SFX` has the files as they were downloaded, the game does not use them. `Tools/Audio/make_sounds.py` cuts them, makes them equally loud and writes them to `Assets/Resources/Sounds`, where the game finds them by name. To cut one differently, change its line there and run:
+`Assets/Audio/SFX` has the files as they were downloaded, the game does not use them. `Tools/Audio/make_sounds.py` cuts them, makes them equally loud and writes them to `Assets/Resources/Sounds`, where the game finds them by name. Those in the list at the end of this section are made by `Tools/Audio/make_own.py` from tones and noise. To cut one differently, change its line there and run:
 
 ```bash
 python3 Tools/Audio/make_sounds.py
@@ -84,7 +76,7 @@ All are from freesound_community, an account of uploads from Freesound. The last
 | `joined` | [Notification](https://pixabay.com/sound-effects/film-special-effects-notification-6175/) | finn.appleton |
 | `jump` | [Light woosh](https://pixabay.com/sound-effects/film-special-effects-light-woosh-7119/) | sophiehall3535 |
 | `laser-grid` | [Power Buzz SFX loop](https://pixabay.com/sound-effects/technology-power-buzz-sfx-loop-86766/) | unfa |
-| `menu-move`, `menu-choose` | [Select menu](https://pixabay.com/sound-effects/film-special-effects-select-menu-47560/) | icyjim |
+| `menu-move` | [Select menu](https://pixabay.com/sound-effects/film-special-effects-select-menu-47560/) | icyjim |
 | `nest` | [Heartbeat V2](https://pixabay.com/sound-effects/people-heartbeat-v2-101758/) | morganpurkis |
 | `overheat` | [steam_burst](https://pixabay.com/sound-effects/steam-burst-6822/) | pengo_au |
 | `paper` | [Rustling Paper](https://pixabay.com/sound-effects/film-special-effects-rustling-paper-46380/) | HarpyHarpHarp |
@@ -114,12 +106,15 @@ All are from freesound_community, an account of uploads from Freesound. The last
 | `zap` | [Electrical Shock (Zap)](https://pixabay.com/sound-effects/electrical-shock-zap-106412/) | BigKahuna360 |
 | `zombie-dies` | zombie-death-2-95167 (number 95167 on Pixabay) | look on its page |
 
+Made for this game by `make_own.py`: `down`, `menu-choose`, `results`, `game-over`. They need no credit.
+
 Not cut, in `Assets/Audio`:
 
 | File | Plays | Source | Artist |
 |---|---|---|---|
 | `laser-104024.mp3` | Shots of the pistol | [laser](https://pixabay.com/sound-effects/film-special-effects-laser-104024/) | freesound_community |
-| `bullet-hit.mp3`, `bullet-hit-zombie.mp3` (1.9 s) | A bullet hits a wall, or a zombie | Not known, the names were changed. Replace them if it is still not known before v1.0: [bullet ricochet](https://pixabay.com/sound-effects/bullet-ricochet-108110/), [Bullet Hit Metal](https://pixabay.com/sound-effects/film-special-effects-bullet-hit-metal-84818/), or VisceralBulletImpacts for zombies | Not known |
+| `bullet-hit.mp3` | A bullet hits a wall | [080998_Bullet Hit](https://pixabay.com/sound-effects/film-special-effects-080998-bullet-hit-39870/) (number 39870 on Pixabay) | freesound_community |
+| `bullet-hit-zombie.mp3` | A bullet hits a zombie | [080884_Bullet Hit](https://pixabay.com/sound-effects/film-special-effects-080884-bullet-hit-39872/) (number 39872 on Pixabay) | freesound_community |
 | `explosion.wav`, `blast-beep.wav` | Explosions; BlastSquare and mines | Made for this game | - |
 
 ## When each one plays
@@ -142,6 +137,7 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 | `step-metal` | A player walks on a metal floor: machine rooms, catwalks, containers, trains | Any player |
 | `wade` | A player moves through shallow water | Any player |
 | `hurt` | A player is hit. Louder and lower when they go down | Any player |
+| `down` | A player goes down: the body falls | Any player |
 | `slow-motion` | As long as slow motion is on, also that of a teammate (loop) | Everywhere |
 | `joined` | You joined a game, or somebody else joins | Everywhere |
 
@@ -241,6 +237,8 @@ Unless it says something else, a sound comes from the object, and gets quieter w
 |---|---|---|
 | `menu-move` | Another button is selected | All menus |
 | `menu-choose` | A button is pressed | All menus |
+| `results` | The results show up. The music is quiet meanwhile | Everywhere |
+| `game-over` | Game Over shows up. The music is quiet meanwhile | Everywhere |
 
 ### Comics
 

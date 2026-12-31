@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
+using Unity.Services.Vivox;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,7 +25,7 @@ public class TeamDisplay : MonoBehaviour
     {
         public GameObject root;
         public TextMeshProUGUI name;
-        public Image health, armor, slowMo;
+        public Image health, armor, slowMo, voice;
         public Health player;
         public PlayerManager manager;
         public SlowMo slowMotion;
@@ -33,6 +34,7 @@ public class TeamDisplay : MonoBehaviour
 
     private readonly List<Row> rows = new List<Row>();
     private RectTransform rect;
+    private TextMeshProUGUI hint;
 
     public static void Create()
     {
@@ -58,6 +60,26 @@ public class TeamDisplay : MonoBehaviour
         int count = Health.Players.Count > 1 ? Health.Players.Count : 0;
         if (rows.Count(row => row.root.activeSelf) != count || rows.Take(count).Any(row => !Health.Players.Contains(row.player))) Assign(count);
         for (int i = 0; i < count; i++) Show(rows[i]);
+        ShowHint(count);
+    }
+
+    // Below the last one. That is where voices are muted, nobody would look for it.
+    private void ShowHint(int count)
+    {
+        if (hint == null)
+        {
+            hint = HudPanel.Add<TextMeshProUGUI>("Hint", rect, Vector2.zero, new Vector2(WIDTH, 24f));
+            TopLeft(hint.rectTransform);
+            HudFont.Use(hint);
+            hint.fontSize = 13f;
+            hint.alignment = TextAlignmentOptions.Left;
+            hint.raycastTarget = false;
+        }
+        hint.enabled = count > 0;
+        if (count == 0) return;
+        hint.rectTransform.anchoredPosition = new Vector2(PADDING, -count * (HEIGHT + GAP));
+        string text = Controls.Fill("{Leaderboard} Leaderboard");
+        if (hint.text != text) hint.text = text;
     }
 
     // You first, the others in the order they joined
@@ -86,6 +108,13 @@ public class TeamDisplay : MonoBehaviour
         // Over the health, in the same bar
         Fill(row.armor, isDead ? 0f : (float)row.protection.Amount / PlayerArmor.MOST);
         Fill(row.slowMo, row.slowMotion.PartLeft);
+
+        string id = row.manager.RoomId;
+        VivoxParticipant participant = id != "" ? VoiceChat.ParticipantOf(id) : null;
+        bool isMuted = row.player == Health.Local ? VoiceChat.IsMicrophoneMuted : VoiceChat.IsMuted(id);
+        row.voice.enabled = participant != null && (isMuted || participant.SpeechDetected);
+        if (row.voice.enabled) MenuUI.Dress(row.voice, isMuted ? "VoiceMuted" : "VoiceSpeaking");
+        row.voice.type = Image.Type.Simple;
     }
 
     private static void Fill(Image bar, float part)
@@ -100,7 +129,7 @@ public class TeamDisplay : MonoBehaviour
         background.raycastTarget = false;
         TopLeft(background.rectTransform);
 
-        TextMeshProUGUI label = HudPanel.Add<TextMeshProUGUI>("Name", background.transform, new Vector2(PADDING, -7f), new Vector2(BAR_WIDTH, 22f));
+        TextMeshProUGUI label = HudPanel.Add<TextMeshProUGUI>("Name", background.transform, new Vector2(PADDING, -7f), new Vector2(BAR_WIDTH - 28f, 22f));
         TopLeft(label.rectTransform);
         HudFont.Use(label);
         // Long names get smaller instead of running out of their place
@@ -110,10 +139,16 @@ public class TeamDisplay : MonoBehaviour
         label.alignment = TextAlignmentOptions.Left;
         label.raycastTarget = false;
 
+        // Who talks right now, in the corner next to the name
+        Image talking = HudPanel.Add<Image>("Voice", background.transform, new Vector2(WIDTH - PADDING - 22f, -6f), new Vector2(22f, 22f));
+        TopLeft(talking.rectTransform);
+        talking.raycastTarget = false;
+
         return new Row
         {
             root = background.gameObject,
             name = label,
+            voice = talking,
             health = AddBar(background.transform, -32f, 14f, HEALTH, HEALTH_LOST),
             armor = AddImage(background.transform, -32f, 14f, PlayerArmor.COLOR),
             slowMo = AddBar(background.transform, -50f, 8f, SLOWMO, SLOWMO_USED)

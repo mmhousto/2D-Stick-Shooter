@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.Collections;
 using Unity.Netcode;
+using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -55,6 +56,7 @@ public class NetworkGameManager : NetworkBehaviour
     public void CountKill(ulong player)
     {
         stats.CountKill(player);
+        TellStats(player);
         if (player != LocalPlayer) return;
         countedKills++;
         Achievements.Kill(1);
@@ -75,7 +77,24 @@ public class NetworkGameManager : NetworkBehaviour
         countedKills = from.kills;
     }
 
-    public void CountDeath(ulong player) => stats.CountDeath(player);
+    public void CountDeath(ulong player)
+    {
+        stats.CountDeath(player);
+        TellStats(player);
+    }
+
+    // For the leaderboard, so everybody sees it while playing
+    private void TellStats(ulong player)
+    {
+        if (!IsCoop || player == LevelStats.NOBODY) return;
+        NetworkObject found = NetworkManager.SpawnManager.GetPlayerNetworkObject(player);
+        if (found != null) found.GetComponent<PlayerManager>().SetStats(stats.KillsOf(player), stats.DeathsOf(player));
+    }
+
+    public float Seconds => stats.Seconds;
+    // Only of somebody who plays alone, the others are on their PlayerManager
+    public int SoloKills => stats.KillsOf(0);
+    public int SoloDeaths => stats.DeathsOf(0);
 
     public override void OnNetworkSpawn()
     {
@@ -104,7 +123,7 @@ public class NetworkGameManager : NetworkBehaviour
             TeamDisplay.Create();
 
             // Not earlier: the host's scene objects spawn before clients are told to load the scene
-            if (NetworkManager.IsServer) SpawnPlayer(NetworkManager.LocalClientId, GameSession.PlayerName);
+            if (NetworkManager.IsServer) SpawnPlayer(NetworkManager.LocalClientId, GameSession.PlayerName, GameSession.PlayerId);
             return;
         }
 
@@ -114,25 +133,34 @@ public class NetworkGameManager : NetworkBehaviour
     // Clients ask for their player once their copy of the scene is spawned
     protected override void OnInSceneObjectsSpawned()
     {
-        if (IsCoop && !IsServer) RequestPlayerRpc(LevelStats.CleanName(GameSession.PlayerName));
+        if (IsCoop && !IsServer) RequestPlayerRpc(LevelStats.CleanName(GameSession.PlayerName), GameSession.PlayerId);
     }
 
     [Rpc(SendTo.Server)]
-    private void RequestPlayerRpc(FixedString64Bytes playerName, RpcParams rpcParams = default)
+    private void RequestPlayerRpc(FixedString64Bytes playerName, FixedString64Bytes roomId, RpcParams rpcParams = default)
     {
-        SpawnPlayer(rpcParams.Receive.SenderClientId, playerName.ToString());
+        SpawnPlayer(rpcParams.Receive.SenderClientId, playerName.ToString(), roomId.ToString());
     }
 
-    private void SpawnPlayer(ulong clientId, string playerName)
+    private void SpawnPlayer(ulong clientId, string playerName, string roomId)
     {
         if (NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId) != null) return;
         stats.Name(clientId, playerName);
 
         Vector3 position = spawnPoints[spawnedPlayerCount % spawnPoints.Length].position;
         GameObject player = Instantiate(playerPrefab, position, Quaternion.identity);
-        player.GetComponent<PlayerManager>().nameAtStart = stats.NameOf(clientId);
+        PlayerManager manager = player.GetComponent<PlayerManager>();
+        manager.nameAtStart = stats.NameOf(clientId);
+        manager.roomIdAtStart = IsFreeRoomId(roomId, clientId) ? roomId : "";
         player.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId, true);
         spawnedPlayerCount++;
+    }
+
+    // Comes from another machine. It only says whose kills these are: muting goes by the list of the room, not by this.
+    private static bool IsFreeRoomId(string roomId, ulong clientId)
+    {
+        return GameSession.Current is ISession session && session.Players.Any(p => p.Id == roomId)
+            && !Health.Players.Any(p => p.OwnerClientId != clientId && p.GetComponent<PlayerManager>().RoomId == roomId);
     }
 
     // Kills give XP to the whole team

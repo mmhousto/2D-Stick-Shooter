@@ -155,7 +155,7 @@ public class PlayerMovement : NetworkBehaviour
 
     private void Jump()
     {
-        if(_playerInput.isJumping && !isJumping && !PauseManager.isPaused)
+        if(_playerInput.isJumping && !isJumping && !PauseManager.isPaused && !Leaderboard.IsOpen)
         {
             StartJump();
         }

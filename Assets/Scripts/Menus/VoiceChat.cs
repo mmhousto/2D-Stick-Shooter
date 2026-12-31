@@ -12,7 +12,6 @@ using Unity.Services.Vivox;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 // Push to talk, joining and leaving voice, and the speaker and microphone for it.
 // The microphone is off unless the player pushes to talk, and the screen shows it while it is on.
@@ -22,6 +21,10 @@ public class VoiceChat : MonoBehaviour
 {
     private const string OUTPUT_KEY = "Voice.Output";
     private const string INPUT_KEY = "Voice.Input";
+    private const string BLOCKED_KEY = "Voice.Blocked";
+    // The oldest one is let go for a new one
+    private const int MOST_BLOCKED = 100;
+    private const int BLOCK_TIMEOUT_MS = 5000;
     // Vivox's name for whatever the system uses
     private const string SYSTEM_DEVICE = "Default System Device";
     private const int ORDER = 300;
@@ -73,9 +76,83 @@ public class VoiceChat : MonoBehaviour
     public static RoomState State { get; private set; }
     public static event Action StateChanged;
 
-    // Chosen in the lobby: the microphone stays off, also while pushing to talk. Ends with the lobby, there is no button for
-    // it in a level.
+    // Chosen in the lobby or on the leaderboard: the microphone stays off, also while pushing to talk. Until the room is left.
     public static bool IsMicrophoneMuted { get; set; }
+
+    // Players this one does not want to hear, by the id of their account. Muted ones until the room is left, and they still
+    // hear this player. Blocked ones for good, in both directions, also when they are met again.
+    private static readonly HashSet<string> mutedPlayers = new HashSet<string>();
+    private static readonly List<string> blockedPlayers = new List<string>();
+    // Vivox gets one after the other, so the last click counts
+    private Task blocking = Task.CompletedTask;
+
+    public static bool IsBlocked(string playerId) => blockedPlayers.Contains(playerId);
+    public static bool IsMuted(string playerId) => mutedPlayers.Contains(playerId) || IsBlocked(playerId);
+
+    // Oneself for everybody, others only for oneself
+    public static void SwitchMute(string playerId, bool isMe)
+    {
+        if (isMe)
+        {
+            IsMicrophoneMuted = !IsMicrophoneMuted;
+            if (IsMicrophoneMuted) Achievements.Add("silence");
+            return;
+        }
+        if (!mutedPlayers.Remove(playerId)) mutedPlayers.Add(playerId);
+        KeepMuted(playerId);
+    }
+
+    public static void SwitchBlock(string playerId)
+    {
+        if (string.IsNullOrEmpty(playerId)) return;
+        if (!blockedPlayers.Remove(playerId)) blockedPlayers.Add(playerId);
+        if (blockedPlayers.Count > MOST_BLOCKED) blockedPlayers.RemoveAt(0);
+        PlayerPrefs.SetString(BLOCKED_KEY, string.Join("\n", blockedPlayers));
+        PlayerPrefs.Save();
+        KeepMuted(playerId);
+        if (instance != null) instance.blocking = instance.SendBlock(instance.blocking, playerId);
+    }
+
+    private static void LoadBlocked()
+    {
+        mutedPlayers.Clear();
+        blockedPlayers.Clear();
+        blockedPlayers.AddRange(PlayerPrefs.GetString(BLOCKED_KEY, "").Split('\n').Where(id => id != "").Distinct().Take(MOST_BLOCKED));
+    }
+
+    // Works at once and without an answer from Vivox. Blocking there also keeps this player from being heard.
+    private static void KeepMuted(string playerId)
+    {
+        VivoxParticipant participant = ParticipantOf(playerId);
+        if (participant == null || participant.IsSelf) return;
+        if (IsMuted(playerId)) participant.MutePlayerLocally();
+        else participant.UnmutePlayerLocally();
+    }
+
+    // Somebody who comes back, or who was there before voice was joined
+    private void KeepMuted()
+    {
+        if (State != RoomState.Joined || !IsInChannel) return;
+        foreach (VivoxParticipant participant in vivox.ActiveChannels.Values.SelectMany(channel => channel).ToList())
+            if (!participant.IsSelf && !participant.IsMuted && IsMuted(participant.PlayerId)) participant.MutePlayerLocally();
+    }
+
+    private async Task SendBlock(Task before, string playerId)
+    {
+        await before;
+        // Signing in sends all of them
+        if (!isReady || !vivox.IsLoggedIn) return;
+        try
+        {
+            Task request = IsBlocked(playerId) ? vivox.BlockPlayerAsync(playerId) : vivox.UnblockPlayerAsync(playerId);
+            if (await Task.WhenAny(request, Task.Delay(BLOCK_TIMEOUT_MS)) == request) await request;
+            else Debug.LogWarning("Voice chat did not answer about blocking a player");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Voice chat could not block or unblock a player: {e.Message}");
+        }
+    }
 
     // Null for who is not in voice chat, and for everybody while the player is not
     public static VivoxParticipant ParticipantOf(string playerId)
@@ -94,6 +171,7 @@ public class VoiceChat : MonoBehaviour
     {
         DevicesChanged = StateChanged = null;
         IsMicrophoneMuted = false;
+        LoadBlocked();
         State = RoomState.NoRoom;
         isStarting = false;
         GameObject voice = new GameObject("Voice Chat");
@@ -147,12 +225,13 @@ public class VoiceChat : MonoBehaviour
         {
             nextCheck = Time.unscaledTime + CHECK_INTERVAL;
             WatchRoom();
+            KeepMuted();
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (isSilenced) ApplyVolume();
 #endif
         }
 
-        bool talk = isReady && State == RoomState.Joined && Application.isFocused && !(IsMicrophoneMuted && IsInLobby) && WantsToTalk();
+        bool talk = isReady && State == RoomState.Joined && Application.isFocused && !IsMicrophoneMuted && WantsToTalk();
         // Leaving voice or the window ends it, so it never comes back on by itself
         if (!talk) isTalkingByTap = false;
         // Every frame, because the lobby's player list can also turn the microphone on
@@ -207,6 +286,8 @@ public class VoiceChat : MonoBehaviour
         isReady = true;
         ApplyVolume();
         ApplyDevices();
+        // It forgets them with each sign-in
+        foreach (string playerId in blockedPlayers) blocking = SendBlock(blocking, playerId);
     }
 
     // For the lobby, before a room is entered
@@ -218,13 +299,15 @@ public class VoiceChat : MonoBehaviour
         instance.WatchRoom();
     }
 
+    // For the button that does it
+    public static string JoinText => State == RoomState.Joined ? "LEAVE VOICE CHAT" : State == RoomState.Connecting ? "CONNECTING..." : "JOIN VOICE CHAT";
+
     public static void JoinOrLeave()
     {
         if (instance == null || (State != RoomState.Joined && State != RoomState.NotJoined)) return;
         instance.Switch(State != RoomState.Joined);
     }
 
-    private static bool IsInLobby => SceneManager.GetActiveScene().buildIndex == 0;
     private bool IsInChannel => isReady && vivox.IsLoggedIn && vivox.ActiveChannels.Count > 0;
 
     private void Switch(bool toVoice)
@@ -249,6 +332,7 @@ public class VoiceChat : MonoBehaviour
         {
             step = Step.None;
             IsMicrophoneMuted = false;
+            mutedPlayers.Clear();
             configuration.EnableVoiceChat = GameSettings.AutoJoinVoice.IsOn;
             SetState(RoomState.NoRoom);
             return;
@@ -321,7 +405,7 @@ public class VoiceChat : MonoBehaviour
 
     private static bool IsInMenu()
     {
-        if (Health.Local == null || OptionsMenu.IsOpen) return true;
+        if (Health.Local == null || OptionsMenu.IsOpen || Leaderboard.IsOpen) return true;
         // The results are something to talk about
         return !EndScreen.IsOpen && (PauseManager.isPaused || GameTime.IsFrozen);
     }

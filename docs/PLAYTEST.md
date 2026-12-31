@@ -259,6 +259,29 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] Level 9 and 10: the lights and the guns, also in the lockdown of the yard
 - [ ] Level 8: the storms, their sound and the shelters. The code of the storm changed for Endless
 
+## v0.12: leaderboard, buttons, shake and sounds
+
+- [ ] Tab, or View on a controller, opens the leaderboard and closes it again. B and Esc close it too
+- [ ] It opens alone, in coop, and while watching the others after going down. Not over the shop, the options or the pause menu
+- [ ] The game goes on behind it. Walking works, shooting, jumping and slow motion do not
+- [ ] Kills and deaths are the same for everybody, and the same as in the results
+- [ ] With a controller the d-pad goes through the buttons and A presses them, while the stick still walks
+- [ ] Mute: only you stop hearing them. Block: neither hears the other. Both are still there in the next level
+- [ ] Block, leave, start the game again, meet them again: still blocked. Unblock in the lobby works
+- [ ] Muting yourself in a level also stops push to talk
+- [ ] Who talks has an icon in the list of players in the top left
+- [ ] Buttons in texts change when you take the controller, and back. On a PlayStation controller they are the ones of PlayStation
+- [ ] Change a key in the options: all texts show the new one
+- [ ] The pictures sit in the middle of the line, at every text size, also on the buttons of the Controls page
+- [ ] The screen shakes at explosions, hits, bosses, and the shots of Shotblaster and Sniper. The aim stays where the mouse is
+- [ ] Screen shake Off is really off, Light is about half
+- [ ] Hit pauses only alone. Nothing stays slow after one, also not after pausing in that moment
+- [ ] Damage numbers are readable in a crowd, and stay off until somebody turns them on
+- [ ] Enemies hop while they walk and stand still when they stand. Armor plates and markings go with them
+- [ ] Dark rooms: the flying pieces do not glow, and neither does the copy of an enemy
+- [ ] 60 FPS with a full horde, also in the Web build
+- [ ] Listen to the new ones: going down, choosing in a menu, results and game over
+
 ## What was found
 
 | Run | Area and room | What happened | Alone or coop | Fixed |

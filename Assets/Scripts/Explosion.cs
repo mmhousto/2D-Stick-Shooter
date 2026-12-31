@@ -64,6 +64,8 @@ public class Explosion : MonoBehaviour
         GameObject flash = new GameObject("Explosion");
         flash.transform.position = position;
         flash.AddComponent<Explosion>();
+        Juice.ShakeAt(position, 0.75f);
+        if (Health.Local != null && Vector2.Distance(position, Health.Local.transform.position) < 2f * RADIUS) Juice.Pause(0.05f);
         // Ends on its own, long after the light
         if (sound == null) return;
         AudioSource boom = new GameObject("Boom").AddComponent<AudioSource>();

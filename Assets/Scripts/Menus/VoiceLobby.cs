@@ -35,7 +35,6 @@ public class VoiceLobby : MonoBehaviour
     {
         VoiceChat.RoomState state = VoiceChat.State;
         button.interactable = state == VoiceChat.RoomState.Joined || state == VoiceChat.RoomState.NotJoined;
-        label.text = state == VoiceChat.RoomState.Joined ? "LEAVE VOICE CHAT"
-            : state == VoiceChat.RoomState.Connecting ? "CONNECTING..." : "JOIN VOICE CHAT";
+        label.text = VoiceChat.JoinText;
     }
 }

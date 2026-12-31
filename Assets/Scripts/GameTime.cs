@@ -7,6 +7,9 @@ public static class GameTime
     private static bool upgradePaused;
     private static bool storyPaused;
     private static bool ended;
+    // A blink at a hard hit, see Juice. In real time, 0 while the game goes on.
+    private static float stoppedUntil;
+    private const float WHILE_STOPPED = 0.02f;
 
     public static bool IsFrozen => menuPaused || upgradePaused || storyPaused || ended;
     private static bool IsSolo => MainManager.players == MainManager.Players.Solo;
@@ -45,6 +48,22 @@ public static class GameTime
         upgradePaused = false;
         storyPaused = false;
         ended = false;
+        stoppedUntil = 0f;
+        Refresh();
+    }
+
+    // Only alone, in coop everybody has to run at the same speed
+    public static void StopFor(float seconds)
+    {
+        if (!IsSolo || IsFrozen) return;
+        stoppedUntil = Time.unscaledTime + seconds;
+        Refresh();
+    }
+
+    public static void GoOnAfterHit()
+    {
+        if (stoppedUntil <= 0f || Time.unscaledTime < stoppedUntil) return;
+        stoppedUntil = 0f;
         Refresh();
     }
 
@@ -52,6 +71,6 @@ public static class GameTime
     {
         // Slower for players who want that, but in coop everybody has to run at the same speed
         float normal = IsSolo ? GameSettings.GameSpeedScale : 1f;
-        Time.timeScale = IsFrozen ? 0f : SlowMo.AnyActive ? 0.5f * normal : normal;
+        Time.timeScale = IsFrozen ? 0f : stoppedUntil > 0f ? WHILE_STOPPED : SlowMo.AnyActive ? 0.5f * normal : normal;
     }
 }

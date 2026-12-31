@@ -320,18 +320,19 @@ From waves to areas: rooms put together anew in every run, a lockdown in each ar
 
 ## v0.12: Polish and options
 
-- [ ] Art: final tilesets, enemy and player sprites and animations, VFX (muzzle flash, hits, deaths, dupe splits)
-- [ ] Audio: music and most effects are in, [SOUNDS.md](SOUNDS.md) lists what is missing, and when and on what each one plays. New effects are played with `Sounds` and `SoundLoop`
+- [x] Art: every level and enemy is drawn. Enemies hop while they walk (`EnemyWalk.cs`), and pieces fly at hits, deaths and splits (`Bits.cs`). Muzzle light and recoil, outlines around health bars, a drawn pause menu
+- [x] Audio: all music and effects are in, [SOUNDS.md](SOUNDS.md) says when and on what each one plays. New effects are played with `Sounds` and `SoundLoop`
 - [x] Comic cutscenes for the story, panel by panel with captions and sounds
 - [x] Art for story messages, the upgrade menu, Game Over and Results. The upgrade cards say what they do, with the same words as the shop of Endless (`UpgradeTexts.cs`)
-- [ ] Juice: screen shake, hit-stop, damage numbers (optional)
+- [x] Juice: screen shake and hit pauses (`Juice.cs`, pauses only alone), damage numbers (`DamageNumbers.cs`, off at first)
 - [x] Settings: audio, display (resolution, window mode, V-Sync), control rebinding
 - [x] Aim assist and stick dead zones for controllers (`StickRules.cs`)
 - [x] Voice chat in coop with push to talk (hold or toggle), auto join or a button in the lobby, and a choice of speaker and microphone (`VoiceChat.cs`). The microphone is off unless the player pushes to talk. Joining later uses the `VivoxManager` of the Multiplayer Widgets by name, so check it when that package changes
-- [ ] Voice chat: mute or block a player during a level, not only in the lobby
-- [ ] Controller glyphs that switch between keyboard, Xbox and PlayStation prompts
+- [x] Leaderboard in a level, on Tab or the View button (`Leaderboard.cs`): kills, deaths, mute and block. Muting ends with the room. Blocking works both ways and stays on this machine, up to 100 players
+- [x] Pictures of keys and buttons in all texts, for keyboard, Xbox and PlayStation (`Glyphs.cs`). A key without a picture is written
 - [x] Accessibility: enemy markings, text size, message time, fewer flashes, tap instead of hold, game speed (solo)
-- [ ] Screen shake toggle, once there is screen shake
+- [x] Screen shake: off, light or full. Hit pauses and damage numbers: off or on
+- [ ] Playtest all of it with [PLAYTEST.md](PLAYTEST.md), nothing of it has run in Unity yet
 
 ## v0.13: Steam integration
 

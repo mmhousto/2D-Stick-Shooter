@@ -3,22 +3,15 @@ using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class ContextPrompt : MonoBehaviour
 {
-    [Tooltip("The interact button, shown in the prompt")]
-    public Sprite keyboardButton;
-    public Sprite gamepadButton;
-
     private GetPlayerInput input;
-    private PlayerInput playerInput;
+    private bool usedGamepad;
     private GameObject contextPrompt;
     private TextMeshProUGUI context;
-    private Image contextImage;
     private RectTransform panel;
-    private string standardText;
     private const float STANDARD_WIDTH = 470f;
     private const float MARGIN = 70f;
 
@@ -29,11 +22,10 @@ public class ContextPrompt : MonoBehaviour
     {
         if (!IsLocal) return;
         input = GetComponent<GetPlayerInput>();
-        playerInput = GetComponent<PlayerInput>();
         contextPrompt = GameObject.FindWithTag("ContextPrompt");
         context = contextPrompt.GetComponentInChildren<TextMeshProUGUI>(true);
-        contextImage = contextPrompt.GetComponentInChildren<Image>(true);
-        standardText = context.text;
+        // Its picture of the key, the text has one of its own now
+        contextPrompt.GetComponentInChildren<Image>(true).gameObject.SetActive(false);
         AddPanel();
     }
 
@@ -61,17 +53,20 @@ public class ContextPrompt : MonoBehaviour
     {
         if (show)
         {
-            // There is only a picture of the standard button, any other one is written
-            bool isStandard = Controls.IsStandard("Interact");
-            contextImage.gameObject.SetActive(isStandard);
-            contextImage.sprite = playerInput.currentControlScheme == "Gamepad" ? gamepadButton : keyboardButton;
-            context.text = isStandard ? standardText : $"Press {Controls.NameOf("Interact")} to Interact";
-            float width = isStandard ? STANDARD_WIDTH : Mathf.Max(STANDARD_WIDTH, context.preferredWidth + MARGIN);
+            usedGamepad = Controls.UsingGamepad;
+            context.text = $"Press {Controls.SignOf("Interact")} to Interact";
+            float width = Mathf.Max(STANDARD_WIDTH, context.preferredWidth + MARGIN);
             panel.sizeDelta = new Vector2(width, panel.sizeDelta.y);
             panel.localScale = context.rectTransform.localScale = Vector3.one * GameSettings.TextScale;
         }
         context.gameObject.SetActive(show);
         panel.gameObject.SetActive(show);
+    }
+
+    // Somebody can take the controller while standing there
+    private void Update()
+    {
+        if (context != null && context.gameObject.activeSelf && usedGamepad != Controls.UsingGamepad) ShowPrompt(true);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -89,7 +84,7 @@ public class ContextPrompt : MonoBehaviour
         if (input == null || !collision.TryGetComponent(out IInteractable interactable)) return;
         // What can be used again, like the upgrades after closing them
         if (context != null && interactable.NeedsButton && interactable.Interactable && !context.gameObject.activeSelf) ShowPrompt(true);
-        if (input.isInteracting || !interactable.NeedsButton)
+        if ((input.isInteracting && !Leaderboard.IsOpen) || !interactable.NeedsButton)
         {
             if (interactable.Interactable)
             {

@@ -243,7 +243,7 @@ public class PlayerWeapons : NetworkBehaviour
             if (isReady && Holding((Hand)hand).heatPerShot > 0f) Sounds.PlayHere("cooled", 0.6f);
         }
         ShowAmmo();
-        if (PauseManager.isPaused || GameTime.IsFrozen)
+        if (PauseManager.isPaused || Leaderboard.IsOpen || GameTime.IsFrozen)
         {
             LetGo();
             return;
@@ -396,6 +396,6 @@ public class PlayerWeapons : NetworkBehaviour
 
     private static string ButtonName(Hand hand)
     {
-        return Controls.NameOf(hand == Hand.Left ? "LeftWeapon" : "RightWeapon");
+        return Controls.SignOf(hand == Hand.Left ? "LeftWeapon" : "RightWeapon");
     }
 }
