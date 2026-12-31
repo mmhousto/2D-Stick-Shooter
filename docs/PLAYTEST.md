@@ -250,7 +250,7 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] Level 7: a side door pulls zombies out through itself, the one at the bottom too
 - [ ] Zombies of the next room appear just before you walk in, not while you are behind its wall
 - [ ] Beds, seats, shelves and tables are as big as they look, also those that stand upright
-- [ ] What casts a shadow cannot be jumped over. Only walls, doors and pillars have a long one. Machines, cabinets, cars, containers, lamps and turrets have a short one that begins right at the picture, with no lit corners. No flashlight shines through it, and the light comes back where it ends. Steam pipes and nests have none. Look at it in the Web build too
+- [ ] What casts a shadow cannot be jumped over. Only walls, doors and pillars have a long one. Machines, cabinets, cars, containers, lamps and turrets stop the light too, right at the picture and with no lit corners, but enemies behind them can still be seen. Steam pipes and nests have none. Look at it in the Web build too
 - [ ] In a crowd at a door the BlastSquare and the FastSquare get through first, the ShieldedSquare last. A boss walks where it wants (`avoidancePriority` on each prefab, lower goes first)
 - [ ] Jumping while walking is as smooth as walking, at 60 FPS and with V-Sync off, and as fast. It was about half as fast at 60 FPS before: is a jump too long now anywhere?
 - [ ] Level 7: a jump with the wind goes much farther, a jump against it is not worse than walking
@@ -278,7 +278,7 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] Hit pauses only alone. Nothing stays slow after one, also not after pausing in that moment
 - [ ] Damage numbers are on at first, readable in a crowd, and stay off once somebody turns them off
 - [ ] An enemy that hurts you heals by as much, with a green number. Also in coop when it hurts somebody else, and never above its full health
-- [ ] A boss heals too, but its phases never go back
+- [ ] A boss never heals
 - [ ] The clock and the star on the slow motion and XP bars fit between the inner borders
 - [ ] Enemies glide without hopping, and swell for a moment when they are hit. Armor plates and markings go with them
 - [ ] Dark rooms: the flying pieces do not glow, and neither does the copy of an enemy

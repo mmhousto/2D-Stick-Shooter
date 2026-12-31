@@ -22,7 +22,7 @@ Both modes work solo and in online co-op for up to 4 players. Everything is buil
 
 1. **Everything has a reason.** Each object teaches something, blocks the way, gives cover, helps in a fight, or hides a reward. If it does none of these, it goes.
 2. **Teach, test, twist.** Show a new object where it is safe, then use it under pressure, then combine it.
-3. **Only what reaches the ceiling blocks light**: walls, doors and pillars. What is lower but too high to jump over has a short shadow (`LowShadow.cs`) that takes away all of the players' light and ends after one to three tiles: machines, cabinets, cars, containers, lamps and turrets. What players can jump over has none, and neither do steam pipes, nests, and the crates and barrels that break. Glass lets light through. Doors are bright and striped, so they never look like a wall. Every opening is at least 3 tiles wide. The player is one tile wide, so things stand against each other or leave 2 tiles free, never 1.
+3. **Only what reaches the ceiling blocks light**: walls, doors and pillars. What is lower but too high to jump over also stops the light of the players, but only on the floor (`LowShadow.cs`): who stands behind it can be seen over it: machines, cabinets, cars, containers, lamps and turrets. What players can jump over has none, and neither do steam pipes, nests, and the crates and barrels that break. Glass lets light through. Doors are bright and striped, so they never look like a wall. Every opening is at least 3 tiles wide. The player is one tile wide, so things stand against each other or leave 2 tiles free, never 1.
 4. **Color means something.** Red explodes, green heals, blue is a story terminal, yellow is power or the keycard, purple is a secret, orange is weapons and ammo. Enemies: green is fast, glowing red splits in two.
 5. **No dead ends.** The level tests play through each map by its rules and fail when something cannot be reached, a door can be walked around, or crates and barrels can be ignored.
 6. **One secret or more per level**, always hinted at by something visible. The secret itself is not: its room (`SecretRooms` in the level file) is pitch black until a player steps in, then what is in there glows. The room stays dark, only flashlights help.
@@ -78,7 +78,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 
 - [x] Enemy data (health, speed, damage, XP, armor, shield) in `Assets/Enemies`, change the numbers there
 - [x] Enemy health scales with player count in co-op: 20% more for each extra player, also in Story. Together with 50% more enemies that is 4 times as much for 4 players
-- [x] Enemies heal by the damage they do to players, armor included, up to the health they started with. A boss does it with every attack, but never goes back a phase. Explosions, turrets and traps heal nobody
+- [x] Enemies heal by the damage they do to players, armor included, up to the health they started with. Bosses do not, and explosions, turrets and traps heal nobody
 - [x] Endless waves: a wave counter, more and tougher enemies each wave, a short breather between them
 - [x] Every Endless run is different (`EndlessRun.cs`), within the rules in `Assets/Endless/EndlessRules.asset`: when types join, how common each is, and which kind of wave comes next (Horde, Swarm, Stampede, Outbreak, Pincer, Siege). Every fifth wave is a big one. Set Same Run there to play one again, its number is in the console
 - [ ] Arena layouts and art that change per run, once the levels have all their art

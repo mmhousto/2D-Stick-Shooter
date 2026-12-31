@@ -205,7 +205,7 @@ public class Health : NetworkBehaviour
     }
 
     // Server in coop, local in solo. Armor counts too, and what is more than the player had left does not.
-    public void TakeDamageFrom(Health attacker, int damage, ulong by)
+    private void TakeDamageFrom(Health attacker, int damage, ulong by)
     {
         int before = LeftWithArmor;
         TakeDamage(damage, by);
@@ -215,11 +215,11 @@ public class Health : NetworkBehaviour
     private int LeftWithArmor => CurrentHealth + (playerArmor != null ? playerArmor.Amount : 0);
 
     // Server in coop, local in solo. Never more than it started with, and it brings nobody back. Plates and shields stay broken.
+    // A boss never heals.
     private void HealFromHit(int amount)
     {
-        if (enemy == null || amount <= 0 || IsDead) return;
-        int most = TryGetComponent(out BossSquare boss) ? boss.MostHealthInPhase : CurrentMaxHealth;
-        int healed = Mathf.Min(most, CurrentHealth + amount);
+        if (enemy == null || amount <= 0 || IsDead || TryGetComponent(out BossSquare _)) return;
+        int healed = Mathf.Min(CurrentMaxHealth, CurrentHealth + amount);
         if (healed > CurrentHealth) SetHealth(healed);
     }
 
