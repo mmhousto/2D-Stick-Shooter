@@ -5,6 +5,8 @@ using UnityEngine;
 public class LowShadows : MonoBehaviour
 {
     private const int ORDER = -1;
+    // Rubble and footprints have the same order. A little closer to the camera, so it is always on top of them.
+    private const float CLOSER = -0.01f;
     // Of all the light there is, when a flashlight points right at it
     private const float DARKEST = 0.9f;
 
@@ -23,6 +25,7 @@ public class LowShadows : MonoBehaviour
 
     private void Awake()
     {
+        transform.position = new Vector3(0f, 0f, CLOSER);
         // Every sprite can use it, so it is always there. Shows the colors of the corners.
         material = new Material(Shader.Find("Sprites/Default"));
         mesh = new Mesh();
