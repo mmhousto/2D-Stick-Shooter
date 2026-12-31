@@ -2328,11 +2328,12 @@ MonoBehaviour:
   m_AlphaCutoff: 0.1
   m_ApplyToSortingLayers: 00000000cdecbe97i
   m_ShapePath:
-  - {x: -1, y: -1, z: 0}
-  - {x: -1, y: 1, z: 0}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: -1, z: 0}
-  m_ShapePathHash: 16777216
+  - {x: 0.8710938, y: -0.9492188, z: 0}
+  - {x: -0.8242188, y: -0.9648438, z: 0}
+  - {x: -0.9648438, y: 0.4570312, z: 0}
+  - {x: -0.8242188, y: 0.9648438, z: 0}
+  - {x: 0.9570312, y: 0.8554688, z: 0}
+  m_ShapePathHash: 1323326948
   m_ShadowShape2DComponent: {fileID: 3116963039094588686}
   m_ShadowShape2DProvider:
     rid: 6466638661036802482
@@ -4227,11 +4228,12 @@ MonoBehaviour:
   m_AlphaCutoff: 0.1
   m_ApplyToSortingLayers: 00000000cdecbe97i
   m_ShapePath:
-  - {x: -1, y: -1, z: 0}
-  - {x: -1, y: 1, z: 0}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: -1, z: 0}
-  m_ShapePathHash: -2147483648
+  - {x: 0.8710938, y: -0.9492188, z: 0}
+  - {x: -0.8242188, y: -0.9648438, z: 0}
+  - {x: -0.9648438, y: 0.4570312, z: 0}
+  - {x: -0.8242188, y: 0.9648438, z: 0}
+  - {x: 0.9570312, y: 0.8554688, z: 0}
+  m_ShapePathHash: 516718732
   m_ShadowShape2DComponent: {fileID: 6719199774153240913}
   m_ShadowShape2DProvider:
     rid: 6466638661036802473
@@ -5967,11 +5969,12 @@ MonoBehaviour:
   m_AlphaCutoff: 0.1
   m_ApplyToSortingLayers: 00000000cdecbe97i
   m_ShapePath:
-  - {x: -1, y: -1, z: 0}
-  - {x: -1, y: 1, z: 0}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: -1, z: 0}
-  m_ShapePathHash: 0
+  - {x: 0.8710938, y: -0.9492188, z: 0}
+  - {x: -0.8242188, y: -0.9648438, z: 0}
+  - {x: -0.9648438, y: 0.4570312, z: 0}
+  - {x: -0.8242188, y: 0.9648438, z: 0}
+  - {x: 0.9570312, y: 0.8554688, z: 0}
+  m_ShapePathHash: 1918729624
   m_ShadowShape2DComponent: {fileID: 4904654396012991684}
   m_ShadowShape2DProvider:
     rid: 6466638661036802476
@@ -11547,11 +11550,12 @@ MonoBehaviour:
   m_AlphaCutoff: 0.1
   m_ApplyToSortingLayers: 00000000cdecbe97i
   m_ShapePath:
-  - {x: -1, y: -1, z: 0}
-  - {x: -1, y: 1, z: 0}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: -1, z: 0}
-  m_ShapePathHash: -2130706432
+  - {x: 0.8710938, y: -0.9492188, z: 0}
+  - {x: -0.8242188, y: -0.9648438, z: 0}
+  - {x: -0.9648438, y: 0.4570312, z: 0}
+  - {x: -0.8242188, y: 0.9648438, z: 0}
+  - {x: 0.9570312, y: 0.8554688, z: 0}
+  m_ShapePathHash: 1988588338
   m_ShadowShape2DComponent: {fileID: 4103097144840552833}
   m_ShadowShape2DProvider:
     rid: 6466638661036802479

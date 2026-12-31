@@ -181,6 +181,8 @@ public static partial class LevelBuilder
         private Material unlit;
         private int order;
         private readonly Dictionary<string, Rect> solidParts = new Dictionary<string, Rect>();
+        // In tiles
+        private const float SHORTEST_SIDE = 0.3f;
         private readonly Dictionary<string, Vector2[]> outlines = new Dictionary<string, Vector2[]>();
 
         public Run(LevelDefinition level)
@@ -354,9 +356,40 @@ public static partial class LevelBuilder
                 .GroupBy(c => cuts.Count(cut => c.X >= cut.X)).SelectMany(part => LevelLayout.Cover(part.ToList()));
         }
 
-        // Only for what reaches the ceiling: walls, doors and pillars. What is lower but too high to jump over has a short shadow,
-        // and what players can jump over or break has none, and neither do nests and pipes. Never casts a shadow on the object itself, that would make its picture black.
+        // For what nobody can see past: walls, doors, pillars, cars, containers, generators and dumpsters. Everything behind it is dark.
+        // Other things that are too high to jump over only make the floor dark, see LowShadow. What players can jump over or break has none,
+        // and neither do nests and pipes. Never casts a shadow on the object itself, that would make its picture black.
         private static void CastShadow(GameObject target, Vector2 size)
+        {
+            Vector2 half = size / 2f;
+            CastShadow(target, new[] { new Vector2(-half.x, -half.y), new Vector2(-half.x, half.y), new Vector2(half.x, half.y), new Vector2(half.x, -half.y) });
+        }
+
+        // Not wider than what is drawn, or the floor at its corners would stay lit
+        private void CastFittingShadow(GameObject target)
+        {
+            List<Vector2> outline = OutlineOf(target.GetComponent<SpriteRenderer>().sprite).ToList();
+            // Unity moves the sides in a bit, very short ones would not survive that
+            while (outline.Count > 4)
+            {
+                int count = outline.Count;
+                List<int> shorts = Enumerable.Range(0, count).Where(i => Vector2.Distance(outline[i], outline[(i + 1) % count]) < SHORTEST_SIDE).ToList();
+                if (shorts.Count == 0) break;
+                // The corner that takes the least with it
+                outline.RemoveAt(shorts.SelectMany(i => new[] { i, (i + 1) % count }).OrderBy(i => CornerSize(outline, i)).First());
+            }
+            // The other way around, like the ones of the walls
+            outline.Reverse();
+            CastShadow(target, outline.ToArray());
+        }
+
+        private static float CornerSize(List<Vector2> outline, int corner)
+        {
+            Vector2 before = outline[(corner + outline.Count - 1) % outline.Count] - outline[corner], after = outline[(corner + 1) % outline.Count] - outline[corner];
+            return Mathf.Abs(before.x * after.y - before.y * after.x);
+        }
+
+        private static void CastShadow(GameObject target, Vector2[] corners)
         {
             ShadowCaster2D caster = target.GetComponent<ShadowCaster2D>();
             if (caster == null) caster = target.AddComponent<ShadowCaster2D>();
@@ -366,12 +399,10 @@ public static partial class LevelBuilder
             SerializedObject data = new SerializedObject(caster);
             Property(data, "m_ShadowCastingSource").intValue = 1; // Shape Editor
             SerializedProperty path = Property(data, "m_ShapePath");
-            Vector2 half = size / 2f;
-            Vector3[] corners = { new Vector3(-half.x, -half.y), new Vector3(-half.x, half.y), new Vector3(half.x, half.y), new Vector3(half.x, -half.y) };
             path.arraySize = corners.Length;
             for (int i = 0; i < corners.Length; i++) path.GetArrayElementAtIndex(i).vector3Value = corners[i];
             // Any new value makes the caster rebuild its mesh
-            Property(data, "m_ShapePathHash").intValue = size.GetHashCode() ^ target.transform.position.GetHashCode();
+            Property(data, "m_ShapePathHash").intValue = corners.Aggregate(corners.Length, (hash, corner) => hash * 31 + corner.GetHashCode()) ^ target.transform.position.GetHashCode();
             data.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.RecordPrefabInstancePropertyModifications(caster);
         }
@@ -655,12 +686,16 @@ public static partial class LevelBuilder
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Pod))
                 Glow(PlaceLow("Containment Pod", group, pods[next++ % pods.Length]), PodColor, 2.5f);
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Generator))
-                Glow(PlaceLow("Generator", group, "Generator"), SwitchColor, 3f);
+            {
+                GameObject generator = PlaceMachine("Generator", group, "Generator");
+                CastFittingShadow(generator);
+                Glow(generator, SwitchColor, 3f);
+            }
 
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.MedicalCabinet)) PlaceLow("MedicalCabinet", group, "MedicalCabinet");
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.FuseCabinet)) PlaceLow("FuseCabinet", group, "FuseCabinet");
-            // As high as a wall, so light does not pass either
-            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Pillar)) CastShadow(PlaceMachine("Pillar", group, "Pillar"), Size(group));
+            // As high as a wall
+            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Pillar)) CastFittingShadow(PlaceMachine("Pillar", group, "Pillar"));
         }
 
         // Nobody can jump over it, but there is room above it
@@ -735,7 +770,7 @@ public static partial class LevelBuilder
                 // Drawn driving to the right
                 BoxCollider2D box = car.GetComponent<BoxCollider2D>();
                 box.size = new Vector2(4f, 2f);
-                CastLowShadow(car);
+                CastFittingShadow(car);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(box);
                 Vector2 size = Size(cells);
                 if (size.y > size.x) car.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
@@ -812,7 +847,7 @@ public static partial class LevelBuilder
                 GameObject body = Picture("Body", logic.transform.position, Picture("Dumpster"), 0);
                 body.transform.SetParent(logic.transform, true);
                 body.AddComponent<BoxCollider2D>().size = size;
-                CastLowShadow(body);
+                CastFittingShadow(body);
                 BlockEnemies(body);
                 logic.body = body.AddComponent<Rigidbody2D>();
                 logic.body.bodyType = RigidbodyType2D.Kinematic;
@@ -1386,7 +1421,7 @@ public static partial class LevelBuilder
                 GameObject container = PlaceMachine("Container", cells, looks[next++ % looks.Length]);
                 Vector2 size = Size(cells);
                 container.GetComponent<BoxCollider2D>().size = new Vector2(4f, 2f);
-                CastLowShadow(container);
+                CastFittingShadow(container);
                 if (size.y > size.x) container.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
             }
         }

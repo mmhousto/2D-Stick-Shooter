@@ -1363,11 +1363,12 @@ MonoBehaviour:
   m_AlphaCutoff: 0.1
   m_ApplyToSortingLayers: 00000000cdecbe97i
   m_ShapePath:
-  - {x: -1, y: -1, z: 0}
-  - {x: -1, y: 1, z: 0}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: -1, z: 0}
-  m_ShapePathHash: 2122317824
+  - {x: 0.8242188, y: -0.9492188, z: 0}
+  - {x: -0.7773438, y: -0.9648438, z: 0}
+  - {x: -0.9648438, y: 0.4570312, z: 0}
+  - {x: -0.7773438, y: 0.9648438, z: 0}
+  - {x: 0.8242188, y: 0.9492188, z: 0}
+  m_ShapePathHash: 743049264
   m_ShadowShape2DComponent: {fileID: 7215457051425344774}
   m_ShadowShape2DProvider:
     rid: 6466638661042045265
@@ -1653,11 +1654,12 @@ MonoBehaviour:
   m_AlphaCutoff: 0.1
   m_ApplyToSortingLayers: 00000000cdecbe97i
   m_ShapePath:
-  - {x: -1, y: -1, z: 0}
-  - {x: -1, y: 1, z: 0}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: -1, z: 0}
-  m_ShapePathHash: 2105540608
+  - {x: 0.8242188, y: -0.9492188, z: 0}
+  - {x: -0.7773438, y: -0.9648438, z: 0}
+  - {x: -0.9648438, y: 0.4570312, z: 0}
+  - {x: -0.7773438, y: 0.9648438, z: 0}
+  - {x: 0.8242188, y: 0.9492188, z: 0}
+  m_ShapePathHash: 1732283593
   m_ShadowShape2DComponent: {fileID: 7539235889379840754}
   m_ShadowShape2DProvider:
     rid: 6466638661042045262
@@ -12940,11 +12942,12 @@ MonoBehaviour:
   m_AlphaCutoff: 0.1
   m_ApplyToSortingLayers: 00000000cdecbe97i
   m_ShapePath:
-  - {x: -1, y: -1, z: 0}
-  - {x: -1, y: 1, z: 0}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: -1, z: 0}
-  m_ShapePathHash: 35651584
+  - {x: 0.8242188, y: -0.9492188, z: 0}
+  - {x: -0.7773438, y: -0.9648438, z: 0}
+  - {x: -0.9648438, y: 0.4570312, z: 0}
+  - {x: -0.7773438, y: 0.9648438, z: 0}
+  - {x: 0.8242188, y: 0.9492188, z: 0}
+  m_ShapePathHash: 854531349
   m_ShadowShape2DComponent: {fileID: 1916217675114805388}
   m_ShadowShape2DProvider:
     rid: 6466638661042045259

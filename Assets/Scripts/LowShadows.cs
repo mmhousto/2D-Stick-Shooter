@@ -173,7 +173,7 @@ public class LowShadows : MonoBehaviour
         return distance;
     }
 
-    // Walls are one big tilemap, doors and pillars have a shadow of Unity
+    // Walls are one big tilemap, everything else nobody can see past has a shadow of Unity
     private bool IsWall(Collider2D found)
     {
         if (walls.TryGetValue(found, out bool isWall)) return isWall;

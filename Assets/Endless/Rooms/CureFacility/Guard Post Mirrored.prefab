@@ -8074,11 +8074,12 @@ MonoBehaviour:
   m_AlphaCutoff: 0.1
   m_ApplyToSortingLayers: 00000000cdecbe97i
   m_ShapePath:
-  - {x: -1, y: -1, z: 0}
-  - {x: -1, y: 1, z: 0}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: -1, z: 0}
-  m_ShapePathHash: 46137344
+  - {x: 0.8164062, y: -0.9414062, z: 0}
+  - {x: -0.9492188, y: -0.8007812, z: 0}
+  - {x: -0.9648438, y: 0.4570312, z: 0}
+  - {x: -0.7539062, y: 0.9648438, z: 0}
+  - {x: 0.8007812, y: 0.9492188, z: 0}
+  m_ShapePathHash: 312899208
   m_ShadowShape2DComponent: {fileID: 8274029215578245554}
   m_ShadowShape2DProvider:
     rid: 6466638661037589233

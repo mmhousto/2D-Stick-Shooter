@@ -250,7 +250,7 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] Level 7: a side door pulls zombies out through itself, the one at the bottom too
 - [ ] Zombies of the next room appear just before you walk in, not while you are behind its wall
 - [ ] Beds, seats, shelves and tables are as big as they look, also those that stand upright
-- [ ] What casts a shadow cannot be jumped over. Only walls, doors and pillars have a long one. Machines, cabinets, cars, containers, lamps and turrets stop the light too, right at the picture and with no lit corners, but enemies behind them can still be seen. Steam pipes and nests have none. Look at it in the Web build too
+- [ ] What casts a shadow cannot be jumped over. Behind walls, doors, pillars, cars, containers, generators and dumpsters everything is dark, enemies and items too. Pods, cabinets, lamps and turrets only make the floor dark. No lit corners anywhere. Steam pipes and nests have no shadow. Look at it in the Web build too
 - [ ] In a crowd at a door the BlastSquare and the FastSquare get through first, the ShieldedSquare last. A boss walks where it wants (`avoidancePriority` on each prefab, lower goes first)
 - [ ] Jumping while walking is as smooth as walking, at 60 FPS and with V-Sync off, and as fast. It was about half as fast at 60 FPS before: is a jump too long now anywhere?
 - [ ] Level 7: a jump with the wind goes much farther, a jump against it is not worse than walking
