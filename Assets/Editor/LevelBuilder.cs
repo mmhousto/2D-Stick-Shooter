@@ -356,7 +356,7 @@ public static partial class LevelBuilder
                 .GroupBy(c => cuts.Count(cut => c.X >= cut.X)).SelectMany(part => LevelLayout.Cover(part.ToList()));
         }
 
-        // For what nobody can see past: walls, doors, pillars, cars, containers, generators and dumpsters. Everything behind it is dark.
+        // For what nobody can see past: walls, doors, pillars, cabinets, cars, containers, generators and dumpsters. Everything behind it is dark.
         // Other things that are too high to jump over only make the floor dark, see LowShadow. What players can jump over or break has none,
         // and neither do nests and pipes. Never casts a shadow on the object itself, that would make its picture black.
         private static void CastShadow(GameObject target, Vector2 size)
@@ -692,8 +692,8 @@ public static partial class LevelBuilder
                 Glow(generator, SwitchColor, 3f);
             }
 
-            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.MedicalCabinet)) PlaceLow("MedicalCabinet", group, "MedicalCabinet");
-            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.FuseCabinet)) PlaceLow("FuseCabinet", group, "FuseCabinet");
+            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.MedicalCabinet)) CastFittingShadow(PlaceMachine("MedicalCabinet", group, "MedicalCabinet"));
+            foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.FuseCabinet)) CastFittingShadow(PlaceMachine("FuseCabinet", group, "FuseCabinet"));
             // As high as a wall
             foreach (List<LevelLayout.Cell> group in layout.Groups(LevelLayout.Pillar)) CastFittingShadow(PlaceMachine("Pillar", group, "Pillar"));
         }

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Stops the light of the players, but is low or narrow enough to see past: pods, cabinets, lamps, turrets. The floor behind it is dark, but
+// Stops the light of the players, but is low or narrow enough to see past: pods, lamps, turrets. The floor behind it is dark, but
 // whoever stands there can be seen over it. LowShadows draws that.
-// Behind the shadows of Unity everything is dark. Walls, doors, pillars, cars, containers, generators and dumpsters have those.
+// Behind the shadows of Unity everything is dark. Walls, doors, pillars, cabinets, cars, containers, generators and dumpsters have those.
 public class LowShadow : MonoBehaviour
 {
     [Tooltip("Around the picture, one corner after the other. ZombSquare > Build makes it from what is drawn.")]
