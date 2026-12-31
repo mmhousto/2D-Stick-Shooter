@@ -113,8 +113,15 @@ Not cut, in `Assets/Audio`:
 | File | Plays | Source | Artist |
 |---|---|---|---|
 | `laser-104024.mp3` | Shots of the pistol | [laser](https://pixabay.com/sound-effects/film-special-effects-laser-104024/) | freesound_community |
-| `bullet-hit.wav`, `bullet-hit-zombie.wav` | A bullet hits a wall, or a zombie | Made for this game (`make_own.py`) | - |
+| `bullet-hit.mp3`, `bullet-hit-zombie.mp3` (1.9 s) | A bullet hits a wall, or a zombie | Not proven yet, see below. Keep them | Not known |
 | `explosion.wav`, `blast-beep.wav` | Explosions; BlastSquare and mines | Made for this game | - |
+
+### Where the two bullet hits may be from
+
+Added on 8 July 2025 together with the pistol shot and the menu music, which are both from Pixabay. Both files have the same format: stereo, 24 kHz, 160 kbps, 1.896 seconds.
+
+- **Probably not jsfxr.** It only makes mono sounds, and these are stereo. The two files in ZombCube with the names jsfxr gives (`hitHurt.wav`, `laserShoot.wav`) are mono, 0.2 and 0.3 seconds long, and sound different.
+- **Best match so far:** a series of four by freesound_community on Pixabay, as long as these. Nobody has compared the sound yet: [080884](https://pixabay.com/sound-effects/film-special-effects-080884-bullet-hit-39872/), [080998](https://pixabay.com/sound-effects/film-special-effects-080998-bullet-hit-39870/), [080874](https://pixabay.com/sound-effects/film-special-effects-080874-bullet-hit-39873/), [080891](https://pixabay.com/sound-effects/film-special-effects-080891-bullet-hit-39871/)
 
 ## When each one plays
 

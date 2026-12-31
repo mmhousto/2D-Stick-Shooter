@@ -106,17 +106,6 @@ def game_over():
     return with_echo(x, 0.27, 0.32)
 
 
-def hits_wall():
-    ping = sum(decay(np.sin(2 * np.pi * f * seconds(0.2)), s) for f, s in ((2150, 40), (3370, 55), (5210, 75))) / 3
-    return mix(0.25, (0, 1, decay(noise(0.12, 900, 7000), 60, 0.0005)), (0, 0.45, ping), (0, 0.5, decay(falling(0.1, 420, 140, 60), 45)))
-
-
-def hits_zombie():
-    # A dull knock and something wet right after it
-    wet = decay(noise(0.16, 350, 1500), 28, 0.006) * (0.6 + 0.4 * np.sin(2 * np.pi * 47 * seconds(0.16)))
-    return np.tanh(1.6 * mix(0.25, (0, 1, decay(falling(0.18, 260, 85, 45), 24)), (0, 0.35, decay(noise(0.05, 600, 3000), 90)), (0.018, 0.8, wet)))
-
-
 def as_heard(x):
     """A-weighting: ears hardly notice low sounds"""
     f = np.fft.rfftfreq(len(x), 1 / RATE) ** 2
@@ -149,6 +138,3 @@ if __name__ == "__main__":
     save(played_by_name / "menu-choose.wav", menu_choose())
     save(played_by_name / "results.wav", results())
     save(played_by_name / "game-over.wav", game_over())
-    # These two are on the bullet prefab
-    save(Path("Assets/Audio/bullet-hit.wav"), hits_wall())
-    save(Path("Assets/Audio/bullet-hit-zombie.wav"), hits_zombie())
