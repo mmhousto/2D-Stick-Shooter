@@ -23,6 +23,7 @@ public class RoomProp : MonoBehaviour
     private void Awake()
     {
         left = maxHealth;
+        if (isBarrel) gameObject.AddComponent<JumpOver>();
         car = GetComponent<Car>();
         bar = GetComponentInChildren<Slider>(true);
         if (bar != null) bar.gameObject.SetActive(false);

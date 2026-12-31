@@ -134,6 +134,7 @@ A good run should be about 30 to 45 minutes.
 - [ ] Mines are seen in time, also in a storm
 - [ ] Zombies and the boss set off mines, and there are still enough zombies left to fight
 - [ ] Mines can be jumped over, and shot
+- [ ] Explosive barrels can be jumped over, in the story and in Endless. They can still be shot while somebody is above one, and whoever lands on one can walk off it
 - [ ] Lockdowns: Blockade Field, Bunker. Boss: Ground Zero
 
 ## Blockade

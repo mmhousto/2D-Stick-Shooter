@@ -5,6 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class ExplosiveBarrel : MonoBehaviour
 {
+    private void Awake() => gameObject.AddComponent<JumpOver>();
+
     // Server in coop, local in solo
     public void Explode(ulong by)
     {
