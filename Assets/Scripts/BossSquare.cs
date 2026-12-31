@@ -134,6 +134,9 @@ public class BossSquare : NetworkBehaviour
     public bool IsDown => IsReady && health.IsDead;
     public int Phase => Mathf.Clamp(Mathf.FloorToInt((1f - health.PartLeft) * Phases), 0, Phases - 1);
 
+    // It heals when it hurts players, but never back into the phase before: that would show the change twice
+    public int MostHealthInPhase => Phase == 0 ? health.CurrentMaxHealth : Mathf.FloorToInt(health.CurrentMaxHealth * (1f - (float)Phase / Phases)) - 1;
+
     private void Awake()
     {
         health = GetComponent<Health>();
@@ -340,7 +343,7 @@ public class BossSquare : NetworkBehaviour
     {
         Sounds.Play("boss-shot", transform.position, 0.6f);
         Vector2 direction = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
-        Shot.Fire(shot, (Vector2)transform.position + direction * Half, direction, false);
+        Shot.Fire(shot, (Vector2)transform.position + direction * Half, direction, false, null, health);
     }
 
     // Server in coop, local in solo
@@ -401,7 +404,7 @@ public class BossSquare : NetworkBehaviour
                 Vector2 apart = player.transform.position - transform.position;
                 if (Mathf.Abs(apart.x) < Half + 0.6f && Mathf.Abs(apart.y) < Half + 0.6f)
                 {
-                    player.TakeDamage(CHARGE_DAMAGE);
+                    player.TakeDamageFrom(health, CHARGE_DAMAGE);
                     yield break;
                 }
             }
@@ -463,7 +466,7 @@ public class BossSquare : NetworkBehaviour
 
         Health player = Health.Local;
         bool isHit = player != null && !player.IsDead && SquareDistance(player, to) < Half + 0.4f;
-        if (isHit) player.TakeDamage(LEAP_DAMAGE);
+        if (isHit) player.TakeDamageFrom(health, LEAP_DAMAGE);
 
         SpriteRenderer[] sides = new SpriteRenderer[4];
         for (int i = 0; i < sides.Length; i++) sides[i] = Mark(warning, -1);
@@ -482,7 +485,7 @@ public class BossSquare : NetworkBehaviour
             if (!isHit && player != null && !player.IsDead && Mathf.Abs(SquareDistance(player, to) - reach) < 0.5f && !IsJumping(player) && Shot.IsFree(to, player.transform.position))
             {
                 isHit = true;
-                player.TakeDamage(WAVE_DAMAGE);
+                player.TakeDamageFrom(health, WAVE_DAMAGE);
             }
             yield return null;
         }
@@ -530,7 +533,7 @@ public class BossSquare : NetworkBehaviour
                 float along = Vector2.Dot(apart, direction);
                 if (along < 0f || along > length || (apart - direction * along).magnitude > BEAM_WIDTH / 2f + 0.4f) continue;
                 nextHit = time + SECONDS_BETWEEN_BEAM_HITS;
-                player.TakeDamage(BEAM_DAMAGE);
+                player.TakeDamageFrom(health, BEAM_DAMAGE);
             }
             yield return null;
         }
@@ -550,7 +553,7 @@ public class BossSquare : NetworkBehaviour
         else StartCoroutine(ShowRain(places.ToArray()));
 
         yield return new WaitForSeconds(SECONDS_BEFORE_RAIN);
-        foreach (Vector2 place in places) NetworkGameManager.Instance.Explode(place, LevelStats.NOBODY, RAIN_DAMAGE);
+        foreach (Vector2 place in places) NetworkGameManager.Instance.Explode(place, LevelStats.NOBODY, RAIN_DAMAGE, health);
     }
 
     [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]

@@ -31,8 +31,8 @@ public class Explosion : MonoBehaviour
     }
 
     // Server in coop, local in solo. By is the player who set it off, also through other barrels.
-    // Returns how many zombies it killed.
-    public static int Damage(Vector3 position, ulong by, int playerDamage)
+    // Returns how many zombies it killed. The attacker is healed by what it does to players, most explosions have none.
+    public static int Damage(Vector3 position, ulong by, int playerDamage, Health attacker = null)
     {
         SleepingZombie.Hear(position, SleepingZombie.EXPLOSION);
         HashSet<Health> hit = new HashSet<Health>();
@@ -48,7 +48,8 @@ public class Explosion : MonoBehaviour
             // Enemies also carry a large trigger for noticing players
             if (found.isTrigger || !found.TryGetComponent(out Health health) || !hit.Add(health)) continue;
             bool isZombie = !health.IsDead && health.TryGetComponent(out EnemyAI _);
-            health.TakeDamage(found.CompareTag("Player") ? playerDamage : ENEMY_DAMAGE, by);
+            if (found.CompareTag("Player")) health.TakeDamageFrom(attacker, playerDamage, by);
+            else health.TakeDamage(ENEMY_DAMAGE, by);
             if (isZombie && health.IsDead) kills++;
         }
         return kills;

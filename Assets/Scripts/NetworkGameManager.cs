@@ -430,11 +430,11 @@ public class NetworkGameManager : NetworkBehaviour
     public void ShowExplosion(Vector3 position) => Explosion.Show(position, boom);
 
     // Server in coop, local in solo
-    public void Explode(Vector3 position, ulong by, int playerDamage = Explosion.PLAYER_DAMAGE)
+    public void Explode(Vector3 position, ulong by, int playerDamage = Explosion.PLAYER_DAMAGE, Health attacker = null)
     {
         if (IsCoop) ExplodeRpc(position);
         else Explosion.Show(position, boom);
-        if (Explosion.Damage(position, by, playerDamage) >= AchievementList.BOOM_KILLS) TellAboutBigBoom(by);
+        if (Explosion.Damage(position, by, playerDamage, attacker) >= AchievementList.BOOM_KILLS) TellAboutBigBoom(by);
     }
 
     // Only the server knows what an explosion killed

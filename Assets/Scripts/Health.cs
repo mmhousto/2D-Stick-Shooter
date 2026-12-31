@@ -129,6 +129,7 @@ public class Health : NetworkBehaviour
             enemy.Flash();
             DamageNumbers.Show(enemy, previous - current);
         }
+        if (current > previous && previous > 0 && enemy != null) DamageNumbers.ShowHealed(enemy, current - previous);
         // Lower when somebody goes down
         if (current < previous && IsPlayer) Sounds.Play("hurt", transform.position, current > 0 ? 0.5f : 0.8f, current > 0 ? 1f : 0.7f);
         if (current <= 0 && previous > 0 && IsPlayer) Sounds.Play("down", transform.position, 0.7f);
@@ -185,7 +186,44 @@ public class Health : NetworkBehaviour
     // For what the local player does or notices. Call once per hit, on the machine that detected it.
     public void TakeDamage(int damage) => TakeShot(damage, WeaponSpecial.None);
 
-    // The same, with what the weapon can do besides that
+    // For what an enemy does to the local player. The enemy is healed by as much as it really took.
+    public void TakeDamageFrom(Health attacker, int damage)
+    {
+        if (!IsCoop) TakeDamageFrom(attacker, damage, 0);
+        else if (!IsSpawned || CurrentHealth <= 0) return;
+        // May have been killed in this very moment
+        else if (attacker != null && attacker.IsSpawned) TakeDamageFromRpc(attacker, damage);
+        else TakeDamage(damage);
+    }
+
+    // Everybody only for themselves, so nobody can heal an enemy with the health of somebody else
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    private void TakeDamageFromRpc(NetworkBehaviourReference attacker, int damage)
+    {
+        attacker.TryGet(out Health found);
+        TakeDamageFrom(found, damage, OwnerClientId);
+    }
+
+    // Server in coop, local in solo. Armor counts too, and what is more than the player had left does not.
+    public void TakeDamageFrom(Health attacker, int damage, ulong by)
+    {
+        int before = LeftWithArmor;
+        TakeDamage(damage, by);
+        if (attacker != null) attacker.HealFromHit(before - LeftWithArmor);
+    }
+
+    private int LeftWithArmor => CurrentHealth + (playerArmor != null ? playerArmor.Amount : 0);
+
+    // Server in coop, local in solo. Never more than it started with, and it brings nobody back. Plates and shields stay broken.
+    private void HealFromHit(int amount)
+    {
+        if (enemy == null || amount <= 0 || IsDead) return;
+        int most = TryGetComponent(out BossSquare boss) ? boss.MostHealthInPhase : CurrentMaxHealth;
+        int healed = Mathf.Min(most, CurrentHealth + amount);
+        if (healed > CurrentHealth) SetHealth(healed);
+    }
+
+    // Like TakeDamage, with what the weapon can do besides that
     public void TakeShot(int damage, WeaponSpecial special)
     {
         if (IsShielded)
@@ -333,7 +371,7 @@ public class Health : NetworkBehaviour
         if (attacker == null || (nextContactHit.TryGetValue(attacker, out float nextHit) && Time.time < nextHit)) return;
 
         nextContactHit[attacker] = Time.time + CONTACT_INTERVAL;
-        TakeDamage(attacker.data.contactDamage);
+        TakeDamageFrom(attacker.GetComponent<Health>(), attacker.data.contactDamage);
     }
 
     // Server only in coop. Brings a dead player back where they died.

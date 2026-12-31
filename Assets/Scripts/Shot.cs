@@ -34,10 +34,12 @@ public class Shot : MonoBehaviour
     private Vector2 direction;
     private bool isOurs;
     private Collider2D shooter;
+    private Health attacker;
     private float left;
 
     // Ours hits enemies, the others hit players, and enemies when their look says so. Goes through the collider it is fired from.
-    public static void Fire(Look look, Vector2 from, Vector2 direction, bool isOurs, Collider2D shooter = null)
+    // The attacker is healed by what it does to players, turrets have none.
+    public static void Fire(Look look, Vector2 from, Vector2 direction, bool isOurs, Collider2D shooter = null, Health attacker = null)
     {
         Shot shot = null;
         while (shot == null && unused.Count > 0) shot = unused.Pop();
@@ -51,6 +53,7 @@ public class Shot : MonoBehaviour
         shot.direction = direction.normalized;
         shot.isOurs = isOurs;
         shot.shooter = shooter;
+        shot.attacker = attacker;
         shot.left = SECONDS;
         shot.sprite.sprite = look.picture;
         shot.sprite.sharedMaterial = look.material;
@@ -88,7 +91,7 @@ public class Shot : MonoBehaviour
             Vector2 closest = toPlayer - direction * Mathf.Clamp(Vector2.Dot(toPlayer, direction), 0f, distance);
             if (closest.sqrMagnitude > (PLAYER + look.radius) * (PLAYER + look.radius)) continue;
 
-            if (player == Health.Local) player.TakeDamage(look.damage);
+            if (player == Health.Local) player.TakeDamageFrom(attacker, look.damage);
             return true;
         }
         return false;

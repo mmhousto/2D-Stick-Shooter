@@ -379,7 +379,7 @@ public class OptionsMenu : MonoBehaviour
         AddSetting("Reduce flashes", "Softer explosions, hits and alarms", OFF_ON, GameSettings.ReduceFlashes);
         AddSetting("Screen shake", "Explosions, hits and heavy weapons", new[] { "Off", "Light", "Full" }, GameSettings.ScreenShake);
         AddSetting("Hit pauses", "The game stops for a blink at the hardest hits. Solo games only.", OFF_ON, GameSettings.HitPauses);
-        AddSetting("Damage numbers", "How much each hit takes from an enemy", OFF_ON, GameSettings.DamageNumbers);
+        AddSetting("Damage numbers", "How much each hit takes from an enemy, and in green how much it heals", OFF_ON, GameSettings.DamageNumbers);
         AddSetting("Firing", "Tap once to keep firing, tap again to stop", HOLD_TAP, GameSettings.FireByTapping);
         AddSetting("Stand still to aim", "Tap once to stand still, tap again to walk", HOLD_TAP, GameSettings.StopByTapping);
         AddSetting("Game speed", "Solo games only", new[] { "100%", "90%", "80%", "70%" }, GameSettings.GameSpeed);

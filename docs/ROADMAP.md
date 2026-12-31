@@ -78,6 +78,7 @@ Squares based on ZombCube's enemy prefabs. ZombCube enemies die in one hit and e
 
 - [x] Enemy data (health, speed, damage, XP, armor, shield) in `Assets/Enemies`, change the numbers there
 - [x] Enemy health scales with player count in co-op: 20% more for each extra player, also in Story. Together with 50% more enemies that is 4 times as much for 4 players
+- [x] Enemies heal by the damage they do to players, armor included, up to the health they started with. A boss does it with every attack, but never goes back a phase. Explosions, turrets and traps heal nobody
 - [x] Endless waves: a wave counter, more and tougher enemies each wave, a short breather between them
 - [x] Every Endless run is different (`EndlessRun.cs`), within the rules in `Assets/Endless/EndlessRules.asset`: when types join, how common each is, and which kind of wave comes next (Horde, Swarm, Stampede, Outbreak, Pincer, Siege). Every fifth wave is a big one. Set Same Run there to play one again, its number is in the console
 - [ ] Arena layouts and art that change per run, once the levels have all their art

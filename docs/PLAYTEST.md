@@ -277,6 +277,8 @@ See [AVATARS.md](AVATARS.md) for all of them.
 - [ ] Screen shake Off is really off, Light is about half
 - [ ] Hit pauses only alone. Nothing stays slow after one, also not after pausing in that moment
 - [ ] Damage numbers are on at first, readable in a crowd, and stay off once somebody turns them off
+- [ ] An enemy that hurts you heals by as much, with a green number. Also in coop when it hurts somebody else, and never above its full health
+- [ ] A boss heals too, but its phases never go back
 - [ ] The clock and the star on the slow motion and XP bars fit between the inner borders
 - [ ] Enemies glide without hopping, and swell for a moment when they are hit. Armor plates and markings go with them
 - [ ] Dark rooms: the flying pieces do not glow, and neither does the copy of an enemy
