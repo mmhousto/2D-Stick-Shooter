@@ -147,6 +147,13 @@ const pictures = {
     + enemy('DupeSquare', 1690, 650, 120, 5) + enemy('FastSquare', 1130, 655, 120, -7)
     + enemy('ZombSquare', 1790, 900, 225, 8) + enemy('FastSquare', 1020, 930, 190, -8) + enemy('ZombSquare', 640, 950, 180, 6)
     + player(1400, 770, 340) },
+  // The same for the upright trailer. The logo goes above, and apps cover the lowest part with their own buttons
+  TrailerEndVertical: { width: 1080, height: 1920, body: () =>
+    world({ width: 1080, height: 1920, bossX: 540, bossY: 900, s: 1.3, ground: 1290, seed: 11,
+      shade: '<defs><linearGradient id="high" x2="0" y2="1"><stop offset="0" stop-opacity=".6"/><stop offset=".45" stop-opacity="0"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#high)"/>' })
+    + enemy('FastSquare', 200, 1190, 140, -8) + enemy('DupeSquare', 880, 1190, 140, 6)
+    + enemy('ZombSquare', 140, 1450, 260, -9) + enemy('ZombSquare', 945, 1455, 260, 8) + enemy('BlastSquare', 540, 1700, 190, 4)
+    + player(540, 1350, 360) },
   // The picture of the trailer before it plays. Nothing that counts is in the bottom right corner, YouTube puts the length there
   TrailerThumbnail: { width: 1920, height: 1080, body: () =>
     world({ width: 1920, height: 1080, bossX: 1385, bossY: 310, s: 1.15, ground: 720, seed: 5,

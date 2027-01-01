@@ -19,6 +19,7 @@ Not a part of the game: this folder is outside of `Assets`, so nothing here gets
 | `ShortcutIcon.png` | 512 x 512, transparent | The same, if Steamworks should make the .ico |
 | `MacIcon.icns` | up to 1024 | The shortcut on a Mac, only with a Mac build |
 | `TrailerEnd.png` | 1920 x 1080 | Behind the logo at the end of the trailer |
+| `TrailerEndVertical.png` | 1080 x 1920 | The same for the upright trailer |
 | `TrailerThumbnail.png` | 1920 x 1080, 1.1 MB | The trailer before it plays, for YouTube, Steam and itch.io |
 | `Description/` | 616 wide, GIF | Moving pictures for the description, [where each one goes](STORE_PAGE.md#about-this-game) |
 | `Screenshots/` | 1920 x 1080 | Store page, in this order. Frames of the recordings, not edited. 10 and 11 are a comic and a menu: keep them last |
@@ -47,6 +48,12 @@ python3 Tools/Steam/trailer.py <folder with the recordings> ZombSquare-Trailer.m
 
 The folder holds the recordings under short names, `038.mp4` to `047.mp4` (`Movie_038` to `Movie_047`). All cuts are in the list `CUTS`, counted in beats of the music. The picture is a little brighter than the game.
 
+The upright one for YouTube Shorts, TikTok and Instagram Reels is 1080 x 1920 and as long. Its cuts are in `VERTICAL_CUTS`, closer to the player and almost without the HUD:
+
+```bash
+python3 Tools/Steam/trailer.py <folder with the recordings> ZombSquare-Trailer-Vertical.mp4 --vertical
+```
+
 The moving pictures of the description come from the same folder:
 
 ```bash
@@ -55,7 +62,7 @@ python3 Tools/Steam/gifs.py <folder with the recordings>
 
 Still to record:
 
-- [ ] Coop, with at least two players on the screen (the place in `CUTS` is ready)
+- [ ] Coop, with at least two players on the screen (the places in `CUTS` and `VERTICAL_CUTS` are ready)
 - [ ] The boss of the Cure Facility and the final boss
 - [ ] Harbor, Maglev, Exclusion Zone, Blockade and Government Lab
 - [ ] Endless with rare or legendary weapons
